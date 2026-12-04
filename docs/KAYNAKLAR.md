@@ -21,6 +21,12 @@
 | Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Nerede kullanıldı |
 |---|---|---|---|---|---|---|
 
+## K3 — Yalnız araştırma kaynakları (5 Aralık 2026)
+
+Altı akademik PDF, 97 seçilmiş özgün fotoğraf, plan ve kesit sayfaları: kaynak adresleri ve özgün PDF SHA-256 değerleri [MIMARI.md](MIMARI.md), fotoğraf seçim listesi [k3-foto-secim.json](k3-foto-secim.json). Fotoğraf başına kaynak, sayfa ve SHA-256 `uretim/referans/fotograflar/index.json` içinde. Telifli yayın görselleri dağıtım varlığı değildir; siteye, pakete ve üretilen sahneye alınmaz. Bir yayının açık okunması, yeniden kullanım lisansının kabulü anlamına gelmez.
+
+PyMuPDF 2.2 (Artifex, AGPL / ticari çift lisans; [lisans açıklaması](https://pymupdf.readthedocs.io/en/latest/about.html)) yalnız yerel araştırma ve belge incelemesi için uv ile kullanıldı. Site çalışma zamanı bağımlılığı veya dağıtılan araç değildir. Yeniden üretim: `uv run --with pymupdf==2.2 python scripts/k3-references.py`.
+
 ## Aktarılan varlıklar — aday envanteri
 
 Eski denemenin 4 Aralık 2026 tarihli kaynak kayıtlarından aktarılmıştır. Bu tablo **kullanım veya görsel kabul değildir**. Lisans ve yapımcı bilgileri aktarılmış kaynak dizinlerinden alınmıştır; Fab dosyaları ham olarak dağıtılmaz. Kültürel ön eleme yalnız katalog bilgisine dayanır; nötr ışıkta temas sayfaları ve tarihî kaynak karşılaştırması tamamlanmadan koşullu adaylar sahneye girmez.

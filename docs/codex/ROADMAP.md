@@ -68,6 +68,7 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 6. A picture folder `uretim/referans/` with at least 80 sorted real photographs (reference only, never shipped) and their links.
 
 **Acceptance:** each statement carries a source, "tahmin" or "bulunamadı"; a closing table lists the 20 numbers the plan will use and where each comes from.
+- **Evidence:** `docs/MIMARI.md` (M1–M17, five houses, four scale-labelled relationship sketches, 20 design dimensions), `docs/k3-olculu-krokiler.svg` (opened and corrected), `docs/k3-foto-secim.json`, `uretim/referans/fotograflar/index.json` (97 unique photos, 4,866,230 bytes), `uv run --with pymupdf==2.2 python scripts/k3-references.py --verify`. Rebuild produced identical SHA-256 values. Unavailable period-specific evidence and historic dimensions marked unknown or estimate; not a full cadastral survey. Full gate green.
 
 ### K4 — Story bible, design book and six key frames
 

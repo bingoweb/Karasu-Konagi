@@ -34,7 +34,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 
 - [x] K1 — Foundation: web skeleton, gate and CI with `modern-tara`, tool wrappers
 - [x] K2 — Bring over the trial's sources, tools and approved exterior
-- [ ] K3 — Architecture and folklore evidence from real sources
+- [x] K3 — Architecture and folklore evidence from real sources
 - [ ] K4 — Story bible, design book and six key frames
 - [ ] G0 — ⛔ User gate: the user approves the direction (key frames and story)
 - [ ] K5 — Measured plan of the whole konak and its checker
@@ -69,6 +69,11 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 - K1: the specified black title-only frame has no photographic subject, regional assets or lighting; dread is intentionally limited (self 5, independent 6); actual horror design begins at K4.
 
 ## Log
+
+- 2026-12-05 — K3, ChatGPT via Talvora: six original research PDFs, four measured relationship sketches of documented houses, construction and ageing, period objects/clothing, lake ecology, evacuation and folklore with explicit source/estimate/unknown distinctions; 20 starting dimensions for K5. Chose comparative regional evidence rather than copying a real house; KONAK.md unchanged.
+- 97 distinct reference photographs (4,866,230 bytes), six categories, per-photo source URL and SHA-256; verified rebuilt archive with zero hash changes. Rebuild: `uv run --with pymupdf==2.2 python scripts/k3-references.py`; archive under `uretim/referans/`, never shipped. Diagrams opened and corrected for overlap and labels; no production film frame or photorealism score at this research stage.
+- Limitations: Selcuk thesis PDF host unreachable; alternative Firat University plans inspected. Exact date-specific Ağın clothing, November species list, evacuation image and several historic opening/section dimensions not found; do not present estimates as original survey data. Context7 /astral-sh/uv; map candidate: pymupdf 2.2, official page/pixmap/licence docs verified.
+- Tooling fixed: restored one-line In progress after context reader failed; UTF-8 log output. Baseline 6edff52 CI runs 47435080644/47435080617 green. Eight web tests, typecheck/lint, photo archive check, modern scan 0 findings, full gate `Hepsi geçti.` EXIT:0; 70 paths checked, zero shipped assets.
 
 - 2026-12-05 — K2, ChatGPT via Talvora: copied only reusable sources (730 files, 5,217,124,982 bytes, 81 licence entries). User's KONAK.md decision overrides old house reference; removed all prior exterior references and preserved source archives only in the read-only trial location.
 - Chose neutral inventory previews and metre-based construction components rather than premature house modelling. 75 assets inspected; 27 candidates, 16 conditional distant-only, 32 rejected. All four final catalogues opened, evidence `kanit/K2/catalog-*.jpg`, independent review `var/agent/K2-goz-4.json`; limitations documented in BLENDER.md §12. Missing sources and two CC BY account download candidates recorded.

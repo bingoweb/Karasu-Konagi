@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "scope": "Research only, not public assets; selected photographic references from original publications.",
+  "sources": {
+    "M1": {
+      "file": "ozturk-2021-sagir-muftu.pdf",
+      "url": "https://dergipark.org.tr/en/download/article-file/1779606"
+    },
+    "M3": {
+      "file": "yapan-buyukmihci-2023-kemaliye.pdf",
+      "url": "https://dergipark.org.tr/tr/download/article-file/3063752"
+    },
+    "M11": {
+      "file": "ozturk-2024-kucuk-efendi.pdf",
+      "url": "https://dergipark.org.tr/tr/download/article-file/3849651"
+    }
+  },
+  "groups": {
+    "01-yerlesim-peyzaj": [
+      "M1-p002-i01",
+      "M1-p002-i02",
+      "M3-p002-i01",
+      "M3-p002-i02",
+      "M3-p002-i03",
+      "M3-p005-i01",
+      "M3-p005-i02",
+      "M11-p002-i02",
+      "M11-p002-i03",
+      "M11-p002-i04"
+    ],
+    "02-cephe-avlu": [
+      "M1-p007-i03",
+      "M1-p008-i01",
+      "M1-p009-i01",
+      "M1-p011-i04",
+      "M1-p012-i01",
+      "M1-p012-i02",
+      "M1-p019-i06",
+      "M1-p024-i01",
+      "M1-p025-i01",
+      "M3-p006-i01",
+      "M3-p006-i06",
+      "M3-p012-i07",
+      "M3-p015-i01",
+      "M3-p015-i02",
+      "M11-p005-i02",
+      "M11-p005-i03"
+    ],
+    "03-yapi-malzemesi": [
+      "M1-p017-i02",
+      "M1-p017-i03",
+      "M1-p017-i04",
+      "M1-p018-i02",
+      "M1-p018-i03",
+      "M1-p019-i01",
+      "M1-p019-i02",
+      "M1-p019-i03",
+      "M1-p019-i04",
+      "M1-p019-i05",
+      "M1-p020-i01",
+      "M1-p020-i02",
+      "M1-p020-i03",
+      "M1-p020-i04",
+      "M1-p020-i05",
+      "M1-p020-i06",
+      "M1-p021-i02",
+      "M1-p021-i03",
+      "M1-p021-i04",
+      "M1-p021-i05",
+      "M1-p021-i06",
+      "M1-p021-i07",
+      "M1-p021-i08",
+      "M1-p021-i09",
+      "M1-p022-i01",
+      "M1-p022-i02",
+      "M1-p022-i03",
+      "M1-p022-i07",
+      "M1-p022-i08",
+      "M1-p023-i01",
+      "M1-p023-i02",
+      "M1-p023-i03"
+    ],
+    "04-ic-mekan": [
+      "M1-p009-i02",
+      "M1-p009-i03",
+      "M1-p009-i04",
+      "M1-p010-i03",
+      "M1-p010-i04",
+      "M1-p010-i05",
+      "M1-p012-i03",
+      "M1-p012-i04",
+      "M1-p013-i01",
+      "M1-p021-i01",
+      "M1-p022-i09",
+      "M1-p023-i07",
+      "M1-p023-i08",
+      "M1-p023-i09",
+      "M3-p009-i02",
+      "M3-p009-i04",
+      "M3-p010-i02",
+      "M3-p010-i04",
+      "M3-p010-i07",
+      "M3-p011-i03",
+      "M3-p011-i06",
+      "M3-p012-i03",
+      "M3-p012-i06",
+      "M3-p013-i01",
+      "M3-p013-i02",
+      "M11-p007-i03",
+      "M11-p007-i04",
+      "M11-p009-i01",
+      "M11-p009-i02",
+      "M11-p009-i03",
+      "M11-p009-i04",
+      "M11-p010-i01"
+    ],
+    "05-kapi-merdiven": [
+      "M1-p011-i03",
+      "M1-p012-i05",
+      "M1-p013-i02",
+      "M1-p023-i04",
+      "M1-p023-i05",
+      "M1-p023-i06"
+    ],
+    "06-bitki": [
+      "M3-p012-i08"
+    ]
+  }
+}

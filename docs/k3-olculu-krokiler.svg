@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1150" viewBox="0 0 1600 1150"><title>Karasu Konağı — dört gerçek konutun ölçülü ilişki krokileri</title><desc>Yalnız belgeli odaların ölçülü dikdörtgenleri; yerleşim ilişkileri şematik. Karasu'nun planı değildir.</desc><style>
+text{font-family:Arial,sans-serif;fill:#243b3b}.head{font-size:30px;font-weight:700}.subtitle{font-size:17px}.pt{font-size:20px;font-weight:700}.sub{font-size:13px;fill:#54706c}.ft{font-size:15px;font-weight:700}.body{font-size:14px}.room{font-size:15px;font-weight:700;text-anchor:middle}.small{font-size:12px;fill:#546965}.note{font-size:12.5px;fill:#365954}.edge{stroke:#945a36;stroke-width:1.8;stroke-dasharray:4 3;fill:none}.box{stroke:#526c65;stroke-width:1.5;fill:#eaf0ec}.sofa{fill:#d0dfd6;stroke:#526c65;stroke-width:2}.proj{fill:#eddac7;stroke:#945a36;stroke-dasharray:3 2}.panel{fill:#ffffff;stroke:#c6d1c7;stroke-width:1}.line{stroke:#c6d1c7;stroke-width:1}</style><rect width="1600" height="1150" fill="#f4f4ef"/>
+<text x="25" y="42" class="head" >DÖRT GERÇEK KONUT · ÖLÇÜLÜ İLİŞKİ KROKİLERİ</text>
+<text x="26" y="70" class="subtitle" >17 px = 1 m · İç oda boyutları ölçekli; kesin dış duvar konturu ve göreli oda konumları şematik.</text>
+<text x="26" y="93" class="sub" >Kesik çizgi erişim bağı, yeşil sofa, kahverengi çıkma, ↑ merdiven konumu (şematik). Özgün rölöve veya Karasu planı değildir.</text>
+<rect x="25" y="120" width="765" height="475" rx="8" class="panel"/>
+<text x="40" y="150" class="pt" >01  Sağır Müftü Konağı</text>
+<text x="40" y="171" class="sub" >M1 · 2021 · s. 247–252, şekil 12–13 / 23–24</text>
+<line x1="407" y1="184" x2="407" y2="558" class="line"/>
+<text x="40" y="196" class="ft" >Alt kat · kuzey giriş</text>
+<rect x="193" y="213" width="107.1" height="199.75" class="sofa"/>
+<text x="246.55" y="317.875" class="room" >S</text>
+<rect x="40" y="213" width="136.51" height="158.44" class="box"/>
+<text x="108.255" y="297.22" class="room" >A</text>
+<rect x="303.5" y="247" width="48.96" height="55.080000000000005" class="box"/>
+<text x="327.98" y="279.54" class="room" >D</text>
+<rect x="303.5" y="306.5" width="46.41" height="99.28" class="box"/>
+<text x="326.705" y="361.14" class="room" >Y</text>
+<path d="M246.55 312.875 L108.255 292.22" class="edge"/>
+<path d="M246.55 312.875 L327.98 274.54" class="edge"/>
+<text x="198" y="229" class="small" >↑ KB</text>
+<text x="308" y="426" class="small" >↑ GD</text>
+<text x="40" y="501" class="note" >S  Sofa 6,30 × 11,75</text>
+<text x="40" y="516" class="note" >A  Ahır 8,03 × 9,32</text>
+<text x="40" y="531" class="note" >D  Ambar 2,88 × 3,24</text>
+<text x="40" y="546" class="note" >Y  Samanlık 2,73 × 5,84</text>
+<text x="40" y="566" class="small" >KB / GD merdiven; eğim bulunamadı</text>
+<text x="422" y="196" class="ft" >Üst kat · güney şahnişin</text>
+<rect x="527.4" y="213" width="45.900000000000006" height="171.53" class="sofa"/>
+<text x="550.35" y="303.765" class="room" >S</text>
+<rect x="422" y="230" width="66.64" height="95.71" class="box"/>
+<text x="455.32" y="282.855" class="room" >B</text>
+<rect x="583.5" y="230" width="45.39" height="87.38" class="box"/>
+<text x="606.195" y="278.69" class="room" >O</text>
+<rect x="583.5" y="323.5" width="48.96" height="79.05000000000001" class="box"/>
+<text x="607.98" y="368.025" class="room" >C</text>
+<rect x="527.4" y="384.53" width="45.900000000000006" height="12.92" class="proj"/>
+<path d="M550.35 298.765 L455.32 277.855" class="edge"/>
+<path d="M550.35 298.765 L606.195 273.69" class="edge"/>
+<path d="M550.35 298.765 L607.98 363.025" class="edge"/>
+<text x="422" y="501" class="note" >S  Sofa 2,70 × 10,09</text>
+<text x="422" y="516" class="note" >B  Oda 3,92 × 5,63</text>
+<text x="422" y="531" class="note" >O  Oda 2,67 × 5,14</text>
+<text x="422" y="546" class="note" >C  Oda 2,88 × 4,65</text>
+<text x="422" y="566" class="small" >Çıkma 0,76; pencere boyutu bulunamadı</text>
+<text x="40" y="586" class="small" >Duvar: 0,66 (samanlık), 0,11 (bölme); kemer 0,48 / 0,70 m. Kat kotu bulunamadı.</text>
+<rect x="810" y="120" width="765" height="475" rx="8" class="panel"/>
+<text x="825" y="150" class="pt" >02  Küçük Efendi / Hacı Kerim Sunguroğlu</text>
+<text x="825" y="171" class="sub" >M11 · 2024 · PDF s. 7–8 / 12; M2 · s. 43–48</text>
+<line x1="1192" y1="184" x2="1192" y2="558" class="line"/>
+<text x="825" y="196" class="ft" >Alt kat · hol, tonozlu sofa</text>
+<rect x="927" y="213" width="56.78" height="71.06" class="box"/>
+<text x="955.39" y="253.53" class="room" >H</text>
+<rect x="927" y="289.5" width="67.32" height="121.04" class="sofa"/>
+<text x="960.66" y="355.02" class="room" >S</text>
+<rect x="833.5" y="289.5" width="73.27" height="121.21" class="box"/>
+<text x="870.135" y="355.105" class="room" >A</text>
+<rect x="1012" y="213" width="60.18" height="125.63" class="box"/>
+<text x="1042.09" y="280.815" class="room" >D</text>
+<rect x="1012" y="343.9" width="56.61" height="74.63" class="box"/>
+<text x="1040.305" y="386.21500000000003" class="room" >M</text>
+<path d="M955.39 248.53 L960.66 350.02" class="edge"/>
+<path d="M960.66 350.02 L870.135 350.105" class="edge"/>
+<path d="M955.39 248.53 L1042.09 275.815" class="edge"/>
+<text x="1082" y="330" class="small" >↑ Dış</text>
+<text x="825" y="501" class="note" >H  Hol 3,34 × 4,18</text>
+<text x="825" y="516" class="note" >S  Sofa 3,96 × 7,12</text>
+<text x="825" y="531" class="note" >A  Ahır 4,31 × 7,13</text>
+<text x="825" y="546" class="note" >D  Depo 3,54 × 7,39; M  Ambar 3,33 × 4,39</text>
+<text x="825" y="566" class="small" >Doğu dış merdiven 1,54; 12 rıht / 2,46</text>
+<text x="1207" y="196" class="ft" >Üst kat · doğu boyunca sofa</text>
+<rect x="1309" y="213" width="78.03" height="219.81" class="sofa"/>
+<text x="1348.0149999999999" y="327.905" class="room" >S</text>
+<rect x="1210.4" y="213" width="75.31" height="116.79" class="box"/>
+<text x="1248.055" y="276.395" class="room" >K</text>
+<rect x="1210.4" y="333" width="69.87" height="154.19" class="box"/>
+<text x="1245.335" y="415.095" class="room" >O</text>
+<rect x="1394" y="230" width="53.89" height="77.35" class="box"/>
+<text x="1420.945" y="273.675" class="room" >M</text>
+<path d="M1348.0149999999999 322.905 L1248.055 271.395" class="edge"/>
+<path d="M1348.0149999999999 322.905 L1245.335 410.095" class="edge"/>
+<path d="M1348.0149999999999 322.905 L1420.945 268.675" class="edge"/>
+<text x="1207" y="501" class="note" >S  Sofa 4,59 × 12,93</text>
+<text x="1207" y="516" class="note" >K  Oda 4,43 × 6,87</text>
+<text x="1207" y="531" class="note" >O  Oda 4,11 × 9,07</text>
+<text x="1207" y="546" class="note" >M  Mutfak 3,17 × 4,55</text>
+<text x="1207" y="566" class="small" >Çift kapı 1,34; mutfak penceresi 0,58</text>
+<text x="825" y="586" class="small" >M11: ortalama rıht 0,205 m; dam başı duvar 0,30 m. Tam kat kotu ve eğim bulunamadı.</text>
+<rect x="25" y="610" width="765" height="475" rx="8" class="panel"/>
+<text x="40" y="640" class="pt" >03  Fehmi Barın I Evi</text>
+<text x="40" y="661" class="sub" >M2 · basılı s. 119–123 · şekil 90–94</text>
+<line x1="407" y1="674" x2="407" y2="1048" class="line"/>
+<text x="40" y="686" class="ft" >Alt kat · sofa ve tek kollu merdiven</text>
+<rect x="135.2" y="810.1" width="62.05" height="121.38" class="sofa"/>
+<text x="166.225" y="875.79" class="room" >S</text>
+<rect x="135.2" y="703" width="86.19" height="103.19" class="box"/>
+<text x="178.295" y="759.595" class="room" >O</text>
+<rect x="85.9" y="810.1" width="33.49" height="40.63" class="box"/>
+<text x="102.64500000000001" y="835.415" class="room" >H</text>
+<path d="M166.225 870.79 L178.295 754.595" class="edge"/>
+<path d="M166.225 870.79 L102.64500000000001 830.415" class="edge"/>
+<text x="205" y="831" class="small" >↑ KD 1,14</text>
+<text x="40" y="991" class="note" >S  Sofa 3,65 × 7,14</text>
+<text x="40" y="1006" class="note" >O  Kuzey oda 5,07 × 6,07</text>
+<text x="40" y="1021" class="note" >H  Helâ/banyo 1,97 × 2,39</text>
+<text x="40" y="1036" class="note" >Giriş 1,00; kuzey oda kapı 0,93</text>
+<text x="40" y="1056" class="small" >KD tek kol 1,14; sahanlıklı</text>
+<text x="422" y="686" class="ft" >Üst kat · güney başoda</text>
+<rect x="517.2" y="703" width="39.099999999999994" height="62.05" class="sofa"/>
+<text x="536.75" y="739.025" class="room" >S</text>
+<rect x="502.75" y="769.3" width="68.51" height="89.42" class="box"/>
+<text x="537.005" y="819.01" class="room" >B</text>
+<rect x="502.75" y="858.72" width="68.51" height="17" class="proj"/>
+<path d="M536.75 734.025 L537.005 814.01" class="edge"/>
+<text x="422" y="991" class="note" >S  Sofa 2,30 × 3,65</text>
+<text x="422" y="1006" class="note" >B  Başoda 4,03 × 5,26</text>
+<text x="422" y="1021" class="note" >Dört pencere 0,80 geniş</text>
+<text x="422" y="1036" class="note" >Güney çıkma 1,00</text>
+<text x="422" y="1056" class="small" >Rıht ve gidiş bulunamadı</text>
+<text x="40" y="1076" class="small" >Alt net belirli kesitte 2,37 m; kat farkı ≈2,9; üst net ≈3,3; duvar ≈0,55 (tahmin).</text>
+<rect x="810" y="610" width="765" height="475" rx="8" class="panel"/>
+<text x="825" y="640" class="pt" >04  Fehmi Barın II Evi</text>
+<text x="825" y="661" class="sub" >M2 · basılı s. 130–136 · şekil 99–105</text>
+<line x1="1192" y1="674" x2="1192" y2="1048" class="line"/>
+<text x="825" y="686" class="ft" >Alt kat · doğu duvarı boyunca merdiven</text>
+<rect x="927" y="796.5" width="42.5" height="124.1" class="sofa"/>
+<text x="948.25" y="863.55" class="room" >S</text>
+<rect x="913.4" y="703" width="69.36" height="90.61" class="box"/>
+<text x="948.08" y="753.305" class="room" >O</text>
+<rect x="870" y="721.7" width="36.21" height="65.79" class="box"/>
+<text x="888.105" y="759.595" class="room" >H</text>
+<path d="M948.25 858.55 L948.08 748.305" class="edge"/>
+<path d="M948.25 858.55 L888.105 754.595" class="edge"/>
+<text x="978" y="832" class="small" >↑ D 1,06</text>
+<text x="825" y="991" class="note" >S  Sofa 2,50 × 7,30</text>
+<text x="825" y="1006" class="note" >O  Kuzey oda 4,08 × 5,33</text>
+<text x="825" y="1021" class="note" >H  Helâ/banyo 2,13 × 3,87</text>
+<text x="825" y="1036" class="note" >Sofanın dört kapısı; doğu merdiveni</text>
+<text x="825" y="1056" class="small" >Tek kol 1,06; eğim ≈40° (tahmin)</text>
+<text x="1207" y="686" class="ft" >Üst kat · güney şahnişin</text>
+<rect x="1309" y="703" width="41.82" height="126.14" class="sofa"/>
+<text x="1329.91" y="771.07" class="room" >S</text>
+<rect x="1256.3" y="775" width="43.52" height="100.81" class="box"/>
+<text x="1278.06" y="830.405" class="room" >O</text>
+<rect x="1256.3" y="703" width="36.21" height="65.79" class="box"/>
+<text x="1274.405" y="740.895" class="room" >H</text>
+<rect x="1309" y="829.14" width="41.82" height="17" class="proj"/>
+<path d="M1329.91 766.07 L1278.06 825.405" class="edge"/>
+<path d="M1329.91 766.07 L1274.405 735.895" class="edge"/>
+<text x="1207" y="991" class="note" >S  Sofa 2,46 × 7,42</text>
+<text x="1207" y="1006" class="note" >O  GB oda 2,56 × 5,93</text>
+<text x="1207" y="1021" class="note" >H  KB helâ/banyo 2,13 × 3,87</text>
+<text x="1207" y="1036" class="note" >Şahnişin 1,00; 3G + 1D pencere</text>
+<text x="1207" y="1056" class="small" >Örnek pencere ≈0,5 × 1,2 (tahmin)</text>
+<text x="825" y="1076" class="small" >Kesit tahmini: kat farkı ≈3,0; üst net ≈3,3; duvar ≈0,6–0,8 m. Saçak 0,33.</text>
+<path d="M30 1125 h85 m-85 -5 v10 m17 -10 v10 m17 -10 v10 m17 -10 v10 m17 -10 v10 m17 -10 v10" stroke="#243b3b" stroke-width="2" fill="none"/>
+<text x="30" y="1145" class="small" >0</text>
+<text x="111" y="1145" class="small" >5 m</text>
+<text x="180" y="1132" class="sub" >Kaynak sayfaları ve varsayımlar: docs/MIMARI.md · Araştırma çizimi, 5 Aralık 2026</text>
+</svg>

@@ -1,56 +1,63 @@
 # Karasu Konağı — Ürün belgesi
 
-> Bu belge ürünün neden var olduğunu ve neyi yapıp neyi yapmayacağını anlatır. Karar sahibi kullanıcıdır; belgeyi Claude yazar ve günceller. Kartlar bu belgeye dayanır, belgeyle çelişen kart yazılmaz.
+> **Sabit.** Bu belge ürünün neden var olduğunu, neyi yapıp neyi yapmayacağını söyler. Karar sahibi kullanıcıdır; belgeyi Claude günceller. Kullanıcı kararları: 4 Aralık 2026.
 
 ## 1. Amaç
 
-see file
+Karasu Konağı, tarayıcıda açılan ve içinde birinci şahıs gözünden serbestçe yürünen bir korku deneyimidir. Ziyaretçi gün batarken Ağın yakınlarında, Keban Baraj Gölü'ne bakan terk edilmiş bir konağın avlusuna girer. İçerideyken gece olur, yoluna gaz lambasıyla devam eder. Mektup, fotoğraf, eşya ve seslerden ailenin sırrını çözer.
 
-Tek paragraf: ürün hangi sorunu çözer, kimin için, neden şimdi?
+Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı perili ev hiçbir yerde görülmez. Görüntü gerçek bir film sahnesine, korku da iyi bir gerilim filmine benzemelidir.
 
 ## 2. Kullanıcılar ve durumlar
 
-| Kullanıcı | Bağlam (nerede, hangi cihazda, ne kadar zamanı var) | Ulaşmak istediği sonuç |
+| Kullanıcı | Bağlam | Ulaşmak istediği sonuç |
 |---|---|---|
-| <kullanıcı türü> | <durum> | <sonuç> |
+| Taylan | Kendi dizüstü bilgisayarı, kulaklık, akşam | Gezdiği her kareye inanmak, gerçekten korkmak |
+| Bağlantıyı alan yetişkin | Telefon ya da bilgisayar, kurulum yapmadan, 20-40 dakika | Konağı gezmek, sırrı çözmek, birine anlatmak |
 
-Her kullanıcı için tipik bir gün ya da senaryo yazılır; belirsiz "herkes" kullanıcı sayılmaz.
+Çocuklara dönük değildir. Açılışta kısa bir uyarı bulunur.
 
 ## 3. Başarı cümlesi
 
-> <Ürün başarılı olduğunda kullanıcı şunu yapabiliyor olacak: …>
-
-Tek cümle, ölçülebilir ya da gözle doğrulanabilir olmalıdır.
+> Ziyaretçi kulaklıkla girer, birkaç dakika sonra ekran başında olduğunu unutur, sonunda iğneyi çıkarıp çıkarmamakta gerçekten tereddüt eder.
 
 ## 4. Olmazsa olmazlar
 
-1. <Olmazsa ürünün anlamı kalmayan özellik ya da nitelik>
-2. <…>
-
-Her madde için kabul ölçütü ve ilgili kart numarası eklenir.
+1. **Gerçek görüntü.** Göz hizasından alınan her kare fotoğraf gibi durur. Yakından bakılan duvar, kumaş ve ten bulanık ya da düz değildir.
+2. **Gerçek mimari.** 20-25 gezilebilir mekân; planı, yapısı, malzemesi ve eşyası Ağın, Elazığ, Harput ve komşu Eğin, Arapgir evlerinin belgelerine dayanır. Dayanağı `docs/MIMARI.md` dosyasında yazar.
+3. **Doğru yapı.** Merdiven önleri, baş boşlukları, kapı açılımları ve pencereler gerçek bir evdeki gibidir. İçeride görülen pencere dışarıda da aynı yerdedir.
+4. **Sır.** Serbest gezi, 12-18 ipucu, yükselen su ve iki son. Görev listesi ve sayaç yoktur.
+5. **İnsan.** Yüz, beden ve hareket film sahnesi gibi gerçek ve ürkütücüdür.
+6. **Canlı dünya.** Rüzgâr, su, kuş, kumaş, toz ve ateş hareket eder. Kuşlar yaklaşınca kaçar. Çevredeki nesnelere dokunulur.
+7. **Ses.** Yönü belli üç boyutlu ses, Türkçe fısıltı ve ağıt, yöre müziğinden doğan bir ezgi, iyi kullanılmış sessizlik.
+8. **Erişim.** Bilgisayarda klavye ve fare, telefonda dokunma. Kurulum ve giriş yoktur.
 
 ## 5. Bilinçli olarak yapılmayacaklar
 
-- <Akla gelen ama bilerek dışarıda bırakılan özellik> — gerekçesi: <…>
+- Kovalama, can, silah, puan: bu bir aksiyon oyunu değildir.
+- Gerçek bir konağın birebir kopyası, gerçek aile adı ya da gerçek kişi fotoğrafı: hikâye kurgudur.
+- Çocuğa yönelik şiddet ve cinsellik. Bebek hikâyede yaşar; zarar gördüğü hiçbir an gösterilmez.
+- 105 odalı eski deneme planı: büyüklük değil, işlenmiş oda istenir.
 
-Bu liste kapsamın kaymasını önler; buradaki bir şey için kart yazılmaz, istenirse önce bu belge değişir.
+Bu projede dinî öğe yasağı **yoktur** (kullanıcı: "sadece bu projeye özel dini yasak yok"). Muska, dua sesi, mezar taşı, seccade gibi öğeler hikâye gerektirdiğinde kullanılabilir. Kullanılan her öğe yöredeki hayata uygun ve doğru olur; alay konusu yapılmaz.
 
 ## 6. Veri ve gizlilik
 
-- Hangi veriler toplanır, nerede saklanır, ne kadar süre tutulur?
-- Kişisel veri var mı? Çocuklara ait veri var mı? (Varsa en aza indirme ilkesi ve yasal dayanak yazılır.)
-- Gizli anahtarlar, kimlik bilgileri ve kullanıcı verisi depoya girmez.
-- Üçüncü taraf hizmetlere giden veri: <hangi hizmet, hangi veri, neden>
+Kişisel veri toplanmaz, hesap yoktur, dışarıya istek gitmez. Yalnız kalınan yer ve ses ayarı ziyaretçinin kendi tarayıcısında tutulur.
 
 ## 7. Kısıtlar
 
-- Platformlar ve cihazlar: <…>
-- Başarım ve çevrimdışı çalışma: <…>
-- Bütçe, lisans ve bağımlılık sınırları: <…>
-- Erişilebilirlik ve dil: yalnızca doğru ve sade Türkçe; <ek gereksinimler>
+- **Ölçü cihazı:** Intel i7-1255U, Iris Xe. 1920×1080'de orta ayarda en az 30 kare/saniye. Orta sınıf bir telefonda en az 30 kare/saniye (telefon ayarı).
+- **Sahne bütçesi:** görünen en çok 1,5 milyon üçgen, en çok 300 çizim çağrısı.
+- **İndirme:** ilk yürünebilir an 20 MB'ın altında veriyle gelir; kalanı oda oda, kare takılmadan yüklenir. Toplam en çok 120 MB.
+- **Ses üretimi:** en çok 10.000 ElevenLabs kredisi. Başka ücretli hizmet yoktur.
+- **Yayın:** ilk bölüm beğenilince, kullanıcının onayıyla.
 
 ## 8. Riskler ve varsayımlar
 
-| Madde | Tür (risk / varsayım) | Doğru çıkmazsa ne olur? | Nasıl sınanır? |
+| Madde | Tür | Doğru çıkmazsa | Nasıl sınanır |
 |---|---|---|---|
-| <…> | <…> | <…> | <…> |
+| Al karısı tarayıcıda 2 metreden gerçek görünür | risk | Görüneceği uzaklık ve an değişir, yöntem değişir | K15 |
+| Gece ışığı ve lamba 30 kare/saniyede akar | risk | Işık yöntemi sadeleşir, kare kalitesi korunur | K12 |
+| Ağın'a özgü ölçülü plan yayımlanmamış | bilinen eksik | Harput, Eğin ve Arapgir ölçüleri dayanak olur, belgede açıkça yazılır | K3 |
+| Eski denemenin dokuları yeni konağa uyar | varsayım | Uymayan yeniden aranır | K2 |

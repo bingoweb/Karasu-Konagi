@@ -1,7 +1,8 @@
 var/
-artifacts/
+kaynak/
+uretim/
+public/varlik/
+dist/
 node_modules/
-target/
-bin/
-obj/
+__pycache__/
 .env*

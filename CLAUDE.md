@@ -1,3 +1,5 @@
-@AGENTS.md
+# Karasu Konağı — Claude için
 
-All rules for this project are in AGENTS.md; follow it in full.
+Claude burada kod yazmaz, model kurmaz, görsel üretmez (ADR 0003). Yönü ve kartları yazar, istenince denetler.
+
+Önce `proje-zinciri` skill'i: `references/decisions/karasu-konagi.md` ve `references/profiles/karasu-konagi.md`. `AGENTS.md` uygulayıcı ajanın kurallarıdır; yalnız profilde adı geçen bölümleri gerektiğinde okunur.

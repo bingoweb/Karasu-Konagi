@@ -1,71 +1,210 @@
 # Karasu Konağı — Codex Roadmap (task cards)
 
-> **Only open cards live here.** Claude removes finished cards at every audit; git keeps them (`git show audit/<tag>^:docs/codex/ROADMAP.md`).
-> Every card is **one agent task and one commit**. Order = `docs/codex/STATUS.md` → "Agent queue".
-> Card template: **Why** (finding + evidence) · **Files** (+ **Tests that read these files**) · **Do** · **Don't** · **Context7** · **Acceptance**.
-> Language: this file is English. Everything Karasu Konağı shows to people (src/metin/tr.ts and every other user-facing text) is **ordinary Turkish**. The agent reports to the user in **Turkish**.
-> Product and design sources (Turkish): `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/adr/`.
+> **Only open cards live here.** Claude removes finished cards at every audit; git keeps them.
+> One card = one commit. Order = `docs/codex/STATUS.md` → "Agent queue". A long card may take several messages (AGENTS.md → EXECUTION MANDATE 4).
+> A card gives the goal, the limits and how it is judged. The design, the method and the code are yours.
 
 ## Product goal
 
 Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda gaz lambasıyla dolaşır, ailenin sırrını çözer ve gördüğü her kareye gerçek bir film sahnesi gibi inanır.
 
----
-
 ## General rules for every card
 
-- AGENTS.md applies in full (Context7 gate, delivery gates, execution mandate, quality craft).
-- **Test first** (red), then code (green). Prefer **behavioural** tests; no new regex-over-source assertions unless the card prescribes one.
-- **Definition of done** (every card):
-  1. Dependencies restore from the lock file without overrides.
-  2. Build: 0 warnings, 0 errors.
-  3. Targeted tests for the card plus the always-on set; the full gate's last line is `Hepsi geçti.`.
-  4. Cards that change runtime, packaging or shared infrastructure also run the deploy/smoke steps the card names; record the installed commit.
-  5. `.context7/verification.json` holds this change only (AGENTS.md → CONTEXT7 PROTOCOL).
-  6. `docs/codex/STATUS.md` updated (queue tick + one Log entry, English); one commit with trailer `Card: <ID>`; CI green for that commit.
-- User-facing strings: ordinary Turkish, copied character for character from the card into `src/metin/tr.ts`; no tool names, exit codes, stack traces or internal jargon. Errors say what went wrong, what is protected and what happens next.
-- Never print, copy or commit secrets.
-- Everything visible (layout, colours, type, motion, wording) comes only from the card and `docs/DESIGN.md`; never invent it.
-- Push as STATUS → Fixed facts → "Push" says.
-
-Card skeleton (copy for every new card; the id is `<letters><digits>` such as `A1`, or dotted such as `1.4`):
-
-```
-### <ID> — <short title>
-
-**Why:** <finding or product need, with evidence: file:line, test name, document section>
-
-**Files:** `path/one`, `path/two`. **Tests that read these files:** `tests/<name>` (keep green or update in the same commit)
-
-**Do:**
-1. Red first: <the failing test and what it asserts>.
-2. <behaviour to build, in method terms: what, where, in which order>.
-
-**Don't:** <what must stay untouched; guards never to weaken; scope fences>
-
-**Context7:** `<libraryId from docs/codex/CONTEXT7.md>`, one precise query: <symbol, version, question>. Or: gerekmiyor (<reason>).
-
-**Acceptance:** <observable results, commands and their expected last lines; visual check; CI>
-```
+- AGENTS.md applies in full. Visible cards run **LOOK, JUDGE, IMPROVE** and end with scores ≥ 8 from both eyes, or with the honest scores after four rounds.
+- **Done means:** the card's Acceptance; the full gate's last line is `Hepsi geçti.` and CI is green; `docs/KAYNAKLAR.md`, `docs/DESIGN.md` and the other documents tell the truth; everything can be rebuilt by script; STATUS has the tick and one Log entry; one commit with `Card: <ID>`.
+- **Context7:** only for an exact API you are not sure of (map: `docs/codex/CONTEXT7.md`); otherwise `noLookup` with the reason, as the CONTEXT7 PROTOCOL says. This line counts for every card below.
+- **Leave the machine clean:** stop your dev server, headless browsers and background Blender when the message ends; the one live Blender window may stay open.
+- Everything the visitor reads or hears is correct, plain Turkish. The product never names an AI or a tool.
 
 ---
 
-## Phase 1 — İlk bölüm
+## Phase 1 — The first part (courtyard, taşlık, sofa, başoda, lohusa odası)
 
-### F0 — Claude: project foundation
+### K1 — Foundation: web skeleton, gate, CI, tool wrappers
 
-**Claude's item (`[C]`).** The agent never takes it, never edits its files while it is open, and stops with "Sıra Claude'da: F0" when it is first in the queue.
+**Goal:** an empty but real site runs, one command proves the project is healthy, and GitHub runs the same command.
 
-**Why:** the agent needs a working gate, CI, the agent kit and a running empty app before any card can be verified. Claude lays the foundation itself, tested, so no agent card has to guess it.
+**Build:**
+1. `pnpm` project, TypeScript strict, Vite, Vitest, `three`; newest stable versions pinned exactly (STATUS → Fixed facts). `packageManager` and Node engine set. The page opens on a black screen with the title "Karasu Konağı" and a working three.js canvas.
+2. `pnpm run kapi:hizli`: types (`tsc` 7, no emit), lint with `oxlint` (typescript-eslint cannot run on TypeScript 7 yet), unit tests. `pnpm run kapi`: the fast gate, production build, `scripts/modern-gate.ps1` (when `CI` is set: skipped with a printed line, because `modern.yml` runs the same scan there), a check that every file in `varlik-listesi.json` exists with its size and SHA-256 (skipped with a printed line when the environment variable `CI` is set), a check that no tracked file is larger than 1 MB, and a check that every row of `varlik-listesi.json` names a source in `docs/KAYNAKLAR.md`. Last line `Hepsi geçti.` only when everything passed; any failure exits non-zero and names itself.
+3. `.github/workflows/ci.yml`: push to `main` and manual start; pnpm and Node cached; the step that runs the full gate is named exactly `Tam kapı`. `.github/workflows/modern.yml` exists; add the Node and pnpm setup it needs.
+4. `scripts/gorsel.ps1`: passes its arguments to `C:\Users\tayla\Kalem\.venv-manim\Scripts\python.exe C:\Users\tayla\Kalem\tasarim\gorsel.py` with `PYTHONUTF8=1` and returns its exit code. `araclar/kare.ts` (or `.mjs`): opens the running site in the installed Chrome without a visible window, goes to a named camera point, waits until the scene says it is ready, writes a PNG.
+5. `.gitignore`: `kaynak/`, `uretim/`, `public/varlik/`, `var/`, `dist/`, `node_modules/`, `__pycache__/`. `.gitattributes`: text files LF.
 
-**Files (Claude's):** see ROADMAP, `.github/workflows/ci.yml`, `scripts/Get-CodexContext.ps1`, `.talvora/work-contract.json`, `.context7/verification.json`, `AGENTS.md`, `docs/codex/*`, the design system skeleton (tokens, base components, fonts) and the empty app that starts and renders.
+**Limits:** no other runtime package; no framework.
 
-**Done when:** the full gate ends with `Hepsi geçti.` and runs `scripts/modern-gate.ps1`; CI, `.github/workflows/modern.yml` (the `modern-tara` action, the stack's setup steps added) included, is green on the F0 commit; `pwsh -NoProfile -File scripts/Get-CodexContext.ps1` prints the next card; the empty app runs; Claude ticks `[x]` and the first agent card follows.
+**Acceptance:** `pnpm run kapi` ends with `Hepsi geçti.`; a deliberately broken type, test and manifest row each turn it red (try them, write the three results in the Log, restore); CI green; a PNG of the opening page taken with `araclar/kare` and opened, and the title read from the page: exactly `Karasu Konağı`.
 
-see ROADMAP
+### K2 — Bring over the trial's sources, tools and approved exterior
 
-### Gate 1 — İlk bölümü gez
+**Why:** the trial `orman-evi-chatgpt` already downloaded and checked 32 scanned materials and 43 model archives and built a first Ağın exterior the user liked in direction. None of that is done twice (user, 2026-12-04: "Yeni projeye taşı").
 
-see ROADMAP
+**Before you start:** the trial must be at rest. If its Blender (window of `orman-evi-chatgpt`, port 9877) is still open, or a file outside `mcp/` there changed in the last 30 minutes, do not wait: mark this card `[?] waiting for the user: trial chat`, tell the user in the report, and take K3 in the same message (it does not need this card). When the user says that the trial has ended, turn the card back to `[ ]` yourself and do it first. Then save the trial's open scene into its own folder (the one write allowed there), close that one Blender window and take over port 9877.
 
-The next phase does not start without the user's approval.
+**Build:**
+1. **Copy**, never move: from the trial `kaynak/materials`, `kaynak/models`, `kaynak/blood`, `kaynak/kultur`, the index files and `kanit/mimari/agin-01.*`, `osmanli-giris-02.*`; from the shared library only what a card later needs. Target `kaynak/` (about 5.5 GB; leave `kaynak/archives` where it is and note its path).
+2. `kaynak/referans/agin-onayli.json` from `plan-tools/agin-reference-v1.json`, next to it the best existing frame of that exterior. The original approved picture exists only in the trial chat: if you can reach it here, save it too and check its SHA-256 against that file; if not, add a User queue line asking the user to drop the picture into this chat once.
+3. Bring the useful tools into `blender/` and clean them: the MCP client (`uv run --with mcp`, no copied `uv-cache`, no fixed `uvx` path), the isolated live launch as `blender/canli.py`, the visible render, the mesh and UV repair helpers, the stone and tile geometry of the Ağın study. Drop the 105-room plan, the proof-window and test-of-test scripts and the forest story.
+4. `docs/KAYNAKLAR.md`: one row per material and model with licence; mark what suits a konak, what suits the outbuildings, what does not fit this culture (pianos, Victorian dress, clawfoot furniture and similar stay unused).
+5. One contact sheet per group (surfaces, furniture, objects, plants) rendered in neutral light; open each and write one honest word per item: use, distance only, or no.
+
+**Acceptance:** the live Blender of this project opens from one command on 9877 and shows a copied model; copied file counts and total size match the source; contact sheets in `kanit/K2/`; a list "what is missing for a konak" at the end of `docs/KAYNAKLAR.md`, grouped by place.
+
+### K3 — Architecture and folklore evidence from real sources
+
+**Goal:** every wall, opening, stair and object later built has a reason that can be checked.
+
+**Build:** download and read the sources in `docs/MIMARI.md` (PDF drawings included: render the plan pages to images and look at them), find more where they are thin, and write into `docs/MIMARI.md`:
+1. Plans of at least four real houses of the region, redrawn as simple measured sketches: room sizes, wall thickness, storey heights, stair position and slope, window and door sizes, sofa type, what lies where.
+2. How it is built: stone, hatıl, kerpiç, karkas, plaster, floor, ceiling, eaves, roof, cumba support, door and lock; what each looks like after fifty years empty.
+3. Room by room: what stood there between 1890 and 1974, with sources; clothes of the women, men and old people of the region in 1898, 1932, 1961 and 1974.
+4. Landscape: the hillside above the reservoir, trees and plants in November, birds that are really there, what the shore of a dam lake looks like when the water falls and rises; what an evacuated village looked like in 1974.
+5. Folklore: a source for each line of `docs/HIKAYE.md` §2, regional variants, words and charms; music: one or two regional melody types or modes the story's own melody can grow from (the melody itself will be new; no existing recording or lyric is used).
+6. A picture folder `uretim/referans/` with at least 80 sorted real photographs (reference only, never shipped) and their links.
+
+**Acceptance:** each statement carries a source, "tahmin" or "bulunamadı"; a closing table lists the 20 numbers the plan will use and where each comes from.
+
+### K4 — Story bible, design book and six key frames
+
+**Goal:** the film exists on paper, and the user can see where it is going before anything large is built.
+
+**Build:**
+1. Fill `docs/HIKAYE.md` §6–§9 inside the fixed spine: people, the place table (22–25 places: courtyard, taşlık, stable, hayloft, cellar, tandır house, well or cistern, servant's room, sofa, başoda, coffee hearth, guest room, harem sofa, lohusa odası, bride's room, grandmother's room, weaving room, summer kitchen, washing room, toilet, cihannüma, attic and what you add), 12–18 clues with full texts, at least 24 events, both endings. Every event grows from the rule in §4; the visitor must be able to understand the truth without being told it.
+2. Fill `docs/DESIGN.md` §5–§9.
+3. Six key frames as film stills, 3:2 or 16:9, through the picture bridge, with the real references as input: the konak at the last light above the water; the taşlık with the water line; the sofa in blue hour; the başoda by lamplight; the lohusa odası; the woman with the needle, seen the way the visitor first really sees her. Several candidates each, all opened at full size, the best kept, wrong architecture or clothes rejected. Colours measured from the accepted frames go into §5.
+4. `kanit/K4/ozet.md`: the story and the look in one page of plain Turkish for the user, spoilers marked.
+
+**Limits:** generated frames set the direction; they are never used as a surface or background in the site.
+
+**Acceptance:** the six frames together look like one film and one house; a check against `docs/MIMARI.md` lists every element that does not belong and none is left; the summary page and frames are shown to the user. Then **stop at G0**.
+
+### G0 — ⛔ User gate: the user approves the direction
+
+The user has seen the six key frames and the one-page story. Their changes are worked in as `R<n>` items. The next card starts only after the user says they approve.
+
+### K5 — Measured plan of the whole konak and its checker
+
+**Goal:** the complete house, 22–25 places on all floors with outbuildings, courtyard and hillside, exists as numbers that a script proves and drawings that a person can read. Nothing is modelled before.
+
+**Build:** `plan/konak.json` (walls, openings, stairs, levels, roofs, places, furniture reserves, light openings, water levels 0–5, walking routes, event points), `plan/denetle.py` (through `uv`) and drawings of every floor, two sections and four elevations in `plan/cizim/`.
+
+**The checker refuses:** less than 1.50 m free floor before the first and after the last step of the main stair, 1.20 m at the others; steps narrower than 0.26 m or higher than 0.185 m (service stair 0.24 and 0.20); head clearance under 2.05 m on a stair or under a beam on a route; a passage under 0.90 m; a door leaf whose swing meets furniture, a wall or another leaf; a window inside that is not at the same place outside; an upper wall without a wall or beam below; a place that cannot be reached; a dead-end chain of more than two rooms; a cumba without its supports; a water level that closes the only way on.
+
+**Limits:** numbers come from the K3 table. The exterior follows the approved direction: several volumes, the corner cumba, the roofed entrance. Rooms are as large as real ones (about 3–6 m), not halls.
+
+**Acceptance:** the checker passes and each of its rules has a test that makes it fail; the drawings have been opened and corrected; every place of the story table is on the plan; the checker is part of the gate.
+
+### K6 — Walking engine on the grey plan, desktop and touch
+
+**Goal:** the visitor can already walk the whole grey konak, and walking feels like a person, not a camera.
+
+**Build:** geometry generated from `plan/konak.json` in the browser; walking with WASD or arrows and mouse, on touch left thumb walks and right thumb looks; eye height 1.62 m, weight, slope and stair handling, crouch where the plan needs it, doors with mass, interaction key `E`, click or tap; Esc pauses; settings for sound, view speed and reduced motion. Visibility by place (only places seen through open doors and windows are drawn) and the base for loading places one after another. A development overlay for frame time, triangles and calls, absent in the production build.
+
+**Acceptance:** an automatic walk passes every door and stair of the plan in both directions, at 30, 60 and 120 steps per second, without getting stuck, falling or passing a wall; a random walk of ten simulated minutes finds no hole; the same walk is part of the full gate (short form) and runs complete on demand; touch tested at phone size.
+
+### K7 — Blender pipeline: shell from the plan, live, packed for the site
+
+**Goal:** one command turns the plan into the real shell of the house in the visible Blender window, and one command packs it for the site.
+
+**Build:** `blender/` modules that read `plan/konak.json` and build foundations, stone and kerpiç walls with real thickness and hatıl, floors on beams, ceilings, openings with frames, stairs, roof timbers and roof for the five places of the first part fully, for the rest as plain shell; collision shapes and visibility cells from the same data. Packing: meshopt GLB per place, WebP textures, or KTX2 where measured memory asks for it (`toktx` is not on this machine: the official KTX-Software release goes into `kaynak/araclar/`), `varlik-listesi.json` updated.
+
+**Limits:** the user watches: work step by step, about 0.15–0.5 s per step, camera on the place being built, a short Turkish line on screen. The grey plan of K6 and the packed shell must agree to 5 mm.
+
+**Acceptance:** from an empty Blender, one command rebuilds the shell; the walk test passes on the packed shell; frames of the bare structure from inside and outside look like a house under construction, with no gap, floating part or double surface.
+
+### K8 — Courtyard, façade, hillside and the lake
+
+**Goal:** the first minute: the visitor stands at the gate in the last light, sees the konak and the water below, and does not want to go in.
+
+**Build:** surfaces, weathering, joinery, roof, cumba, gate, paving, fountain, trees, ground, path, shore, the lake with the drowned road going into it, distant hills and sky for the sunset hour. Ageing has causes: rain runs from the eaves, lime rises with the wet, hands polished the gate.
+
+**Limits:** real scans for every surface; at 1 m from the eye at least 512 pixels per metre on walls and floor, 1024 on things at hand. Within the scene budget of `docs/PRODUCT.md` §7.
+
+**Acceptance:** LOOK, JUDGE, IMPROVE on at least eight frames: from the gate, the well, under the cumba, the entrance, the shore, back from the entrance to the lake, two at 1 m. Beside the references they hold as photographs. The frame from the gate is worth a film poster.
+
+### K9 — Taşlık, main stair and sofa
+
+**Goal:** the heart of the house: from the cold stone hall with its water line up the worn stair into the wooden sofa with its windows to the lake.
+
+**Build:** as K8, inside: floor, plaster, beams, carved ceiling, cupboards and niches, doors to closed rooms, the stair with its worn steps, railing and creaks marked for sound, the things the family left; dust, cobweb, lime line.
+
+**Acceptance:** frames from both ends of each place, the stair from below and above, two at 1 m, the view through an open door into the next place; every thing standing there appears in the place table or in `docs/MIMARI.md`; walk test still passes.
+
+### K10 — Başoda
+
+**Goal:** the room where the family received the world: sedir on three sides, hearth, carved ceiling, carpets, the three family photographs on the wall, the winter kürsübaşı table still laid.
+
+**Build:** everything in it as film props. The photographs of 1898, 1932 and 1961 are made through the picture bridge, aged like real prints; the same woman stands at the edge of all three, the glint at her collar just visible. Textiles hang and sink under their own weight.
+
+**Acceptance:** frames from the door, from the sedir, the laid table, the photographs at reading distance, the ceiling; a person who does not know the story finds the woman only on the second look; regional check against `docs/MIMARI.md`.
+
+### K11 — Lohusa odası
+
+**Goal:** the room nobody opened since the fortieth night. Tender and unbearable.
+
+**Build:** bed, empty cradle, red ribbons, iron, salt, the lamp that was never to go out, the tally of forty days, the window nailed from the inside, the basin, the wet trace that begins where no water can come from. Nothing shows harm to a child.
+
+**Acceptance:** frames as in K10; each charm has its source in `docs/MIMARI.md`; the room tells its story with no text at all (write the story a stranger would read from it, then compare).
+
+### K12 — Light from sunset to night, and the oil lamp
+
+**Goal:** the light carries the fear: one continuous evening from the last red outside to lamp and moon inside.
+
+**Build:** light baked in Cycles for the states you need and blended without a visible step; the carried oil lamp as a real moving light with flame, glass, soot, swing and honest falloff; eyes that get used to the dark; fog, dust and reflections where they earn their cost; film tone from `docs/DESIGN.md` §5. First measure two or three methods on one room for picture and frame time, write the numbers, choose.
+
+**Acceptance:** the same eight camera points in the four states of the evening; no light leaks, seams, blotches or flicker; shapes readable in the darkest place on a normal screen; at least 30 frames per second on the measuring machine in every place.
+
+### K13 — Living world: wind, water, birds, things to touch
+
+**Goal:** nothing is dead except the people.
+
+**Build:** one wind that moves trees, grass, curtains, webs, chains and the lamp flame; the lake and the water line; birds that notice the visitor first with the head, crouch, spring and flee each at its own moment, then settle far off or vanish in the dusk; doors, shutters, drawers, chest, coffee mill, cradle, wall clock, radio, mirror, well rope with weight and damping: at least twelve things to touch in the first part, some of which answer later. A quiet sign shows what can be touched.
+
+**Acceptance:** short frame sequences (every 0.2 s) of wind, birds and five interactions opened and judged: no sliding, no equal rhythm, no flock moving as one; works with keyboard, mouse and touch; reduced motion respected; frame rate kept.
+
+### K14 — Sound of the first part
+
+**Goal:** with closed eyes the visitor still knows where they are, and is more afraid.
+
+**Build:** directional sound through the Web Audio API, rooms that sound like their size and material, steps by floor, the house settling, wind, water, night birds, distant dogs, the far-off scrubbing of laundry; the story's own melody (new, grown from the modes of K3) hummed, on an instrument, broken; whispers and a lament in Turkish with regional colour; silence used on purpose before every great moment. Free recordings first; generated sound inside the credit limit, always estimated first.
+
+**Acceptance:** levels measured: no clipping, dialogue and whispers understandable on laptop speakers and headphones, loudness of the whole walk within a narrow film-like range, the loudest moment no more than about 12 LU above the calm; every file in `docs/KAYNAKLAR.md`; spent credits listed; sound starts only after the visitor's first action and mutes at once.
+
+### K15 — The woman with the needle: one shot that holds up
+
+**Goal:** one person, six to ten seconds, that the user takes for a filmed human being.
+
+**Build:** face, skin, eyes, hair, hands and wet cloth at film level; real human motion (CMU archive or another free capture) reworked into her reversed way of moving, with breath, weight and late blinks. Choose how she reaches the site after comparing at least two ways on the same shot: a real-time model, and frames rendered in Cycles with the scene's own light and shown as colour with alpha. Write down from which distance and angle she holds up and design her appearance around that truth.
+
+**Limits:** start with the head alone in neutral light and go on only when it passes; a doll, a mask or a game character is a failed result, and then the shot becomes shadow, hands and sound.
+
+**Acceptance:** the shot seen in the running site, frame by frame and at speed, in the place where it will be used; both eyes answer ≥ 8 to "a filmed person?"; feet do not slide; the sequence costs no visible hitch.
+
+### K16 — First clues, the first rise of the water, the first great scare
+
+**Goal:** the first part becomes an experience with a beginning, a rise and a moment nobody forgets.
+
+**Build:** the event system (trigger, condition, what is seen and heard, what happens when the visitor behaves differently, once or many times, saved place) and the events, 3–4 clues and reading view of the first part from `docs/HIKAYE.md`; the first rise of the water with all its traces; one great scare that uses something the visitor did earlier. Things move only unseen; the great scare may break that rule once.
+
+**Acceptance:** every event runs automatically on its normal and its "behaves differently" path, also in another order, after a pause and after a reload; nobody can get locked in or miss the way on; a timed map of the walk shows the calm before each scare; frames of the great scare judged like a film shot.
+
+### K17 — First part as one piece: speed, phone, full walk, evidence
+
+**Goal:** the user can open a link on their own machine and walk from the gate to the end of the first part as if it were finished.
+
+**Build:** opening screen with a real view of the scene, short warning and "Başla"; loading order so that the visitor walks early and never sees a place pop in; quality levels for computer and phone; fallback without WebGL; the "Kaynaklar" page; one command that builds and opens the local site, and the address for the phone on the same network.
+
+**Acceptance:** limits of `docs/PRODUCT.md` §7 measured on the production build (average, slowest 5 percent, longest hitch, first walkable moment, bytes) and met; a complete walk played twice from start to end with a frame every few seconds, all opened; the ten weakest frames improved; thirty frames in `kanit/K17/`; Turkish texts read once more. Then **stop at G1** and tell the user exactly how to open it.
+
+### G1 — ⛔ User gate: the user walks the first part and approves it
+
+On the computer with headphones and on the phone: does it look real, is it frightening, is walking pleasant, is everything understood? Changes come as `R<n>` items. After approval Claude audits, details phase 2 and, with the user's permission, sets up publishing.
+
+---
+
+## Later phases (outline; detailed at the gates)
+
+- **Phase 2 — The whole konak:** the other places, outbuildings, garden, hillside and shore at the quality of the first part.
+- **Phase 3 — The secret:** all clues and events, water levels 2–5, the cihannüma, both endings.
+- **Phase 4 — The people:** the woman in all her appearances, the ones who stayed below, voices, lament and music complete.
+- **Phase 5 — Finish and publish:** weak phones, complete walk with strangers, last polish, public address.

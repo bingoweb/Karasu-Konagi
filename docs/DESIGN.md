@@ -1,95 +1,48 @@
 # Karasu Konağı — Tasarım belgesi
 
-> Görünen her şeyin tek kaynağı bu belgedir: renk, yazı, boşluk, hareket, çizim, ses ve metin. Karar sahibi kullanıcıdır; tasarımı Claude yapar. Ajan bu belgede olmayan hiçbir görsel öğeyi, metni ya da hareketi kendi kafasından eklemez; eksik görürse öneri yazar.
+> **Sabit** yazan bölümler yöndür. Öteki bölümleri K4 kartında ajan yazar; yazıldıktan sonra her görünen kart onlara uyar.
 
-## 1. Kavram ve felsefe
+## 1. Yön (Sabit)
 
-- Tasarım kavramı: <ürünün amacından türeyen özgün fikir, tek cümle>
-- Felsefe: <neyi önemseriz, neyi kesinlikle önemsemeyiz>
-- Ürüne özgü imza: <hiçbir başka üründe olmayan bir görsel ya da etkileşim ayrıntısı>
+- **Kavram:** Suyun geri istediği ev. Konak ağır, zengin ve bir zamanlar sıcak bir evdir; su, kireç ve sessizlik onu içten içe alır.
+- **Görüntü:** 35 mm filmle, var olan ışıkta çekilmiş gibi. Alacakaranlık soğuk ve geniş, lamba ışığı sıcak ve dardır. Karanlık siyah boşluk değildir; içinde biçim seçilir.
+- **Işık yayı:** gün batımı avluda başlar (batıdan gelen son kızıllık, gölün soğuk aydınlığı), içeride mavi saate, sonra ay ışığına ve gaz lambasına döner. Ziyaretçi ışığın değiştiğini fark etmez, yalnız bir an gecenin geldiğini anlar.
+- **İmza görüntü:** duvarlarda ve bütün eşyada aynı yükseklikte duran ince su ve kireç izi. İz her büyük ipucundan sonra biraz yükselir.
+- **İmza ses:** evin her yerinde, çok uzaktan, bir kadının tokaçla çamaşır dövmesi.
 
-Kullanıcının diğer projelerinden kopya yapılmaz; genel "yapay zekâ görünümü" (mor degradeler, cam kartlar, ortalanmış kahraman alanı ve üç özellik kartı, emoji simgeler, her yerde aynı yazı tipi) kullanılmaz.
+## 2. Mimari kimlik (Sabit)
 
-## 2. Palet ve belirteçler
+- **Dış:** düzensiz moloz ve kesme taştan, ahşap hatıllı alt kat; kerpiç ve ahşap karkas üzerine kireç sıvalı üst kat; derin saçak; eskimiş alaturka kiremitli, birkaç parçalı kırma çatı; ahşap payandalara oturan köşe cumbası; dar ve yüksek pencereler; çift kanatlı, dövme çivili avlu kapısı. Kullanıcının beğendiği dış görünüm `kaynak/referans/agin-onayli.json` dosyasında anlatılır (K2 getirir). Yöredeki eski evlerin düz toprak damı ek yapılarda (ahır, samanlık) yaşar.
+- **İçeride:** taş döşeli avlu ve taşlık; ahşap merdivenle çıkılan sofa; sedirli, yüklüklü, ocaklı odalar; oymalı ahşap tavan göbeği, gömme dolap ve taka (niş) dizileri; parlatılmış kil sıva.
+- **Eşya:** gaz lambası, sini, bakır ibrik ve bakraç, mangal, çeyiz sandığı, halı, kilim, dokuma tezgâhı, kahve dibeği ve cezve, ahşap beşik, ayna, duvar saati, aile fotoğrafları, kürsübaşı sofrası, yöre sazları. 1890'lardan 1974'e uzanan kuşakların eşyası üst üste durur: gramofonun yanında transistörlü radyo, bakırın yanında emaye.
+- **Yok:** sivri kemerli kale penceresi, kule, şömine rafı, şamdan, Viktorya mobilyası, rastgele Arap harfli süs. Görünen her yazı okunur ve doğrudur; 1928 öncesi yazı gerekiyorsa doğru Osmanlı Türkçesidir, doğrulanamıyorsa kullanılmaz.
 
-| Belirteç | Açık tema | Koyu tema | Kullanım |
-|---|---|---|---|
-| `--renk-zemin` | <#…> | <#…> | sayfa zemini |
-| `--renk-yuzey` | <#…> | <#…> | kart ve paneller |
-| `--renk-metin` | <#…> | <#…> | ana metin |
-| `--renk-vurgu` | <#…> | <#…> | birincil eylem |
-| `--renk-hata` | <#…> | <#…> | hata ve uyarı |
+## 3. İnsan (Sabit)
 
-**Karşıtlık denetimi:** her metin/zemin çifti için WCAG oranı yazılır (normal metinde en az 4,5:1, büyük metinde ve arayüz bileşenlerinde en az 3:1). Ölçülmemiş çift belgeye girmez.
+- **İğneli kadın:** genç görünür ve hiç yaşlanmamıştır; uzun ıslak saç, soluk ve gergin ten, çatlamış eller (seksen yılın çamaşırı), üç dönemin yamasını taşıyan yöre giysisi. Canavar değildir; onu korkunç yapan yüzündeki yorgunluk ve hareketlerinin tersliğidir: önce ayak, sonra gövde, en son baş döner.
+- **Aşağıda kalanlar:** 1974'ten önceki yöre giysileriyle, sudan ağırlaşmış kumaşla; uzaktan insan, yakından göl gibidirler.
+- Hareket gerçek insan hareketinden gelir. Oyuncak bebek, maske ya da oyun karakteri gibi duran figür kullanılmaz; o an ses ve gölgeyle anlatılır.
 
-| Çift | Oran | Geçti mi? |
-|---|---|---|
-| <metin / zemin> | <…:1> | <evet/hayır> |
+## 4. Asla (Sabit)
 
-## 3. Tipografi
+Batı tarzı gotik, mor gece, neon, parlayan göz, ekrana fırlayan resim, görev listesi, sayaç, yüzen düğme, hazır simge seti, aynı eşyanın göze çarpan ikinci kopyası, nedensiz kir ve kan.
 
-| Rol | Yazı tipi | Boyut / satır aralığı | Ağırlık |
-|---|---|---|---|
-| Başlık | <…> | <…> | <…> |
-| Gövde | <…> | <…> | <…> |
-| Sayı / kod | <…> | <…> | <…> |
+## 5. Palet ve film tonu
 
-**Türkçe karakter denetimi:** seçilen her yazı tipi şu örnekle gerçek ekranda sınanır ve sonuç buraya yazılır: `ÇĞİIÖŞÜ çğıiöşü` ile `İstanbul, ığdır, ŞİŞE, çiğ köfte`. Noktalı ve noktasız i/İ/ı/I ayrımı ile birleşik işaretlerin doğru çizilmesi zorunludur. Büyük harfe çevirmede `tr-TR` kuralı kullanılır.
+_K4 yazar: onaylanan anahtar karelerden ölçülmüş renkler; gün batımı, mavi saat, ay ve lamba için ayrı._
 
-## 4. Boşluk ve biçim dili
+## 6. Malzeme kitabı
 
-- Boşluk ölçeği: <örn. 4 · 8 · 12 · 16 · 24 · 32 · 48>
-- Köşe yarıçapları: <…>
-- Gölge ve katman kuralları: <…>
-- Yerleşim ızgarası, en küçük dokunma hedefi (en az 44 × 44 piksel) ve odak halkası: <…>
+_K4 başlatır, her yapı kartı büyütür: yüzey, gerçek referansı, kaynağı, ölçeği, nasıl ve neden yaşlandığı._
 
-## 5. Hareket ilkeleri
+## 7. Yazı ve arayüz
 
-- Hareket bir anlam taşır (geri bildirim, süreklilik, dikkat yönlendirme); süs için hareket yoktur.
-- Yalnızca `transform` ve `opacity` canlandırılır; yerleşimi değiştiren özellikler canlandırılmaz.
+_K4 yazar: açılış, duraklatma, ayarlar, ipucu okuma, Kaynaklar sayfası; yazı tipi (Türkçe karakter denetimi `ÇĞİIÖŞÜ çğıiöşü`), ölçü, boşluk, dokunma hedefi en az 44 piksel._
 
-| Hareket | Süre | Eğri | Gecikme | Not |
-|---|---|---|---|---|
-| <giriş> | <… ms> | <cubic-bezier(…)> | <…> | <…> |
+## 8. Hareket
 
-- **Azaltılmış hareket:** `prefers-reduced-motion` açıkken her hareketin karşılığı yazılır (kaldırılır, solma ile değiştirilir ya da kısaltılır).
-- **Cihaz bütçesi:** en zayıf hedef cihazda kare hızı en az <60/30> kare/sn, ilk etkileşime kadar en çok <… ms>; bütçeyi aşan hareket sadeleştirilir.
-- Zamanlayıcılar, dinleyiciler ve animasyon kareleri bileşen kapanırken temizlenir.
+_K4 yazar: rüzgâr, su, kumaş, kapı, kuş, figür ve kamera için hız, ağırlık ve gecikme; "hareketi azalt" karşılıkları._
 
-## 6. Çizim ve grafik sistemi
+## 9. Ses dili
 
-- Çizim dili: <elle çizim, vektör, boyalı, fotoğraf…> ve neden.
-- Görsellerin kaynağı ve üretim yolu: <…> (yalnızca gerçek, üretilmiş ve denetlenmiş görseller; kod yalnızca ışık ve efekt ekler, görünüşü yapmaz).
-- Dosya biçimleri, boyutlar ve yoğunluklar: <…>
-- Her görsel kullanılmadan önce istenen şeyi gösterdiği, hatasız olduğu (anatomi, yazı, kesilme) ve yasak biçim içermediği denetlenir.
-
-## 7. Simgeler
-
-- Simge ailesi: <ürüne özgü özel set ya da seçilmiş tek bir aile>; çizgi kalınlığı, köşe ve boyut ızgarası: <…>
-- Emoji ya da karışık simge kümeleri süs olarak kullanılmaz.
-- Her simgenin metin karşılığı (erişilebilir ad) vardır.
-
-## 8. Ses ve mikro metin kuralları
-
-- Ses tonu: <sıcak/sade/ciddi…> ve örnek üç cümle.
-- Metinler yalın, doğru ve TDK yazım kurallarına uygun Türkçe ile yazılır: `de/da`, `ki`, `mi` ayrı ve doğru yazılır, özel adlara gelen ekler kesme işaretiyle ayrılır, tırnakta «…» ya da “…” tutarlı kullanılır.
-- Hata iletisi üç şeyi söyler: ne oldu, neyin güvende olduğu, şimdi ne olacak. Teknik terim, hata kodu ve iç ayrıntı gösterilmez.
-- Boş, yükleniyor ve hata durumlarının metinleri ayrı ayrı yazılır:
-
-| Durum | Metin |
-|---|---|
-| Boş | <…> |
-| Yükleniyor | <…> |
-| Hata | <…> |
-
-- Ses ve müzik varsa: kaynak, ses düzeyi, kapatma yolu ve sessiz mod davranışı yazılır.
-
-## 9. Asla yapma listesi
-
-- Mor/çivit/pembe degrade, parlayan küre, cam efektli kart.
-- Ortalanmış kahraman alanı + iki düğme + üç simgeli kart düzeni.
-- Süs olarak emoji ya da hazır simge kütüphanesi.
-- Belgede adı geçmeyen yazı tipi, renk, süre ya da eğri.
-- Ölçülmemiş karşıtlık, Türkçe karakter sınanmamış yazı tipi.
-- Yerleşimi canlandırmak, kapanırken temizlenmeyen zamanlayıcı.
-- <projeye özgü yasaklar>
+_K4 yazar: her mekânın uğultusu, zemine göre adım, ezginin notaları ve bozulmaları, sessizlik kuralı._

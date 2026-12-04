@@ -1,0 +1,32 @@
+{
+  "name": "karasu-konagi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": "26.13.1"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "kapi:hizli": "pnpm run typecheck && pnpm run lint && pnpm run test",
+    "kapi": "pnpm run kapi:hizli && pnpm run build && node scripts/kapi.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "oxlint": "1.96.0",
+    "puppeteer-core": "26.0.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

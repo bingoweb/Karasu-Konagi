@@ -31,7 +31,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 
 > **Only open work lives here.** At every audit Claude removes finished queue lines, finished cards, answered findings and old Log entries; git keeps them.
 
-- [ ] K1 — Foundation: web skeleton, gate and CI with `modern-tara`, tool wrappers
+- [x] K1 — Foundation: web skeleton, gate and CI with `modern-tara`, tool wrappers
 - [ ] K2 — Bring over the trial's sources, tools and approved exterior
 - [ ] K3 — Architecture and folklore evidence from real sources
 - [ ] K4 — Story bible, design book and six key frames
@@ -63,8 +63,15 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 
 ## Findings for Claude
 
-(none)
+- K1: Vite reports a 525.75 kB minified entry chunk (130.15 kB gzip); no budget breach, but future scene loading should split the engine and content.
+- K1: the specified black title-only frame has no photographic subject, regional assets or lighting; dread is intentionally limited (self 5, independent 6); actual horror design begins at K4.
 
 ## Log
+
+- 2026-12-04 — K1, ChatGPT via Talvora: pinned Vite/Three/TS7/Vitest, oxlint 1.96.0; chose strict manifest validation with documented source names, file sizes and SHA256. Minimal black opening as specified, no additional runtime packages.
+- Tests: eight unit tests, typecheck and lint clean; deliberate TS2322, failed test and undocumented manifest source each made full gate exit 1, then restored. Modernised: 16 prefer-template findings; final scan 0. Full gate `Hepsi geçti.`, EXIT:0 (UTF-8 redirect corrected); 40 paths, 0 assets.
+- Evidence: `kanit/K1/opening.jpg` (43,306 bytes), `var/agent/k1-opening.png` opened 1920×1080; actual browser title and H1 exactly Karasu Konağı. Self/independent craft 9/9, dread 5/6, other criteria N/A (no scene); readable Turkish and centered layout. Independent review `var/agent/k1-goz-1.json`.
+- Context7: /mrdoob/three.js (renderer and camera), /vitejs/vite (HTML entry and build), /vitest-dev/vitest (toThrow), /puppeteer/puppeteer (Chrome launch and screenshots); exact queries recorded in verification.json. CI uses pinned pnpm and Node, full gate named Tam kapı.
+- Rebuild: `pnpm install --frozen-lockfile`; `pnpm run kapi`; `pnpm run preview`; `pnpm exec node araclar/kare.ts http://127.0.0.1:4173/ opening var/agent/k1-opening.png`.
 
 - 2026-12-04 — Claude, project bootstrap: repository, rule files, product, story spine, design direction, source list and the whole first-phase queue. User decisions of the day: browser; explore and solve the secret; dusk into night; fictional konak inspired by real ones; the trial's sources move here; flooded village and al karısı together; 20–25 rooms; ElevenLabs up to 10,000 credits; no religious ban in this project; publishing after the first part is approved; ChatGPT designs and codes everything.

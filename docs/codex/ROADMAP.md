@@ -36,6 +36,7 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 **Limits:** no other runtime package; no framework.
 
 **Acceptance:** `pnpm run kapi` ends with `Hepsi geçti.`; a deliberately broken type, test and manifest row each turn it red (try them, write the three results in the Log, restore); CI green; a PNG of the opening page taken with `araclar/kare` and opened, and the title read from the page: exactly `Karasu Konağı`.
+- **Evidence:** `kanit/K1/opening.jpg`, `var/agent/k1-opening.png` (opened 1920×1080), `var/agent/K1-gate-2.log` (Hepsi geçti.; EXIT:0), three intentional-failure logs, eight tests, 0 modern findings; independent visual review `var/agent/k1-goz-1.json`.
 
 ### K2 — Bring over the trial's sources, tools and approved exterior
 

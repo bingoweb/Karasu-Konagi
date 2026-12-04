@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "verifiedAtUtc": "2026-12-04T20:52:00Z",
+  "scope": "K1: pinned web skeleton, manifest tests and browser evidence",
+  "libraries": [
+    {
+      "libraryId": "/mrdoob/three.js",
+      "verified": "2026-12-04 K1: WebGLRenderer initializes a scene and camera and supports render, setSize and setPixelRatio (query: \"three.js r187 WebGLRenderer constructor canvas setSize setPixelRatio and render Scene PerspectiveCamera\")"
+    },
+    {
+      "libraryId": "/vitejs/vite",
+      "verified": "2026-12-04 K1: index.html is the default entry and vite build creates production output (query: \"Vite 8.4.1 standard HTML entry TypeScript bundling and build CLI\")"
+    },
+    {
+      "libraryId": "/vitest-dev/vitest",
+      "verified": "2026-12-04 K1: expect wraps the throwing function with toThrow (query: \"Vitest 5.1.2 vitest run and expect toThrow for pure TypeScript unit tests\")"
+    },
+    {
+      "libraryId": "/puppeteer/puppeteer",
+      "verified": "2026-12-04 K1: launch installed Chrome with executablePath and headless, capture page screenshot and close browser (query: \"Puppeteer Core 26.0.0 launch executablePath headless browser page.goto waitForFunction setViewport screenshot path and browser.close\")"
+    }
+  ],
+  "vendorSources": []
+}

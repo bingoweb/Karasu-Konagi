@@ -13,7 +13,9 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 - AGENTS.md applies in full. Visible cards run **LOOK, JUDGE, IMPROVE** and end with scores ≥ 8 from both eyes, or with the honest scores after four rounds. People need ≥ 9 and never enter the site below it (LOOK, JUDGE, IMPROVE 5).
 - **Done means:** the card's Acceptance; the full gate's last line is `Hepsi geçti.` and CI is green; `docs/KAYNAKLAR.md`, `docs/DESIGN.md` and the other documents tell the truth; everything can be rebuilt by script; STATUS has the tick and one Log entry; one commit with `Card: <ID>`.
 - **Context7:** only for an exact API you are not sure of (map: `docs/codex/CONTEXT7.md`); otherwise `noLookup` with the reason, as the CONTEXT7 PROTOCOL says. This line counts for every card below.
-- **Leave the machine clean:** stop your dev server, headless browsers and background Blender when the message ends; the one live Blender window may stay open.
+- **Horror:** `docs/codex/BLENDER.md` §5b is part of every card with story, picture, figure, sound or event (K4, K8–K17).
+- **Blender cards:** read `docs/codex/BLENDER.md` first (AGENTS.md → VISUAL AND SOUND TOOLS 1). The user watches building, rendering and baking live.
+- **Leave the machine clean:** stop your dev server and headless browsers when the message ends; the one live Blender window may stay open.
 - Everything the visitor reads or hears is correct, plain Turkish. The product never names an AI or a tool.
 
 ---
@@ -44,9 +46,10 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 **Build:**
 1. **Copy**, never move: from the trial `kaynak/materials`, `kaynak/models`, `kaynak/blood`, `kaynak/kultur`, the index files and `kanit/mimari/agin-01.*`, `osmanli-giris-02.*`; from the shared library only what a card later needs. Target `kaynak/` (about 5.5 GB; leave `kaynak/archives` where it is and note its path).
 2. `kaynak/referans/agin-onayli.json` from `plan-tools/agin-reference-v1.json`, next to it the best existing frame of that exterior. The original approved picture exists only in the trial chat: if you can reach it here, save it too and check its SHA-256 against that file; if not, add a User queue line asking the user to drop the picture into this chat once.
-3. Bring the useful tools into `blender/` and clean them: the MCP client (`uv run --with mcp`, no copied `uv-cache`, no fixed `uvx` path), the isolated live launch as `blender/canli.py`, the visible render, the mesh and UV repair helpers, the stone and tile geometry of the Ağın study. Drop the 105-room plan, the proof-window and test-of-test scripts and the forest story.
+3. Bring the useful tools into `blender/` and clean them: the MCP client (`uv run --with mcp`, no copied `uv-cache`, no fixed `uvx` path), the isolated live launch as `blender/canli.py`, the visible render, the mesh and UV repair helpers, the stone and tile geometry of the Ağın study. Write this project's live viewer, live render and material helpers after the examples named in `docs/codex/BLENDER.md` §2–§4 and §7 (the cloth, bake, figure and packing examples wait for the cards that need them). Drop the 105-room plan, the proof-window and test-of-test scripts and the forest story.
 4. `docs/KAYNAKLAR.md`: one row per material and model with licence; mark what suits a konak, what suits the outbuildings, what does not fit this culture (pianos, Victorian dress, clawfoot furniture and similar stay unused).
-5. One contact sheet per group (surfaces, furniture, objects, plants) rendered in neutral light; open each and write one honest word per item: use, distance only, or no.
+5. Prove the live routes of `docs/codex/BLENDER.md` §4 on one copied model: a still, a five-frame sequence and a bake, all growing in the visible window, each file checked; write times and corrections into its §12.
+6. One contact sheet per group (surfaces, furniture, objects, plants) rendered live in neutral light; open each and write one honest word per item: use, distance only, or no.
 
 **Acceptance:** the live Blender of this project opens from one command on 9877 and shows a copied model; copied file counts and total size match the source; contact sheets in `kanit/K2/`; a list "what is missing for a konak" at the end of `docs/KAYNAKLAR.md`, grouped by place, with people on top (scanned heads, skin, eyes, hair, hands, wet cloth, motion capture), each with the best free source found; the sources that need an account stand as **one** User queue line with exact links.
 
@@ -108,7 +111,7 @@ The user has seen the six key frames and the one-page story. Their changes are w
 
 **Build:** `blender/` modules that read `plan/konak.json` and build foundations, stone and kerpiç walls with real thickness and hatıl, floors on beams, ceilings, openings with frames, stairs, roof timbers and roof for the five places of the first part fully, for the rest as plain shell; collision shapes and visibility cells from the same data. Packing: meshopt GLB per place, WebP textures, or KTX2 where measured memory asks for it (`toktx` is not on this machine: the official KTX-Software release goes into `kaynak/araclar/`), `varlik-listesi.json` updated.
 
-**Limits:** the user watches: work step by step, about 0.15–0.5 s per step, camera on the place being built, a short Turkish line on screen. The grey plan of K6 and the packed shell must agree to 5 mm.
+**Limits:** the user watches: work step by step, as `docs/codex/BLENDER.md` §1 and §3 say. The grey plan of K6 and the packed shell must agree to 5 mm.
 
 **Acceptance:** from an empty Blender, one command rebuilds the shell; the walk test passes on the packed shell; frames of the bare structure from inside and outside look like a house under construction, with no gap, floating part or double surface.
 
@@ -150,7 +153,7 @@ The user has seen the six key frames and the one-page story. Their changes are w
 
 **Goal:** the light carries the fear: one continuous evening from the last red outside to lamp and moon inside.
 
-**Build:** light baked in Cycles for the states you need and blended without a visible step; the carried oil lamp as a real moving light with flame, glass, soot, swing and honest falloff; eyes that get used to the dark; fog, dust and reflections where they earn their cost; film tone from `docs/DESIGN.md` §5. First measure two or three methods on one room for picture and frame time, write the numbers, choose.
+**Build:** light baked in Cycles, live in front of the user, for the states you need and blended without a visible step; the carried oil lamp as a real moving light with flame, glass, soot, swing and honest falloff; eyes that get used to the dark; fog, dust and reflections where they earn their cost; film tone from `docs/DESIGN.md` §5. First measure two or three methods on one room for picture and frame time, write the numbers, choose.
 
 **Acceptance:** the same eight camera points in the four states of the evening; no light leaks, seams, blotches or flicker; shapes readable in the darkest place on a normal screen; at least 30 frames per second on the measuring machine in every place.
 
@@ -184,9 +187,9 @@ The user has seen the six key frames and the one-page story. Their changes are w
 
 **Goal:** the first part becomes an experience with a beginning, a rise and a moment nobody forgets.
 
-**Build:** the event system (trigger, condition, what is seen and heard, what happens when the visitor behaves differently, once or many times, saved place) and the events, 3–4 clues and reading view of the first part from `docs/HIKAYE.md`; the first rise of the water with all its traces; one great scare that uses something the visitor did earlier. Things move only unseen; the great scare may break that rule once.
+**Build:** the event system (trigger, condition, what is seen and heard, what happens when the visitor behaves differently, once or many times, saved place) and the events, 3–4 clues and reading view of the first part from `docs/HIKAYE.md`; the first rise of the water with all its traces; one great scare that uses something the visitor did earlier, two smaller shocks of different kinds before it, and one sight that is hard to look at (`docs/codex/BLENDER.md` §5b). Things move only unseen; the great scare may break that rule once.
 
-**Acceptance:** every event runs automatically on its normal and its "behaves differently" path, also in another order, after a pause and after a reload; nobody can get locked in or miss the way on; a timed map of the walk shows the calm before each scare; frames of the great scare judged like a film shot.
+**Acceptance:** every event runs automatically on its normal and its "behaves differently" path, also in another order, after a pause and after a reload; nobody can get locked in or miss the way on; a timed map of the walk shows the calm before each scare; frames of the great scare judged like a film shot, dread ≥ 8 from the independent eye.
 
 ### K17 — First part as one piece: speed, phone, full walk, evidence
 

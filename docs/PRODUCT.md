@@ -6,7 +6,7 @@
 
 Karasu Konağı, tarayıcıda açılan ve içinde birinci şahıs gözünden serbestçe yürünen bir korku deneyimidir. Ziyaretçi gün batarken Ağın yakınlarında, Keban Baraj Gölü'ne bakan terk edilmiş bir konağın avlusuna girer. İçerideyken gece olur, yoluna gaz lambasıyla devam eder. Mektup, fotoğraf, eşya ve seslerden ailenin sırrını çözer.
 
-Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı perili ev hiçbir yerde görülmez. Görüntü gerçek bir film sahnesine, korku da iyi bir gerilim filmine benzemelidir.
+Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı perili ev hiçbir yerde görülmez. Görüntü gerçek bir film sahnesine, korku da en sert korku filmleri kadar ürkütücü olmalıdır. Korku sansürlenmez; bu işin amacı korkutmaktır.
 
 ## 2. Kullanıcılar ve durumlar
 
@@ -15,7 +15,7 @@ Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı peri
 | Taylan | Kendi dizüstü bilgisayarı, kulaklık, akşam | Gezdiği her kareye inanmak, gerçekten korkmak |
 | Bağlantıyı alan yetişkin | Telefon ya da bilgisayar, kurulum yapmadan, 20-40 dakika | Konağı gezmek, sırrı çözmek, birine anlatmak |
 
-Çocuklara dönük değildir. Açılışta kısa bir uyarı bulunur.
+Çocuklara dönük değildir. Açılışta tek cümlelik bir uyarı bulunur: yetişkinler içindir, rahatsız edici görüntüler ve ani sesler içerir. Sonrasında ev kimseye acımaz.
 
 ## 3. Başarı cümlesi
 

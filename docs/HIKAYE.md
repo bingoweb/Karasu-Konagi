@@ -28,7 +28,9 @@ Bir aile, kuşaklar boyunca yakasına iğne batırarak kendine hizmet ettirdiği
 - İğneli kadın ziyaretçinin düşmanı gibi görünür, ama söylenenin tersini yapar. Ziyaretçi bunu geç anlar: kapattığı kapı açılır, söndürdüğü lamba yanar, çağırdığı uzaklaşır.
 - Aşağıda kalanlar, mezarları suda kalan köylülerdir. Kötü değillerdir; evlerine dönüp ısınmak isterler. Bu onları daha korkunç yapar.
 - Eşya, ziyaretçi bakarken kıpırdamaz. Bu kural bütün gezide en çok üç kez, hazırlanarak bozulur.
-- Korkunun çoğu duyulur ya da geç fark edilir. Art arda bağıran, yüze atlayan görüntü yoktur.
+- **Sansür yoktur.** Korku sonuna kadar gider: boğulmuş bedenler, çürüme, kan, yara, ters dönen eklemler, fazla yakına gelen yüzler gösterilir. Hiçbir sahne rahatsız edici olduğu için yumuşatılmaz ya da karartılmaz.
+- İki tür korku birlikte yaşar: dakikalarca büyüyen tekinsizlik ve sessizliğin ortasında, güvenli sanılan yerde gelen acımasız darbe. Darbe hep hikâyeden ve o mekândan doğar; yapıştırma resim ve aynı numaranın tekrarı yoktur.
+- Her mekânda ziyaretçinin başkasına anlatacağı en az bir an, bütün evde bakması zor en az üç sahne bulunur.
 
 ## 5. Son (Sabit)
 

@@ -25,7 +25,7 @@
 
 ## 4. Asla (Sabit)
 
-Batı tarzı gotik, mor gece, neon, parlayan göz, ekrana fırlayan resim, görev listesi, sayaç, yüzen düğme, hazır simge seti, aynı eşyanın göze çarpan ikinci kopyası, nedensiz kir ve kan.
+Batı tarzı gotik, mor gece, neon, parlayan göz, ekranın üstüne yapıştırılmış korkutma resmi, görev listesi, sayaç, yüzen düğme, hazır simge seti, aynı eşyanın göze çarpan ikinci kopyası, nedensiz kir ve kan.
 
 ## 5. Palet ve film tonu
 

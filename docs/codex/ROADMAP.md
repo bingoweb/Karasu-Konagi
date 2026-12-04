@@ -53,6 +53,7 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 6. One contact sheet per group (surfaces, furniture, objects, plants) rendered live in neutral light; open each and write one honest word per item: use, distance only, or no.
 
 **Acceptance:** the live Blender of this project opens from one command on 9877 and shows a copied model; copied file counts and total size match the source; contact sheets in `kanit/K2/`; a list "what is missing for a konak" at the end of `docs/KAYNAKLAR.md`, grouped by place, with people on top (scanned heads, skin, eyes, hair, hands, wet cloth, motion capture), each with the best free source found; the sources that need an account stand as **one** User queue line with exact links.
+- **Evidence:** user decision in KONAK.md supersedes the old exterior; no previous house picture, model or plan transferred. 730 files / 5,217,124,982 bytes, 81 source licence rows, 75 classified assets; `kanit/K2/iron-still.jpg` and four `catalog-*.jpg`; live render/sequence/HDR bake and parts logs; independent eye `var/agent/K2-goz-1.json` and `K2-goz-4.json`. Single-command saved model launch: `pwsh -NoProfile -File scripts/blender-canli.ps1 -K2Model`. Below-threshold source assets excluded or conditional; no final production scene accepted.
 
 ### K3 — Architecture and folklore evidence from real sources
 

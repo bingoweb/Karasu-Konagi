@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | Local folder | `C:\Users\tayla\Repos\Karasu-Konagi` |
+| Konak design | docs/KONAK.md (user, 2026-12-05) wins over DESIGN.md §2 and over "approved exterior" / "approved direction" in K2 and K5. The agent never edits it. K4 frame 1 = the konak from the courtyard gate (KONAK §7.1). In K5 and K8 "cumba" = the straight central şahnişin, "under the cumba" = the entrance, "fountain" = the well and the çamaşır taşı. The trial's house, picture and measures are never a reference or an image input. |
 | Remotes | `origin` = local Gitea `ssh://git@127.0.0.1:2222/taylan/Karasu-Konagi.git` (primary) · `github` = `https://github.com/bingoweb/Karasu-Konagi.git` (**private**; still never commit secrets or personal data) |
 | Branch | `main` only. Do not create branches. |
 | Commit identity | `Taylan Soylu <6751394+bingoweb@users.noreply.github.com>` (do not change) |
@@ -23,7 +24,7 @@
 
 ## In progress
 
-In progress: (none)
+(none)
 
 ## Agent queue
 
@@ -32,7 +33,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 > **Only open work lives here.** At every audit Claude removes finished queue lines, finished cards, answered findings and old Log entries; git keeps them.
 
 - [x] K1 — Foundation: web skeleton, gate and CI with `modern-tara`, tool wrappers
-- [ ] K2 — Bring over the trial's sources, tools and approved exterior
+- [x] K2 — Bring over the trial's sources, tools and approved exterior
 - [ ] K3 — Architecture and folklore evidence from real sources
 - [ ] K4 — Story bible, design book and six key frames
 - [ ] G0 — ⛔ User gate: the user approves the direction (key frames and story)
@@ -53,7 +54,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 
 ## User queue
 
-- **Before K2:** in the ChatGPT chat that builds the trial house (`orman-evi-chatgpt`), say that the trial ends here and its Blender window may be closed.
+- **K2 / later asset acquisition:** if needed, free Sketchfab account downloads: [Realistic Human Eye](https://sketchfab.com/3d-models/realistic-human-eye-417cbd1aac554ea189966250b784ab6f) and [Turkish Coffee](https://sketchfab.com/3d-models/turkish-coffee-713fc7115df140fa89380f80808d550b); both CC BY candidates, not yet accepted. No registration blocks current work.
 - **G0:** look at the six key frames and the story summary; say "onaylıyorum" or what to change.
 - **G1:** walk the first part with headphones, on the computer and on the phone.
 
@@ -63,10 +64,16 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 
 ## Findings for Claude
 
+- K2: independent catalogue review has sub-8 source-quality scores (not final scene scores); faint shrub is rejected, Western furniture and narrow strip parquet excluded, distant-only scans conditional on scale and region. Technical catalogue is complete, but production assets must pass their own shot review. No old exterior or picture used, per KONAK.md.
 - K1: Vite reports a 525.75 kB minified entry chunk (130.15 kB gzip); no budget breach, but future scene loading should split the engine and content.
 - K1: the specified black title-only frame has no photographic subject, regional assets or lighting; dread is intentionally limited (self 5, independent 6); actual horror design begins at K4.
 
 ## Log
+
+- 2026-12-05 — K2, ChatGPT via Talvora: copied only reusable sources (730 files, 5,217,124,982 bytes, 81 licence entries). User's KONAK.md decision overrides old house reference; removed all prior exterior references and preserved source archives only in the read-only trial location.
+- Chose neutral inventory previews and metre-based construction components rather than premature house modelling. 75 assets inspected; 27 candidates, 16 conditional distant-only, 32 rejected. All four final catalogues opened, evidence `kanit/K2/catalog-*.jpg`, independent review `var/agent/K2-goz-4.json`; limitations documented in BLENDER.md §12. Missing sources and two CC BY account download candidates recorded.
+- Live Blender 5.3.0, addon 2.2/protocol 18, 9877 loopback; verified one-command launch with model-probe.blend. Still, five-frame sequence, HDR bake, three stone forms, three curved tiles, 8 mm hole and 0.324-texel UV repair all verified. No other Blender session modified.
+- Tests: 12 Python checks, 8 web tests; modern scan 0 findings; full gate `Hepsi geçti.` EXIT:0, 67 paths, 0 shipped assets. Baseline K1/new KONAK decision CI runs 47426531548/47426531782 green. Context7 `/blender/blender`, `/astral-sh/uv` recorded. Rebuild: `scripts/aktar-k2.ps1`; `scripts/blender-canli.ps1 -K2Model`; project-local `blender/mcp_client.py` and named probe scripts; `pnpm run kapi`.
 
 - 2026-12-04 — K1, ChatGPT via Talvora: pinned Vite/Three/TS7/Vitest, oxlint 1.96.0; chose strict manifest validation with documented source names, file sizes and SHA256. Minimal black opening as specified, no additional runtime packages.
 - Tests: eight unit tests, typecheck and lint clean; deliberate TS2322, failed test and undocumented manifest source each made full gate exit 1, then restored. Modernised: 16 prefer-template findings; final scan 0. Full gate `Hepsi geçti.`, EXIT:0 (UTF-8 redirect corrected); 40 paths, 0 assets.

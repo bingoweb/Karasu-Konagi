@@ -4,6 +4,12 @@
 
 ## Pending
 
+(none)
+
+## Applied
+
+Applied: 2026-12-05.
+
 ### 2026-12-05 — Direction: the konak is new, the trial's exterior is dropped (no queue line)
 
 User decision, 2026-12-05: the konak is designed from scratch in this project. The trial's house and the picture once approved for it are **not** its reference. `docs/KONAK.md` (Sabit) describes the konak and wins over `docs/DESIGN.md` §2, the cards and every file in `kaynak/referans/` for exterior, massing and layout.
@@ -17,9 +23,5 @@ Applies at once, also to K2 in progress. Where a card or DESIGN.md §2 still say
 4. The rest of K2 stays as written: materials, models, licences, tools, live routes, contact sheets. From the Ağın study only the general tile and stone technique may be used, no shape, size or layout.
 5. K2 makes no picture or model of the konak. Its first pictures are the six key frames of K4, made from `docs/KONAK.md` and the real photographs of K3; no trial image goes in as input. First frame: the view from the courtyard gate, as `docs/KONAK.md` §7.1 says.
 6. K5: "approved direction: several volumes, the corner cumba, the roofed entrance" is replaced by `docs/KONAK.md` §2–§5. "Cumba" in K5 and K8 means the straight central şahnişin.
-
-## Applied
-
-(none)
 
 (Applied entries leave this file at the next audit; git keeps them.)

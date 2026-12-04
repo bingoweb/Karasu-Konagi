@@ -94,9 +94,9 @@ The user has seen the six key frames and the one-page story. Their changes are w
 
 **Build:** `plan/konak.json` (walls, openings, stairs, levels, roofs, places, furniture reserves, light openings, water levels 0–5, walking routes, event points), `plan/denetle.py` (through `uv`) and drawings of every floor, two sections and four elevations in `plan/cizim/`.
 
-**The checker refuses:** less than 1.50 m free floor before the first and after the last step of the main stair, 1.20 m at the others; steps narrower than 0.26 m or higher than 0.185 m (service stair 0.24 and 0.20); head clearance under 2.05 m on a stair or under a beam on a route; a passage under 0.90 m; a door leaf whose swing meets furniture, a wall or another leaf; a window inside that is not at the same place outside; an upper wall without a wall or beam below; a place that cannot be reached; a dead-end chain of more than two rooms; a cumba without its supports; a water level that closes the only way on.
+**The checker refuses:** less than 1.50 m free floor before the first and after the last step of the main stair, 1.20 m at the others; steps narrower than 0.26 m or higher than 0.185 m (service stair 0.24 and 0.20); head clearance under 2.05 m on a stair or under a beam on a route (attic way excepted, below); a passage under 0.90 m; a door leaf whose swing meets furniture, a wall or another leaf; a window inside that is not at the same place outside; an upper wall without a wall or beam below; a place that cannot be reached; a dead-end chain of more than two rooms; a height below 1.40 m on the attic way to the cihannüma (stooping is allowed only there, and the room itself has 2.05 m); the şahnişin without its supports; a water level that closes the only way on.
 
-**Limits:** numbers come from the K3 table. The exterior follows the approved direction: several volumes, the corner cumba, the roofed entrance. Rooms are as large as real ones (about 3–6 m), not halls.
+**Limits:** numbers come from the K3 table. Exterior, massing and layout follow `docs/KONAK.md` §2–§5. Rooms are as large as real ones (about 3–6 m), not halls.
 
 **Acceptance:** the checker passes and each of its rules has a test that makes it fail; the drawings have been opened and corrected; every place of the story table is on the plan; the checker is part of the gate.
 
@@ -122,11 +122,11 @@ The user has seen the six key frames and the one-page story. Their changes are w
 
 **Goal:** the first minute: the visitor stands at the gate in the last light, sees the konak and the water below, and does not want to go in.
 
-**Build:** surfaces, weathering, joinery, roof, cumba, gate, paving, fountain, trees, ground, path, shore, the lake with the drowned road going into it, distant hills and sky for the sunset hour. Ageing has causes: rain runs from the eaves, lime rises with the wet, hands polished the gate.
+**Build:** surfaces, weathering, joinery, roof, şahnişin, gate, paving, well and çamaşır taşı, trees, ground, path, shore, the lake with the drowned road going into it, distant hills and sky for the sunset hour. Ageing has causes: rain runs from the eaves, lime rises with the wet, hands polished the gate.
 
 **Limits:** real scans for every surface; at 1 m from the eye at least 512 pixels per metre on walls and floor, 1024 on things at hand. Within the scene budget of `docs/PRODUCT.md` §7.
 
-**Acceptance:** LOOK, JUDGE, IMPROVE on at least eight frames: from the gate, the well, under the cumba, the entrance, the shore, back from the entrance to the lake, two at 1 m. Beside the references they hold as photographs. The frame from the gate is worth a film poster.
+**Acceptance:** LOOK, JUDGE, IMPROVE on at least eight frames: from the gate, the well, the entrance under the şahnişin, the corner of the sunk wing, the shore, back from the entrance to the lake, two at 1 m. Beside the references they hold as photographs. The frame from the gate is worth a film poster.
 
 ### K9 — Taşlık, main stair and sofa
 
@@ -205,6 +205,65 @@ The user has seen the six key frames and the one-page story. Their changes are w
 ### G1 — ⛔ User gate: the user walks the first part and approves it
 
 On the computer with headphones and on the phone: does it look real, is it frightening, is walking pleasant, is everything understood? Changes come as `R<n>` items. After approval Claude audits, details phase 2 and, with the user's permission, sets up publishing.
+
+---
+
+## Audit fixes
+
+### D1 — The gate catches what it claims to catch
+
+**Why (audit 2026-12-05, K1 and K2):** `oxlint` without `--deny-warnings` never fails, so an unused variable or `debugger` ends in `Hepsi geçti.`; the Python tests run in no gate; a file in `public/varlik/` without a manifest row ships unseen; the size and hash checks have never met an asset or a test; the frame tool hides page errors behind a timeout.
+
+**Build:**
+1. `package.json`: `"lint": "oxlint --deny-warnings"`.
+2. `test:py` in `package.json`: `uv run --no-project python -m unittest discover -s blender -p "test_*.py"`, on Python 3.15; today's tests need only the standard library, later packages come through `--with`, pinned. It runs in `kapi:hizli` after Vitest. `ci.yml` gets the official uv setup action, pinned to its newest release, with the uv version of STATUS. K5 adds `plan/` to the same script.
+3. `scripts/kapi.ts`: move the asset check and the file size check into exported functions in `scripts/manifest.ts`. New rule, skipped when `CI` is set: every file below `public/varlik/` has a manifest row; a missing folder is fine. New rule, always: files in `kanit/` are at most 400 KB (400,000 bytes), other tracked files at most 1 MB.
+4. Tests in a temporary folder for: missing file, wrong size, wrong hash, file without a row, 1,000,001 bytes, 400,001 bytes in `kanit/`.
+5. `kanit/K2/catalog-surfaces.jpg` is 596,300 bytes: recompress it below the limit (`uv run --with pillow`).
+6. `araclar/kare.ts`: collect page errors, failed requests and answers with status 400 or higher, and put them into the error when the page is not ready in time; a picture with collected errors exits non-zero. `src/main.ts` reads the camera name from the address, accepts `opening` and rejects an unknown name with a clear error; K6 adds the real points.
+
+**Limits:** no new runtime package. No tests for pictures.
+
+**Acceptance:** one red proof each for lint (a `debugger` line), a broken Python test and an unlisted file in `public/varlik/`, written in the Log and restored; full gate `Hepsi geçti.`; CI green with the Python tests visible in its log.
+
+**Context7:** gerekmiyor (`oxlint --help` and the red proof settle the flag).
+
+### D2 — Research and source list corrected before the plan
+
+**Why (audit 2026-12-05, K3 and K2):** K5 builds on these numbers. The sample check found most of them honest, and these wrong or unsupported.
+
+**Build in `docs/MIMARI.md`:**
+1. M6 and the starting table: the two pages about the registered konak in Ağın do not support "12 oda, 2 salon" as written; keep only what the opened pages say, "1890'lar" as inferred from "125 yıllık".
+2. Dimension 20 is right (0.17647 / 0.26 = 34.2°); add that 4.16 m is the run of 16 treads and the top riser ends at the floor, so nobody mixes it with the full 3.00 m.
+3. Dimension 7 (outer wall 0.70 m) and 9: name the page that shows this kind of wall or mark the value as estimate without a supporting measure. A hatıl section is no support for a partition.
+4. "yaklaşık 1,5 m" stone base ("İlk okumadan" paragraph): the page elazig.ktb.gov.tr/TR-245760 prints "1-150 m"; say that 1.5 m is a reading of a printing error.
+5. Roof: `docs/KONAK.md` §4 tells the history of this house (it stays unchanged). Put its sources into MIMARI.md: flat earth roofs in the 1890s, pitched roofs spreading later (start with İ. Aytaç on the Ömer Bey Konağı, 2010, https://dergipark.org.tr/tr/download/article-file/186802; open it, do not quote from a search result). Add how a flat earth roof looks and is built below a later tiled one.
+6. Cihannüma: one honest search in Harput, Elazığ, Eğin and Arapgir; without a source it stays "tahmin" as KONAK.md §7.3 says.
+7. Lake and house heights: the house stands just above the water; leave out the heights of the town of Ağın for it.
+8. M3 is listed as "ayrıca incelenecek": read its plans or say that it only gave photographs.
+
+**Build in the archive:** `docs/k3-foto-secim.json` gets the source address and SHA-256 of each PDF; `scripts/k3-references.py` downloads a missing PDF, checks the hash before use, and fails on files in the photograph folders that the selection does not name. A source that cannot be downloaded is named with its local path. M3-p002-i01 to i03, M3-p005-i01 and i02 and M3-p012-i08 (Kemaliye landscape and plant) are marked as another region; add open pictures from around Ağın where they exist.
+
+**Build in `docs/KAYNAKLAR.md`, verdicts of the K2 catalogue:** to "Hayır": surfaces 01 bark, 21 painted planks, 25 rough wood, 32 leather; furniture 01 chair; object 06 cauldron. To "Uzak": surfaces 19 oak, 20 old wood. A new mark "Yeniden bak" (not used before a new look): surface 26 rust decal, object 22 sewing machine (a grey background card seems to be part of the scan). Update the totals line. Match by the number on the contact sheet and write the asset id into the Log.
+
+**Acceptance:** every changed statement carries its source or its mark; the archive script runs twice, the second time without a change; a wrong hash makes it fail (try it, Log, restore).
+
+**Context7:** gerekmiyor.
+
+### D3 — One set of live Blender tools instead of five trials
+
+**Why (audit 2026-12-05, K2):** K7 and every later card render through these files. `blender/live_render.py` accepts sizes above 2048 although that is the measured failure; its block check leaves the right and upper rest of the picture unread and knows only black blocks; an existing picture counts as a new success, so a corrected scene can end with the old picture; labels and folders say K2 for ever; the launcher opens only the K2 model. The only working live bake sits inside a trial script that runs once.
+
+**Build:**
+1. `live_render.py`: card id, output folder, purpose in Turkish and expected minutes are parameters and stand in the label before the render starts, and the window comes to the front (`docs/codex/BLENDER.md` §1.3–§1.4). A side above 2048 is refused. An existing file is an error, except with an explicit `resume` for sequences. The picture check follows BLENDER.md §4.4 completely: last blocks aligned to the edges, single-coloured blocks, blocks much noisier than their neighbours. Choose the limits from the good and bad pictures you have and write them down.
+2. The block check is a function on an array without `bpy`, with tests for a black, a flat and a noisy block in a corner of a 1920×1080 picture. This is the one test of picture files the project keeps; it decides about damage, not about looks.
+3. `live_bake.py`: the bake route of `k2_bake_probe.py` as a reusable tool that restores the editor area it changes. Shared start, log, failure and clean-up code lives once.
+4. `scripts/blender-canli.ps1`: `-Scene <path>` instead of `-K2Model`; `blender/canli.py` names its log after the card too.
+5. Delete `k2_bake_probe.py`, `k2_contact_sheets.py`, `k2_model_probe.py`, `k2_parts_probe.py`, `k2_render_probe.py` after moving what later cards need (contact sheets as a small general tool if it stays under 150 lines, otherwise delete). Git keeps them. Update the names in BLENDER.md §12.
+
+**Acceptance:** in the visible window, through the new tools only: one still, three frames of a sequence stopped and resumed, one bake, each checked; 2049 pixels and an existing file are refused; Python tests green in the gate; fewer lines in `blender/` than before.
+
+**Context7:** `/blender/blender`, only for a call the old scripts did not already use.
 
 ---
 

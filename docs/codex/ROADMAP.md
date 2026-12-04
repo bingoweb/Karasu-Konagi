@@ -10,7 +10,7 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 
 ## General rules for every card
 
-- AGENTS.md applies in full. Visible cards run **LOOK, JUDGE, IMPROVE** and end with scores ≥ 8 from both eyes, or with the honest scores after four rounds.
+- AGENTS.md applies in full. Visible cards run **LOOK, JUDGE, IMPROVE** and end with scores ≥ 8 from both eyes, or with the honest scores after four rounds. People need ≥ 9 and never enter the site below it (LOOK, JUDGE, IMPROVE 5).
 - **Done means:** the card's Acceptance; the full gate's last line is `Hepsi geçti.` and CI is green; `docs/KAYNAKLAR.md`, `docs/DESIGN.md` and the other documents tell the truth; everything can be rebuilt by script; STATUS has the tick and one Log entry; one commit with `Card: <ID>`.
 - **Context7:** only for an exact API you are not sure of (map: `docs/codex/CONTEXT7.md`); otherwise `noLookup` with the reason, as the CONTEXT7 PROTOCOL says. This line counts for every card below.
 - **Leave the machine clean:** stop your dev server, headless browsers and background Blender when the message ends; the one live Blender window may stay open.
@@ -48,7 +48,7 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 4. `docs/KAYNAKLAR.md`: one row per material and model with licence; mark what suits a konak, what suits the outbuildings, what does not fit this culture (pianos, Victorian dress, clawfoot furniture and similar stay unused).
 5. One contact sheet per group (surfaces, furniture, objects, plants) rendered in neutral light; open each and write one honest word per item: use, distance only, or no.
 
-**Acceptance:** the live Blender of this project opens from one command on 9877 and shows a copied model; copied file counts and total size match the source; contact sheets in `kanit/K2/`; a list "what is missing for a konak" at the end of `docs/KAYNAKLAR.md`, grouped by place.
+**Acceptance:** the live Blender of this project opens from one command on 9877 and shows a copied model; copied file counts and total size match the source; contact sheets in `kanit/K2/`; a list "what is missing for a konak" at the end of `docs/KAYNAKLAR.md`, grouped by place, with people on top (scanned heads, skin, eyes, hair, hands, wet cloth, motion capture), each with the best free source found; the sources that need an account stand as **one** User queue line with exact links.
 
 ### K3 — Architecture and folklore evidence from real sources
 
@@ -166,7 +166,7 @@ The user has seen the six key frames and the one-page story. Their changes are w
 
 **Goal:** with closed eyes the visitor still knows where they are, and is more afraid.
 
-**Build:** directional sound through the Web Audio API, rooms that sound like their size and material, steps by floor, the house settling, wind, water, night birds, distant dogs, the far-off scrubbing of laundry; the story's own melody (new, grown from the modes of K3) hummed, on an instrument, broken; whispers and a lament in Turkish with regional colour; silence used on purpose before every great moment. Free recordings first; generated sound inside the credit limit, always estimated first.
+**Build:** directional sound through the Web Audio API, rooms that sound like their size and material, steps by floor, the house settling, wind, water, night birds, distant dogs, the far-off beating of laundry with a wooden paddle; the story's own melody (new, grown from the modes of K3) hummed, on an instrument, broken; whispers and a lament in Turkish with regional colour; silence used on purpose before every great moment. Free recordings first; generated sound inside the credit limit, always estimated first.
 
 **Acceptance:** levels measured: no clipping, dialogue and whispers understandable on laptop speakers and headphones, loudness of the whole walk within a narrow film-like range, the loudest moment no more than about 12 LU above the calm; every file in `docs/KAYNAKLAR.md`; spent credits listed; sound starts only after the visitor's first action and mutes at once.
 
@@ -178,7 +178,7 @@ The user has seen the six key frames and the one-page story. Their changes are w
 
 **Limits:** start with the head alone in neutral light and go on only when it passes; a doll, a mask or a game character is a failed result, and then the shot becomes shadow, hands and sound.
 
-**Acceptance:** the shot seen in the running site, frame by frame and at speed, in the place where it will be used; both eyes answer ≥ 8 to "a filmed person?"; feet do not slide; the sequence costs no visible hitch.
+**Acceptance:** the shot seen in the running site, frame by frame and at speed, in the place where it will be used; both eyes answer ≥ 9 to "a filmed person?"; feet do not slide; the sequence costs no visible hitch.
 
 ### K16 — First clues, the first rise of the water, the first great scare
 

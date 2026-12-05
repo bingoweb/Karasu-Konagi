@@ -4,6 +4,21 @@
 
 ## Pending
 
+### 2026-12-05 — C1 withdrawn: the six key frames are your card D5
+
+**Apply this entry first, before the "Second audit" entry below; where they differ, this one wins.** The user took back the same day's exception: "blender ile tasarımı tamamen chatgpt ye yaptırmak istiyorum, sen sadece ona ne yapacağını söyleyeceksin blender kullanmayacaksın". Claude never uses Blender here; the frames are yours. Claude has already changed `docs/codex/ROADMAP.md` (card D5 replaces C1; K4 point 3 and G0 name D5), AGENTS.md rules 1, 3 and 10a and CODEX-PROMPT.md: read AGENTS.md and the D5 card again before your next card.
+
+In the "Second audit" entry below:
+1. Part A: wherever it says C1 or "made by Claude in Blender", read D5 and "made in Blender (D5)". The G0 User queue line becomes: "look at the six key frames (D5, Blender) and the story summary; say "onaylıyorum" or what to change."
+2. Part C: instead of the `[C] C1` line insert, directly above the G0 line:
+
+- [ ] D5 — Six key frames in Blender
+
+3. Part C, last sentence: AGENTS.md and CODEX-PROMPT.md now carry D5, not C1.
+4. Part A point 3: in DESIGN §5 and `kanit/K4/ozet.md` replace your own list of six frames with the six frames of card D5, word for word in Turkish, and say they come from D5.
+
+Claude downloaded 22 material and sky rows and 12 model rows for the frames before the change; they are marked `indirildi (C1)` in `docs/MALZEME-AVI.md` and listed in the D5 card. Use them, do not download them again.
+
 ### 2026-12-05 — Second audit: K4 without pictures, text fixes, C1 and D4
 
 **Apply this entry before the older K4 entry below. It overrides that entry's picture points 1–6 and 18 and its round limits:** those points are void. Its story points 7–17 stay, refined by part B here.
@@ -88,6 +103,10 @@ Claude's audit of the uncommitted K4 draft. K4 stays the current item and is not
 
 **Acceptance on top of K4:** the Log names in one short paragraph what changed for points 7–17. The separate engine (read only, no network; this entry allows it for texts in K4, at most three rounds) gets only what a visitor sees, hears and reads, in the order of point 10, without design notes, and answers: which moments would stop an adult who has seen many horror films; when did the secret become clear; why would one pull the needle and why not. The secret must not be clear before I13, and both sides of the last choice must have reasons. After three rounds write its honest answers into "Findings for Claude" and go on.
 
+## Applied
+
+Applied: 2026-12-05.
+
 ### 2026-12-05 — Audit cards D1–D3
 
 Cards: `docs/codex/ROADMAP.md` → "Audit fixes". Insert these two lines directly below the K4 line:
@@ -98,8 +117,6 @@ Cards: `docs/codex/ROADMAP.md` → "Audit fixes". Insert these two lines directl
 Insert this line directly above the K7 line:
 
 - [ ] D3 — One set of live Blender tools instead of five trials
-
-## Applied
 
 Applied: 2026-12-05.
 

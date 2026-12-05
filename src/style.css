@@ -1,5 +1,85 @@
+/* Karasu Konağı — the thin layer over the scene (docs/DESIGN.md §7). Local system fonts only. */
+:root {
+  --komur: #0d0c0b;
+  --kagit: #e6dfd3;
+  --soluk: #a99f91;
+  --lamba: #c9a46a;
+  --cizgi: color-mix(in oklab, var(--kagit) 20%, transparent);
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: #000; color: #e6dfd3; }
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-.opening { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 2rem; pointer-events: none; }
-h1 { margin: 0; font: 400 clamp(2rem, 6vw, 4rem)/1.15 Georgia, serif; letter-spacing: 0.04em; text-align: center; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--komur); color: var(--kagit); }
+body { font: 400 18px/1.5 var(--sans); -webkit-tap-highlight-color: transparent; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.arayuz { position: fixed; inset: 0; pointer-events: none; }
+.katman {
+  position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1.1rem;
+  padding: max(2rem, env(safe-area-inset-top)) 1.5rem max(2rem, env(safe-area-inset-bottom));
+  text-align: center; pointer-events: auto;
+  background: radial-gradient(120% 90% at 50% 45%, color-mix(in oklab, var(--komur) 55%, transparent) 0%, color-mix(in oklab, var(--komur) 90%, transparent) 62%, color-mix(in oklab, var(--komur) 98%, transparent) 100%);
+}
+.katman[hidden], .dokunma[hidden], .kilit-ipucu[hidden] { display: none; }
+.acilis { animation: belir 1.6s ease-out both; }
+h1, h2 { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: 0.04em; }
+h1 { font-size: clamp(2rem, 1.2rem + 3vw, 2.75rem); line-height: 1.15; }
+h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.1rem); }
+.uyari { margin: 0; max-width: 32rem; color: var(--soluk); font-size: 17px; }
+.kontroller { margin: 1.4rem 0 0; max-width: 40rem; color: var(--soluk); font-size: 17px; line-height: 1.6; text-wrap: balance; opacity: 0.85; }
+.menu { display: grid; gap: 0.25rem; justify-items: center; margin-top: 0.6rem; }
+
+.metin-dugme {
+  min-width: 44px; min-height: 44px; padding: 0.45rem 1.1rem; border: 0; border-radius: 2px;
+  background: none; color: var(--kagit); font: 400 18px/1.3 var(--sans); letter-spacing: 0.02em; cursor: pointer;
+  border-bottom: 1px solid transparent; transition: border-color 0.25s, color 0.25s;
+}
+.metin-dugme.ana { font-family: var(--serif); font-size: 21px; }
+.metin-dugme:hover { border-bottom-color: var(--lamba); }
+.metin-dugme:focus-visible, .dokunma-dugme:focus-visible, input:focus-visible { outline: 2px solid var(--lamba); outline-offset: 3px; }
+
+.ayarlar { justify-items: stretch; max-width: 26rem; margin: 0 auto; background: none; }
+.ayarlar::before { content: ''; position: fixed; inset: 0; z-index: -1; background: color-mix(in oklab, var(--komur) 95%, transparent); }
+.ayarlar h2 { text-align: center; margin-bottom: 0.4rem; }
+.satir { display: grid; grid-template-columns: 1fr 9.5rem; align-items: center; gap: 1rem; min-height: 44px; text-align: start; }
+.satir.secim { grid-template-columns: auto 1fr; gap: 0.75rem; cursor: pointer; }
+input[type='range'] { width: 100%; accent-color: var(--lamba); min-height: 44px; }
+input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; margin: 0; accent-color: var(--lamba); }
+.kalite { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0.4rem 0 0; border: 0; border-top: 1px solid var(--cizgi); }
+.kalite legend { padding: 0 0 0.35rem; color: var(--soluk); font-size: 17px; float: left; width: 100%; text-align: start; }
+.kalite label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+.ayarlar .menu { margin-top: 1rem; }
+
+.eylem {
+  position: absolute; left: 50%; top: 58%; margin: 0; translate: -50% 0;
+  font: 400 17px/1 var(--serif); letter-spacing: 0.08em; color: var(--kagit);
+  text-shadow: 0 0 6px #000, 0 0 18px #000c; opacity: 0; transition: opacity 0.35s;
+}
+.eylem.gorunur { opacity: 0.92; }
+.kilit-ipucu { position: absolute; left: 50%; bottom: 12%; margin: 0; translate: -50% 0; color: var(--soluk); font-size: 17px; text-shadow: 0 0 8px #000; }
+
+.dokunma { position: absolute; inset: 0; pointer-events: none; }
+.dokunma-dugme {
+  position: absolute; pointer-events: auto; border: 1px solid color-mix(in oklab, var(--kagit) 25%, transparent); border-radius: 50%;
+  background: color-mix(in oklab, var(--komur) 60%, transparent); color: var(--kagit); font: 400 17px/1 var(--sans);
+}
+.duraklat { top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); width: 48px; height: 48px; }
+.duraklat::before, .duraklat::after { content: ''; position: absolute; top: 15px; width: 4px; height: 18px; border-radius: 1px; background: var(--kagit); }
+.duraklat::before { left: 17px; }
+.duraklat::after { right: 17px; }
+.egil { right: max(22px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); width: 64px; height: 64px; }
+.egil[aria-pressed='true'] { border-color: var(--lamba); color: var(--lamba); }
+.cubuk {
+  position: absolute; left: 0; top: 0; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--kagit) 22%, transparent); background: color-mix(in oklab, var(--komur) 25%, transparent); opacity: 0; transition: opacity 0.2s;
+}
+.cubuk.gorunur { opacity: 1; }
+.cubuk-top { position: absolute; left: 34px; top: 34px; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in oklab, var(--kagit) 30%, transparent); }
+
+.yukleniyor { position: fixed; inset: auto 1.5rem 46% 1.5rem; margin: 0; text-align: center; color: var(--soluk); font: 400 18px/1.4 var(--serif); letter-spacing: 0.04em; }
+.ariza { position: fixed; inset: auto 1.5rem 40% 1.5rem; margin: 0; text-align: center; font-size: 18px; }
+
+@keyframes belir { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .acilis { animation: none; } .eylem, .cubuk { transition: none; } }
+@media (width <= 480px) { h1 { font-size: 30px; } .satir { grid-template-columns: 1fr 8rem; } }

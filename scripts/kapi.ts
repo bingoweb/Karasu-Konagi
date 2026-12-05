@@ -25,6 +25,7 @@ function gate(): void {
   const paths = new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\0').filter(Boolean));
   verifyRepositoryFileSizes(root, paths);
   console.log(`Repository file size: ${paths.size} paths checked.`);
+  execFileSync(process.execPath, ['araclar/gezi-tarayici.ts'], { stdio: 'inherit' });
   console.log('Hepsi geçti.');
 }
 

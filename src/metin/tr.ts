@@ -24,6 +24,16 @@ export const tr = {
     high: 'Yüksek',
     close: 'Kapat',
   },
+  controls: {
+    desktop: 'Yürü: W A S D ya da oklar · Bak: fare · Kapı: E ya da tıkla · Eğil: C · Hızlı yürü: Shift · Duraklat: Esc',
+    touch: 'Sol başparmak yürür, sağ başparmak bakar. Kapıya bakarken ekranın sağına dokun. Eğilmek için sağ alttaki düğmeye dokun.',
+    pause: 'Duraklat',
+    crouch: 'Eğil',
+    stand: 'Doğrul',
+    lockHint: 'Bakmak için ekrana tıkla',
+  },
+  loading: 'Konak hazırlanıyor…',
+  webglMissing: 'Bu tarayıcı üç boyutlu görüntüyü açamıyor. Güncel bir tarayıcıyla yeniden dene.',
   interaction: {
     examine: 'İncele',
     read: 'Oku',

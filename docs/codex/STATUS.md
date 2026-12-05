@@ -44,7 +44,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 - [ ] D3 — One set of live Blender tools instead of five trials
 - [ ] D4 — Every real material of the first part, downloaded before modelling
 - [x] [C] K5 — Measured plan of the whole konak and its checker (Claude)
-- [ ] [C] K6 — Walking engine on the grey plan, desktop and touch (Claude)
+- [x] [C] K6 — Walking engine on the grey plan, desktop and touch (Claude)
 - [ ] K7 — Blender pipeline: shell from the plan, live, packed for the site
 - [ ] K8 — Courtyard, façade, hillside and the lake
 - [ ] K9 — Taşlık, main stair and sofa
@@ -85,6 +85,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 
 ## Log
 
+- 2026-12-05 — K6 shipped by Claude: walking engine on the grey plan (three 0.187 WebGPU with WebGL2 fallback), desktop and touch input, heavy doors, portal visibility and place loader, settings, dev overlay absent from the build. Gate runs every door and stair both ways at 30/60/120 Hz plus a 45 s random walk against an independent oracle, and a headless Chrome desktop and 390 px phone check; `pnpm run gezi:tam` runs 4 × 600 s per rate (136 passed). Review: hakem Opus, two rounds, findings fixed. Frames in kanit/K6.
 - P-1 independent eye: job 8ba95a5cd7a54d448653217228ba1e57, exit 0; six full-size previews reviewed, exterior plan conflict confirmed, five interior camera/construction revisions recorded in PROPOSALS. Initial gpt-6.2 job unsupported, retried with gpt-6.1-sol. Full gate p1-gate.log EXIT:0, Hepsi geçti.; modern-tara 0 findings, 91 repository paths checked; existing Vite 528.78 kB chunk warning remains. No final visual acceptance.
 - 2026-12-05 — D5/P-1: opened eight local architecture/interior/landscape references; built measured clay (26 places, 58 walls, 66 openings, 6 stairs, 866 mesh objects and 6 cameras) in live Blender 9877 PID 24136. Six 960x540 Cycles 12-sample previews 6.99–8.76s, all visible_during=True, EXIT:0, each opened. No final look scores. Frame 1 hides the cihannuma and road; ray observation 0/21 for both, lake 6/21 (P-1). Plain reserve furniture and neutral lights intentionally diagnostic; dark seams, incomplete stairs and framing require further work. Preserved current study and verified exact rebuild sources locally, reverted tracked partial implementation. Chose not to move the measured gate or change lens. Qwantani Dusk 2 Pure Sky 4K verified MD5, +15.86° peak; excluded for frame 3, use card's Kiara fallback pending further sky search. Six CC BY candidates verified, account downloads in User queue. Context7 /blender/blender camera vertical fit and Scene.ray_cast checked for the local diagnostic; proposal is documentation-only.
 - 2026-12-05 — K5 shipped by Claude: plan/konak.json and its checker in the gate.

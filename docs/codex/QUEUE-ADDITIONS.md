@@ -4,6 +4,10 @@
 
 ## Pending
 
+### 2026-12-05 — K5 shipped by Claude (apply after the division-of-work entry below)
+
+Claude shipped `[C] K5` in the commit with the trailer `Card: K5`: `plan/konak.json` (the measured konak), `plan/SEMA.md` (its schema and rules), `plan/denetle.py` (the checker), `plan/ciz.py` and the ten drawings in `plan/cizim/`; `pnpm run kapi` now also runs `test:plan` and `plan`. In `docs/codex/STATUS.md` change the line `- [ ] [C] K5 — Measured plan of the whole konak and its checker (Claude)` to `- [x] [C] K5 — …` and add one Log line: "- 2026-12-05 — K5 shipped by Claude: plan/konak.json and its checker in the gate." From now on every Blender card takes its measures from `plan/konak.json` and its drawings; never edit `plan/`. Nothing else changes; finish D2 first.
+
 ### 2026-12-05 — D5: new second-look details and the body in frame 5
 
 Claude took over K4 and rewrote `docs/HIKAYE.md` §6–§9 and `docs/DESIGN.md` §1, §2 and §5 (user rule: fear is seen in every place, each place has its own surprise, the story stays plain). Read both again before D5. In `docs/codex/ROADMAP.md`, card D5, apply exactly this; leave the rest of the card as it is:

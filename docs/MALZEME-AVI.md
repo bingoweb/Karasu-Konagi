@@ -61,6 +61,7 @@
 | Gün batımı, güneş çok alçakta | Rogland Sunset | https://polyhaven.com/a/rogland_sunset | Greg Zaal | CC0 · 24K | Açık gök, alçak güneş, uzun gölge, kuru kayalık; ilk aday | indirildi (C1) |
 | | Kiara 9 Dusk | https://polyhaven.com/a/kiara_9_dusk | Greg Zaal | CC0 · 16K | Kuru vadide alacakaranlık | indirildi (C1) |
 | | Qwantani Dusk 2 | https://polyhaven.com/a/qwantani_dusk_2 | Greg Zaal, Jarod Guest | CC0 · 24K | Göl ve baraj üstünde yumuşak akşam | |
+| Mavi saat karşılaştırma | Qwantani Dusk 2 (Pure Sky) | https://polyhaven.com/a/qwantani_dusk_2_puresky | Greg Zaal, Jarod Guest | CC0 · 4K HDR indirildi | En parlak piksel +15,86°; D5'in ufuk altı ölçütüne uymuyor | indirildi (D5); mavi saat için elendi |
 | Mavi saat | Aarfontein Dawn | https://polyhaven.com/a/aarfontein_dawn | Greg Zaal, Jarod Guest | CC0 · 24K | Şafak çekimi; güneş tarafı döndürülür | indirildi (C1) |
 | Gece | Qwantani Moonrise | https://polyhaven.com/a/qwantani_moonrise | Greg Zaal, Jarod Guest | CC0 · 24K | Ay, göl, tepe | indirildi (C1) |
 | | Rogland Clear Night | https://polyhaven.com/a/rogland_clear_night | Greg Zaal | CC0 · 24K | Aysız, yıldızlı | |

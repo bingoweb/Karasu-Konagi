@@ -21,6 +21,14 @@
 | Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Nerede kullanıldı |
 |---|---|---|---|---|---|---|
 
+## D5 — Gerçek gökyüzü taraması (5 Aralık 2026)
+
+| Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Durum |
+|---|---|---|---|---|---|---|
+| Qwantani Dusk 2 (Pure Sky), 4K HDR | Gökyüzü taraması | https://polyhaven.com/a/qwantani_dusk_2_puresky | Greg Zaal, Jarod Guest | CC0 | 2026-12-05 | İndirildi, mavi saat için elendi; en parlak piksel azimut 307,40°, yükseklik +15,86°. Yalnız karşılaştırma, sahneye alınmadı. |
+
+Dosya 17.976.514 bayt, kaynak MD5 doğrulandı: `a37e1a2ff49dea91e8be7a83f219557e`; SHA-256 `dbe5f750e4753f51ef8d178553318ad8550035cac0ce5cfab058e76cf8f021d2`. Özgün API bilgisi `kaynak/materials/qwantani_dusk_2_puresky/source.json`, dizin kaydı `kaynak/material-index.json`. Yeniden indirilmez.
+
 ## Gerçek yerel mimari ve eşya fotoğrafları — D5 ve sonraki sahneler (5 Aralık 2026)
 
 K3 akademik arşivindeki fotoğraflar yalnız yerel araştırma dayanağıdır; siteye veya dağıtıma girmez. MIMARI.md'de belirtilen altı Kemaliye peyzaj fotoğrafı dışarıda kalır. Wikimedia Commons dosyalarının lisansları doğrulandı. `uretim/referans/K4/` içindeki gerçek fotoğraflar ve aşağıda lisansı belgelenen ana ayrıntıları D5 ile sonraki sahnelerde yalnız malzeme, işçilik, yöre eşyası ve Ağın peyzajını araştırmak içindir. Yeni konak hiçbir gerçek binanın kopyası değildir.

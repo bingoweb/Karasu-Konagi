@@ -24,11 +24,11 @@
 
 ## In progress
 
-(none)
+D5 paused at step 1/4 (P-1). Shared clay model and six eye-level renders complete but not accepted. Working file uretim/D5/konak-kareler.blend; six grey-*.png, verified live. Exact scripts in uretim/D5/rebuild/blender/ retained locally; restore with talvora_apply_patch after Claude's decision, then `uv run --with mcp==1.30.0 blender/mcp_client.py run-project-script '{"file":"blender/d5_clay.py"}'` and `blender/d5_grey_render.py` via the same bridge (new preview filenames for the corrected geometry). Next: resolve gate sight line, repair dark seams and stair presentation before real construction, materials and light. Not a completed card.
 
 ## Agent queue
 
-Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claude)` or `(user)` names who; the agent's own `[~] live pending: <what>` and `[~] CI pending` it finishes first in the next message) · `[?]` blocked on an open question · `[-]` won't do · ⛔ phase gate: stop until the user says it is approved.
+Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]` done but waiting for evidence (`(Claude)` or `(user)` names who; the agent's own `[~] live pending: <what>` and `[~] CI pending` it finishes first in the next message) · `[?]` blocked on an open question · `[-]` won't do · ⛔ phase gate: stop until the user says it is approved.
 
 > **Only open work lives here.** At every audit Claude removes finished queue lines, finished cards, answered findings and old Log entries; git keeps them.
 
@@ -38,12 +38,12 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 - [x] K4 — Story bible and design book
 - [x] D1 — The gate catches what it claims to catch
 - [x] D2 — Research and source list corrected before the plan
-- [ ] D5 — Six key frames in Blender
+- [?] D5 — Six key frames in Blender (waiting for Claude: P-1)
 - [ ] G0 — ⛔ User gate: the user approves the direction (key frames and story)
-- [ ] K5 — Measured plan of the whole konak and its checker
-- [ ] K6 — Walking engine on the grey plan, desktop and touch
 - [ ] D3 — One set of live Blender tools instead of five trials
 - [ ] D4 — Every real material of the first part, downloaded before modelling
+- [x] [C] K5 — Measured plan of the whole konak and its checker (Claude)
+- [ ] [C] K6 — Walking engine on the grey plan, desktop and touch (Claude)
 - [ ] K7 — Blender pipeline: shell from the plan, live, packed for the site
 - [ ] K8 — Courtyard, façade, hillside and the lake
 - [ ] K9 — Taşlık, main stair and sofa
@@ -51,14 +51,20 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 - [ ] K11 — Lohusa odası
 - [ ] K12 — Light from sunset to night, and the oil lamp
 - [ ] K13 — Living world: wind, water, birds, things to touch
-- [ ] K14 — Sound of the first part
 - [ ] K15 — The woman with the needle: one shot that holds up
 - [ ] K16 — First clues, the first rise of the water, the first great scare
-- [ ] K17 — First part as one piece: speed, phone, full walk, evidence
+- [ ] [C] K7S — Site side of K7 to K11: loading and walking the packed places (Claude)
+- [ ] [C] K12S — Site side of K12: live light and frame rate (Claude)
+- [ ] [C] K13S — Site side of K13: wind, water, birds, touch, input (Claude)
+- [ ] [C] K14 — Sound of the first part (Claude)
+- [ ] [C] K15S — Site side of K15: the shot in the running site (Claude)
+- [ ] [C] K16S — Site side of K16: events, clues, reading view, timed map (Claude)
+- [ ] [C] K17 — First part as one piece: speed, phone, full walk, evidence (Claude)
 - [ ] G1 — ⛔ User gate: the user walks the first part and approves it
 
 ## User queue
 
+- **D5 / free Sketchfab account:** download candidates, license and availability verified from public model metadata on 2026-12-05: [Ottoman chest](https://sketchfab.com/3d-models/425cbed37caf400581e738e760a8ea84), [Ottoman timber door](https://sketchfab.com/3d-models/a3e6d23dfbf747d8aeb7f1bfb19a97fe), [kerosene lamp](https://sketchfab.com/3d-models/9f109d603ba441b898e39dac7b350337), [Turkish runner](https://sketchfab.com/3d-models/8509133148294571a5ac062a6bdf6d98), [Istanbul copper shop](https://sketchfab.com/3d-models/7ebcee84337b492786e4e97210f01f99), [mulberry scan](https://sketchfab.com/3d-models/d53c30be5afc4edab11c54e924333bf7) (364352 points, zero faces; optional reconstruction reference, not a ready mesh). All CC BY; not downloaded or accepted yet. No purchase.
 - **K2 / later asset acquisition:** if needed, free Sketchfab account downloads: [Realistic Human Eye](https://sketchfab.com/3d-models/realistic-human-eye-417cbd1aac554ea189966250b784ab6f) and [Turkish Coffee](https://sketchfab.com/3d-models/turkish-coffee-713fc7115df140fa89380f80808d550b); both CC BY candidates, not yet accepted. No registration blocks current work.
 - **G0:** look at the six key frames (D5, Blender) and the story summary; say "onaylıyorum" or what to change.
 - **G1:** walk the first part with headphones, on the computer and on the phone.
@@ -77,6 +83,11 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 - K1: the specified black title-only frame has no photographic subject, regional assets or lighting; dread is intentionally limited (self 5, independent 6); actual horror design begins at K4.
 
 ## Log
+
+- P-1 independent eye: job 8ba95a5cd7a54d448653217228ba1e57, exit 0; six full-size previews reviewed, exterior plan conflict confirmed, five interior camera/construction revisions recorded in PROPOSALS. Initial gpt-6.2 job unsupported, retried with gpt-6.1-sol. Full gate p1-gate.log EXIT:0, Hepsi geçti.; modern-tara 0 findings, 91 repository paths checked; existing Vite 528.78 kB chunk warning remains. No final visual acceptance.
+- 2026-12-05 — D5/P-1: opened eight local architecture/interior/landscape references; built measured clay (26 places, 58 walls, 66 openings, 6 stairs, 866 mesh objects and 6 cameras) in live Blender 9877 PID 24136. Six 960x540 Cycles 12-sample previews 6.99–8.76s, all visible_during=True, EXIT:0, each opened. No final look scores. Frame 1 hides the cihannuma and road; ray observation 0/21 for both, lake 6/21 (P-1). Plain reserve furniture and neutral lights intentionally diagnostic; dark seams, incomplete stairs and framing require further work. Preserved current study and verified exact rebuild sources locally, reverted tracked partial implementation. Chose not to move the measured gate or change lens. Qwantani Dusk 2 Pure Sky 4K verified MD5, +15.86° peak; excluded for frame 3, use card's Kiara fallback pending further sky search. Six CC BY candidates verified, account downloads in User queue. Context7 /blender/blender camera vertical fit and Scene.ray_cast checked for the local diagnostic; proposal is documentation-only.
+- 2026-12-05 — K5 shipped by Claude: plan/konak.json and its checker in the gate.
+- 2026-12-05 — D5 started: applied the division of work, revised second-look details, and K5 completion. D2 CI green, runs 47548190738 (31 s) and 47548190836 (40 s).
 
 - 2026-12-05 — D2, ChatGPT via Talvora: corrected M6's unsupported room count, wall estimates, stair run, printing error, regional roof history and cihannuma uncertainty, lake-relative elevation and M3 plan typology. Preserved KONAK.md and plan/. Chose to reuse two licensed local Agin references instead of re-downloading them; six Kemaliye landscape/vegetation images are explicitly comparison-only. Seven PDF addresses and verified SHA-256 values, 99 photos (5,861,562 bytes); missing PDF download path checks digest before writing/using and reports the local path on failure. All PDFs already present, so live missing-source download was not exercised. No production frames or score in this research card.
 - K2 catalogue: Hayir — `bark`, `painted_planks`, `rough_wood`, `worn_leather`, `historic_mansion_furniture_chair_mixed_damaged_xgthbi3`, `historic_medieval_farm_cauldron_iron_03_xixjefqmw`; Uzak — `oak_wood`, `old_wood`; Yeniden bak — `rust_decal`, `singer_reduced`. Verified totals 20/15/38/2 (75). Old unlisted-file probe exited 0; updated verifier rejected it (exit 1); zero hash rejected (exit 1). Initial M18 digest transcription error also rejected, corrected against actual PDF; clean archive verified. Two rebuilds: all 100 files (99 JPGs and index) identical hashes and timestamps. Temporary probe removed; no source bytes changed.

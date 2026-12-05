@@ -4,6 +4,12 @@
 
 ## Pending
 
+(none)
+
+## Applied
+
+Applied: 2026-12-05.
+
 ### 2026-12-05 — K5 shipped by Claude (apply after the division-of-work entry below)
 
 Claude shipped `[C] K5` in the commit with the trailer `Card: K5`: `plan/konak.json` (the measured konak), `plan/SEMA.md` (its schema and rules), `plan/denetle.py` (the checker), `plan/ciz.py` and the ten drawings in `plan/cizim/`; `pnpm run kapi` now also runs `test:plan` and `plan`. In `docs/codex/STATUS.md` change the line `- [ ] [C] K5 — Measured plan of the whole konak and its checker (Claude)` to `- [x] [C] K5 — …` and add one Log line: "- 2026-12-05 — K5 shipped by Claude: plan/konak.json and its checker in the gate." From now on every Blender card takes its measures from `plan/konak.json` and its drawings; never edit `plan/`. Nothing else changes; finish D2 first.
@@ -51,9 +57,6 @@ User, 2026-12-05: "konağın mimari yapısı, korku unsurları ve tasarım senin
 4. In D3, D4, K7, K8, K9, K10, K11, K12, K13, K15 and K16 do only the Blender part: modelling, materials, light and bakes, figures and motion, renders and frames, the export into the files the card names, the Blender tools and download scripts. Never change `src/`, the site's tests, `package.json` or the gate. An Acceptance line that needs the running site, input, frame rate, events or the walk test belongs to Claude's `<ID>S` line (K8 to K11: K7S); tick the card `[x]` when its Blender acceptance is met. K16's Blender part is the traces of the water's rise and the set pieces of the great scare; the rest of K16 is K16S. Where a card asks you to write or change `docs/KONAK.md`, `docs/HIKAYE.md`, `docs/DESIGN.md` or `docs/MIMARI.md`, write the result into `kanit/<card>/ozet.md` instead.
 5. A design is missing when what you must build is stated neither in KONAK, HIKAYE, DESIGN or MIMARI nor in `plan/konak.json`: then revert the card's partial work, mark it `[?] waiting for Claude: design of <what>` and take the next item.
 6. Claude rewrites the cards from K7 on as it writes the design of each place. Take a card only when it is the first open item and not `[?]`; its text as it stands then is the card.
-
-
-## Applied
 
 Applied: 2026-12-05.
 

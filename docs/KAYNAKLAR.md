@@ -21,9 +21,28 @@
 | Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Nerede kullanıldı |
 |---|---|---|---|---|---|---|
 
+## Gerçek yerel mimari ve eşya fotoğrafları — D5 ve sonraki sahneler (5 Aralık 2026)
+
+K3 akademik arşivindeki fotoğraflar yalnız yerel araştırma dayanağıdır; siteye veya dağıtıma girmez. MIMARI.md'de belirtilen altı Kemaliye peyzaj fotoğrafı dışarıda kalır. Wikimedia Commons dosyalarının lisansları doğrulandı. `uretim/referans/K4/` içindeki gerçek fotoğraflar ve aşağıda lisansı belgelenen ana ayrıntıları D5 ile sonraki sahnelerde yalnız malzeme, işçilik, yöre eşyası ve Ağın peyzajını araştırmak içindir. Yeni konak hiçbir gerçek binanın kopyası değildir.
+
+| Dosya | Yapımcı / lisans | Kaynak | Kullanım |
+|---|---|---|---|
+| `harput-1042.jpg` | Dosseman · CC BY-SA 4.0 | [Harput Evi 1042.jpg](https://commons.wikimedia.org/wiki/File:Harput_Evi_1042.jpg) | Açıldı; modern yeniden yapım ve yanlış çatı kütlesi, **üretime girdi değil** |
+| `harput-82084.jpg` | Commons kaydında Ruhsuz25 · CC BY-SA 4.0 | [Harput (82084).jpg](https://commons.wikimedia.org/wiki/File:Harput_(82084).jpg) | Tarihî fotoğrafın payanda ve taş kütle karşılaştırması; tam tarih/özgün fotoğrafçı bulunamadı, kesin rölöve değildir |
+| `sefik-1146.jpg` | Dosseman · CC BY-SA 4.0 | [Şefik Gül Kültür Evi 1146.jpg](https://commons.wikimedia.org/wiki/File:%C5%9Eefik_G%C3%BCl_K%C3%BClt%C3%BCr_Evi_1146.jpg) | Açıldı; yerel sedir, taş kemer, sıva, kiriş ölçeği; müzenin düzeni ve eşyası kopyalanmaz |
+| `sefik-1149.jpg` | Dosseman · CC BY-SA 4.0 | [1149](https://commons.wikimedia.org/wiki/File:%C5%9Eefik_G%C3%BCl_K%C3%BClt%C3%BCr_Evi_1149.jpg) | Yalnız portresiz alt kırpım `sefik-1149-detail.jpg` (0,650,1600,413); sini, tahta, kilim; Batı tipi koltuk ve ocak örnek alınmaz |
+| `sefik-1152.jpg` | Dosseman · CC BY-SA 4.0 | [1152](https://commons.wikimedia.org/wiki/File:%C5%9Eefik_G%C3%BCl_K%C3%BClt%C3%BCr_Evi_1152.jpg) | Yalnız portresiz kırpım `sefik-1152-detail.jpg` (750,620,850,443), özgün kilim türü ve lif ölçeği |
+| `sefik-1165.jpg` | Dosseman · CC BY-SA 4.0 | [1165](https://commons.wikimedia.org/wiki/File:%C5%9Eefik_G%C3%BCl_K%C3%BClt%C3%BCr_Evi_1165.jpg) | `sefik-1165-stone.jpg` (70,545,550,625), taş örgü, ahşap kepenk, kiremit; modern eşyalar kullanılmaz |
+| `agin-01.jpg` | Carole Raddato · CC BY-SA 2.0 | [Ağın gölü 52032274900](https://commons.wikimedia.org/wiki/File:The_Euphrates_River_in_Turkey_in_Ag%C4%B1n_(52032274900).jpg) | Gerçek yamaç, kıyı ve su; modern yapılar ve yaz mevsimi renkleri alınmaz |
+| `agin-02.jpg` | Carole Raddato · CC BY-SA 2.0 | [Ağın gölü 52032008249](https://commons.wikimedia.org/wiki/File:The_Euphrates_River_in_Turkey_in_Ag%C4%B1n_(52032008249).jpg) | Açık kireçli göl kıyısı ve uzak topoğrafya |
+
+Lisanslar: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Açılan kırpım dosyaları: 1149 SHA-256 `63AB25578901F9F5C15F078007C523219771C2DCDC5979A8F4BA5084E3B0D11F`; 1152 `A1A823C9C7171E3E7D8FB39AD42C74A722F4BF5BBE9D2C87897D3B391C1A16CD`; 1165 `4F551D3E47C83E1759BAE15BA095A682393A92C1669AC38E9B807F9C450B8E88`. Dosya adları, piksel kırpım koordinatları ve kaynak adresleri yeniden üretim için yukarıda. Diğer konak projesinden görsel yok.
+
+Kürsübaşı yapısı ve ölçü dayanağı: [Kültür Portalı, Elazığ Kürsübaşı](https://www.kulturportali.gov.tr/turkiye/elazig/kulturatlasi/kursubasi), Sunguroğlu IV, s.276 aktarımı (05.12.2026 erişim). Fotoğraf lisansı doğrulanmadığından indirilmedi; yalnız yapım bilgisi D5 ve K10 için kullanılır.
+
 ## K3 — Yalnız araştırma kaynakları (5 Aralık 2026)
 
-Altı akademik PDF, 97 seçilmiş özgün fotoğraf, plan ve kesit sayfaları: kaynak adresleri ve özgün PDF SHA-256 değerleri [MIMARI.md](MIMARI.md), fotoğraf seçim listesi [k3-foto-secim.json](k3-foto-secim.json). Fotoğraf başına kaynak, sayfa ve SHA-256 `uretim/referans/fotograflar/index.json` içinde. Telifli yayın görselleri dağıtım varlığı değildir; siteye, pakete ve üretilen sahneye alınmaz. Bir yayının açık okunması, yeniden kullanım lisansının kabulü anlamına gelmez.
+Altı akademik PDF, 97 seçilmiş özgün fotoğraf, plan ve kesit sayfaları: kaynak adresleri ve özgün PDF SHA-256 değerleri [MIMARI.md](MIMARI.md), fotoğraf seçim listesi [k3-foto-secim.json](k3-foto-secim.json). Fotoğraf başına kaynak, sayfa ve SHA-256 `uretim/referans/fotograflar/index.json` içinde. Telifli yayın görselleri dağıtım varlığı değildir; yalnız yerel üretim girdisi ve araştırma olabilir; siteye, pakete ve dağıtılan sahneye alınmaz. Bir yayının açık okunması, yeniden kullanım lisansının kabulü anlamına gelmez.
 
 PyMuPDF 2.2 (Artifex, AGPL / ticari çift lisans; [lisans açıklaması](https://pymupdf.readthedocs.io/en/latest/about.html)) yalnız yerel araştırma ve belge incelemesi için uv ile kullanıldı. Site çalışma zamanı bağımlılığı veya dağıtılan araç değildir. Yeniden üretim: `uv run --with pymupdf==2.2 python scripts/k3-references.py`.
 

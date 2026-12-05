@@ -1,16 +1,8 @@
 {
   "schemaVersion": 1,
-  "verifiedAtUtc": "2026-12-04T22:29:08Z",
-  "scope": "K3: source PDF research and reproducible photo-only reference archive",
-  "libraries": [
-    {
-      "libraryId": "/astral-sh/uv",
-      "verified": "2026-12-05 K3: uv --with requests the dependency for a local script, and passes script arguments; pinned rebuild and verify ran successfully (query: \"uv 0.13 run --with pymupdf==2.2 python script.py and script arguments; isolated exact dependency pin with a local Python script\")"
-    }
-  ],
-  "vendorSources": [
-    "https://pymupdf.readthedocs.io/en/latest/page.html",
-    "https://pymupdf.readthedocs.io/en/latest/pixmap.html",
-    "https://pymupdf.readthedocs.io/en/latest/about.html"
-  ]
+  "verifiedAtUtc": "2026-12-05T14:16:29Z",
+  "scope": "K4: story and design documents, localized Turkish string values only",
+  "libraries": [],
+  "vendorSources": [],
+  "noLookup": "K4: no external API calls, package changes or runtime logic; Turkish literal strings and authored design/story documents only."
 }

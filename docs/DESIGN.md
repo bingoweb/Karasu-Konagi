@@ -29,20 +29,102 @@ Batı tarzı gotik, mor gece, neon, parlayan göz, ekranın üstüne yapıştır
 
 ## 5. Palet ve film tonu
 
-_K4 yazar: onaylanan anahtar karelerden ölçülmüş renkler; gün batımı, mavi saat, ay ve lamba için ayrı._
+**KONAK.md önceliklidir.** Dış kütle yeni tasarımdır: 20 × 12 m ana gövde, ana gövdenin doğu ucundan güneye uzanan 7 × 11 m düz damlı kanat; ortada 4,5 m geniş ve 1,1 m çıkan düz şahnişin, altında basık kemerli kapı, alçak cihannüma. Batı duvarındaki kapıdan çapraz bakışta yapı, göl ve suya giren eski yol aynı kareye sığar. K3'ün ölçü tablosu başlangıçtır; K5 kesin geometriyi belirler. Eski denemenin hiçbir konak görüntüsü/ölçüsü bu tasarıma girmemiştir.
+
+35 mm film görünümü: düşük doygunluk, ayrıntılı koyular, çok hafif doğal film tanesi, parlaklarda yumuşak omuz. Tek sıcak ve tek soğuk aydınlık karşılaşır; yapay renkli kenar ışığı, vinyet ve sürekli sis yok. Göz 1,62 m, genel bakış 25–35 mm eşdeğer, insanın ilk karşılaşması yaklaşık 35 mm; dikeyler doğal, balıkgözü yok. Konseptte renk yönetimi film tonuna yön verir; K12'de ölçülmüş render ve ekran ayarı ayrıdır.
+
+Aşağıdaki renkler **ön tasarım hedefidir.** Altı ana kare D5'te aynı üç boyutlu konaktan, görünür Blender penceresinde oluşturulur. Palet D5'in kabul edilen altı karesinden ölçülecek: on sRGB renk ve payları. K4'te görüntü üretilmez; önceki üretilmiş resimler iptal edilmiştir. Doğu göğünden gün batımı kızıllığı örneklenmez.
+
+| Evre | Işık / sıcak | Yüzey / orta ton | Gölge / soğuk |
+|---|---|---|---|
+| Gün batımı | Sönük bal ve kil | Kül taşı, kirli bej sıva | Gölün kurşun mavisi, koyu taş |
+| Mavi saat | Batıda son sıcak iz | Gri kahve hatıl, solgun kireç | Düşük doygunluklu arduvaz mavisi |
+| Ay | Bulut arkasından soluk gümüş | Kül rengi ahşap, mat kumaş | Laciverte çalan gri, asla mor değil |
+| Lamba | Soluk amber, küçük alev | Sıcak ceviz, yanık bakır, kuru kırmızı | Sıcak kahve ve çok uzak soğuk gök |
+
+
+Işık kaynağı görünür ya da yönü anlaşılır olmalı. Kasım güneşi yaklaşık 240° batı-güneybatı, ufuktan 2–4° yüksekte; ilk karede ziyaretçinin sağ arkasındadır. Doğu göğü ve sağdaki göl soğuktur. Kapı ve duvarın gölgesi alt kata ve avluya düşer; yalnız üst kat son kızıllığı alır. Taşlığın gömülü kuzey duvarı kördür; gün ışığı yalnız bir karış aralık güney kapısından ve bir mazgaldan gelir. Üst kat soğuk gök ve ziyaretçinin taşıdığı gaz lambasıyla aydınlanır; başka yanan lamba yoktur. Su çizgisi tek dünya kotunda ince, kesintili mineral kabuğudur; başlangıçta yalnız dışarıda ve alt katta, taş, ahşap ve kapıyı aynı kotta keser. Üst katta su o kata ulaşana kadar kireç çizgisi yoktur; ayrı doğal nem lekeleri su çizgisi değildir. Son A tüm suyu, Son B yürüyen kişinin birkaç adım önünü boşaltır.
+
+**Altı ana kare — D5, Blender.** Aynı konak, 1920 × 1080, göz yüksekliği 1,62 m, bütün karelerde 24 mm sensör yüksekliği üzerinde 20,8 mm mercek ve 60° düşey görüş açısı. Her karede bir baskın biçim, bir gerekçeli ışık ve bir yanlış şey vardır. İkinci bakışta bulunan ayrıntılar da D5'e aittir: avluda çivili lohusa penceresinin tahtaları arasında dışarı sarkan uzun ıslak siyah saç teli; taşlıkta en karanlık köşedeki siltte dizlerini toplamış oturur biçimli beden çöküntüsü; sofada aralık uzak harem kapısının kasasında omuz hizasında ıslak el izi; başodada bağlı fotoğraf örtüsünün kaymış köşesinde, camın yansıttığı arkadaki kapıda koyu bir biçim. İlk su yükselişinden önce bu ayrıntılar hareket etmez ve doğal olarak açıklanabilir.
+
+1. **Son ışıkta avlu kapısından konak.** KONAK §7.1'deki altı unsur birlikte okunur. Güneş 240° yönünde, ufkun 2–4° üstünde, ziyaretçinin sağ arkasındadır; son kızıllık yalnız üst kattadır. Avlu duvarının, kapının ve ziyaretçinin gölgeleri avluya ve alt kata düşer; sağdaki göl ve karşıdaki gök soğuktur. Hiçbir pencere yanmaz.
+2. **Su çizgisiyle taşlık.** Soğuk, yarı karanlık; ışık yalnız bir karış aralık ana kapıdan ve bir mazgaldan gelir. Tek dünya kotundaki kireç çizgisi taş duvarı, merdiven ayağını, kapıyı ve yan oda kapılarını keser; altında köşelerde silt vardır. Annenin gaz lambası hikâyedeki yerinde sönük durur.
+3. **Mavi saatte sofa.** Merdiven başından şahnişine ve göle bakış; iki kepenk dışa açılmıştır. Batıda selamlık, doğuda harem kapıları; şahnişinden soğuk gök ışığı, oda kapıları şahnişin penceresinden yaklaşık iki durak daha karanlık.
+4. **Lamba ışığında başoda.** Güneybatı köşe odası; tek ışık gaz lambası ve elin gölgesi. Sedir, takalarıyla ocak, musandara, soğumuş mangal, bırakıldığı gibi kurulu alçak sofra; duvardaki üç aile fotoğrafı bağlı örtünün altındadır (üçü görülmeden önceki hâl). Güney ve batı pencerelerinde gece.
+5. **Lohusa odası.** Harem kanadının göl ucu; kapıdaki ziyaretçinin lambası tek ışık. Yetişkin doğum kanının lekesini taşıyan döşek, altında bir ağzı kenardan görünen demir makas, yatağın yanında bakır leğen; kapıdan yatağa uzanan, parmakları yeniden kapıya dönük çıplak yetişkin ayak izleri. Çivili batı penceresi içeriden, çivileri ve tahtalarıyla görünür. Bakması zor bir kare.
+6. **İğneli kadın.** Cihannümada, alçak pencerelerin önünde sırtı ziyaretçiye dönük, onun lambasının ışığında; uzun ıslak siyah saç, üç dönemin yamasını taşıyan ıslak entari, yakada küçük iğne parıltısı. İnsan için 9/10 eşiği geçerlidir; üçüncü turda geçemezse dördüncü turda aynı yer ve ışıkta gerçek askıya asılmış ıslak entari, yakadaki aynı iğne, duvarda yaşayan bir insanın gölgesi ve soluğu ile E30 karşılığı oluşturulur.
+
+D5 bu kareleri ve ölçülmüş paleti sağlar. Kareler sitede arka plan veya doku olarak kullanılmaz; K5 ölçülü planı kurar.
 
 ## 6. Malzeme kitabı
 
-_K4 başlatır, her yapı kartı büyütür: yüzey, gerçek referansı, kaynağı, ölçeği, nasıl ve neden yaşlandığı._
+MIMARI.md M1–M17 ve K3 fotoğraf arşivi yapı dayanağıdır. K3 ve açık lisanslı gerçek mimari fotoğraflar D5 ile sonraki sahnelerin yerel araştırma dayanağıdır; dağıtılmaz. Fotoğraflar ölçek/örgü/nesne dayanağıdır, gerçek binanın aynısı yapılmaz. Aşağıdaki metre değerleri K3'ten veya ilk fiziksel tasarım tahmininden; K5/K7–K12 ölçüp kesinleştirir. K2'de kabul edilen taramalar önce denenir.
+
+| Yüzey / nesne | Gerçek dayanak | Ölçek / yapı ilkesi | Yaşlanma ve görünüş |
+|---|---|---|---|
+| Dış moloz taş, kesme köşe | M1, M11, Şefik Gül 1165 ayrıntısı | Alt dış duvar 0,70 m; tek taş yaklaşık 0,12–0,45 m; harç içeride (tahmin) | Yağmur yolu, yamaç sıçraması; kuru üst taş ve koyu ıslak alt taş |
+| Hatıl ve kerpiç | M2 s.132, M12 | Hatıl kesiti 0,15 m; sıva kırığı 15–40 mm (başlangıç) | Açıktaki lifler mat gri; kireç sıva suyla yerel kopar |
+| Ahşap karkas ve şahnişin | M1/M2/M11; tarihî Harput fotoğrafı | Orta çıkma 1,10 m; ağır payanda yük yoluna oturur | Su girişinde uç lif yumuşar; deformasyonun nedeni oturan kanat |
+| Kiremit ve saçak | KONAK.md; 1165 ayrıntısı yalnız malzeme | Alaturka kiremit 0,35–0,42 m boy (tahmin), birbirine biner; 1930'larda eklenen tek alçak ana çatı, altında 1890'lardan kalan düz dam | Az sayıda kaymış kırık kiremit, saçak uçlarında akıntı |
+| Düz toprak dam | M2/M12; KONAK.md | Kiriş, mertek, loğla sıkıştırılmış toprak katı; 1890'larda eklenen kanat ve batı ekleri; ana gövdede 1930'ların çatısı altında eski dam zemini | Sızan su ve göle bakan oturmuş köşe; tüm dam çökmüş değil |
+| Taşlık ve avlu taş döşeme | M1/M11/M12 | Düzensiz 0,25–0,60 m taş (tahmin); iki avlu sekisi | Ortada aşınma, derzde silt; su altında renk ve pürüz değişir |
+| Kireç sıva ve kil sıva | M12, Şefik Gül 1146 | Düz ama elle sürülmüş; üst kat 0,40 m duvar başlangıcı | Aşağıdan kapiler nem; dışta dam suyu; lambaya yakın eski is |
+| Döşeme, keran ve tavan | M12, Şefik Gül 1146, 1149 ayrıntısı | Tek tek tahtalar 0,15–0,24 m (tahmin); kalın taşıyıcı kirişler; sedir altı boşluk | Yürüyüşte parlamış orta, duvar kenarında toz; su hikâyede üst kata ulaşana dek üst döşemede su çizgisi yok |
+| Pencere, kepenk ve demir | M2, 1165 ayrıntısı | Üst açıklık 0,80 × 1,35 m (K3); dar mazgal; ayrı kanat ve sürgü | Çivili tek kepenk lohusa odasında; camda dalgalı yansıma ve kenar kiri |
+| Kapı ve merdiven | M1/M2/M11 | Ana 1,34 × 2,10 m; oda 0,93 m; ana merdiven 1,14 m, 17 rıht (K3) | Eşik ortası ve basamak ön kenarı aşınır; pas yalnız gerçek demir çevresinde |
+| Sedir, kilim, yüklük | M12/M13, Şefik Gül 1146 ve 1152 ayrıntısı | Sedir oturma yüksekliği 0,40–0,45 m (tahmin), duvar kenarı; özgün yöre geometrik motifleri | Kumaş gergin değil; lif, oturma çökmesi, birkaç sökülmüş kenar; motif ölçeği doğru |
+| Bakır, sini, ibrik, lamba | M13, 1149 ayrıntısı | İnsan eline/sofraya uygun, farklı formlar; lamba camı ve fitil ayrı | Bakır koyu mat, tutulan yer daha parlak; camda is ve toz |
+| Kürsübaşı ve kürsü yorganı | [Kültür Portalı, Elazığ Kürsübaşı](https://www.kulturportali.gov.tr/turkiye/elazig/kulturatlasi/kursubasi), Sunguroğlu IV s.276; başoda | Kaynakta kare ahşap kürsü 0,60–1,50 m kenar ve 0,50–0,60 m yükseklik; mangal 0,30–0,60 m çap. Tasarım seçimi: 1,05 × 1,05 m, 0,55 m yüksek, 0,40 m çap saman-killi mangal; üstte ayrı sini, çiçekli kalın yorganın iç yüzü solmuş düz kırmızı | Soğuk kül; tek köşe sarkmış, minder oturma çöküntüleri, üç yetişkin için bırakılmış sofra; ateş yok |
+| Su, çamur, kireç | M15/M16, Ağın 01–02 | Su tek dünya kotu, IOR 1,33; kıyıda ıslak-kuru geçiş | İnce dalga, yansıma, çamur; kesintili kireç kabuğu dışarıda ve taşlıkta tek kotu birleştirir |
+| İğneli kadının kumaşı, teni | M14; M7 anlatısı; yerel dokuma ayrıntısı | 29 yaş görünümü, bol ve katlı yöre giysisi; 1898–1974 yamaları | Islaklık saç ve etek ağırlığında; gerçekçi ten, ağırlık ve insan hareketi; dönüş sırası ve kimi eklemler rahatsız edici biçimde yanlış, oyuncak görünümü yok |
+
+Renk/desen farklılığı nedensel: aynı sıva taraması her odada aynı kirle görünmez. Göl ucunda nem, başodada is ve el aşınması; kuru tavan arasında başka toz. Gerçek kaynak fotoğrafları siteye kopyalanmaz. İnsan varlığı K15'te ayrı ≥9 kalite barından geçer.
+
+**K4 yöre ve dönem denetimi:** M1/M2/M4/M11/M12 ile taş–hatıl–kerpiç, ahşap merdiven, sedir, taka, musandara, düz dam ve kuzey eyvanı; M13/M14 ile bakır, dokuma, giysi ve dönem eşyası; M7/M8 ile halk anlatısı ve yatak altı makası; M9/M15/M16 ile tahliye, seyrek bitkili göl yamacı ve su sınırı; M17 ile özgün ses yönü karşılaştırıldı. Yöreye uymayan köşe cumbası, ayrı ve kesişen çatılar, sundurma/sütunlar, gotik açıklıklar, Batı şöminesi ve mobilyası, yoğun orman ve mor ışık, gerçek aile fotoğrafları, 1928 öncesi Latin harfli özgün yazı ve çağdaş eşya üretim tasarımının dışında kalır. 1930'ların tek parça kiremit çatısı ve cihannüma KONAK.md'ye ait kurgu kararıdır; kesin Ağın rölövesi, özel aile eşyası ve kuş türü tahmin olarak kalır. Kasetçalar 1974 döneminden, yazı ve kayıtlar kurgudur; eski eşyaya güncel yakıt yalnız ziyaretçiyle gelir. Tuz, kurdele ve kırk gün sudan geçirmeme kuralları yerel olarak kesin doğrulanmamış kurgu/karşılaştırmalı inanış öğeleridir; tıbbi ya da tarihsel gerçek diye sunulmaz.
 
 ## 7. Yazı ve arayüz
 
-_K4 yazar: açılış, duraklatma, ayarlar, ipucu okuma, Kaynaklar sayfası; yazı tipi (Türkçe karakter denetimi `ÇĞİIÖŞÜ çğıiöşü`), ölçü, boşluk, dokunma hedefi en az 44 piksel._
+Korku ekranın içinden gelir; arayüz sahnenin üstüne yapışan oyun menüsü değildir. İlk ekran siyah/koyu kömür, ortada yalnız başlık, yaş uyarısı ve metin düğmesi. Yeni gezi ve kaldığı yer seçenekleri aynı menü düzeninde; açık tercih yoksa ses ilk etkileşimle başlar. Arayüz metinleri `src/metin/tr.ts` dışında çoğaltılmaz.
+
+- Yazı: yerel sistem yazı tipi (Georgia benzeri klasik serif başlık; sistem sans-serif metin). Harf denetimi: **ÇĞİIÖŞÜ çğıiöşü**. Ağdan font çağrısı yok; K6 cihaz üzerinde Türkçe karakterleri denetler. Başlık 32–44 CSS px, metin 17–19 px, belge metni 18–20 px ve 1,5 satır arası; telefon başlığı 28–32 px.
+- Gezi: kalıcı HUD yok; yalnız yakın ve bakış doğrultusundaki nesnede sade “İncele”, “Oku”, “Dinle”, “Aç”, “Al”, “Gaz yağı doldur”, “Yak”, “Fitili kıs”, “Fitili yükselt”, “Söndür” metni; klavyede E, telefonda aynı dokunma davranışı. Dokunma hedefi en az 44 × 44 CSS px, iki hedef arasında 8 px.
+- Duraklatma: Esc veya erişilebilir duraklatma düğmesi; sahne ve tekil korku olayları gerçekten durur, arka ses kısılır. “Devam et”, “Ayarlar”, “Çık”; çıkışta seçilen yer ve ses ayarı yerel saklanır.
+- Ayarlar: ses, bakış hızı, hareketi azalt, yazılı ses karşılığı, görüntü kalitesi (düşük/orta/yüksek). Klavye odağı görünür, tab sırası doğal. Hareketi azalt, zorunlu sarsıntı ve kamera titreşimini kaldırır; hikâye ve mekân etkileşimi değişmez.
+- İpucu: okurken dünya, su, ayak sesleri ve tekil olayların koşulları işlemeye devam eder; yalnız duraklatma onları durdurur. Belge kenarında dekoratif olmayan “Kapat”. Kâğıt üzerinde gerçek Türkçe canlı metin, kaydın yazılı karşılığı isteğe bağlı; gerçek aile fotoğrafı yok. 1928 öncesi kurgusal fotoğrafın tarihi, sonradan yazılmış arka etiket olarak sunulur. 320 CSS px genişlikte yatay kaydırma gerektirmez.
+- Kaynaklar sayfası: ana menüden okunur, yalnız gerçekten kullanılan varlıklar, yapımcı ve lisans. İnternet bağlantısı gerektirmez; dış bağlantılar kullanıcı isterse açılır. Sır açıklanmaz.
 
 ## 8. Hareket
 
-_K4 yazar: rüzgâr, su, kumaş, kapı, kuş, figür ve kamera için hız, ağırlık ve gecikme; "hareketi azalt" karşılıkları._
+İlk değerler tasarım hedefidir; K5–K15 ölçerek doğrular. Kamera ve ses gecikmesi saniye, hız m/sn cinsinden. Hiçbir animasyon düşey/yatay görüşü oyuncudan zorla almaz; baş ve el hareketleri insan ağırlığı taşır.
+
+| Hareket | Başlangıç değerleri / davranış | Hareketi azalt |
+|---|---|---|
+| Yürüme | 1,30 m/sn, hızlanma/yavaşlama yaklaşık 0,25/0,18 sn; göz 1,62 m; merdiven adımları gerçek rıhta uyar | Baş salınımı ve isteğe bağlı nefes titreşimi yok |
+| Kamera | Dönüş fare/dokunma kadar; adım başına çok küçük 10–15 mm düşey salınım, 0,5° altı yuvarlanma (tahmin) | Salınım 0, yuvarlanma 0; yön gecikmesi yok |
+| Kapı, kepenk | Pivot menteşede; ağır kapı 1,1–1,7 sn, kepenk 0,6–1,0 sn; ilk hareket yavaş, son hareket çarpmadan frenli | Kapı normal hız, sert kamera etkisi yok |
+| Rüzgâr | Dışarıda aralıklı 0,4–2,2 m/sn hafif esinti; dut dalında seyrek salınım; içte yalnız açıklık yakınında | Uzak yaprak hareketi seyrekleşir |
+| Su | Kıyıda küçük dalga (0,02–0,08 m); tek dünya düzeyi, keşif başına 8–14 sn monoton artış. HIKAYE §7: ilk artış yalnız alt avlu sekisi (L1), ikinci taşlık (L2), sonraki alt kat (L3/L3b), ardından merdiven ve sofa. B1 ve B2 bulunmadan alt kat ipuçları su altında kalmaz. Son B dışında yerel kuru geçit yok; Son B yürüyenin önünde iner ve arkasında kapanır. | Yansıma ve dalga genliği azalır; kot ve son davranışı aynı |
+| Kumaş | Gerçek ağırlığa göre gecikme 0,15–0,45 sn; perde yalnız hava akışında, ıslak etek ağır ve sarkık | İkincil salınım azalır, figürün ağırlığı korunur |
+| Kuş | Göl kıyısı karabatak/ördek silueti; yaklaşma mesafesi 6–10 m (tasarım tahmini), önce ürkme sonra uçuş; tekrar eden sürü döngüsü yok | Uçuş doğal, kamera takip etmez |
+| İğneli kadın | Gerçek insan referans hareketi; ayaklar önce ziyaretçiye dönük, gövde yarım, baş hâlâ uzakta, dönüş yaklaşık 1,4–2,2 sn. Bazı eklemler ve hareketin sırası bilerek yanlış; insan ağırlığı ve yüz kası inandırıcı kalır | Gecikme korunur, sert kamera sarsıntısı ve hızlı yakınlaşma yok |
+| Aşağıda kalanlar | Yetişkin insan hareketi, suda ağırlaşmış giysi; uzun durağan anlarla birlikte bakış altında gerçek ağırlıkla, yanlış sıralı ve ters yönlü eklem hareketi | Görüş değişimini zorlayan efekt yok |
+
+Nesne hareketinde HIKAYE §9'un üç istisnası dışında izleyenin bakışı içindeki doğaüstü hareket yok. Kuş, su, rüzgâr, insan ve ziyaretçinin kendi etkileşimi doğal davranış; oyunda göz alıcı flaş veya tekrarlı sarsıntı kullanılmaz.
 
 ## 9. Ses dili
 
-_K4 yazar: her mekânın uğultusu, zemine göre adım, ezginin notaları ve bozulmaları, sessizlik kuralı._
+Dünyaya bağlı üç boyutlu ses: açık havada rüzgâr ve uzak kıyı, taşlıkta taş yansıması, tahta zeminde tekil gıcırtı, dokumada lif ve düşük yutulma. Hoparlör yerine kulaklık önerilir; tekil sert sesler normal dinleme düzeyini tehlikeli biçimde aşmaz, ses ayarı ve duraklatma hepsine uygulanır. Ses metinleri `src/metin/tr.ts`; çocuk sesi ve gerçek kişi sesi taklidi yok. Ücretli ses bu kartta üretilmez.
+
+| Bölge | Sürekli ortam | Ziyaretçi adımı / etkileşim |
+|---|---|---|
+| Avlu, kuyu, çamaşır taşı | Göl kıyısı, dut, uzakta üç tokaç; kuyu halatı | Kuru taş, sığ su, ahşap kapı |
+| Ahır, samanlık, tandır | Kuru saman, metal halka, sönük kül | Toprak, saman, ağır demir |
+| Taşlık, kiler, hizmetkâr, depo, çamaşırlık | Soğuk taş yankısı, kapı aralığı, küp, damla; su artınca boğuk düşük ses | Taş, ıslak eşik, tahta kapı |
+| Sofa, başoda, kahve, misafir | Dış gök sessizliği, durmuş saat sessiz, sedir lifleri; kahve fincanı | Ahşap basamak, döşeme, kilim |
+| Harem, gelin, nine, dokuma | Kepenk arası, ince kumaş, tezgâh gerilimi, sandık | Ahşap, kumaş, metal makas |
+| Lohusa odası | Çok düşük göl sesi, çivili kepenk; yetişkin fısıltısı; olay sonrası sessizlik | Bez ve ahşap; boş beşik sesi değil, kapı ve su |
+| Eyvan, helâ, tavan arası, cihannüma | Kuzey rüzgârı, damla, kiriş, ay altı su | Taş, tahta; uzakta çözülemeyen ezgi |
+
+**Özgün motif (M17 hoyrat/uzun hava esini, makam iddiası değil):** Re4 – Fa4 – Mi4 – Re4 – Do4 – Re4; serbest süreler yaklaşık 0,45 – 0,25 – 0,65 – 1,10 – 0,30 – 1,5 sn. Tek nefeste, duraklarda doğal nefes; hiçbir mevcut eser veya kayıt kopyalanmaz. Avluda yalnız ilk iki ses çok uzaktan; sofada son Re gelmeden motif kesilir; lohusa odasında aralıklı uğultu ve yarım Mi; cihannümada tam çözüm yalnız iğnenin çıkmasıyla. Son B'de motif yok, tek tokaç. K14'te yetişkin ses, doğal perde ve yöresel tavır, telifli söz kullanılmadan geliştirilecek.
+
+**Sessizlik kuralı:** sürekli tehdit müziği yok. Sessizlik çoğu zaman hiçbir olay olmadan biter. E09 gündelik sesin ortasında; E16, E17 ve E19 olağan incelemenin ardından güven duygusunu kırar. E25, ziyaretçinin kaçındığı nesnenin bulunduğu yerden gelen sesle başlar. E11/E21/E24/E26 için sabit ses düşüşü veya bekleme işareti yok. Büyük bir sahneden sonra uzayan sessizlik güvenli bölge değildir, yeni olay sabit saniyede gelmez. Oda dışı ses kapı ve duvarla yumuşar; gezgin belge okurken ses ve dünya sürer. Sesin korkusu tını, konum ve beklenmedik boşluktan gelir. K14 bütçe tahmini: proje toplamı en çok 10.000 ElevenLabs kredisi, önce ücretsiz kaynak ve özgün kayıt; bu kart harcama yapmaz.

@@ -4,6 +4,12 @@
 
 ## Pending
 
+(none)
+
+## Applied
+
+Applied: 2026-12-05.
+
 ### 2026-12-05 — Fear is seen, everywhere; the story stays plain (applies at once, no queue line)
 
 User, 2026-12-05: "Bu arada projedeki korku unsurları sadece hikayeden ibaaret kalmayacak görseller de oldukça ürkütücü ve korkutucu olacak, her yer sürprizlerle dolu olacak, hikaye çok abartılmayacak". New rule in AGENTS.md (LOOK rule 7), `docs/codex/BLENDER.md` §5b point 9 and CODEX-PROMPT.md; card D5 now asks dread ≥ 8 on all six frames. Read them again.
@@ -113,10 +119,6 @@ Claude's audit of the uncommitted K4 draft. K4 stays the current item and is not
 18. `kanit/K4/ozet.md`: rewrite after the changes. It is for the user: what they will feel, see and hear, plain Turkish, no identifiers, spoilers marked.
 
 **Acceptance on top of K4:** the Log names in one short paragraph what changed for points 7–17. The separate engine (read only, no network; this entry allows it for texts in K4, at most three rounds) gets only what a visitor sees, hears and reads, in the order of point 10, without design notes, and answers: which moments would stop an adult who has seen many horror films; when did the secret become clear; why would one pull the needle and why not. The secret must not be clear before I13, and both sides of the last choice must have reasons. After three rounds write its honest answers into "Findings for Claude" and go on.
-
-## Applied
-
-Applied: 2026-12-05.
 
 ### 2026-12-05 — Audit cards D1–D3
 

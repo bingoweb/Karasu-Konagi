@@ -84,6 +84,8 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 
 **Acceptance:** `docs/HIKAYE.md` and `docs/DESIGN.md` agree with `docs/KONAK.md`; a check against `docs/MIMARI.md` lists every element that does not belong and none is left; `kanit/K4/ozet.md` is ready for the user and says the frames come from D5. The colours of DESIGN §5 are measured later from D5's frames.
 
+- **Evidence:** `docs/HIKAYE.md` §6–§9, `docs/DESIGN.md` §5–§9, `kanit/K4/ozet.md`; 24 places, 17 clues, 32 events; final independent text review 8/8, full gate `Hepsi geçti.`; six frames and measured palette deferred to D5 as decided.
+
 ### G0 — ⛔ User gate: the user approves the direction
 
 The user has seen the six key frames (D5, Blender) and the one-page story. Their changes are worked in as `R<n>` items. The next card starts only after the user says they approve.

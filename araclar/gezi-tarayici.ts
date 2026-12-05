@@ -140,15 +140,21 @@ async function masaustu(tarayici: Browser): Promise<void> {
     await (await dugmeBul(page, 'Konağa gir')).click();
     await durumBekle(oturum, 'gezi');
     const once = await oku(page);
+    // Held until 1 m is walked: a software renderer on a CI machine draws few frames, and a long frame
+    // advances the walk by at most 0.1 s, so wall time says nothing about distance there.
     await page.keyboard.down('KeyW');
-    await bekle(2500);
+    const baslangic = Date.now();
+    let sonra = once;
+    let yol = 0;
+    while (yol < 1 && Date.now() - baslangic < 30_000) {
+      await bekle(DATASET_BEKLE);
+      sonra = await oku(page);
+      yol = yatayMesafe(once, sonra);
+    }
     await page.keyboard.up('KeyW');
-    // The page writes its position four times a second: wait past one write and the stop.
-    await bekle(DATASET_BEKLE);
-    const sonra = await oku(page);
-    const yol = yatayMesafe(once, sonra);
-    if (yol < 1) throw new Error(`W tuşuyla yalnızca ${yol.toFixed(2)} m yürüdü (en az 1.0 m beklenir)\n${ozet(sonra, oturum.hatalar)}`);
-    console.log(`✓ Masaüstü: W tuşu 2.5 sn basılı, ${yol.toFixed(2)} m yürüdü`);
+    const sure = ((Date.now() - baslangic) / 1000).toFixed(1);
+    if (yol < 1) throw new Error(`W tuşuyla 30 sn içinde yalnızca ${yol.toFixed(2)} m yürüdü (en az 1.0 m beklenir)\n${ozet(sonra, oturum.hatalar)}`);
+    console.log(`✓ Masaüstü: W tuşuyla ${sure} sn içinde ${yol.toFixed(2)} m yürüdü`);
 
     await page.keyboard.press('Escape');
     let yontem = 'Escape';
@@ -223,8 +229,13 @@ async function telefon(tarayici: Browser): Promise<void> {
       await sol.move(100, 650 - (90 * i) / 25);
       await bekle(100);
     }
-    await bekle(DATASET_BEKLE);
-    const arada = await oku(page);
+    // Held until 0.8 m is walked, for the same slow-renderer reason as the desktop walk.
+    let arada = await oku(page);
+    const tutma = Date.now();
+    while (yatayMesafe(once, arada) < 0.8 && Date.now() - tutma < 30_000) {
+      await bekle(DATASET_BEKLE);
+      arada = await oku(page);
+    }
     await sol.end();
     const yol = Math.max(yatayMesafe(once, arada), yatayMesafe(once, await oku(page)));
     if (yol < 0.8) throw new Error(`Sol başparmak çubuğu ile yalnızca ${yol.toFixed(2)} m yürüdü (en az 0.8 m beklenir)\n${ozet(arada, oturum.hatalar)}`);

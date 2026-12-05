@@ -76,6 +76,7 @@ User, 2026-12-04: "korku unsurlarına sansür uygulanmayacak, dibine kadar korku
 6. **Test for every horror beat:** would an adult who has seen many horror films stop walking here? If the honest answer is no, it is not finished. The independent eye is asked exactly that, with a score ≥ 8 for dread.
 7. The only limits: no violence shown against a child, no sexual content, no real person. They are not a reason to soften anything else. Before entering, the visitor reads one plain sentence that this is for adults and shows disturbing pictures and sudden sounds; after that the house is not polite.
 8. If a tool refuses a picture or a sound, do not weaken the scene: reach it by another route (real scans and references, own sculpting and shading, the words of the request, sound made from raw recordings).
+9. **Fear is seen, everywhere; the story stays plain** (user, 2026-12-05: "Bu arada projedeki korku unsurları sadece hikayeden ibaaret kalmayacak görseller de oldukça ürkütücü ve korkutucu olacak, her yer sürprizlerle dolu olacak, hikaye çok abartılmayacak"). Every place frightens through what the visitor sees before any text explains anything: decay with a cause, a wrong detail, a shape that could be a person, something that was not there on the second look. Every place has at least one surprise of its own, seen or heard, never told and never the same twice. The story is not overdone: no added lore, characters or periods, short spoken and written lines, no melodrama; a visitor who reads nothing is still afraid.
 
 ## 6. Building parts
 

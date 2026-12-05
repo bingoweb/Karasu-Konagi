@@ -4,6 +4,17 @@
 
 ## Pending
 
+### 2026-12-05 — Fear is seen, everywhere; the story stays plain (applies at once, no queue line)
+
+User, 2026-12-05: "Bu arada projedeki korku unsurları sadece hikayeden ibaaret kalmayacak görseller de oldukça ürkütücü ve korkutucu olacak, her yer sürprizlerle dolu olacak, hikaye çok abartılmayacak". New rule in AGENTS.md (LOOK rule 7), `docs/codex/BLENDER.md` §5b point 9 and CODEX-PROMPT.md; card D5 now asks dread ≥ 8 on all six frames. Read them again.
+
+In K4, which you are writing now:
+1. `docs/HIKAYE.md` §7 place table, places 01, 02, 03, 07, 12, 13, 14, 16 and 17 (the first part's walk in §9): give each at least one surprise of its own, written in its "Tek öykü ayrıntısı" cell as a concrete thing the visitor sees or hears (what, where, at which water level it shows). Where an existing E-event already is that surprise, name its E-id; otherwise add no new E-event, the surprise is part of the place. Before the first rise it has a natural cause (§7 line "E01 dışında doğaüstü olay yoktur" stays true); after B3 it may not. Each of the nine places uses a different kind from this list, one kind once: (a) remains of an animal or a person, (b) a shape that could be a person, (c) a change found on the second look, (d) a sound whose source is then seen, (e) movement at the edge of the light, (f) a trace of a hand, foot or hair, (g) a living animal, (h) a wrong reflection, (i) a thing left where the visitor will find it. The wet footprints stay at 17 only; give 01 another kind. Drowned faces appear at most at one place of the nine.
+2. Keep the spine and the clues; cut what only explains. Add no new characters, periods, beliefs or lore beyond what part B2 of the "Second audit" entry and the I10 reason already require. Spoken and written lines stay short: each clue text in HIKAYE and `src/metin/tr.ts` at most three plain sentences, except the Sabit texts (I01 back and I13, word for word) and the ending evidence I10 and I15 must keep (Nine's reason, Rıza's note); no melodrama.
+3. `kanit/K4/ozet.md` says in one sentence that the fear comes from what is seen and from surprises in every place, and that the story stays plain.
+
+Later cards (K8–K16) judge each place against this rule in LOOK, JUDGE, IMPROVE: the independent eye scores dread for every place, not only the great scenes.
+
 ### 2026-12-05 — C1 withdrawn: the six key frames are your card D5
 
 **Apply this entry first, before the "Second audit" entry below; where they differ, this one wins.** The user took back the same day's exception: "blender ile tasarımı tamamen chatgpt ye yaptırmak istiyorum, sen sadece ona ne yapacağını söyleyeceksin blender kullanmayacaksın". Claude never uses Blender here; the frames are yours. Claude has already changed `docs/codex/ROADMAP.md` (card D5 replaces C1; K4 point 3 and G0 name D5), AGENTS.md rules 1, 3 and 10a and CODEX-PROMPT.md: read AGENTS.md and the D5 card again before your next card.

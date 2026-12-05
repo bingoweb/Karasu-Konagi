@@ -42,7 +42,7 @@ Kürsübaşı yapısı ve ölçü dayanağı: [Kültür Portalı, Elazığ Kürs
 
 ## K3 — Yalnız araştırma kaynakları (5 Aralık 2026)
 
-Altı akademik PDF, 97 seçilmiş özgün fotoğraf, plan ve kesit sayfaları: kaynak adresleri ve özgün PDF SHA-256 değerleri [MIMARI.md](MIMARI.md), fotoğraf seçim listesi [k3-foto-secim.json](k3-foto-secim.json). Fotoğraf başına kaynak, sayfa ve SHA-256 `uretim/referans/fotograflar/index.json` içinde. Telifli yayın görselleri dağıtım varlığı değildir; yalnız yerel üretim girdisi ve araştırma olabilir; siteye, pakete ve dağıtılan sahneye alınmaz. Bir yayının açık okunması, yeniden kullanım lisansının kabulü anlamına gelmez.
+K3 ve D2: yedi akademik PDF, 97 seçilmiş yayın fotoğrafı, iki açık lisanslı Ağın fotoğrafı (yukarıdaki mevcut `agin-01.jpg` ve `agin-02.jpg`), plan ve kesit sayfaları. Kaynak adresleri ve özgün PDF SHA-256 değerleri [MIMARI.md](MIMARI.md) ve [k3-foto-secim.json](k3-foto-secim.json) içinde; fotoğraf başına kaynak, sayfa (yayın fotoğrafı için), kullanım işareti ve SHA-256 `uretim/referans/fotograflar/index.json` içinde. Altı Kemaliye peyzaj/bitki fotoğrafı yalnız başka yöre karşılaştırmasıdır. Telifli yayın görselleri dağıtım varlığı değildir; yalnız yerel üretim girdisi ve araştırma olabilir; siteye, pakete ve dağıtılan sahneye alınmaz. Bir yayının açık okunması, yeniden kullanım lisansının kabulü anlamına gelmez.
 
 PyMuPDF 2.2 (Artifex, AGPL / ticari çift lisans; [lisans açıklaması](https://pymupdf.readthedocs.io/en/latest/about.html)) yalnız yerel araştırma ve belge incelemesi için uv ile kullanıldı. Site çalışma zamanı bağımlılığı veya dağıtılan araç değildir. Yeniden üretim: `uv run --with pymupdf==2.2 python scripts/k3-references.py`.
 
@@ -154,11 +154,11 @@ Ağır arşivler eski denemenin `kaynak/archives/` dizininde kaldı: `C:\Users\t
 
 Dört nötr ışık kataloğu: `kanit/K2/catalog-surfaces.jpg`, `catalog-furniture.jpg`, `catalog-objects.jpg`, `catalog-plants.jpg`. Tam çözünürlükte özgün PNG çıktıları `uretim/k2/` altındadır. **Kullan** yalnızca uygun görsel aday, **Uzak** yalnızca uzak planda ve tarihsel doğrulamadan sonra, **Hayır** bu konak için eleme demektir; hiçbir karar nihai sahne kabulü değildir. Katalog dışında kalan altı kurgu kan izi henüz sahneye özgü görsel denetimden geçmemiştir.
 
-Toplam: 27 Kullan, 16 Uzak, 32 Hayır; 75 varlık. Eski konağın biçimi veya görüntüsü değerlendirmeye girmedi. Son denetim sonucunda dar şeritli modern parke görünümü elendi; homojen parlak yosunlu ahşap yalnız uzak plan adayı olarak bırakıldı. Neredeyse görünmeyen kuru çalı kullanılmaz.
+Toplam: 20 Kullan, 15 Uzak, 38 Hayır, 2 Yeniden bak; 75 varlık. Eski konağın biçimi veya görüntüsü değerlendirmeye girmedi. Son denetim sonucunda dar şeritli modern parke görünümü elendi; homojen parlak yosunlu ahşap yalnız uzak plan adayı olarak bırakıldı. Neredeyse görünmeyen kuru çalı kullanılmaz. **Yeniden bak:** yeni görsel denetimden önce kullanılmaz; pas çıkartması ve dikiş makinesinde taramaya karışmış gri fon olasılığı incelenecek.
 
 | Grup/sıra | Kimlik | Karar |
 |---|---|---|
-| Yüzey 1 | `bark` | Kullan |
+| Yüzey 1 | `bark` | Hayır |
 | Yüzey 2 | `broken_plaster` | Kullan |
 | Yüzey 3 | `damp_sand` | Kullan |
 | Yüzey 4 | `decay_leaves` | Kullan |
@@ -176,21 +176,21 @@ Toplam: 27 Kullan, 16 Uzak, 32 Hayır; 75 varlık. Eski konağın biçimi veya g
 | Yüzey 16 | `mossy_plaster` | Kullan |
 | Yüzey 17 | `mossy_stone` | Kullan |
 | Yüzey 18 | `mud` | Kullan |
-| Yüzey 19 | `oak_wood` | Kullan |
-| Yüzey 20 | `old_wood` | Kullan |
-| Yüzey 21 | `painted_planks` | Kullan |
+| Yüzey 19 | `oak_wood` | Uzak |
+| Yüzey 20 | `old_wood` | Uzak |
+| Yüzey 21 | `painted_planks` | Hayır |
 | Yüzey 22 | `peeling_timber` | Kullan |
 | Yüzey 23 | `plaster` | Kullan |
 | Yüzey 24 | `roof_slates` | Hayır |
-| Yüzey 25 | `rough_wood` | Kullan |
-| Yüzey 26 | `rust_decal` | Kullan |
+| Yüzey 25 | `rough_wood` | Hayır |
+| Yüzey 26 | `rust_decal` | Yeniden bak |
 | Yüzey 27 | `rust_metal` | Kullan |
 | Yüzey 28 | `slate_floor` | Hayır |
 | Yüzey 29 | `stone` | Kullan |
 | Yüzey 30 | `wallpaper_aged` | Hayır |
 | Yüzey 31 | `wallpaper_floral` | Hayır |
-| Yüzey 32 | `worn_leather` | Kullan |
-| Mobilya 1 | `historic_mansion_furniture_chair_mixed_damaged_xgthbi3` | Uzak |
+| Yüzey 32 | `worn_leather` | Hayır |
+| Mobilya 1 | `historic_mansion_furniture_chair_mixed_damaged_xgthbi3` | Hayır |
 | Mobilya 2 | `historic_mansion_furniture_chair_mixed_old_13_ybmjcaa` | Hayır |
 | Mobilya 3 | `historic_mansion_furniture_desk_wood_old_01_ybmifhl` | Hayır |
 | Mobilya 4 | `historic_mansion_furniture_dresser_wood_old_02_ydlnbiz` | Hayır |
@@ -210,7 +210,7 @@ Toplam: 27 Kullan, 16 Uzak, 32 Hayır; 75 varlık. Eski konağın biçimi veya g
 | Eşya 3 | `decorative_picture_frame_ukkocfnbw` | Hayır |
 | Eşya 4 | `historic_bazaar_pile_fabric_old_xjghfj0` | Kullan |
 | Eşya 5 | `historic_mansion_decorative_frame_wood_old_01_wddqejq` | Uzak |
-| Eşya 6 | `historic_medieval_farm_cauldron_iron_03_xixjefqmw` | Uzak |
+| Eşya 6 | `historic_medieval_farm_cauldron_iron_03_xixjefqmw` | Hayır |
 | Eşya 7 | `historic_miscellaneous_book_mixed_old_09_xevjab1` | Uzak |
 | Eşya 8 | `historic_miscellaneous_book_mixed_old_12_wlekbia` | Uzak |
 | Eşya 9 | `industrial_abandonedfactory_debris_lamp_metal_rusted_02_xjhoain` | Hayır |
@@ -226,7 +226,7 @@ Toplam: 27 Kullan, 16 Uzak, 32 Hayır; 75 varlık. Eski konağın biçimi veya g
 | Eşya 19 | `vintage_flat_iron_wehpcee` | Kullan |
 | Eşya 20 | `crow` | Uzak |
 | Eşya 21 | `antique_l.m._ericsson_phone` | Hayır |
-| Eşya 22 | `singer_reduced` | Uzak |
+| Eşya 22 | `singer_reduced` | Yeniden bak |
 | Eşya 23 | `dress_of_a_poor_woman_-_victorian_era` | Hayır |
 | Eşya 24 | `1830s_frock_coat_unbuttoned` | Hayır |
 | Bitki 1 | `dead_branches_qjuwd` | Kullan |

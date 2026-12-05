@@ -4,15 +4,60 @@
   "sources": {
     "M1": {
       "file": "ozturk-2021-sagir-muftu.pdf",
-      "url": "https://dergipark.org.tr/en/download/article-file/1779606"
+      "url": "https://dergipark.org.tr/en/download/article-file/1779606",
+      "sha256": "a3d4b1b5cdeebe802c080870c779b912796c112bba5846521052c29178c533af"
+    },
+    "M2": {
+      "file": "geleneksel-harput-elazig-evleri.pdf",
+      "url": "https://harputickalekazilari.firat.edu.tr/subdomain_files/harputickalekazilari.firat.edu.tr/files/shares/Kitaplar/545.pdf",
+      "sha256": "4987b1acfc6727e6e9ecfccc4eae1c3f779826f4a4a86e01ad86af02128790a2"
     },
     "M3": {
       "file": "yapan-buyukmihci-2023-kemaliye.pdf",
-      "url": "https://dergipark.org.tr/tr/download/article-file/3063752"
+      "url": "https://dergipark.org.tr/tr/download/article-file/3063752",
+      "sha256": "ccaa50d5eaa28eca36539d8d55e236df4c4b71be721cb4c8c8f74862fb4efaa1"
+    },
+    "M7": {
+      "file": "simsek-2017-alkarisi.pdf",
+      "url": "https://dergipark.org.tr/tr/download/article-file/324076",
+      "sha256": "09dd8d3aac31416971d2d6d6beb2faa8bb5c1a43a822faa9bc3f5862b52ac9d4"
+    },
+    "M8": {
+      "file": "ozgen-2018-dikis.pdf",
+      "url": "https://dergipark.org.tr/tr/download/article-file/633862",
+      "sha256": "e8c573a48a8829d07efbe6fe3b79dbeb1a4124407325396da3f8b6d63d6a6520"
     },
     "M11": {
       "file": "ozturk-2024-kucuk-efendi.pdf",
-      "url": "https://dergipark.org.tr/tr/download/article-file/3849651"
+      "url": "https://dergipark.org.tr/tr/download/article-file/3849651",
+      "sha256": "f11b130761ac238e71ced4394c061f114a7bc3781b1c38df0f193151c3f50d08"
+    },
+    "M18": {
+      "file": "aytac-2010-omer-bey.pdf",
+      "url": "https://dergipark.org.tr/tr/download/article-file/186802",
+      "sha256": "db5bfe71d3ad538cdb568e61b33aee111a56e67a5d2d3c2c2df5a5ef8314178e"
+    }
+  },
+  "other_region": [
+    "M3-p002-i01", "M3-p002-i02", "M3-p002-i03",
+    "M3-p005-i01", "M3-p005-i02", "M3-p012-i08"
+  ],
+  "open_references": {
+    "agin-01": {
+      "local": "K4/agin-01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Euphrates_River_in_Turkey_in_Ag%C4%B1n_(52032274900).jpg",
+      "sha256": "41d595ac60313b2590a43780e6032f3294ceb6dcbdb5b69e7f74ff38e4741b7a",
+      "credit": "Carole Raddato",
+      "license": "CC BY-SA 2.0",
+      "category": "07-agin"
+    },
+    "agin-02": {
+      "local": "K4/agin-02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Euphrates_River_in_Turkey_in_Ag%C4%B1n_(52032008249).jpg",
+      "sha256": "9a39bcaf66005ea4e5d62adb7065795a0ab008df2b56cdb8fea890672c4dd63c",
+      "credit": "Carole Raddato",
+      "license": "CC BY-SA 2.0",
+      "category": "07-agin"
     }
   },
   "groups": {

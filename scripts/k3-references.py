@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 import pymupdf
 
@@ -15,8 +16,48 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def rebuild() -> list[dict]:
-    selection = json.loads(SELECTION.read_text(encoding="utf-8"))
+def source_pdf(source: dict, download: bool) -> Path:
+    path = BASE / "yayinlar" / source["file"]
+    if path.is_file():
+        data = path.read_bytes()
+    elif download:
+        try:
+            request = Request(source["url"], headers={"User-Agent": "Karasu-Konagi research archive/1.0"})
+            with urlopen(request, timeout=60) as response:
+                data = response.read()
+        except OSError as error:
+            raise ValueError(f"Cannot download {source['url']}; local source required at {path}: {error}") from error
+    else:
+        raise ValueError(f"Missing PDF: {path}")
+    if sha256(data) != source["sha256"].lower():
+        raise ValueError(f"PDF SHA-256 mismatch: {path}")
+    if not path.is_file():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return path
+
+
+def write_if_changed(path: Path, data: bytes) -> None:
+    if not path.is_file() or path.read_bytes() != data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+
+def open_reference(ref: dict) -> bytes:
+    path = BASE / ref["local"]
+    if not path.is_file():
+        raise ValueError(f"Missing local open reference: {path}; source: {ref['url']}")
+    data = path.read_bytes()
+    if sha256(data) != ref["sha256"]:
+        raise ValueError(f"Open reference SHA-256 mismatch: {path}")
+    return data
+
+
+def photo_path(image_id: str, category: str) -> Path:
+    return Path("fotograflar") / category / f"{image_id}.jpg"
+
+
+def selection_entries(selection: dict) -> dict:
     wanted = {
         image_id: category
         for category, ids in selection["groups"].items()
@@ -25,9 +66,43 @@ def rebuild() -> list[dict]:
     expected = sum(len(ids) for ids in selection["groups"].values())
     if len(wanted) != expected or expected < 80:
         raise ValueError("Invalid or duplicate research selection")
+    if not set(selection["other_region"]) <= wanted.keys():
+        raise ValueError("Invalid other-region selection")
+    return wanted
+
+
+def archive_files(wanted: dict, open_refs: dict, complete: bool) -> None:
+    expected = {photo_path(image_id, category).as_posix() for image_id, category in wanted.items()}
+    expected.update(photo_path(image_id, ref["category"]).as_posix() for image_id, ref in open_refs.items())
+    actual = {
+        path.relative_to(BASE).as_posix()
+        for path in (BASE / "fotograflar").rglob("*")
+        if path.is_file() and path != BASE / "fotograflar" / "index.json"
+    }
+    if actual - expected:
+        raise ValueError(f"Unlisted archive files: {sorted(actual - expected)}")
+    if complete and expected - actual:
+        raise ValueError(f"Missing archive files: {sorted(expected - actual)}")
+
+
+def reference_use(image_id: str, selection: dict) -> str:
+    if image_id in selection["other_region"]:
+        return "Kemaliye comparison only; not an Agin landscape or vegetation reference; never ship"
+    return "research reference only; never ship"
+
+
+def rebuild() -> list[dict]:
+    selection = json.loads(SELECTION.read_text(encoding="utf-8"))
+    wanted = selection_entries(selection)
+    open_refs = selection["open_references"]
+    archive_files(wanted, open_refs, complete=False)
+    pdf_paths = {source_id: source_pdf(source, download=True) for source_id, source in selection["sources"].items()}
+    open_data = {image_id: open_reference(ref) for image_id, ref in open_refs.items()}
     found = {}
     for source_id, source in selection["sources"].items():
-        with pymupdf.open(BASE / "yayinlar" / source["file"]) as document:
+        if not any(image_id.startswith(f"{source_id}-") for image_id in wanted):
+            continue
+        with pymupdf.open(pdf_paths[source_id]) as document:
             for page_number, page in enumerate(document, start=1):
                 for image_number, info in enumerate(page.get_image_info(xrefs=True), start=1):
                     image_id = f"{source_id}-p{page_number:03d}-i{image_number:02d}"
@@ -40,10 +115,9 @@ def rebuild() -> list[dict]:
                     pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=rect, alpha=False)
                     data = pixmap.tobytes("jpeg", jpg_quality=85)
                     category = wanted[image_id]
-                    relative = Path("fotograflar") / category / f"{image_id}.jpg"
+                    relative = photo_path(image_id, category)
                     destination = BASE / relative
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    destination.write_bytes(data)
+                    write_if_changed(destination, data)
                     found[image_id] = {
                         "id": image_id,
                         "pdf": source["file"],
@@ -52,28 +126,44 @@ def rebuild() -> list[dict]:
                         "file": relative.as_posix(),
                         "category": category,
                         "url": f'{source["url"]}#page={page_number}',
+                        "source_sha256": source["sha256"],
                         "sha256": sha256(data),
-                        "use": "research reference only; never ship",
+                        "use": reference_use(image_id, selection),
                     }
     missing = wanted.keys() - found.keys()
     if missing:
         raise ValueError(f"Missing selected photos: {sorted(missing)}")
     rows = [found[image_id] for image_id in wanted]
+    for image_id, ref in open_refs.items():
+        relative = photo_path(image_id, ref["category"])
+        write_if_changed(BASE / relative, open_data[image_id])
+        rows.append({
+            "id": image_id,
+            "file": relative.as_posix(),
+            "category": ref["category"],
+            "local": ref["local"],
+            "url": ref["url"],
+            "credit": ref["credit"],
+            "license": ref["license"],
+            "sha256": ref["sha256"],
+            "use": "Agin landscape research only; never ship",
+        })
     if len({row["sha256"] for row in rows}) != len(rows):
         raise ValueError("Duplicate photo bytes")
-    (BASE / "fotograflar" / "index.json").write_text(
-        json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    write_if_changed(BASE / "fotograflar" / "index.json", json.dumps(rows, indent=2, ensure_ascii=False).encode("utf-8"))
     return rows
 
 
 def verify() -> None:
     selection = json.loads(SELECTION.read_text(encoding="utf-8"))
-    expected = {
-        image_id: category
-        for category, ids in selection["groups"].items()
-        for image_id in ids
-    }
+    wanted = selection_entries(selection)
+    open_refs = selection["open_references"]
+    archive_files(wanted, open_refs, complete=True)
+    for source in selection["sources"].values():
+        source_pdf(source, download=False)
+    for ref in open_refs.values():
+        open_reference(ref)
+    expected = wanted | {image_id: ref["category"] for image_id, ref in open_refs.items()}
     rows = json.loads((BASE / "fotograflar" / "index.json").read_text(encoding="utf-8"))
     if len(rows) < 80 or len(rows) != len(expected):
         raise ValueError("Archive count differs from selection")
@@ -82,15 +172,23 @@ def verify() -> None:
     hashes = set()
     byte_count = 0
     for row in rows:
-        source = selection["sources"][row["id"].split("-")[0]]
-        page_number = int(row["id"].split("-")[1][1:])
-        expected_path = f'fotograflar/{row["category"]}/{row["id"]}.jpg'
-        if (
-            row["file"] != expected_path
-            or row["pdf"] != source["file"]
-            or row["page"] != page_number
-            or row["url"] != f'{source["url"]}#page={page_number}'
-        ):
+        image_id = row["id"]
+        expected_path = photo_path(image_id, expected[image_id]).as_posix()
+        if image_id in open_refs:
+            ref = open_refs[image_id]
+            provenance = {key: ref[key] for key in ("local", "url", "credit", "license", "sha256")}
+            provenance["use"] = "Agin landscape research only; never ship"
+        else:
+            source = selection["sources"][image_id.split("-")[0]]
+            page_number = int(image_id.split("-")[1][1:])
+            provenance = {
+                "pdf": source["file"],
+                "page": page_number,
+                "url": f'{source["url"]}#page={page_number}',
+                "source_sha256": source["sha256"],
+                "use": reference_use(image_id, selection),
+            }
+        if row["file"] != expected_path or any(row.get(key) != value for key, value in provenance.items()):
             raise ValueError(f'Invalid provenance: {row["id"]}')
         data = (BASE / row["file"]).read_bytes()
         digest = sha256(data)
@@ -98,7 +196,7 @@ def verify() -> None:
             raise ValueError(f'Invalid or duplicate photo: {row["id"]}')
         hashes.add(digest)
         byte_count += len(data)
-    print(f"Verified {len(rows)} distinct photos, {byte_count} bytes, with page links and hashes.")
+    print(f"Verified {len(rows)} distinct photos, {byte_count} bytes, and {len(selection['sources'])} source PDFs with links and hashes.")
 
 
 def main() -> None:

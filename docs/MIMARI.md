@@ -12,17 +12,17 @@
 | Kemaliye (Eğin) konut mimarisi: https://www.researchgate.net/publication/369921316 | Komşu yöre ölçüleri |
 | Elazığ İl Kültür ve Turizm Müdürlüğü: https://elazig.ktb.gov.tr/TR-245760/yore-mimarisi.html · https://elazig.ktb.gov.tr/TR-58556/mimari.html | Avlu, tandır, hatıl, kapı, kilit ve tavan terimleri; eyvan ve şahnişin yönü |
 | Ağın'da konak kültürü: https://mussarkhaber.com/kose-yazilari/agin_ve_konak_kulturu-1373.html | Avlu, ayvan, şahnişin, selamlık ve haremlik düzeni |
-| Ağın'daki tescilli konağın haberi: https://www.timeturk.com/kultur/125-yillik-tarihi-konak-restorasyonla-turizme-kazandirilacak/haber-1143558 | 1890'lar, iki kat, taş ve kerpiç, çift kanatlı kapı, taş avlu, 12 oda. Yalnız yapı bilgisi için; adı ve ailesi hikâyeye girmez |
+| Ağın'daki tescilli konak: [İletişim Başkanlığı, 08.05.2019](https://www.iletisim.gov.tr/turkce/yerel_basin/detay/125-yillik-tescilli-tarihi-konak-turizme-kazandirilacak), [TRT Haber/AA, 23.07.2019](https://www.trthaber.com/haber/yasam/125-yillik-tarihi-konak-restorasyonla-turizme-kazandirilacak-424213.html) | 2019'da 125 yıllık (1890'lar çıkarımı), iki katlı taş-kerpiç; TRT/AA'da ahşap giriş, taş döşeli avlu ve kuyular. Oda/salon sayısı belgelenmemiştir. |
 | Al karısı anlatıları: https://www.gunisigigazetesi.net/haber/27027364/elazigin-karanlik-efsanesi-bir-efsane-bir-korku · Fırat Kalkınma Ajansı'nın Elazığ efsaneleri kitabı (fka.gov.tr) | Yöredeki inanış |
 | Kürsübaşı çalışması: https://dergipark.org.tr/tr/pub/ijhar/article/1668201 | Kış sohbeti, müzik, oturma düzeni |
 
-**İlk okumadan:** duvarın alt yaklaşık 1,5 metresi ahşap hatıllı taş, üstü kerpiçtir. Zemin katta avlu, ahır, merek ve kiler; üst katta sofa, misafir odası ve harem bulunur. Yazlık eyvan kuzeye, şahnişin güneye bakar. Tandır çukuru yaklaşık 75 cm geniş, 80-100 cm derindir. Davraza, ahşap mil üzerinde dönen çift kanatlı kapıdır. Ocağın iki yanında taka bulunur; yüklüğe musandara denir. Kemaliye'deki oda modülü ("mağ") 3-3,5 m'dir. Ağın'a özgü ölçülü çizim bulunamadı.
+**İlk okumadan:** [Yöre Mimarisi](https://elazig.ktb.gov.tr/TR-245760/yore-mimarisi.html) temel bölümünde “1-150 m” yazımı yer alır; yaklaşık 1,5 m, bu muhtemel baskı/yazım hatasının yorumu olup güvenilir ölçü değildir. Alt kuşakta ahşap hatıllı taş, üstte kerpiç kullanılır (M4/M12). Zemin katta avlu, ahır, merek ve kiler; üst katta sofa, misafir odası ve harem bulunur. Yazlık eyvan kuzeye, şahnişin güneye bakar. Tandır çukuru yaklaşık 75 cm geniş, 80-100 cm derindir. Davraza, ahşap mil üzerinde dönen çift kanatlı kapıdır. Ocağın iki yanında taka bulunur; yüklüğe musandara denir. Kemaliye'deki oda modülü ("mağ") 3-3,5 m'dir. Ağın'a özgü ölçülü çizim bulunamadı.
 
 **Karıştırma:** Ermeni kaynaklarındaki "Agn" çoğunlukla Eğin'dir (Kemaliye), Ağın değildir.
 
 ## K3 — Araştırma, 5 Aralık 2026
 
-**Karar:** Ağın, Harput ve Eğin birbirinin aynısı değildir. Ağın kaynakları yer ve kültürü; Harput rölöveleri yapım tekniğini; Eğin kaynakları komşu yöreyi gösterir. Beş konutu karşılaştır, hiçbirini kopyalama. KONAK.md'deki yeni kütle, merkez şahnişin, ana kırma çatı ve düz damlı kanat korunur. Eski deneme referans değildir.
+**Karar:** Ağın, Harput ve Eğin birbirinin aynısı değildir. Ağın kaynakları yer ve kültürü; Harput rölöveleri yapım tekniğini; Eğin kaynakları komşu yöreyi gösterir. Beş konutu karşılaştır, hiçbirini kopyalama. KONAK.md'deki yeni kütle, merkez şahnişin, 1890'ların düz toprak damını örten 1930'larda eklenmiş tek parça alçak kiremit çatı ve düz damlı kanat korunur. Eski deneme referans değildir.
 
 ### Kaynak kayıtları
 
@@ -30,10 +30,10 @@
 |---|---|---|
 | M1 | [Öztürk, 2021, Sağır Müftü Konağı](https://doi.org/10.48122/amisos.940386), [PDF](https://dergipark.org.tr/en/download/article-file/1779606) | İndirildi, s. 247–252, planlar. |
 | M2 | [Geleneksel Harput-Elazığ Evleri](https://harputickalekazilari.firat.edu.tr/subdomain_files/harputickalekazilari.firat.edu.tr/files/shares/Kitaplar/545.pdf) | İndirildi, 158 taranmış PDF sayfası; incelenen kısımda basılı sayfa numarası PDF numarasından 8 fazla. |
-| M3 | [Yapan ve Büyükmıhcı, 2023](https://doi.org/10.59304/ijhe.1278134), [PDF](https://dergipark.org.tr/tr/download/article-file/3063752) | İndirildi; Kemaliye, 25 ev, planlar ayrıca incelenecek. |
+| M3 | [Yapan ve Büyükmıhcı, 2023](https://doi.org/10.59304/ijhe.1278134), [PDF](https://dergipark.org.tr/tr/download/article-file/3063752) | İndirildi; 25 Kemaliye evi. Fotoğraflar görsel referans; s. 259–263 yazılı plan tipolojisi okundu, çizimlerden ölçü alınmadı. Karasu ölçülerine M3'ten sayı aktarılmadı. |
 | M4 | [Elazığ İl Kültür ve Turizm Müdürlüğü — Mimari](https://elazig.ktb.gov.tr/TR-58556/mimari.html) | Mekân ve yapı özellikleri. |
 | M5 | [Kemaliye Kaymakamlığı](https://kemaliye.gov.tr/genel-bilgiler-kemaliye) | Komşu yöre, 3–3,5 m aks. |
-| M6 | [Ağın'da tescilli konak, 8 Mayıs 2019](https://www.iletisim.gov.tr/turkce/yerel_basin/detay/125-yillik-tescilli-tarihi-konak-turizme-kazandirilacak) | 125 yıllık olarak tanıtılan, iki katlı taş ve kerpiç yapı; 12 oda, 2 salon. |
+| M6 | [Ağın'da tescilli konak, 8 Mayıs 2019](https://www.iletisim.gov.tr/turkce/yerel_basin/detay/125-yillik-tescilli-tarihi-konak-turizme-kazandirilacak) | 125 yıllık olarak tanıtılan iki katlı, taş ve kerpiç tescilli yapı; 2019 − 125 ≈ 1894, 1890'lar çıkarımı. [TRT Haber/AA, 23.07.2019](https://www.trthaber.com/haber/yasam/125-yillik-tarihi-konak-restorasyonla-turizme-kazandirilacak-424213.html) dikdörtgen plan, ahşap tavan/pencere, çift kanatlı kapı, taş avlu ve kuyu/çeşmeleri bildirir. Eski Timeturk bağlantısı yeniden açılmadı; iki açılan haber oda/salon sayısını vermez. |
 | M7 | [Esma Şimşek, 2017, Türk Kültüründe Alkarısı İnancı](https://dergipark.org.tr/tr/download/article-file/324076) | İndirildi; s. 105–109, Ağın Hozapur (Beyelması) anlatısı. |
 | M8 | [Mutlu Özgen, 2018](https://dergipark.org.tr/tr/download/article-file/633862) | İndirildi; s. 208–210, Harput'ta kırk gün makas bulundurma. |
 | M9 | Milliyet, 25 Mart 1974, [s. 1](https://www.gastearsivi.com/gazete/milliyet2/1974-03-25/1), [s. 11](https://www.gastearsivi.com/gazete/milliyet2/1974-03-25/11) | Ağın'da suyun güzden önce yükselmeye başladığına tarihli kanıt. |
@@ -71,6 +71,8 @@ Bütün ölçüler m. Karasu ölçüsü değil, gerçek yapı örneği. Şemalar
 
 M4: taş, kerpiç ve ahşap; kışa karşı sınırlı açıklıklar, kuzey eyvanı, güney şahnişin, alt katta ambar/kiler, üstte haremlik/selamlık. M2 s.132 çift hatıl ve kireç sıva kanıtı. M1'deki özgün düz dam bütün yöre evlerinin düz damlı olduğunu göstermez. M5'teki 3–3,5 m aks Ağın ölçüsü diye kullanılmaz.
 
+**M3 plan tipolojisi (s. 259–263; Tablo 7–8 ve sonuç):** incelenen iki/üç katlı Kemaliye örnekleri iç sofalıdır; bir veya iki sofa, odalarla iki ya da üç yönde ilişki ve büyük evlerde selamlığa ayrı sofa görülebilir. Açık avlular ile avlusuz örnekler vardır. Bunlar komşu yöre karşılaştırmasıdır, Ağın'daki bir evin planı veya ölçüsü değildir. M3 arşiv için fotoğraf kaynağıdır; plan çizimleri ölçü kaynağı olarak kullanılmaz.
+
 **50 yıllık terk (mekanizma tahmini):** sıva kaybı çatı sızıntısı ve açıklık çevresinde yoğunlaşır; kerpiç aşınır, taş daha uzun kalır; açık ahşap lifli ve mattır. Alt kotta kapiler nem, tuz kusması, yer yer bitki; içte kırık malzeme ve toz. M2 fotoğraf 137 ve 152–153 bozulma biçimlerine kanıt; fotoğraflardaki hasarın yaşı bulunamadı. Her yüzeye aynı kir uygulanmaz.
 
 ### Ağın halk anlatıları ve tarih
@@ -91,7 +93,13 @@ M2, Fehmi Barın II, basılı s. 130, 133–136: alt sofa 2,50 × 7,30; dört ka
 
 ### Malzeme, ustalık, dönem eşyası
 
-M12 — [Elazığ yöre mimarisi](https://elazig.ktb.gov.tr/TR-245760/yore-mimarisi.html); [Elazığ şehir merkezi mimarisi](https://elazig.ktb.gov.tr/TR-187348/sehir-merkezi.html). Hatıllı taş alt kuşak, üst kerpiç; keran ana kiriş, cisir ve mertek, keveşe, püşürük ve çaşğanla toprak dam, loğ ile sıkıştırma. Kireç sıva ile birlikte yerel toprak ve saman yüzeyler; çarpu ve kitre/dut pekmezi ile parlatılan oda yüzeyi anlatılır. Ahşap tavanın kapalı ve açık türleri, davraza ve ahşap döner mil, sürgü, zorlak/zonak ve kursili kilit; pıhırığ ocak, taka ve musandara/yüklük; sedir/set, ayakçak, hapeng. Tandır çukuru 0,75 m geniş ve 0,80–1,00 m derin. M11 ve M1 fotoğrafları taş örgü, karkas, konsol ve döşeme bağlantıları için görsel örnektir. Taşlıkta basık kemer, kat döşemesinde kalın taşıyıcı kiriş, üstte ahşap karkas, şahnişinde ağır eliböğründe seçilir. Kırma kiremitli ana çatı, KONAK.md kararıdır; bu dört evin özgün dam tipine ait olduğu iddia edilmez.
+M12 — [Elazığ yöre mimarisi](https://elazig.ktb.gov.tr/TR-245760/yore-mimarisi.html); [Elazığ şehir merkezi mimarisi](https://elazig.ktb.gov.tr/TR-187348/sehir-merkezi.html). Hatıllı taş alt kuşak, üst kerpiç; keran ana kiriş, cisir ve mertek, keveşe, püşürük ve çaşğanla toprak dam, loğ ile sıkıştırma. Kireç sıva ile birlikte yerel toprak ve saman yüzeyler; çarpu ve kitre/dut pekmezi ile parlatılan oda yüzeyi anlatılır. Ahşap tavanın kapalı ve açık türleri, davraza ve ahşap döner mil, sürgü, zorlak/zonak ve kursili kilit; pıhırığ ocak, taka ve musandara/yüklük; sedir/set, ayakçak, hapeng. Tandır çukuru 0,75 m geniş ve 0,80–1,00 m derin. M11 ve M1 fotoğrafları taş örgü, karkas, konsol ve döşeme bağlantıları için görsel örnektir. Taşlıkta basık kemer, kat döşemesinde kalın taşıyıcı kiriş, üstte ahşap karkas, şahnişinde ağır eliböğründe seçilir. KONAK.md'de ana gövdeye sonradan eklenen alçak kiremitli çatı kurgu kararıdır; bu dört evin özgün dam tipine ait olduğu iddia edilmez.
+
+**M18 — Çatı tarihçesi:** İsmail Aytaç, [Elâzığ'da Ömer Bey Konağı, 2010](https://dergipark.org.tr/tr/download/article-file/186802), s. 356–357: kentte önce toprak dam, daha sonra beşik/kırma çatının yaygınlaşması; 1931 yapımı örnekte örtü 1945'te sac kaplı kırma çatıya dönüştürülmüştür. M1 (2021, XIX. yy. Harput örneği), M11 (2024) ve M12 düz damı belgeler; M3 s. 249 Tablo 1, Şekil 7 ile s. 262–263 Eğin'de sonradan örtülen dam/kaçak katları ve eklenen sac çatıları gösterir. 1890'larda özgün düz dam, 1930'larda ana gövdeye tek parça kiremit çatı eklenmesi KONAK §4'ün kurgusudur; Ömer Bey örneği farklı tarih ve kaplama malzemesindedir. Yerel `uretim/referans/yayinlar/aytac-2010-omer-bey.pdf` (665.488 bayt; SHA-256 DB5BFE71D3AD538CDB568E61B33AEE111A56E67A5D2D3C2C2DF5A5EF8314178E).
+
+**Düz dam ile sonraki çatı (M12/M3/M18; Karasu kesit önerisi tahmindir):** taş/kerpiç taşıyıcı duvarlar ve ana keran üzerinde cisirler, sık mertekler, çalı/püşürük tabakası ve loğlanmış sıkıştırılmış kil/çaşğan örtü bulunur. Düz dam dışarıdan alçak kalın bir toprak kenar ve az eğimli, mat sıkı yüzey olarak okunur; M2 Fehmi II saçak 0,33 m, dam kenarı 0,40 m. Sonraki çatının ahşap oturtmaları taşıyıcıların üzerine gelir, eski dam yüzeyi tavan arasının kuru toprak döşemesi olarak kalır; saçak altından eski dam kenarı seçilebilir. Çatı ahşabı, kiremit dizisi ve yerel sızıntı izleri ayrı katmanlardır. Eski damın Karasu'daki kesin kesiti ve çatı taşıyıcı boyutları K5/K7 tasarım tahminidir, belgeli rölöve değildir.
+
+**Cihannüma taraması (5 Aralık 2026):** Harput/Elazığ için M1, M11, M18, M12; Eğin için M3/M5 ve [Akdemir–Ekşi Akbulut, Kemaliye ve Çevre Yerleşmelerinde Yer Alan Geleneksel Konutlar](https://pdf.journalagent.com/megaron/pdfs/MEGARON_10_4_I_IV.pdf#page=53); Arapgir için [geleneksel mimari dokusu araştırması](https://avesis.istanbul.edu.tr/tezler/8058e232-1b47-4193-91ed-7a87b17ce23c/arapgirin-geleneksel-mimari-dokusunun-kentsel-ve-kirsal-alan-kapsaminda-incelenmesi) tarandı. Eğin'in servis amaçlı kaçak katı ve Harput dam başı (M11) doğrudan cihannüma örneği değildir. [TDV İslâm Ansiklopedisi, Cihannümâ](https://islamansiklopedisi.org.tr/cihannuma--mimari) genel terimi özellikle İstanbul ahşap evlerinde açıklar. Dört yörede KONAK §3'teki alçak, çok pencereli çatı odasının doğrudan belgeli örneği bulunamadı; biçim ve ölçü **tahmin** olarak kalır, yerel gelenek kanıtı değildir.
 
 Elli yıl sonra mekanizma tahmini: açık ahşabın güneş gören ucu grileşir, su alan uç çürür; taşıyıcı ile kaplama ayrışması, kerpiç yüzeyde erozyon; kırık kiremit altında yerel sıva kaybı ve koyu ıslak iz; düz damda suyun biriktiği yerlerde çökme, terk edilmiş loğ; taşın kapiler nemi, demirde pas, menteşe çevresinde akıntı; pencere camının seçici kırığı. Düşmüş tavan veya payanda yük yoluna ve su girişine bağlanır. Bu süreye ait ölçülmüş bozulma hızı bulunamadı.
 
@@ -126,7 +134,7 @@ M14 — [Elazığ geleneksel giyim-kuşam](https://elazig.ktb.gov.tr/TR-245808/g
 
 ### Ağın yamaç, göl ve 1974
 
-M15 — [Ağın Kaymakamlığı, coğrafya](https://www.agin.gov.tr/ilcemizin-cografyasi). Eğimli plato ve kayalık yamaçlar, tarım alanları, göle inen küçük vadiler; yüksek ormanlı bir peyzaj değil. Ana yerleşim kotu yaklaşık 955–1005 m; Karasu'nun tam konumu kurgusal. [Ağın badem hasadı](https://elazig.tarimorman.gov.tr/Haber/1922/Aginda-Badem-Hasadi) çağdaş badem yetiştiriciliğini belgeler; modern bahçeyi 1974'e aktarmak doğru değildir. Kasım için tahmin: yaprak dökmüş dut ve meyve ağaçları, seyrek kuru ot, taşlı sarı-kahve toprak; az sayıda sarı yaprak. Kesin tarihli Kasım bitki topluluğu envanteri bulunamadı. [Elazığ 2016 çevre durum raporu](https://webdosya.csb.gov.tr/db/ced/editordosya/Elazig_icdr2016.pdf#page=128) Keban su kuşlarına örnek: karabatak, bahri, gri balıkçıl, yeşilbaş, sakarmeke ve martılar; Kasım ayında Ağın'a özgü kesin tür sayımı bulunamadı. K13 için uzakta karabatak/ördek, su üzerinde seyrek hareket tasarım tahminidir.
+M15 — [Ağın Kaymakamlığı, coğrafya](https://www.agin.gov.tr/ilcemizin-cografyasi). Eğimli plato ve kayalık yamaçlar, tarım alanları, göle inen küçük vadiler; yüksek ormanlı bir peyzaj değil. Karasu'nun konumu ve mutlak yüksekliği kurgusaldır; KONAK §2'de ev gölün hemen üstündeki yamaca oturur. Ağın ilçe merkezinin rakımı evin kotu değildir. K5 kotları yerel su yüzeyine göre belirler. [Ağın badem hasadı](https://elazig.tarimorman.gov.tr/Haber/1922/Aginda-Badem-Hasadi) çağdaş badem yetiştiriciliğini belgeler; modern bahçeyi 1974'e aktarmak doğru değildir. Kasım için tahmin: yaprak dökmüş dut ve meyve ağaçları, seyrek kuru ot, taşlı sarı-kahve toprak; az sayıda sarı yaprak. Kesin tarihli Kasım bitki topluluğu envanteri bulunamadı. [Elazığ 2016 çevre durum raporu](https://webdosya.csb.gov.tr/db/ced/editordosya/Elazig_icdr2016.pdf#page=128) Keban su kuşlarına örnek: karabatak, bahri, gri balıkçıl, yeşilbaş, sakarmeke ve martılar; Kasım ayında Ağın'a özgü kesin tür sayımı bulunamadı. K13 için uzakta karabatak/ördek, su üzerinde seyrek hareket tasarım tahminidir.
 
 M16 — [AA, Keban'da çekilen sularla ortaya çıkan höyükler](https://www.aa.com.tr/tr/cevre/keban-baraj-golunde-suyun-cekilmesiyle-tarihi-hoyukler-gun-yuzune-cikti/2439743). Gölün çekilmesi taşlı, çamurlu ve açıkta kalmış eski zemini görünür kılar. Su yükselince aynı yamaçta yatay sınır, ıslak/kuru ayrımı ve kalıntıların kademeli örtülmesi (fiziksel tasarım tahmini). M9 ve [28 Ağustos 2019 tarihli tanıklık aktarımı](https://egazete.aydinlik.com.tr/sites/default/files/dergi-arsivi/2019/08/28_agustos_2019.pdf#page=4) tahliye ve kapı/pencere sökülmesi, mezar nakli için karşılaştırma; 1974 güzünde belirli bir Ağın köyünün özgün, doğrulanmış tahliye fotoğrafı bulunamadı. Karasu'nun boş köyünde kısmen sökülmüş kapılar, boş ocak, ev eşyası izleri, eski yol ve mezarlık sınırı kurgu tahminidir. Çevrede yaşayan gerçek bir aileye atfedilmez.
 
@@ -141,16 +149,16 @@ M16 — [AA, Keban'da çekilen sularla ortaya çıkan höyükler](https://www.aa
 
 ### Referans fotoğraf arşivi
 
-217 görüntü adayı arasından plan, logo, harita ve tekrarlar ayrıldı. Altı grupta 97 benzersiz gerçek fotoğraf, toplam 4.866.230 bayt; seçimin sayfa/görsel kimlikleri [k3-foto-secim.json](k3-foto-secim.json) içinde. `uretim/referans/fotograflar/index.json` her fotoğrafın kaynak bağlantısı, PDF sayfası, kırpma sınırı, SHA-256, dosya adı ve araştırma amaçlı kullanımını tutar. Dağıtım lisansı kabulü değildir; bu fotoğraflar yerel mimari inceleme ve yerel görsel üretim girdisi olabilir; siteye, oyuna veya dağıtım paketine kopyalanmaz. K4 görsel girdilerinden M3-p002-i01, M3-p002-i02, M3-p002-i03, M3-p005-i01, M3-p005-i02 ve M3-p012-i08 çıkarılır: Kemaliye manzarası Ağın gölünün karşılığı değildir. 10 yerleşim/peyzaj, 16 cephe/avlu, 32 yapı malzemesi, 32 iç mekân, 6 kapı/merdiven, 1 bitki. Aday temas sayfaları `uretim/referans/aday/`; seçilen fotoğraflar ilk altı temas sayfasında gözle seçildi. Özgün PDF ve sayfa numarası korundu. Yerel üretim aracı PyMuPDF 2.2; siteye eklenmez.
+217 görüntü adayı arasından plan, logo, harita ve tekrarlar ayrıldı. K3'ün altı grubundaki 97 benzersiz yayın fotoğrafına D2'de mevcut iki açık lisanslı Ağın fotoğrafı eklendi: toplam 99 fotoğraf, 5.861.562 bayt. Seçim, yedi özgün PDF'nin adresleri ve SHA-256 değerleri [k3-foto-secim.json](k3-foto-secim.json) içinde. `uretim/referans/fotograflar/index.json` kaynak bağlantısı, yayın görselleri için PDF sayfası ve kırpma sınırı, kaynak ve çıktı SHA-256 değerleri, açık fotoğraflar için yapımcı/lisans, dosya adı ve araştırma amaçlı kullanımını tutar. Dağıtım lisansı kabulü değildir; fotoğraflar yerel mimari inceleme girdisidir, siteye, oyuna veya dağıtım paketine kopyalanmaz. M3-p002-i01, M3-p002-i02, M3-p002-i03, M3-p005-i01, M3-p005-i02 ve M3-p012-i08 başka yöre olarak işaretlendi; D5 ve sonraki Blender sahnelerinde Ağın peyzajı ve bitki örtüsü girdisi değildir. 10 yerleşim/peyzaj, 16 cephe/avlu, 32 yapı malzemesi, 32 iç mekân, 6 kapı/merdiven, 1 bitki ve 2 Ağın fotoğrafı. Son ikisi `07-agin/` altında, daha önce açılmış `uretim/referans/K4/agin-01.jpg` ve `agin-02.jpg` dosyalarından doğrulanarak kopyalandı; Carole Raddato, 21 Nisan 2022, CC BY-SA 2.0 ([Ağın Commons kategorisi](https://commons.wikimedia.org/wiki/Category:A%C4%9F%C4%B1n)); Kasım 1974'ün bitki örtüsü veya yapıları için dönem kanıtı değildir. Aday temas sayfaları `uretim/referans/aday/`; ilk altı temas sayfasında özgün fotoğraflar gözle seçildi. Yerel üretim aracı PyMuPDF 2.2; siteye eklenmez.
 
-Yeniden üretim ve doğrulama (yerel, altı özgün PDF'nin gerekli olanları `uretim/referans/yayinlar/` altında):
+Yeniden üretim ve doğrulama (yerel, yedi PDF `uretim/referans/yayinlar/` altında; eksik PDF kaynak adresinden indirilir, dosya kullanılmadan önce SHA-256 doğrulanır; indirilemeyen kaynak için hata yerel yolu bildirir):
 
 ```powershell
 uv run --with pymupdf==2.2 python scripts/k3-references.py
 uv run --with pymupdf==2.2 python scripts/k3-references.py --verify
 ```
 
-Yeniden üretim öncesi ve sonrası 97 dosyanın SHA-256 değerleri eşit bulundu; değişen dosya içeriği 0.
+D2 doğrulaması: iki ardışık yeniden üretimde 99 fotoğraf ve dizin (100 dosya) aynı SHA-256 değerleri ve değiştirilme zamanlarıyla kaldı; değişiklik 0. Hatalı kaynak özeti ve liste dışı geçici dosya ayrı ayrı reddedildi (çıkış 1); temiz arşiv doğrulandı. Yeni bir gerçek indirme yapılmadı: yedi özgün PDF zaten mevcuttu.
 
 ### K5'e aktarılacak 20 tasarım ölçüsü
 
@@ -164,9 +172,9 @@ Bunlar Karasu'nun ilk metre tabanlı ölçüleridir; gerçek evden aynen alınan
 | 4 | Harem kanadı boy | 11,00 | KONAK §3 tahmin |
 | 5 | Düz şahnişin genişlik | 4,50 | KONAK §3 tahmin; M11 sofa 4,59 |
 | 6 | Şahnişin çıkma | 1,10 | KONAK §3 tahmin; M1 0,76, M2 1,00 ve 1,79 |
-| 7 | Alt taşıyıcı dış duvar | 0,70 | M1 0,66 duvar ve M2 kesit tahmini 0,6–0,8 |
+| 7 | Alt taşıyıcı dış duvar | 0,70 | Tasarım tahmini; M1 s. 247–252 samanlık batı duvarı 0,66 m, M2 s. 133–136 kalın duvarlar görsel ölçekten 0,6–0,8 m; Karasu dış duvarı için doğrudan ölçü bulunamadı |
 | 8 | Üst dış duvar | 0,40 | Taş/kerpiç geçişi M12; kalınlık tasarım tahmini |
-| 9 | Hafif bölme | 0,15 | M1 0,11 bölme ve M2 0,15 hatıl, tasarım tahmini |
+| 9 | Hafif bölme | 0,15 | Tasarım tahmini; M1 s. 247–252 samanlık güney bölmesi 0,11 m; M18 s. 357 çıkma hımış örgüsü 0,20 m (farklı eleman), 0,15 m'yi doğrudan belgeleyen iç bölme ölçüsü bulunamadı |
 | 10 | Zemin net yükseklik | 2,55 | M2 alt kesitte 2,37; dolaşım için tahmin |
 | 11 | Üst net yükseklik | 3,10 | M2 üst kesit yaklaşık 3,3; tahmin |
 | 12 | Kat döşemeleri arası | 3,00 | M2 kesit yaklaşık 2,9–3,0 |
@@ -177,6 +185,6 @@ Bunlar Karasu'nun ilk metre tabanlı ölçüleridir; gerçek evden aynen alınan
 | 17 | Üst pencere yükseklik | 1,35 | Kaynak bulunamadı; dar/yüksek oran tahmini |
 | 18 | Tek kollu ana merdiven genişlik | 1,14 | M2 Fehmi I |
 | 19 | Ana merdiven rıht | 3,00/17 | 17 rıht; tasarım hesabı, 0,17647 m |
-| 20 | Ana merdiven basamak gidiş | 0,26 | Tasarım tahmini; 16 gidiş 4,16 m; eğim yaklaşık 34,2° |
+| 20 | Ana merdiven basamak gidiş | 0,26 | Tasarım tahmini; 16 basamak gidişi × 0,26 = 4,16 m yatay koşu, 17 rıht × 3,00/17 = 3,00 m kat farkı. Son rıht üst kat döşemesinde biter (ayrı 17. gidiş yoktur); eğim tek basamak oranı atan(0,17647/0,26) ≈ 34,2°, 3,00/4,16 oranı değildir. |
 
 K5 baş mesafesi, sahanlık, çarpışma, açıklıkların iki taraftan aynı olması ve taşıyıcı sürekliliği için bu değerleri sınar. Ana çatı eğimi, mazgal, kuyu ve dam detayı K5 tasarım kararına kalır. Kullanıcıdan yeni görünüş kararı alınmamıştır.

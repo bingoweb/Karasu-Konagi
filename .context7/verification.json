@@ -1,11 +1,8 @@
 {
   "schemaVersion": 1,
-  "verifiedAtUtc": "2026-12-05T14:27:19Z",
-  "scope": "D1: strict lint, Python test gate, manifest integrity and file limits, camera diagnostics",
+  "verifiedAtUtc": "2026-12-05T17:27:20Z",
+  "scope": "D2: research source corrections and archive integrity",
   "libraries": [],
-  "vendorSources": [
-    "https://github.com/astral-sh/setup-uv/releases",
-    "https://github.com/astral-sh/setup-uv/blob/main/README.md"
-  ],
-  "noLookup": "D1: oxlint --help and deliberate red proofs settle the flag; existing standard filesystem and browser event APIs."
+  "vendorSources": [],
+  "noLookup": "D2: card explicitly requires no Context7 lookup; existing PyMuPDF calls and standard Python file, hash and URL operations."
 }

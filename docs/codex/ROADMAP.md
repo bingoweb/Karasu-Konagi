@@ -253,6 +253,7 @@ On the computer with headphones and on the phone: does it look real, is it frigh
 **Acceptance:** every changed statement carries its source or its mark; the archive script runs twice, the second time without a change; a wrong hash makes it fail (try it, Log, restore).
 
 **Context7:** gerekmiyor.
+- **Evidence:** `docs/MIMARI.md`, `docs/KAYNAKLAR.md`, `docs/k3-foto-secim.json`, `scripts/k3-references.py`; 7 PDFs / 99 photos verified, zero changes on second rebuild, wrong hash and unlisted file rejected; full gate `Hepsi geçti.` (D2 Log).
 
 ### D3 — One set of live Blender tools instead of five trials
 

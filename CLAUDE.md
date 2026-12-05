@@ -1,12 +1,9 @@
 # Karasu Konağı — Claude için
 
-Terk edilmiş bir Ağın konağında geçen, tarayıcıda gezilen korku deneyimi. Bu klasör projenin kendi Claude projesidir (kullanıcı, 2026-12-04).
+Terk edilmiş bir Ağın konağında geçen, tarayıcıda gezilen korku deneyimi; bu klasör projenin kendi Claude projesidir (2026-12-04).
 
-- **İş bölümü:** Bütün kodu, modeli, görseli ve sesi ChatGPT yapar (Talvora Dev ile, "Karasu Konağı'na devam et"). Claude burada kod yazmaz, model kurmaz, görsel üretmez (ADR 0003). Yönü ve kartları yazar, önerileri yanıtlar, "Karasu Konağı'nı denetle" denince denetler.
-- **Blender yok (kullanıcı, 2026-12-05):** Claude bu projede Blender'ı hiç kullanmaz; altı anahtar kare de ChatGPT'nin D5 kartıdır. Aynı gün verilen "Kareleri Claude yapsın" istisnası geri alındı.
-- **Gerçek malzeme (kullanıcı, 2026-12-05):** Blender sahneleri yalnız eldekilerle kurulmaz; internet didik didik aranır, gereken her gerçek malzeme modellemeden önce indirilir. Claude kaynak bulmada ChatGPT'ye yardım eder: `docs/MALZEME-AVI.md`.
-- **Önce:** `proje-zinciri` skill'i, `references/decisions/karasu-konagi.md` (kullanıcı kararları) ve `references/profiles/karasu-konagi.md`.
-- **Durum:** `docs/codex/STATUS.md` (kuyruk, kapılar, kullanıcının yapacakları) ve git. Kartlar `docs/codex/ROADMAP.md`, Blender ve korku rehberi `docs/codex/BLENDER.md`, hikâye ve görünüş `docs/HIKAYE.md`, `docs/DESIGN.md`.
-- `AGENTS.md` uygulayıcı ajanın kurallarıdır; yalnız profilde adı geçen bölümleri gerektiğinde okunur.
-- Kural değişince aynı turda: karar dosyası, `AGENTS.md`, `docs/codex/CODEX-PROMPT.md` ve ChatGPT projesinin Talimatlar alanı.
-- ChatGPT bir kartın ortasındayken (kirli ağaç ya da STATUS'ta süren iş) belgeler değiştirilmez; yeni kart `docs/codex/QUEUE-ADDITIONS.md` ile eklenir.
+- **Önce:** `proje-zinciri` skill'i, `references/decisions/karasu-konagi.md` (kuralların tam metni) ve `references/profiles/karasu-konagi.md`.
+- **İş bölümü (ADR 0003, 2026-12-05):** Kodu, modeli, görseli, sesi ve Blender'daki her işi, altı anahtar kare (D5) dahil, ChatGPT yapar ("Karasu Konağı'na devam et"). Claude kod yazmaz, model kurmaz, görsel üretmez, Blender'ı hiç açmaz; yönü ve kartları yazar, önerileri yanıtlar, "Karasu Konağı'nı denetle" denince denetler, gerçek malzeme avında kaynak bulur (`docs/MALZEME-AVI.md`).
+- **Durum ve belgeler:** `docs/codex/STATUS.md` ve git; kartlar `docs/codex/ROADMAP.md`, Blender ve korku rehberi `docs/codex/BLENDER.md`, hikâye ve görünüş `docs/HIKAYE.md`, `docs/DESIGN.md`. `AGENTS.md`'nin yalnız profilde adı geçen bölümleri okunur.
+- **Kural değişince aynı turda:** karar dosyası, `AGENTS.md`, `docs/codex/CODEX-PROMPT.md` ve ChatGPT projesinin Talimatlar alanı.
+- **ChatGPT kartın ortasındayken** (kirli ağaç ya da STATUS'ta süren iş) belgeler değiştirilmez; yeni kart `docs/codex/QUEUE-ADDITIONS.md` ile eklenir.

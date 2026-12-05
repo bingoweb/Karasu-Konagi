@@ -1,6 +1,7 @@
 """Rebuild the research-only K3 photograph archive from the reviewed selection."""
 import argparse
 import hashlib
+import http.client
 import json
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -16,25 +17,39 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def source_pdf(source: dict, download: bool) -> Path:
+def source_pdf(source: dict, download: bool) -> bytes:
+    """Return the hash-verified bytes of a source PDF, downloading it into the archive when allowed."""
     path = BASE / "yayinlar" / source["file"]
+    downloaded = False
     if path.is_file():
         data = path.read_bytes()
     elif download:
         try:
             request = Request(source["url"], headers={"User-Agent": "Karasu-Konagi research archive/1.0"})
             with urlopen(request, timeout=60) as response:
+                content_type = response.headers.get("Content-Type")
                 data = response.read()
-        except OSError as error:
+        except (OSError, http.client.HTTPException) as error:
             raise ValueError(f"Cannot download {source['url']}; local source required at {path}: {error}") from error
+        downloaded = True
     else:
         raise ValueError(f"Missing PDF: {path}")
     if sha256(data) != source["sha256"].lower():
+        if downloaded:
+            raise ValueError(
+                f"Downloaded {source['url']} (Content-Type: {content_type}) but its SHA-256 does not match; "
+                f"the host may have returned a challenge or error page. Place the PDF by hand at {path}"
+            )
         raise ValueError(f"PDF SHA-256 mismatch: {path}")
-    if not path.is_file():
+    if downloaded:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-    return path
+        partial = path.with_name(f"{path.name}.part")
+        try:
+            partial.write_bytes(data)
+            partial.replace(path)
+        finally:
+            partial.unlink(missing_ok=True)
+    return data
 
 
 def write_if_changed(path: Path, data: bytes) -> None:
@@ -48,7 +63,7 @@ def open_reference(ref: dict) -> bytes:
     if not path.is_file():
         raise ValueError(f"Missing local open reference: {path}; source: {ref['url']}")
     data = path.read_bytes()
-    if sha256(data) != ref["sha256"]:
+    if sha256(data) != ref["sha256"].lower():
         raise ValueError(f"Open reference SHA-256 mismatch: {path}")
     return data
 
@@ -96,13 +111,13 @@ def rebuild() -> list[dict]:
     wanted = selection_entries(selection)
     open_refs = selection["open_references"]
     archive_files(wanted, open_refs, complete=False)
-    pdf_paths = {source_id: source_pdf(source, download=True) for source_id, source in selection["sources"].items()}
+    pdf_data = {source_id: source_pdf(source, download=True) for source_id, source in selection["sources"].items()}
     open_data = {image_id: open_reference(ref) for image_id, ref in open_refs.items()}
     found = {}
     for source_id, source in selection["sources"].items():
         if not any(image_id.startswith(f"{source_id}-") for image_id in wanted):
             continue
-        with pymupdf.open(pdf_paths[source_id]) as document:
+        with pymupdf.open(stream=pdf_data[source_id], filetype="pdf") as document:
             for page_number, page in enumerate(document, start=1):
                 for image_number, info in enumerate(page.get_image_info(xrefs=True), start=1):
                     image_id = f"{source_id}-p{page_number:03d}-i{image_number:02d}"

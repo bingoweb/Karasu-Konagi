@@ -1,8 +1,11 @@
 {
   "schemaVersion": 1,
-  "verifiedAtUtc": "2026-12-05T14:16:29Z",
-  "scope": "K4: story and design documents, localized Turkish string values only",
+  "verifiedAtUtc": "2026-12-05T14:27:19Z",
+  "scope": "D1: strict lint, Python test gate, manifest integrity and file limits, camera diagnostics",
   "libraries": [],
-  "vendorSources": [],
-  "noLookup": "K4: no external API calls, package changes or runtime logic; Turkish literal strings and authored design/story documents only."
+  "vendorSources": [
+    "https://github.com/astral-sh/setup-uv/releases",
+    "https://github.com/astral-sh/setup-uv/blob/main/README.md"
+  ],
+  "noLookup": "D1: oxlint --help and deliberate red proofs settle the flag; existing standard filesystem and browser event APIs."
 }

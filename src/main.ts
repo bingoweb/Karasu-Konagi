@@ -6,6 +6,9 @@ const canvas = document.querySelector<HTMLCanvasElement>('#scene');
 const title = document.querySelector<HTMLHeadingElement>('#title');
 if (!canvas || !title) throw new Error('Opening markup missing');
 
+const cameraName = new URLSearchParams(globalThis.location.search).get('camera') ?? 'opening';
+if (cameraName !== 'opening') throw new Error(`Unknown camera: ${cameraName}`);
+
 document.title = tr.title;
 title.textContent = tr.title;
 const renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -25,5 +28,5 @@ function resize(): void {
 
 resize();
 window.addEventListener('resize', resize);
-document.documentElement.dataset.camera = 'opening';
+document.documentElement.dataset.camera = cameraName;
 document.documentElement.dataset.sceneReady = 'true';

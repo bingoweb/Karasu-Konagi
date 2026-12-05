@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, relative, resolve } from 'node:path';
+
 export interface AssetEntry {
   readonly path: string;
   readonly bytes: number;
@@ -43,4 +47,48 @@ export function validateManifest(input: unknown, sourceDocument: string): AssetE
     entries.push({ path, bytes, sha256, source });
   }
   return entries;
+}
+
+export function verifyAssetFiles(root: string, entries: readonly AssetEntry[]): void {
+  const repository = realpathSync(root);
+  for (const entry of entries) {
+    const filename = resolve(repository, entry.path);
+    if (!existsSync(filename)) throw new Error(`Missing asset: ${entry.path}`);
+    const actual = realpathSync(filename);
+    const rel = relative(repository, actual);
+    if (rel.startsWith('..') || isAbsolute(rel)) throw new Error(`Asset resolves outside repository: ${entry.path}`);
+    const stat = statSync(actual);
+    if (!stat.isFile() || stat.size !== entry.bytes) throw new Error(`Asset size mismatch: ${entry.path}`);
+    const digest = createHash('sha256').update(readFileSync(actual)).digest('hex');
+    if (digest !== entry.sha256) throw new Error(`Asset SHA256 mismatch: ${entry.path}`);
+  }
+
+  const listed = new Set(entries.map((entry) => entry.path));
+  const assets = 'public/varlik';
+  const directory = resolve(repository, assets);
+  if (!existsSync(directory)) return;
+  if (!lstatSync(directory).isDirectory()) throw new Error(`Invalid asset directory: ${assets}`);
+
+  function verifyDirectory(path: string): void {
+    for (const item of readdirSync(resolve(repository, path), { withFileTypes: true })) {
+      const child = `${path}/${item.name}`;
+      if (item.isDirectory()) {
+        verifyDirectory(child);
+      } else if (!item.isFile() || !listed.has(child)) {
+        throw new Error(`Unlisted asset or unsupported file type: ${child}`);
+      }
+    }
+  }
+  verifyDirectory(assets);
+}
+
+export function verifyRepositoryFileSizes(root: string, paths: Iterable<string>): void {
+  for (const path of paths) {
+    const filename = resolve(root, path);
+    const evidence = path.startsWith('kanit/');
+    const limit = evidence ? 400_000 : 1_000_000;
+    if (existsSync(filename) && statSync(filename).size > limit) {
+      throw new Error(`Repository file exceeds ${evidence ? '400 KB' : '1 MB'}: ${path}`);
+    }
+  }
 }

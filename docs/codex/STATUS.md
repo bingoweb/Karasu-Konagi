@@ -36,7 +36,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 - [x] K2 — Bring over the trial's sources, tools and approved exterior
 - [x] K3 — Architecture and folklore evidence from real sources
 - [x] K4 — Story bible and design book
-- [ ] D1 — The gate catches what it claims to catch
+- [x] D1 — The gate catches what it claims to catch
 - [ ] D2 — Research and source list corrected before the plan
 - [ ] D5 — Six key frames in Blender
 - [ ] G0 — ⛔ User gate: the user approves the direction (key frames and story)
@@ -77,6 +77,9 @@ Legend: `[ ]` todo · `[x]` done · `[~]` done but waiting for evidence (`(Claud
 - K1: the specified black title-only frame has no photographic subject, regional assets or lighting; dread is intentionally limited (self 5, independent 6); actual horror design begins at K4.
 
 ## Log
+
+- 2026-12-05 — D1, ChatGPT via Talvora: lint warnings fail; Python 3.15.2 unittest discovery runs after Vitest locally and in CI (official setup-uv v10.4.2, SHA pinned; uv 0.13.10). Exported filesystem checks, recursive unlisted-file rejection, 400,000/1,000,000-byte limits, camera name validation, page/request/HTTP errors in capture diagnostics. Chose explicit Python version and verbose test names for reproducible CI evidence. No runtime dependency added, no picture tests.
+- Red proofs: old debugger lint exit 0 → new fast gate exit 1; intentional Python failure (13 tests, one failure) → exit 1; actual unlisted `public/varlik/d1-red-probe.bin` → full-gate stage exit 1. All probes removed. Nine filesystem tests first failed, then old extracted checks reproduced two missing guards; now 17/17 JS + 12/12 Python pass. K2 surface catalog 2048×1536, 596,300 → 374,922 bytes (Pillow 13.0.0, quality 79). Modernised `window` to `globalThis` for new camera query. Full gate `Hepsi geçti.`, EXIT:0, 0 modern findings, 72 paths, 0 shipped assets; existing Vite chunk warning 529.11 kB. Camera error behavior typechecked, no live screenshot validation in this card. Context7 noLookup per card; official setup-uv release verified. Baseline CI 7f2f982 runs 47530048220/47530048228 green; K4 bd17aba runs 47529981805/47529981862 green.
 
 - 2026-12-05 — K4 final text pass, ChatGPT via Talvora: strengthened nine place moments using specific material, sound, light, movement and reflection rather than extra lore; separated Meryem's appearance from the photographed woman, sharpened Rıza's witness, aligned dusk/blue hour/night independently of water milestones. Chose stronger local physical details instead of additional supernatural rules. Verified 24 places, 17 clues, 32 unique events, all event water levels and Turkish clue parity; fixed I01/I13 unchanged. DESIGN §6 now records source-by-source architecture, objects, clothing, folklore, ecology and exclusions; unresolved historical specifics marked as fiction/estimates, later D2 handles source-list corrections. Two blind readings completed, final 8/8 with limitations above. Context7 noLookup: document and localized string literal changes only. Four audit entries moved to Applied, D5 remains before G0; generated frames retired. Full gate `Hepsi geçti.`, EXIT:0, 8/8 tests, typecheck/lint/build clean, modern scan 0 findings, 72 paths checked; 528.98 kB minified entry (132.00 kB gzip), existing Vite size warning. Tooling fixed: UTF-8 native-output decoding for the gate log, no gate changes. CI follows push.
 

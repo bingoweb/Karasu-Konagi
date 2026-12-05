@@ -228,6 +228,8 @@ On the computer with headphones and on the phone: does it look real, is it frigh
 
 **Acceptance:** one red proof each for lint (a `debugger` line), a broken Python test and an unlisted file in `public/varlik/`, written in the Log and restored; full gate `Hepsi geçti.`; CI green with the Python tests visible in its log.
 
+- **Evidence:** 17/17 Vitest + 12/12 Python tests, three deliberate red proofs and restoration in STATUS Log; catalog 374,922 bytes, full gate `Hepsi geçti.`; no new runtime package or picture tests.
+
 **Context7:** gerekmiyor (`oxlint --help` and the red proof settle the flag).
 
 ### D2 — Research and source list corrected before the plan

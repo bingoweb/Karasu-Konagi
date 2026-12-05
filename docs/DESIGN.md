@@ -83,6 +83,8 @@ Ev ayakta durur ve içinde yürünür. `plan/konak.json` yapının yapıldığı
 | Eşya | Sedir ortada 4–6 cm çökmüş, ön tahtası fırlamış, minderleri yığılmıştır. Musandıra kapakları çarpılmış, biri aralıktır. Döşek ortada 10 cm çökük, kenarı söküktür. Her yatay yüzeyde toz, sıva kırıntısı, kuş pisliği ve kuru yaprak vardır. | Terk |
 | Avlu | Taşlar kabarmış ya da çökmüştür, aralarında ot biter. Göle doğru 5–8 cm'lik silt eğimi ve döküntü yığınları vardır. Dut yarı kurudur. | Su, kök, terk |
 
+Her karede neyin, nerede, hangi nedenle ve ne büyüklükte bozulduğu `docs/ESKIME.md`'deki hasar defterindedir; aralıkların üst ucu kullanılır, uygulama yöntemi BLENDER §5c'dedir.
+
 **Ölçü:** Her karede tablodan en az altı farklı eskime izi okunur; aynı iz iki odada aynı biçimde tekrarlanmaz, her oda kendi nedeniyle bozulur. Cihannümada tahtayla kapatılan pencereler sıranın iki ucundakilerdir; ortadaki camlar açık kalır ve avludan görünür. Bağımsız göz her kare için "eski, yıpranmış ve ürkütücü" diye ayrı bir puan verir; 8'in altı kabul edilmez.
 
 ## 6. Malzeme kitabı

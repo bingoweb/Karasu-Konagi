@@ -4,11 +4,25 @@
 
 ## Pending
 
+### 2026-12-05 — Decay audit: the D5 decay is rebuilt by Claude's ledger and method
+
+The user: the decay is not enough. Claude's independent look scored the six grey `geometry-age-1` frames 1–3 for age. The method in `blender/d5_age.py` and `blender/d5_historic_finish.py` bends whole surfaces with smooth sine fields at the low end of DESIGN §5a: nothing breaks, separates or falls, the cameras are levelled to cancel the sag, the same ceiling gap repeats in three rooms, and debris is not tied to any loss. Claude wrote `docs/ESKIME.md` (per frame: what is broken, where, why, how big, and the real free sources) and `docs/codex/BLENDER.md` §5c (how to build it). Both bind D5 now.
+
+In D5, which you are working on (read `docs/ESKIME.md` and BLENDER §5c in full before your next step; AGENTS rule 10d on real people stays in force; you never edit ESKIME.md):
+1. Stop the sine-field decay. Keep the grey bodies from K5b. Delete `blender/d5_age.py` and `blender/d5_historic_finish.py` (they are not in git), including the camera levelling; write the new decay in `blender/d5_decay.py` by BLENDER §5c steps 1–7 from `docs/ESKIME.md` §2.
+2. Download the sources of ESKIME §4 that are not yet in `kaynak/` one by one at 2K, as D5 step 4 says (index row, `docs/KAYNAKLAR.md` row, `indirildi (D5)` in MALZEME-AVI); put the Sketchfab items into one User queue line with full `https://sketchfab.com/3d-models/<id>` links, and go on with Poly Haven and ambientCG meanwhile.
+3. The grey gate of BLENDER §5c step 7 comes before any material, with its evidence names and its two-round limit.
+4. The house has been empty since 1974 (DESIGN, HIKAYE).
+
+Move this entry to "Applied" when read.
+
+## Applied
+
+Applied: 2026-12-05.
+
 ### 2026-12-05 — Wholly real people, regional clothes, every free tool (applies at once, no queue line)
 
 User, 2026-12-05: "özellikle insan figürler tamamen gerçek olacak, bunun için gereken tüm kütüphaneler ya da eklentiler kullanılacak ya da indirilecek, giysiler tamamen yöresel olacak, kesinlikle kalite standartı ve dokular için gereken ne ise yapılacak, aynı şey tüm görsel öğeler için geçerli"; on paid sources: "Yalnız ücretsiz". New rule AGENTS.md 10d, `docs/codex/BLENDER.md` §9 point 7 and CODEX-PROMPT.md: read them again before your next Blender step. It binds D5 (frame 6 and the body in frame 5), D4 (add the free human, hair, cloth and regional textile sources you find to its downloads and to "Bulunamayanlar" where none exists) and every later card with people, clothes or textures. Nothing in the queue moves. Move this entry to "Applied" when read.
-
-## Applied
 
 Applied: 2026-12-05.
 

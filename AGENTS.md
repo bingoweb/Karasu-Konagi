@@ -74,7 +74,7 @@ A card names the goal, the limits and how the result is judged. **How it is mode
 7. Context7 and vendor docs settle exact API names and version behaviour.
 
 **Design (full authority inside the direction)**
-8. `docs/KONAK.md`, `docs/HIKAYE.md`, `docs/DESIGN.md` and `docs/MIMARI.md` are Claude's design (user, 2026-12-05) and you never edit them, except D2, which finishes as written. A Blender detail they leave open you decide and name in the Log; a measured result such as a palette goes into your card's `kanit/<card>/ozet.md`, and Claude carries it into the documents.
+8. `docs/KONAK.md`, `docs/HIKAYE.md`, `docs/DESIGN.md`, `docs/MIMARI.md` and `docs/ESKIME.md` are Claude's design (user, 2026-12-05) and you never edit them, except D2, which finishes as written. A Blender detail they leave open you decide and name in the Log; a measured result such as a palette goes into your card's `kanit/<card>/ozet.md`, and Claude carries it into the documents.
 9. Every visible card goes through **LOOK, JUDGE, IMPROVE** (below) before it is done.
 10. A choice that changes what the whole product feels like (the mansion's silhouette, the figure's face, the palette, the ending) is settled in the card that owns it and shown to the user at the next gate, not reopened later.
 10a. Claude never opens Blender here: every Blender thing, the key frames included, is yours; everything else that is seen or heard (site, interface, text, sound, events) Claude designs and builds.
@@ -272,7 +272,7 @@ Only the active phase in `docs/codex/STATUS.md`. A phase closes only when every 
 2. No force push, history rewriting, `reset --hard`, branch deletion.
 3. Never turn red into green by deleting or skipping tests.
 4. Never show a failed action as successful.
-5. Protected files change only through Claude: `AGENTS.md`, `docs/adr/*`, `docs/codex/AUDIT.md`, `docs/codex/CODEX-PROMPT.md`, `README.md`, `docs/PRODUCT.md`, the design documents `docs/KONAK.md`, `docs/HIKAYE.md`, `docs/DESIGN.md` and `docs/MIMARI.md` (D2, already started, finishes as written), and the site's code and tests (`src/`, the site's tests, `package.json`, the gate).
+5. Protected files change only through Claude: `AGENTS.md`, `docs/adr/*`, `docs/codex/AUDIT.md`, `docs/codex/CODEX-PROMPT.md`, `README.md`, `docs/PRODUCT.md`, the design documents `docs/KONAK.md`, `docs/HIKAYE.md`, `docs/DESIGN.md`, `docs/MIMARI.md` and `docs/ESKIME.md` (D2, already started, finishes as written), and the site's code and tests (`src/`, the site's tests, `package.json`, the gate).
 6. Never create, move or delete `audit/*` or release tags.
 7. Repository commands run only as the signed-in user (SYSTEM tools are forbidden); remote git verbs never run as LocalSystem.
 8. Infrastructure and the release pipeline are read-only for the agent; changes go to the User queue or to Claude.

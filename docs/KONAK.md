@@ -10,9 +10,9 @@ Yamaçta, gölün hemen üstünde, uzun ve ağır bir ev. Altı neredeyse pencer
 
 - Yamaç güneye, göle iner. Ev avlunun kuzeyinde durur, yüzü güneye bakar. Güneş batıdan, cepheyi yalayarak batar.
 - Eski köy yolu avlunun batı duvarı boyunca iner, güneybatı köşesinde doğuya kıvrılır ve avlunun önünde gölün içine girip kaybolur.
-- Avlu kapısı batı duvarının yüksek ucunda, ev cephesinin birkaç metre önündedir: çift kanatlı, dövme çivili, kemersiz, kalın ahşap lentolu. Ziyaretçi eşikte doğuya, hafif güneye bakar: solunda, birkaç metre ötesinde başlayan ana cepheyi çaprazdan, karşısında harem kanadını, sağında yıkık alçak güney duvarının üstünden gölü ve suya giren yolu görür.
+- Avlu kapısı batı duvarında, üst sekinin güney ucuna yakın, ev cephesinin yaklaşık dokuz metre önündedir (K5b: buradan cihannüma saçağın üstünden görünür): çift kanatlı, dövme çivili, kemersiz, kalın ahşap lentolu. Ziyaretçi eşikte doğuya, hafif güneye bakar: solunda ana cepheyi çaprazdan, karşısında harem kanadını, sağında yıkık alçak güney duvarının üstünden gölü ve suya giren yolu görür.
 - Avlu taş döşelidir ve iki sekiyle suya iner. Alt sekide su kıyısında **çamaşır taşı** durur; uzaktan gelen tokaç sesinin yeri burasıdır. Üst sekide kuyu ve yarısı kurumuş, yaşlı tek bir dut ağacı vardır.
-- Ahır, samanlık ve tandır evi batı duvarının güney yarısına yaslanır, alçak ve düz toprak damlıdır; kapıdan bakışı kapatmaz. Damların birinde loğ taşı kalmıştır.
+- Ahır, samanlık ve tandır evi avlunun güneybatı köşesinde, alt sekide yan yana durur; ahır batı duvarına, üçü de üst sekinin istinat duvarına yaslanır. Düz toprak damları üst sekiden biraz yüksektir, üstlerine çıkılır ve kapıdan bakışı kapatmaz. Damların birinde loğ taşı kalmıştır.
 
 ## 3. Kütle
 

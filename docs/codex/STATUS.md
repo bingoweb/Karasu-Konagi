@@ -38,7 +38,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 - [x] K4 — Story bible and design book
 - [x] D1 — The gate catches what it claims to catch
 - [x] D2 — Research and source list corrected before the plan
-- [C] K5b — Plan: courtyard gate and outbuildings for the first frame, sight-line rule (Claude, P-1)
+- [x] [C] K5b — Plan: courtyard gate and outbuildings for the first frame, sight-line rule (Claude, P-1; 007750d)
 - [ ] D5 — Six key frames in Blender (P-1 decided; old and worn, DESIGN §5a)
 - [ ] G0 — ⛔ User gate: the user approves the direction (key frames and story)
 - [ ] D3 — One set of live Blender tools instead of five trials

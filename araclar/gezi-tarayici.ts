@@ -3,6 +3,9 @@
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as bekle } from 'node:timers/promises';
+
+/** The game writes dataset.konum and dataset.yaw at 4 Hz; a read waits longer than one period. */
+const DATASET_BEKLE = 400;
 import puppeteer, { type Browser, type ElementHandle, type Page } from 'puppeteer-core';
 import { preview } from 'vite';
 
@@ -140,6 +143,8 @@ async function masaustu(tarayici: Browser): Promise<void> {
     await page.keyboard.down('KeyW');
     await bekle(2500);
     await page.keyboard.up('KeyW');
+    // The page writes its position four times a second: wait past one write and the stop.
+    await bekle(DATASET_BEKLE);
     const sonra = await oku(page);
     const yol = yatayMesafe(once, sonra);
     if (yol < 1) throw new Error(`W tuşuyla yalnızca ${yol.toFixed(2)} m yürüdü (en az 1.0 m beklenir)\n${ozet(sonra, oturum.hatalar)}`);
@@ -218,7 +223,7 @@ async function telefon(tarayici: Browser): Promise<void> {
       await sol.move(100, 650 - (90 * i) / 25);
       await bekle(100);
     }
-    await bekle(300);
+    await bekle(DATASET_BEKLE);
     const arada = await oku(page);
     await sol.end();
     const yol = Math.max(yatayMesafe(once, arada), yatayMesafe(once, await oku(page)));
@@ -234,7 +239,7 @@ async function telefon(tarayici: Browser): Promise<void> {
     }
     await bekle(150);
     await sag.end();
-    await bekle(150);
+    await bekle(DATASET_BEKLE);
     const yawSonra = (await oku(page)).yaw;
     const fark = Math.abs(Math.atan2(Math.sin(yawSonra - yawOnce), Math.cos(yawSonra - yawOnce)));
     if (!(fark > 0.1)) throw new Error(`Sağ sürükleme yaw'ı yalnızca ${fark.toFixed(3)} rad değiştirdi (0.1 üstü beklenir)`);

@@ -4,7 +4,9 @@
 
 ## Pending
 
-(none)
+### 2026-12-05 — Wholly real people, regional clothes, every free tool (applies at once, no queue line)
+
+User, 2026-12-05: "özellikle insan figürler tamamen gerçek olacak, bunun için gereken tüm kütüphaneler ya da eklentiler kullanılacak ya da indirilecek, giysiler tamamen yöresel olacak, kesinlikle kalite standartı ve dokular için gereken ne ise yapılacak, aynı şey tüm görsel öğeler için geçerli"; on paid sources: "Yalnız ücretsiz". New rule AGENTS.md 10d, `docs/codex/BLENDER.md` §9 point 7 and CODEX-PROMPT.md: read them again before your next Blender step. It binds D5 (frame 6 and the body in frame 5), D4 (add the free human, hair, cloth and regional textile sources you find to its downloads and to "Bulunamayanlar" where none exists) and every later card with people, clothes or textures. Nothing in the queue moves. Move this entry to "Applied" when read.
 
 ## Applied
 

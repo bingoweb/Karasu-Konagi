@@ -70,23 +70,23 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 **Acceptance:** each statement carries a source, "tahmin" or "bulunamadı"; a closing table lists the 20 numbers the plan will use and where each comes from.
 - **Evidence:** `docs/MIMARI.md` (M1–M17, five houses, four scale-labelled relationship sketches, 20 design dimensions), `docs/k3-olculu-krokiler.svg` (opened and corrected), `docs/k3-foto-secim.json`, `uretim/referans/fotograflar/index.json` (97 unique photos, 4,866,230 bytes), `uv run --with pymupdf==2.2 python scripts/k3-references.py --verify`. Rebuild produced identical SHA-256 values. Unavailable period-specific evidence and historic dimensions marked unknown or estimate; not a full cadastral survey. Full gate green.
 
-### K4 — Story bible, design book and six key frames
+### K4 — Story bible and design book
 
 **Goal:** the film exists on paper, and the user can see where it is going before anything large is built.
 
 **Build:**
 1. Fill `docs/HIKAYE.md` §6–§9 inside the fixed spine: people, the place table (22–25 places: courtyard, taşlık, stable, hayloft, cellar, tandır house, well or cistern, servant's room, sofa, başoda, coffee hearth, guest room, harem sofa, lohusa odası, bride's room, grandmother's room, weaving room, summer kitchen, washing room, toilet, cihannüma, attic and what you add), 12–18 clues with full texts, at least 24 events, both endings. Every event grows from the rule in §4; the visitor must be able to understand the truth without being told it.
 2. Fill `docs/DESIGN.md` §5–§9.
-3. Six key frames as film stills, 3:2 or 16:9, through the picture bridge, with the real references as input: the konak at the last light above the water; the taşlık with the water line; the sofa in blue hour; the başoda by lamplight; the lohusa odası; the woman with the needle, seen the way the visitor first really sees her. Several candidates each, all opened at full size, the best kept, wrong architecture or clothes rejected. Colours measured from the accepted frames go into §5.
+3. *(Withdrawn 2026-12-05 by the user's decision: the six key frames are Claude's item C1, built in Blender. No picture generation in K4.)*
 4. `kanit/K4/ozet.md`: the story and the look in one page of plain Turkish for the user, spoilers marked.
 
-**Limits:** generated frames set the direction; they are never used as a surface or background in the site.
+**Limits:** no picture generation.
 
-**Acceptance:** the six frames together look like one film and one house; a check against `docs/MIMARI.md` lists every element that does not belong and none is left; the summary page and frames are shown to the user. Then **stop at G0**.
+**Acceptance:** `docs/HIKAYE.md` and `docs/DESIGN.md` agree with `docs/KONAK.md`; a check against `docs/MIMARI.md` lists every element that does not belong and none is left; `kanit/K4/ozet.md` is ready for the user and says the frames come from C1. The colours of DESIGN §5 are measured later from C1's frames.
 
 ### G0 — ⛔ User gate: the user approves the direction
 
-The user has seen the six key frames and the one-page story. Their changes are worked in as `R<n>` items. The next card starts only after the user says they approve.
+The user has seen the six key frames (C1, Claude, Blender) and the one-page story. Their changes are worked in as `R<n>` items. The next card starts only after the user says they approve.
 
 ### K5 — Measured plan of the whole konak and its checker
 
@@ -264,6 +264,33 @@ On the computer with headphones and on the phone: does it look real, is it frigh
 **Acceptance:** in the visible window, through the new tools only: one still, three frames of a sequence stopped and resumed, one bake, each checked; 2049 pixels and an existing file are refused; Python tests green in the gate; fewer lines in `blender/` than before.
 
 **Context7:** `/blender/blender`, only for a call the old scripts did not already use.
+
+### C1 — [C] Six key frames in Blender (Claude)
+
+**Who:** Claude, by the user's decision of 2026-12-05 ("Kareleri Claude yapsın"). The agent does not start it and does not generate frames. When this line is the first open one, report "Sıra Claude'da: C1" and stop.
+
+**What Claude delivers:** the six frames of the old K4 point 3 (konak from the courtyard gate at the last light; taşlık with the water line; sofa in blue hour; başoda by lamplight; lohusa odası; the woman with the needle), rendered in the live Blender from `docs/KONAK.md` and real downloaded materials, into `kanit/C1/`; the Blender file and every downloaded material with its row in `kaynak/material-index.json` or `kaynak/model-index.json` and in `docs/MALZEME-AVI.md` (column "Durum": `indirildi (C1)`). Colours measured from the frames go into `docs/DESIGN.md` §5 after the agent's next card commits.
+
+**For the agent afterwards:** K5 measures the plan from `docs/KONAK.md` and K3, not from C1's model; C1's `.blend` is a picture study, never a source of measures. Copy no C1 frame into the site.
+
+### D4 — Every real material of the first part, downloaded before modelling
+
+**Why (user decision 2026-12-05):** the Blender scenes are built from real downloaded materials, not only from what the trial left: the internet is searched thoroughly and everything needed is downloaded before K7 models anything. Claude's sourced starting list is `docs/MALZEME-AVI.md`.
+
+**Build:**
+1. For every surface, plant, object and sky the first part needs (`docs/KONAK.md`, the place table and clues of `docs/HIKAYE.md` for courtyard, façade, hillside, lake, taşlık, sofa, başoda, lohusa odası, and the lamp), choose from `docs/MALZEME-AVI.md`, then search further where a need has fewer than two good candidates: Poly Haven, ambientCG, Fab (free Quixel Megascans), cgbookcase, ShareTextures, Sketchfab (CC0 and CC BY only), Smithsonian Open Access 3D, museum scan accounts. Open each page and check its licence against the rules at the top of `docs/KAYNAKLAR.md`.
+2. Download in the highest resolution that exists into `kaynak/materials/<id>/` or `kaynak/models/<id>/`, add the row to `kaynak/material-index.json` or `kaynak/model-index.json` in the existing format (size and SHA-256 per file), and the row to `docs/KAYNAKLAR.md`. Skip what is already there or marked `indirildi (C1)`: nothing is downloaded twice.
+3. A site that needs an account (Fab: Epic; Sketchfab): AGENTS.md → VISUAL AND SOUND TOOLS 2, one User queue line with the exact links; go on with the rest. Those needs stay `[~] (user)` in the Log until the user's files are in the Downloads folder, then they are taken from there.
+4. A need with no real free source after that search: write in `docs/MALZEME-AVI.md` under "Bulunamayanlar" where you searched and which real photographs the modelling will follow.
+5. Contact sheets in neutral light (one per kind, under 400 KB each) into `kanit/D4/`, each candidate marked "Evet", "Uzak" or "Hayır" for an Anatolian konak; Western, tropical or modern-looking items are "Hayır".
+
+6. `scripts/malzeme-indir.py` (Python through `uv`, standard library): reads a list of downloads (URL, target path, expected size and SHA-256 once known), downloads only what is missing, and with `--check` checks every file of both indexes (`material-index.json`: `maps.*.{path,bytes,sha256}`; `model-index.json`: `archive_file` and `files[]`). Contact sheets come from D3's contact-sheet tool, or a new one under 150 lines if D3 removed it.
+
+**Limits:** free only; the licence rules at the top of `docs/MALZEME-AVI.md` are binding (they add the CC BY-SA and NoDerivatives exclusions; copy them to the top of `docs/KAYNAKLAR.md`). Nothing paid, NonCommercial or Editorial. Large files stay out of git as the existing `kaynak/` rules say. In `docs/MALZEME-AVI.md` the agent fills only the "Durum" column and the "Bulunamayanlar" section.
+
+**Acceptance:** every need in step 1 has at least one "Evet", a `[~] (user)` account line or a "Bulunamayanlar" entry; `uv run scripts/malzeme-indir.py --check` exits 0 and its last line is in the Log; contact sheets opened at full size.
+
+**Context7:** gerekmiyor.
 
 ---
 

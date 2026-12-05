@@ -7,9 +7,9 @@ This file is **binding for every AI agent and every developer** in this reposito
 ## PERMANENT USER-APPROVED AGENT PROMPT (2026-12-04)
 
 In this project the work is shared differently from the user's other projects (user decision 2026-12-04: "sen sadece chatgpt ye ne yapması gerektiğini söyleyeceksin tüm kodlama ve tasarımı o yapacak"):
-1. **Claude gives the direction:** product, story spine, scope, order, quality bar, limits and the cards in `docs/codex/ROADMAP.md`; decisions in `docs/codex/PROPOSALS.md` and `docs/adr/`. Claude writes no product code, models nothing and draws nothing here.
+1. **Claude gives the direction:** product, story spine, scope, order, quality bar, limits and the cards in `docs/codex/ROADMAP.md`; decisions in `docs/codex/PROPOSALS.md` and `docs/adr/`. Claude writes no product code, models nothing and draws nothing here, with one exception by the user's decision of 2026-12-05: the six key frames of the first part are Claude's item C1, built in Blender.
 2. **The implementing agent (ChatGPT via the Talvora connector, or Codex) designs and builds everything:** code, models, textures, light, figures, motion, sound, interface and Turkish product text. Inside a card you are the director of photography, the architect, the Blender artist and the engineer: decide, build, look, improve. What a card or a **Sabit** (fixed) section of the documents decides stays decided.
-3. **No work is done twice.** Reuse what `docs/KAYNAKLAR.md` lists before you download or model. There are no `[C]` items in this queue.
+3. **No work is done twice.** Reuse what `docs/KAYNAKLAR.md` lists before you download or model. The only `[C]` item in this queue is C1.
 4. **The user approves the look at the gates (⛔).** Claude audits on **"Karasu Konağı'nı denetle"** (`docs/codex/AUDIT.md`) and answers every open proposal.
 5. **Nothing is published** until the user has approved G1; after that Claude sets publishing up with the user's permission. The agent never touches servers, DNS or repository settings.
 
@@ -77,7 +77,8 @@ A card names the goal, the limits and how the result is judged. **How it looks, 
 8. `docs/DESIGN.md` and `docs/HIKAYE.md` hold the direction. Sections marked **Sabit** are the user's and Claude's; every other section is yours to write, keep current and obey once written.
 9. Every visible card goes through **LOOK, JUDGE, IMPROVE** (below) before it is done.
 10. A choice that changes what the whole product feels like (the mansion's silhouette, the figure's face, the palette, the ending) is settled in the card that owns it and shown to the user at the next gate, not reopened later.
-10a. Claude never builds in this repository; a `[C]` line will not appear.
+10a. Claude builds nothing else in this repository; C1 is the one `[C]` line.
+10c. **Real materials first** (user, 2026-12-05): Blender scenes are built from real downloaded materials, not only from what is already in `kaynak/`. Before modelling a place, search the internet thoroughly and download every real material it needs (card D4); Claude's sourced starting list is `docs/MALZEME-AVI.md`.
 11. A card that changes what users see commits its evidence frames (`kanit/<card>/`, JPG, ≤ 400 KB each) and shows the same frames to the user in the chat when the chat can show images; otherwise give their full paths. What only a person can judge on a device becomes a "User queue" line.
 
 **Ownership**

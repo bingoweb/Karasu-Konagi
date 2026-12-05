@@ -4,6 +4,38 @@
 
 ## Pending
 
+### 2026-12-05 — Second audit: K4 without pictures, text fixes, C1 and D4
+
+**Apply this entry before the older K4 entry below. It overrides that entry's picture points 1–6 and 18 and its round limits:** those points are void. Its story points 7–17 stay, refined by part B here.
+
+**A. Pictures stop (user decision 2026-12-05, "Kareleri Claude yapsın").** Generate no more frames, in any round. The six key frames are Claude's item C1, built in Blender. Claude has already changed the K4 and G0 cards in `docs/codex/ROADMAP.md` (K4 is now "Story bible and design book"): read them again. You change:
+1. The STATUS queue line to `- [ ] K4 — Story bible and design book`, and the User queue line "G0" to: "look at the six key frames (C1, made by Claude in Blender) and the story summary; say "onaylıyorum" or what to change."
+2. Delete `docs/k4-frames.json` and everything under `uretim/gorsel/K4/`; keep the review reports in `var/agent/`. Remove the K4 picture section of `docs/KAYNAKLAR.md` that describes `docs/k4-frames.json` and the crops made only for it; keep real sources K3 or later cards use.
+3. In `kanit/K4/ozet.md` and DESIGN §5 write that the frames and the measured palette come from C1; no promise of frames from K4.
+4. STATUS: replace the long picture paragraph under "In progress" and the five picture lines under "Findings for Claude" (A1–A4 and "K4 audit: earlier generated candidates rejected…") with one line: "K4 pictures: 25+ generated candidates over A1–A4, none accepted; withdrawn by the user's decision, frames move to C1."
+
+**B. Text fixes in `docs/HIKAYE.md`, `docs/DESIGN.md`, `src/metin/tr.ts`, `kanit/K4/ozet.md`** (independent review of the uncommitted draft):
+1. Water and events: the first rise reaches the courtyard only (lower seki, washing stone, shore road), as HIKAYE §4 orders ("önce avlu, sonra taşlık"); the taşlık takes water at the next rise. Give every event condition a concrete water level (dry / courtyard / taşlık / ground floor). E02–E06 are each reachable in every discovery order; E03 is a belief event and a hard scene and may not depend on order (rewrite its trigger "alt seki hâlâ ulaşılırsa").
+2. The "don't pull" side gets a seen cost: show what the woman takes when she is free, e.g. an earlier lohusa of this family whose liver went the same way (a place, a clue and an event in the first part). In §6 add a short family line: who Salih, Zehra, Hatun Nine, Emine and Mahmut are to each other and to the visitor; the visitor's stake as heir must be readable from a clue.
+3. Causes: E03 shows through what the visitor sees whose liver it is. Emine dies at the washing stone, so her broken fingers cannot be in the loom upstairs (E22): change one of them, your choice. Row 71 "Mahmut'un yulara sıkışmış eli" and E04 "Kimse yoktur" contradict: choose one.
+4. Harder horror in the first part, which is all G1 judges: at least one clearly lit body or wound the visitor cannot avoid. Remove the promises of stillness: E05 "yüz sabittir", E21 "ziyaretçiye yönelmez", E25 "figür takip etmez", E29 "ziyaretçiye yaklaşmazlar". At least two more shocks where the visitor has felt safe for a while. Use what the visitor avoids: in E25 delete the sentence "Dokunmaktan kaçındığı nesnenin değil… sesi seçilir" and let the sound come from the object they avoided touching. One of each repeated trick only: heavy breathing, hand or nail prints, "sıcak ekmek", one object moving with a bang. Places 07, 12, 14, 16, 18, 21 and 23 each get one thing a visitor would tell others about. Delete HIKAYE "Bir şoktan sonra uzun boşluk korunur" (the rhythm is DESIGN §9 "Sessizlik kuralı"). After the event changes, update the event ids cited in DESIGN §9 and the counts in HIKAYE "Korku dağılımı".
+5. The lamp: a 1998 kerosene lamp cannot still burn. Say what fuel is there and how the visitor lights it, and rebuild E14 so the reversal is the visitor's own act coming back (e.g. the visitor turns the wick down and it rises), not a lamp that dies.
+6. Voices: "davraza" and "taka" belong to Emine only (line 45); Rıza and Zehra get their own words. Zehra's sentences break off as her profile says. The two E21 lines may not both rest on "elini çek". Hatun Nine (born 1898, village woman) does not write: I12 becomes something she said that someone else wrote down, or an object.
+7. Turkish: drop "yetişkin/erişkin" wherever it does not change the meaning (71 times in HIKAYE; keep it only where age is the point; never edit the Sabit sections §1–5), also in ozet.md. I01 back: "bir çivi çaktım" instead of "çaktığım çivi hâlâ orada". I04: "Kasım 1974" with a day, and "boşaltılmadı" instead of "teslim alınmadı". I15: "tek kişinin ayak izleri". HIKAYE line 167 "kovalama" starts its sentence: capital K. Line 128 becomes a full sentence.
+8. KONAK: DESIGN "güneydoğuya … kanat" → the wing at the east end, running south. HIKAYE line 88 "kayalık yamaç" → "taşlı, kuru yamaç". E26 names the lohusa window that faces the lake, not the nailed west one. The sofa light (HIKAYE line 79) comes also through the şahnişin from the lake. The smell column of the HIKAYE place table holds smells only (lines 85, 90, 91). Delete `interaction.back` from `src/metin/tr.ts` (no use, and it must not bring back a "do not touch" button at the cihannüma).
+
+**Acceptance on top of K4:** the Log names what changed for B1–B8; the separate text engine (read only, at most two rounds) answers the three questions of the older entry once more, and its answers go into "Findings for Claude". Then commit K4 (Claude's own files are already committed), push, follow CI, and go on with the queue.
+
+**C. Queue lines.** Insert directly above the G0 line:
+
+- [C] C1 — Six key frames in Blender (Claude)
+
+Insert directly above the K7 line (below D3):
+
+- [ ] D4 — Every real material of the first part, downloaded before modelling
+
+Claude has already changed AGENTS.md (rules 1, 3, 10a, 10c) and CODEX-PROMPT.md for C1 and the real-materials rule: read AGENTS.md again before the next card.
+
 ### 2026-12-05 — Audit corrections to K4 in progress (no queue line; applies at once)
 
 Claude's audit of the uncommitted K4 draft. K4 stays the current item and is not committed before these points are met. It may take several messages. They replace older card text and prompts where they differ. The user has not approved any frame yet. Texts inside **Sabit** sections stay word for word (I01, "Bebeği suya ver").

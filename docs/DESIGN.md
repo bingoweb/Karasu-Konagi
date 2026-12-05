@@ -56,6 +56,35 @@ Işık kaynağı görünür ya da yönü anlaşılır olmalı. Kasım güneşi y
 
 D5 bu kareleri ve ölçülmüş paleti sağlar. Kareler sitede arka plan veya doku olarak kullanılmaz; K5 ölçülü planı kurar.
 
+## 5a. Eskime ve çürüme
+
+Kullanıcı, 5 Aralık 2026: "konak yeni yapılmış gibi gıcır gıcır değil eski, yıpranmış, korkutucu, ürkütücü olacak."
+
+Konak 1890'larda yapıldı, 1974'ten beri boştur ve alt katı elli yıldır suyla dolup boşalır. Hiçbir çizgisi cetvel gibi değildir. Eskime önce biçimde okunur, dokudan önce: gri kil karesinde bile ev yeni görünmez.
+
+Her bozulmanın görünür bir nedeni vardır: su, saçak suyu, oturma, yük, rüzgâr, hayvan ya da insan. Nedensiz yıkıntı, sahne dekoru enkazı ve Batı gotiği yoktur.
+
+Ev ayakta durur ve içinde yürünür. `plan/konak.json` yapının yapıldığı günkü hâlini verir ve onun ölçüleri, çarpışmaları ve yolları değişmez. Eskime Blender'da plandan kurulan gövdenin üstüne eklenen ayrı bir katmandır: parçalar eğilir, sarkar, kayar, kırılır ya da eksilir. Görünen yüzeyler plandan en çok aşağıdaki tablodaki değerler kadar sapar. Yalnız iki sınır vardır: kapı geçişinin genişliği ve yüksekliği 3 cm'den fazla daralmaz, merdivende yürüme çizgisindeki basamak yüksekliği 3 cm'den fazla değişmez. Çökük döşemelerde yürüyüş görünen zemine oturur; bu sitenin işidir (K7S).
+
+| Parça | Biçimdeki eskime | Neden |
+|---|---|---|
+| Ana çatı ve saçak | Mahya ortada 10–15 cm, saçak köşeleri 5 cm düşer; saçak çizgisi dalgalıdır. Saçakta kiremitlerin %15–20'si eksiktir, bir kısmı kaymıştır. Bir bölmede 40–60 cm saçak tahtası düşmüştür; iki mertek ucu kırık ve açıktadır. | Kar yükü, rüzgâr, elli yıllık bakımsızlık |
+| Cihannüma | Pencerelerden ikisi tahtayla kapatılmış, biri kanatsızdır; camların %30'u kırıktır. Denizlikler çürüyüp 2–3 cm inmiştir. Kayıtlar 1–2° yamulmuştur, sıranın ritmi bozulur. Tavan boyunca 10 cm sarkma ve sızıntı delikleri vardır; döşeme göle doğru 1,5° eğiktir. | Rüzgâra en açık oda, çatı suyu |
+| Üst kat duvarları | Dikmeler arasında 3–6 cm karın yapar. Sıva 30–60 cm'lik yamalar hâlinde dökülmüş, altından kerpiç ve hatıl görünür. Pencere köşelerinden 1 cm'ye varan çapraz çatlaklar çıkar. | Saçak suyu, oturma |
+| Alt kat taş duvarları | 2–4 cm şişer; dipte düşmüş birkaç taş durur. Derzler oyulmuştur; su çizgisinin altında kireç kabuğu ve yosun vardır. | Göl suyu |
+| Harem kanadının göl köşesi | Köşe 12–18 cm oturmuştur; döşeme o köşeye eğilir, sıva köşeden çatlar (KONAK §3). | Suya doymuş zemin |
+| Şahnişin | 2–3° dışa eğilmiştir. Dış kenarında döşeme 6–10 cm sarkar; payandalardan biri çatlaktır. | Yük, ıslanan payanda |
+| Kirişler ve tavanlar | Açıklık ortasında 5–8 cm sehim vardır. Tavan tahtalarından 2–3'ü eksik ya da 10–20 cm sarkıktır. Sofada 40 × 80 cm'lik bir bağdadi parçası düşmüştür. Lohusa odasının tavanı 8–12 cm sarkar; orada su lekesi halkası ve 50 × 50 cm'lik çökmüş bir alan vardır. | Çatı suyu |
+| Döşemeler | Oda ortalarında 4–8 cm çukur vardır; tahtalar 3–5 cm kabarmış ve çanaklanmıştır. Sofa şahnişine doğru 5 cm iner; saatin altındaki tahta 3 cm kalkıktır. Taşlığın köşelerinde 10–15 cm'lik silt birikir. | Nem, su |
+| Merdivenler | Yan kirişleri vardır. Basamak uçları 2–4 cm düşmüştür; iki basamak yarık, biri yarı kopuk asılıdır. Korkulukların %30'u eksik, küpeşte 5 cm sarkıktır; ilk basamakların burnu aşınmıştır. | Yüz yıllık kullanım, nem |
+| Direkler | 2° eğiktir; ayakları 4 cm çürüyüp içe çekilmiştir. | Suyun içinde kalan ayak |
+| Kapılar ve kepenkler | Kanatlar menteşede 2–3 cm düşmüş, eşiğe sürterek aralık kalmıştır. Kepenklerin bir kısmı tek menteşede 20–30° dönmüştür. Kemerin kilit taşı 1–2 cm inmiştir. | Ağırlık, rüzgâr |
+| Pencereler | Camların bir kısmı kırıktır; kanatlar 1–2° yamuktur. Kayıtlar haç biçimi vermez: iki dikey kayıt ve üst üçte birde bir yatay kayıt. | Rüzgâr, zaman |
+| Eşya | Sedir ortada 4–6 cm çökmüş, ön tahtası fırlamış, minderleri yığılmıştır. Musandıra kapakları çarpılmış, biri aralıktır. Döşek ortada 10 cm çökük, kenarı söküktür. Her yatay yüzeyde toz, sıva kırıntısı, kuş pisliği ve kuru yaprak vardır. | Terk |
+| Avlu | Taşlar kabarmış ya da çökmüştür, aralarında ot biter. Göle doğru 5–8 cm'lik silt eğimi ve döküntü yığınları vardır. Dut yarı kurudur. | Su, kök, terk |
+
+**Ölçü:** Her karede tablodan en az altı farklı eskime izi okunur; aynı iz iki odada aynı biçimde tekrarlanmaz, her oda kendi nedeniyle bozulur. Cihannümada tahtayla kapatılan pencereler sıranın iki ucundakilerdir; ortadaki camlar açık kalır ve avludan görünür. Bağımsız göz her kare için "eski, yıpranmış ve ürkütücü" diye ayrı bir puan verir; 8'in altı kabul edilmez.
+
 ## 6. Malzeme kitabı
 
 MIMARI.md M1–M17 ve K3 fotoğraf arşivi yapı dayanağıdır. K3 ve açık lisanslı gerçek mimari fotoğraflar D5 ile sonraki sahnelerin yerel araştırma dayanağıdır; dağıtılmaz. Fotoğraflar ölçek/örgü/nesne dayanağıdır, gerçek binanın aynısı yapılmaz. Aşağıdaki metre değerleri K3'ten veya ilk fiziksel tasarım tahmininden; K5/K7–K12 ölçüp kesinleştirir. K2'de kabul edilen taramalar önce denenir.

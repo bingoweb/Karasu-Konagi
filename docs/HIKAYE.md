@@ -91,7 +91,7 @@ Aşağıda kalanlar, gölün örttüğü mezarlığın köylüleri ve 1974'te bu
 | 03 — Çamaşır taşı (alt seki) | Soğuk göl, lamba | Uzak tokaç | Islak keten, yosun | Tokaç; E03. |
 | 04 — Ahır | Kapıdan kalan ışık, sonra lamba | Demir halka | Bayat saman, eski hayvan kokusu | E04: gerilmiş yular. |
 | 05 — Samanlık | Lambada lif, karanlık | Saman sürtünmesi | Küflenmiş saman | E05: samandan gelen soluk. |
-| 06 — Tandır evi | Sönmüş tandır ve lamba | Kül, dış rüzgâr | Yanık ekmek ve kül | I03; E06: yanık el izi. |
+| 06 — Tandır evi | Sönmüş tandır ve lamba | Kül, dış rüzgâr | Yanık ekmek ve kül | I03 damın yanındaki külde; E06: yanık el izi. |
 | 07 — Taşlık | Güney kapısı ve tek mazgal, kör kuzey duvarı | Taş adımlar, su | Nem ve gaz yağı | Kökler ve annenin lambası (E07); I04 (E08); E09. |
 | 08 — Kiler | Lamba, dar mazgal | Küp yankısı | Ekşimiş un, acılaşmış yağ | I05; E10: unda kan. |
 | 09 — Hizmetkâr odası | Taşlıktan gelen ışık, lamba | Kaset sesi | Nemlenmiş yün | I06; E11: kapıda Emine. |
@@ -124,7 +124,7 @@ Aşağıda kalanlar, gölün örttüğü mezarlığın köylüleri ve 1974'te bu
 - **L4:** merdiven kotunda su; alt kat ve avlu su altında.
 - **L5:** sofada su; üst geçitler ve cihannüma erişilebilir.
 
-Hangi küme olursa olsun ilk artış L1, ikinci L2, üçüncü L3'tür. Dördüncü artış ancak B1 ve B2 bulunduysa L4'tür; değilse su L3'ün biraz üstünde ayrı bir kotta (L3b) kalır ve son artış L5'e çıkar. L1–L3b'de alt kat ipuçları suyun üstündedir; alt mekân olayları kendi yerinden ya da üst sekiden okunur. L4–L5'te alt katta yürünecek yol varmış gibi gösterilmez; görülmemiş E02–E06'nın tek karşılığı §9'da yazılı üst kat yerine taşınır, iki yerde birden bulunmaz. Su geri çekilmez. Son A bütün suyu çeker; Son B'de su yürüyenin birkaç adım önünde iner, arkasında kapanır.
+Hangi küme olursa olsun ilk artış L1, ikinci L2, üçüncü L3'tür. Dördüncü artış ancak B1 ve B2 bulunduysa L4'tür; değilse su L3'ün biraz üstünde ayrı bir kotta (L3b) kalır ve son artış L5'e çıkar. L1–L3b'de alt kat ipuçları suyun üstündedir; alt mekân olayları kendi yerinden ya da üst sekiden okunur. L4–L5'te alt katta yürünecek yol varmış gibi gösterilmez; görülmemiş E02–E06'nın tek karşılığı §9'da yazılı üst kat yerine taşınır, iki yerde birden bulunmaz. Ahır, samanlık ve tandır evi alt sekidedir: E04–E06 L1'de yalnız damlarındaki delikten görülür, L2'den sonra karşılıklarına taşınır. Su geri çekilmez. Son A bütün suyu çeker; Son B'de su yürüyenin birkaç adım önünde iner, arkasında kapanır.
 
 ## 8. İpuçları
 
@@ -134,7 +134,7 @@ Hangi küme olursa olsun ilk artış L1, ikinci L2, üçüncü L3'tür. Dördün
 |---|---|---|---|---|
 | I01 | Avlu eşiği — annenin notu | Ön ve arka yüz aşağıda. | Eşiğin yol yanındaki paslı çivinin dibinde | — |
 | I02 | Avlu — yol | Eski köy yolu güney duvarının dışında göle girer ve kaybolur. | Görülür; metin yok | — |
-| I03 | Tandır — Emine'nin kâğıdı | Mahmut, tandırın külünü aldım, unu takaya koydum. Pıhırığ için kuru odun kalmadı. Akşam çamaşır taşına inme. | Külün yanında | — |
+| I03 | Tandır — Emine'nin kâğıdı | Mahmut, tandırın külünü aldım, unu takaya koydum. Pıhırığ için kuru odun kalmadı. Akşam çamaşır taşına inme. | Üst sekide, tandır evi damının yanına dökülmüş külün yanında | — |
 | I04 | Taşlık — bildiri | 18 Kasım 1974. Son araç, su yolun üstüne çıkmadan kalkacaktır. Karasu Konağı: boşaltılmadı. | Tam hikâye | B1 |
 | I05 | Kiler — hesap defteri | Yıl / Un (çuval) / Yağ (teneke) / Kömür (çuval) / Ücret; 1932: 12/4/9; 1961: 18/6/12; 1974: 14/5/10. Ücret sütunu boştur. | Defter açık | — |
 | I06 | Hizmetkâr odası — Emine'nin sesi | Mahmut, davrazanın sürgüsü yine düşmüş. Unu çuvalladım, Nine ekmeği yarına ayırmamı söyledi. Sen kapının dibinde bekleme. | Kasetçalar; yazılı karşılık isteğe bağlı | B2 |
@@ -162,9 +162,9 @@ Ziyaretçinin bıraktığı kapı konumu, fitil çarkı ve fotoğraf örtüsün�
 | E01 | 01 | L0, avlu kapısından ilk giriş | Dutun altında eve dönük duran bir insan biçimi; çözülen ipiyle yavaşça kendi çevresinde döner. Yaklaşınca kuru dala asılı, suyla ağırlaşmış eski bir çoban kepeneği. | Doğal. B3'ten sonra, bakış dışında: dal boştur, kepenek avlu kapısının iç yüzünde eve dönük asılıdır. | İlk bölüm; ilk tekinsizlik |
 | E02 | 02 | B3'ten sonra L1–L3b, üst sekiden kuyuya bakış; L4–L5'te görülmediyse eyvanın taş kovası | İlk gelişte gevşek sarkan kuyu ipi gergindir, tepesine dek ıslaktır; çıkrık, aşağıda ağır bir şey asılıymış gibi gıcırdar. Ziyaretçi başını çevirdiği an ipin hızla boşandığı ve çok aşağıda bir şeyin suya düştüğü duyulur; geri baktığında ip gevşek sarkar. | Geç evrede aynı ıslak ip eyvanın kova halkasında gergin durur; bir kez. | İlk bölüm; görünmeyen ağırlık |
 | E03 | 03 | B3'ten sonra L1–L3b, üst sekiden çamaşır taşına bakış; L4–L5'te görülmediyse lohusa odasının göl penceresi | Su çamaşır taşını örtmüştür, halkada ne ip ne tokaç vardır; ses yine taşın tam üstünden gelir, su kıpırdamaz. Suyun altında, taşın üstünde katlanmış bembeyaz bir keten yığını durur. | Figür gerekmez; bir kez. | İlk bölüm; doğal sanılan sesin nedeni kaybolur |
-| E04 | 04 | L1–L3b, ahırın kuru eşiği; L4–L5'te eyvan mutfağının duvar halkası | Yemlikte Mahmut'un yeleği, demir halkada kopmuş bir gömlek manşeti, ahşapta eski kan; halkaya bağlı yular çıkışa doğru gerilmiştir, ucu boştur. | Geç evrede aynı manşet ve yular eyvan halkasında; tek yerde. | Mahmut'un çıkış çabası |
-| E05 | 05 | L1–L3b, samanlık eşiği; L4–L5'te üst geçitteki eski saman çuvalı | Karanlıkta ıslak saman yığınının içinden ağır, yavaş bir soluk duyulur. Lamba yığına ulaşınca ses kesilir; samanın üstünde bir insan boyunda, ıslak bir çöküntü vardır. | Geç evrede aynı soluk üst geçitteki çuvaldan. | Samanda biri soluyor |
-| E06 | 06 | L1–L3b, tandır yanı; L4–L5'te yazlık mutfağın ekmek tahtası | Emine'nin kâğıdı (I03) kurudur; küllü ekmek tahtasında tek bir yanık el izi, parmakları olmayacak bir açıyla ayrık. | Tek yerde. | Emine'nin işi; sert iz |
+| E04 | 04 | L0, ahırın içi; L1, ahır damının ışık deliğinden aşağı bakış; L2–L5'te görülmediyse eyvan mutfağının duvar halkası | Yemlikte Mahmut'un yeleği, demir halkada kopmuş bir gömlek manşeti, ahşapta eski kan; halkaya bağlı yular çıkışa doğru gerilmiştir, ucu boştur. | Geç evrede aynı manşet ve yular eyvan halkasında; tek yerde. | Mahmut'un çıkış çabası |
+| E05 | 05 | L0, samanlığın içi; L1, samanlık damının saman atma deliğinden aşağı bakış; L2–L5'te görülmediyse üst geçitteki eski saman çuvalı | Karanlıkta ıslak saman yığınının içinden ağır, yavaş bir soluk duyulur. Lamba yığına ulaşınca ses kesilir; samanın üstünde bir insan boyunda, ıslak bir çöküntü vardır. | Geç evrede aynı soluk üst geçitteki çuvaldan. | Samanda biri soluyor |
+| E06 | 06 | L0, tandır yanı; L1, tandır evi damının duman deliğinden aşağı bakış; L2–L5'te görülmediyse yazlık mutfağın ekmek tahtası | Emine'nin kâğıdı (I03) kurudur; küllü ekmek tahtasında tek bir yanık el izi, parmakları olmayacak bir açıyla ayrık. | Tek yerde. | Emine'nin işi; sert iz |
 | E07 | 07 | L0–L3b, ana kapı ve lamba | Lamba yanınca kökler görülür ve yüze değer (§7a). Kapının bırakıldığı konum, lambanın doldurulup yakılması ve fitil çarkı kaydedilir. | Doğal; kapı açılmadan geçilmez. | İlk bölüm; dokunma ve kayıt |
 | E08 | 07 | L0–L3b, I04/B1, tam hikâye | Bildiri okunur; su sıradaki kota çıkar. Salih'in tek çizmesi merdiven dibinde suya gömülüdür. | B1 okunmadan artış yoktur. | B1 |
 | E09 | 07 | B3'ten sonra L1–L3b, sahanlıktan aşağı bakış; L4–L5'te merdiven boşluğundan | Gölün sesi ansızın kesilir ya da yeniden duyulur. Ziyaretçinin açık bıraktığı kapı kapalı, kapattığı kapı açıktır; ses kapının yeni konumuna uyar. | Kapıya doğrudan bakılıyorsa bekler; bir kez. | İlk bölüm; küçük şok, ters eylem 1 |

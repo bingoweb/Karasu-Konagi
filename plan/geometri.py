@@ -6,6 +6,7 @@ Standard library only.
 """
 
 import math
+from dataclasses import dataclass
 from functools import cached_property
 from itertools import pairwise
 
@@ -270,6 +271,249 @@ def ornek_mesafeleri(uzunluk, adim=ORNEK_ADIMI):
     return mesafeler
 
 
+# --- sight lines --------------------------------------------------------------
+
+GORUS_ADIMI = 0.05  # sampling step along a ray inside a roof (m)
+HEDEF_PAYI = 0.05  # the last stretch before a target that no occluder counts in (m)
+KESISIM_PAYI = 1e-7  # an overlap shorter than this is only a touch (m)
+
+
+def isin_dilimi(o, d, alt, ust, t_son):
+    """Distance interval (t0, t1) that the ray `o + t d` (|d| = 1) spends inside the open box `alt`..`ust`, clipped to 0..`t_son`.
+
+    Exact slab test; None when the overlap is no longer than KESISIM_PAYI, so a ray that only grazes a face or starts on one
+    and leaves does not hit it.
+    """
+    t0, t1 = 0.0, t_son
+    for oi, di, lo, hi in zip(o, d, alt, ust, strict=True):
+        if abs(di) < EPS:
+            if not lo < oi < hi:
+                return None
+            continue
+        ta, tb = sorted(((lo - oi) / di, (hi - oi) / di))
+        t0, t1 = max(t0, ta), min(t1, tb)
+        if t1 - t0 <= KESISIM_PAYI:
+            return None
+    return t0, t1
+
+
+def gorus_alaninda_mi(gorus, goz, hedef):
+    """True when the target lies inside both fields of view of the level camera at `goz` that looks along bearing `yon`.
+
+    Camera frame: forward is the compass bearing, right 90 degrees clockwise from it; the image plane sits at depth `forward`,
+    so the target is inside when |right| <= forward * w / 2 / odak and |up| <= forward * sensor_yuksekligi / 2 / odak.
+    """
+    yon = math.radians(gorus["yon"])
+    vx, vy, vz = hedef[0] - goz[0], hedef[1] - goz[1], hedef[2] - goz[2]
+    ileri = vx * math.sin(yon) + vy * math.cos(yon)
+    if ileri <= EPS:
+        return False
+    sag = vx * math.cos(yon) - vy * math.sin(yon)
+    yukseklik = gorus["sensor_yuksekligi"]
+    genislik = yukseklik * gorus["en_boy"][0] / gorus["en_boy"][1]
+    sinir = ileri / 2 / gorus["odak"]
+    return abs(sag) <= genislik * sinir + EPS and abs(vz) <= yukseklik * sinir + EPS
+
+
+@dataclass(slots=True, frozen=True)
+class DuvarEngeli:
+    """A wall as a sight-line occluder: its frame (origin, along, across, half thickness), the local boxes (s0, s1, z0, z1)
+    tiling its body with every opening cut over its sill-head range, and the world box that holds them."""
+
+    etiket: str
+    baslangic: tuple
+    boyuna: tuple
+    enine: tuple
+    yari: float
+    kutular: list
+    alt: tuple
+    ust: tuple
+
+
+@dataclass(slots=True, frozen=True)
+class CatiEngeli:
+    """A roof as a sight-line occluder: the roof and the world box of its footprint grown by `sacak`, over the solid's height range."""
+
+    etiket: str
+    cati: dict
+    alt: tuple
+    ust: tuple
+
+
+@dataclass(slots=True, frozen=True)
+class EsyaEngeli:
+    """A furniture box: counter-clockwise polygon between floor z and top z."""
+
+    etiket: str
+    cokgen: list
+    z0: float
+    z1: float
+
+
+@dataclass(slots=True, frozen=True)
+class ZeminEngeli:
+    """Ground: solid below `kot` inside the polygon."""
+
+    etiket: str
+    cokgen: list
+    kot: float
+
+
+class GorusEngelleri:
+    """The occluders of a plan for sight lines (plan/SEMA.md, "Sight lines"), indexed for fast segment tests."""
+
+    def __init__(self, dizin):
+        plan = dizin.plan
+        duvar_acikliklari = {}
+        for a in plan["acikliklar"]:
+            duvar_acikliklari.setdefault(a["duvar"], []).append(a)
+        self.duvarlar = [self._duvar(d, duvar_acikliklari.get(d["id"], [])) for d in plan["duvarlar"]]
+        self.catilar = [self._cati(c) for c in plan["catilar"]]
+        self.esyalar = [self._esya(dizin, e) for e in plan.get("esyalar", [])]
+        self.zeminler = [
+            ZeminEngeli(f"zemin {m['id']}", m["cokgen"], m["doseme"]) for m in dizin.mekan_kat.get("dis", [])
+        ] + [ZeminEngeli(f"arazi {p['id']}", p["cokgen"], p["kot"]) for p in plan.get("arazi", [])]
+
+    @staticmethod
+    def _duvar(duvar, acikliklar):
+        """The wall body (ends extended by half the thickness) as boxes with every opening cut over its sill-head range."""
+        a, u, uz, n = duvar_birim(duvar)
+        yari = duvar["kalinlik"] / 2
+        kesikler = [
+            (max(g["merkez"] - g["genislik"] / 2, -yari), min(g["merkez"] + g["genislik"] / 2, uz + yari),
+             g["esik"], g["esik"] + g["yukseklik"])
+            for g in acikliklar
+        ]
+        kirilimlar = sorted({-yari, uz + yari, *(*kesik[:2] for kesik in kesikler)})
+        kutular = []
+        for s0, s1 in pairwise(kirilimlar):
+            if s1 - s0 <= EPS:
+                continue
+            orta = (s0 + s1) / 2
+            kesik_z = [(z0, z1) for c0, c1, z0, z1 in kesikler if c0 <= orta <= c1]
+            kutular.extend((s0, s1, z0, z1) for z0, z1 in aralik_cikar(duvar["alt"], duvar["ust"], kesik_z))
+        koseler = dikdortgen_a_b(duvar["a"], duvar["b"], duvar["kalinlik"], yari)
+        alt = (min(p[0] for p in koseler), min(p[1] for p in koseler), duvar["alt"])
+        ust = (max(p[0] for p in koseler), max(p[1] for p in koseler), duvar["ust"])
+        return DuvarEngeli(f"duvar {duvar['id']}", a, u, n, yari, kutular, alt, ust)
+
+    @staticmethod
+    def _cati(cati):
+        """The box holds the roof grown by its eaves (`sacak`, flat roofs too), over the full height range of the solid."""
+        x0, y0, x1, y1 = cati["dikdortgen"]
+        sacak = cati.get("sacak", 0.0)
+        uclar = (-sacak, min(x1 - x0, y1 - y0) / 2)  # the roof formulas are linear in d: the extremes sit at its ends
+        alt = min(cati_alt_d(cati, d) for d in uclar)
+        ust = max(cati_ust_d(cati, d) for d in uclar)
+        return CatiEngeli(f"çatı {cati['id']}", cati, (x0 - sacak, y0 - sacak, alt), (x1 + sacak, y1 + sacak, ust))
+
+    @staticmethod
+    def _esya(dizin, esya):
+        cokgen = esya["cokgen"] if cokgen_alani(esya["cokgen"]) > 0 else esya["cokgen"][::-1]
+        doseme = dizin.mekan[esya["mekan"]]["doseme"]
+        return EsyaEngeli(f"eşya {esya['id']}", cokgen, doseme, doseme + esya["yukseklik"])
+
+    # tests: each returns the distance along the ray at which the occluder is first met, or None
+
+    @staticmethod
+    def _duvar_ilk(duvar, o, d, t_son):
+        if isin_dilimi(o, d, duvar.alt, duvar.ust, t_son) is None:
+            return None
+        a, u, n, yari = duvar.baslangic, duvar.boyuna, duvar.enine, duvar.yari
+        ox, oy = o[0] - a[0], o[1] - a[1]
+        yerel_o = (ox * u[0] + oy * u[1], ox * n[0] + oy * n[1], o[2])
+        yerel_d = (d[0] * u[0] + d[1] * u[1], d[0] * n[0] + d[1] * n[1], d[2])
+        ilk = None
+        for s0, s1, z0, z1 in duvar.kutular:
+            dilim = isin_dilimi(yerel_o, yerel_d, (s0, -yari, z0), (s1, yari, z1), t_son)
+            if dilim is not None and (ilk is None or dilim[0] < ilk):
+                ilk = dilim[0]
+        return ilk
+
+    @staticmethod
+    def _cati_ilk(engel, o, d, t_son):
+        cati = engel.cati
+        dilim = isin_dilimi(o, d, engel.alt, engel.ust, t_son)
+        if dilim is None:
+            return None
+        t0, t1 = dilim
+        adet = math.ceil((t1 - t0) / GORUS_ADIMI)
+        for k in range(adet):
+            t = t0 + (k + 0.5) * (t1 - t0) / adet
+            x, y, z = o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t
+            if delikte_mi(cati, x, y):
+                continue
+            uzaklik = cati_uzaklik(cati["dikdortgen"], x, y)
+            if cati_alt_d(cati, uzaklik) <= z <= cati_ust_d(cati, uzaklik):
+                return t
+        return None
+
+    @staticmethod
+    def _esya_ilk(esya, o, d, t_son):
+        dilim = isin_dilimi((o[2],), (d[2],), (esya.z0,), (esya.z1,), t_son)
+        if dilim is None:
+            return None
+        t0, t1 = dilim
+        for p, q in kenarlar(esya.cokgen):
+            ex, ey = q[0] - p[0], q[1] - p[1]
+            sabit = ex * (o[1] - p[1]) - ey * (o[0] - p[0])  # cross(edge, o - p) >= 0 on the inner side
+            egim = ex * d[1] - ey * d[0]
+            if abs(egim) < EPS:
+                if sabit <= 0:
+                    return None
+                continue
+            t = -sabit / egim
+            if egim > 0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+            if t1 - t0 <= KESISIM_PAYI:
+                return None
+        return t0
+
+    @staticmethod
+    def _zemin_ilk(zemin, o, d, t_son):
+        """First distance at which the ray is below `kot` inside the polygon: the box test clips to the part below `kot`
+        within the polygon's bounding box, the crossings with the polygon edges split that into inside and outside stretches."""
+        cokgen = zemin.cokgen
+        xler, yler = [p[0] for p in cokgen], [p[1] for p in cokgen]
+        dilim = isin_dilimi(o, d, (min(xler), min(yler), -math.inf), (max(xler), max(yler), zemin.kot), t_son)
+        if dilim is None:
+            return None
+        t0, t1 = dilim
+        kirilimlar = {t0, t1}
+        for p, q in kenarlar(cokgen):
+            ex, ey = q[0] - p[0], q[1] - p[1]
+            payda = d[0] * ey - d[1] * ex
+            if abs(payda) < EPS:
+                continue
+            t = ((p[0] - o[0]) * ey - (p[1] - o[1]) * ex) / payda
+            s = ((p[0] - o[0]) * d[1] - (p[1] - o[1]) * d[0]) / payda
+            if t0 < t < t1 and -EPS <= s <= 1 + EPS:
+                kirilimlar.add(t)
+        for ta, tb in pairwise(sorted(kirilimlar)):
+            orta = (ta + tb) / 2
+            if tb - ta > KESISIM_PAYI and nokta_cokgende((o[0] + d[0] * orta, o[1] + d[1] * orta), cokgen):
+                return ta
+        return None
+
+    def ilk_engel(self, o, hedef):
+        """(distance, label) of the nearest occluder on the segment `o` to `hedef`, ignoring the last HEDEF_PAYI m; None when it is clear."""
+        uzunluk = math.dist(o, hedef)
+        t_son = uzunluk - HEDEF_PAYI
+        if t_son <= KESISIM_PAYI:
+            return None
+        d = tuple((h - c) / uzunluk for h, c in zip(hedef, o, strict=True))
+        bulunan = []
+        for ilk, liste in ((self._duvar_ilk, self.duvarlar), (self._cati_ilk, self.catilar), (self._esya_ilk, self.esyalar),
+                             (self._zemin_ilk, self.zeminler)):
+            for oge in liste:
+                t = ilk(oge, o, d, t_son)
+                if t is not None:
+                    bulunan.append((t, oge.etiket))
+        return min(bulunan, default=None)
+
+
 # --- the index of a plan ------------------------------------------------------
 
 
@@ -294,6 +538,10 @@ class Dizin:
     @cached_property
     def cati(self):
         return {c["id"]: c for c in self.plan["catilar"]}
+
+    @cached_property
+    def aciklik(self):
+        return {a["id"]: a for a in self.plan["acikliklar"]}
 
     @cached_property
     def kat_sirasi(self):
@@ -452,3 +700,35 @@ class Dizin:
     def net_tavan(self, x, y, kat, taban_z):
         """Ceiling or beam underside above a floor or tread at `taban_z`."""
         return min(self.tavan_yuksekligi(x, y, kat), self.kiris_siniri(x, y, taban_z))
+
+    # sight lines
+
+    @cached_property
+    def gorus_engelleri(self):
+        return GorusEngelleri(self)
+
+    def gorus_yuz_isareti(self, duvar, aciklik, mekan):
+        """Side of the wall (+1 = left of a->b, -1 = right) whose face looks into place `mekan`, or None when neither does."""
+        eksi, arti = yuz_noktalari(duvar, aciklik["merkez"])
+        for isaret, nokta in ((1.0, arti), (-1.0, eksi)):
+            yer = self.yuz_mekani(nokta, duvar["kat"])
+            if yer is not None and yer["id"] == mekan:
+                return isaret
+        return None
+
+    def gorus_gozleri(self, gorus):
+        """The `ornek` eye points of a sight line: spread evenly along the gap less `kenar_payi` at each jamb (in order from the
+        wall's `a` end), on the face of the wall that looks into `mekan`, at `esik + goz`."""
+        aciklik = self.aciklik[gorus["aciklik"]]
+        duvar = self.duvar[aciklik["duvar"]]
+        isaret = self.gorus_yuz_isareti(duvar, aciklik, gorus["mekan"]) or 1.0
+        yari = aciklik["genislik"] / 2 - gorus["kenar_payi"]
+        adet = gorus["ornek"]
+        konumlar = [aciklik["merkez"]] if adet == 1 else [aciklik["merkez"] - yari + 2 * yari * k / (adet - 1) for k in range(adet)]
+        z = aciklik["esik"] + gorus["goz"]
+        return [(*duvar_noktasi(duvar, s, isaret * duvar["kalinlik"] / 2), z) for s in konumlar]
+
+    def gorus_engeli(self, goz, hedef):
+        """Label of the nearest occluder between an eye and a target (the last HEDEF_PAYI m excepted); None when clear."""
+        engel = self.gorus_engelleri.ilk_engel(goz, hedef)
+        return None if engel is None else engel[1]

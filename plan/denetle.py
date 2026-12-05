@@ -9,7 +9,7 @@ import json
 import math
 import re
 import sys
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass
 from functools import cached_property
 from itertools import combinations, pairwise
@@ -27,6 +27,7 @@ from geometri import (
     duvar_birim,
     duvar_govdeleri,
     duvar_noktasi,
+    gorus_alaninda_mi,
     kenarlar,
     kirp_yari_duzlem,
     merdiven_cokgeni,
@@ -469,6 +470,7 @@ TIPLER = frozendict({
     "dikler": lambda v: isinstance(v, list | tuple) and all(dik_mi(r) for r in v),
     "l": lambda v: isinstance(v, list),
     "o": lambda v: isinstance(v, dict),
+    "p3": lambda v: isinstance(v, list | tuple) and len(v) == 3 and all(sayi_mi(c) for c in v),
     "tavan": lambda v: v is None or sayi_mi(v) or isinstance(v, str),
     "mek2": lambda v: isinstance(v, list) and len(v) == 2 and all(x is None or isinstance(x, str) for x in v),
     "a": lambda v: True,
@@ -477,7 +479,7 @@ TIPLER = frozendict({
 UST_ANAHTARLAR = frozendict({
     "surum": "i", "katlar": "l", "mekanlar": "l", "duvarlar": "l", "acikliklar": "l", "merdivenler": "l",
     "bosluklar": "l", "kirisler": "l", "direkler": "l", "dolgular": "l", "catilar": "l", "sahnisin": "o",
-    "esyalar": "l", "su": "o", "rotalar": "l", "olaylar": "l", "ipuclari": "l", "kesitler": "l", "notlar": "l",
+    "esyalar": "l", "su": "o", "rotalar": "l", "olaylar": "l", "ipuclari": "l", "gorusler": "l", "kesitler": "l", "notlar": "l",
 })
 
 # list name -> (required keys, optional keys)
@@ -509,6 +511,11 @@ LISTE_SEMALARI = frozendict({
     "olaylar": ({"id": "s", "mekan": "s", "nokta": "p"}, {}),
     "ipuclari": ({"id": "s", "mekan": "s", "nokta": "p"}, {}),
     "kesitler": ({"id": "s", "ad": "s", "a": "p", "b": "p"}, {}),
+    "gorusler": (
+        {"id": "s", "ad": "s", "aciklik": "s", "mekan": "s", "goz": "n", "yon": "n", "odak": "n", "sensor_yuksekligi": "n",
+         "en_boy": "p", "ornek": "i", "kenar_payi": "n", "hedefler": "l"},
+        {},
+    ),
     "arazi": ({"id": "s", "ad": "s", "tur": "s", "cokgen": "poly", "kot": "n"}, {}),
 })
 
@@ -538,6 +545,27 @@ def _anahtar_kontrol(ad, oge, zorunlu, istege_bagli):
     return mesaj
 
 
+def _sema_hedefler(ad, hedefler):
+    """Structure of the target groups of one sight line: at least one group, each with an id, a name and 1+ points of 3 numbers."""
+    if not hedefler:
+        return [f"{ad}: en az bir hedef grubu olmalı"]
+    mesaj = []
+    for sira, grup in enumerate(hedefler):
+        grup_ad = f"{ad} hedefler[{sira}]"
+        if not isinstance(grup, dict):
+            mesaj.append(f"{grup_ad}: nesne olmalı")
+            continue
+        mesaj += _anahtar_kontrol(grup_ad, grup, {"id": "s", "ad": "s", "noktalar": "l"}, {})
+        noktalar = grup.get("noktalar")
+        if isinstance(noktalar, list):
+            if not noktalar:
+                mesaj.append(f"{grup_ad}: en az bir nokta olmalı")
+            mesaj.extend(
+                f"{grup_ad} noktalar[{n}]: [x, y, z] üç sayı olmalı" for n, nokta in enumerate(noktalar) if not TIPLER["p3"](nokta)
+            )
+    return mesaj
+
+
 def _sema_yapi(plan):
     mesaj = []
     for anahtar, tip in UST_ANAHTARLAR.items():
@@ -563,6 +591,9 @@ def _sema_yapi(plan):
             mesaj += _anahtar_kontrol(ad, oge, zorunlu, istege_bagli)
             if liste == "acikliklar" and isinstance(oge.get("kanat"), dict):
                 mesaj += _anahtar_kontrol(f"{ad} kanat", oge["kanat"], {"sayi": "i", "mentese": "s", "yon": "s"}, {})
+    for sira, g in enumerate(plan["gorusler"]):
+        if isinstance(g, dict) and isinstance(g.get("hedefler"), list):
+            mesaj += _sema_hedefler(etiket("gorusler", g, sira), g["hedefler"])
     for ad, sema in NESNE_SEMALARI.items():
         mesaj += _anahtar_kontrol(ad, plan[ad], sema, {})
     payandalar = plan["sahnisin"].get("payandalar")
@@ -591,10 +622,15 @@ def _sema_yapi(plan):
 def _sema_kimlikler(plan):
     sayac = {}
     for liste in ("katlar", "mekanlar", "duvarlar", "acikliklar", "merdivenler", "bosluklar", "kirisler", "direkler",
-                  "dolgular", "catilar", "esyalar", "rotalar", "olaylar", "ipuclari", "kesitler", "arazi"):
+                  "dolgular", "catilar", "esyalar", "rotalar", "olaylar", "ipuclari", "gorusler", "kesitler", "arazi"):
         for oge in plan.get(liste, []):
             sayac.setdefault(oge["id"], []).append(liste)
-    return [f"yinelenen kimlik '{k}' ({', '.join(yerler)})" for k, yerler in sayac.items() if len(yerler) > 1]
+    mesaj = [f"yinelenen kimlik '{k}' ({', '.join(yerler)})" for k, yerler in sayac.items() if len(yerler) > 1]
+    for g in plan["gorusler"]:
+        mesaj.extend(
+            f"görüş {g['id']}: yinelenen hedef grubu '{k}'" for k, adet in Counter(h["id"] for h in g["hedefler"]).items() if adet > 1
+        )
+    return mesaj
 
 
 def _sema_baglantilar(plan):
@@ -649,6 +685,15 @@ def _sema_baglantilar(plan):
     for m in plan["merdivenler"]:
         var(m["alt_mekan"], mekan, "mekan", f"merdiven {m['id']}")
         var(m["ust_mekan"], mekan, "mekan", f"merdiven {m['id']}")
+    aciklik = {a["id"]: a for a in plan["acikliklar"]}
+    for g in plan["gorusler"]:
+        var(g["aciklik"], aciklik, "açıklık", f"görüş {g['id']}")
+        var(g["mekan"], mekan, "mekan", f"görüş {g['id']}")
+        a = aciklik.get(g["aciklik"])
+        if a is not None and a["tur"] not in GECIT_TURLERI:
+            mesaj.append(f"görüş {g['id']}: açıklık {a['id']} bir geçit (kapi, gecit, kemer) olmalı")
+        elif a is not None and g["mekan"] in mekan and g["mekan"] not in a["mekanlar"]:
+            mesaj.append(f"görüş {g['id']}: mekan {g['mekan']} açıklık {a['id']} mekanlarından biri değil")
     for liste in ("esyalar", "olaylar", "ipuclari"):
         for oge in plan[liste]:
             var(oge["mekan"], mekan, "mekan", f"{liste} {oge['id']}")
@@ -696,6 +741,14 @@ def _sema_geometri(plan):
         f"arazi {a['id']}: bilinmeyen tur '{a['tur']}'" for a in plan.get("arazi", []) if a["tur"] not in ARAZI_TURLERI
     )
     mesaj.extend(f"açıklık {a['id']}: genişlik sıfır" for a in plan["acikliklar"] if a["genislik"] <= 0)
+    for g in plan["gorusler"]:
+        pozitif = {"goz": g["goz"], "odak": g["odak"], "sensor_yuksekligi": g["sensor_yuksekligi"], "en_boy[0]": g["en_boy"][0],
+                   "en_boy[1]": g["en_boy"][1]}
+        mesaj.extend(f"görüş {g['id']}: {ad} pozitif olmalı" for ad, deger in pozitif.items() if deger <= 0)
+        if g["ornek"] < 1:
+            mesaj.append(f"görüş {g['id']}: ornek en az 1 olmalı")
+        if g["kenar_payi"] < 0:
+            mesaj.append(f"görüş {g['id']}: kenar_payi negatif olamaz")
     for c in plan["catilar"]:
         x0, y0, x1, y1 = c["dikdortgen"]
         if x1 <= x0 or y1 <= y0:
@@ -732,6 +785,19 @@ def _sema_sahnisin_olculeri(plan):
     ]
 
 
+def _sema_gorus_gozleri(plan):
+    """Checks that need valid references: the jamb margin leaves room for an eye and the wall has a face looking into `mekan`."""
+    dizin = Dizin(plan)
+    mesaj = []
+    for g in plan["gorusler"]:
+        a = dizin.aciklik[g["aciklik"]]
+        if g["kenar_payi"] >= a["genislik"] / 2:
+            mesaj.append(f"görüş {g['id']}: kenar_payi {g['kenar_payi']} açıklık {a['id']} genişliğinin yarısından ({a['genislik'] / 2}) az olmalı")
+        if dizin.gorus_yuz_isareti(dizin.duvar[a["duvar"]], a, g["mekan"]) is None:
+            mesaj.append(f"görüş {g['id']}: duvar {a['duvar']} üzerinde mekan {g['mekan']}'e bakan bir yüz bulunamadı")
+    return mesaj
+
+
 def _sema_ileri(plan):
     """Checks that need valid references: icinde cycles, stairs, route structure."""
     mekan = {m["id"]: m for m in plan["mekanlar"]}
@@ -766,6 +832,7 @@ def _sema_ileri(plan):
             if a["esik"] < alt - KOT_TOLERANSI:
                 mesaj.append(f"açıklık {a['id']}: esik {a['esik']} iki mekanın alçak döşemesinden ({alt}) aşağıda")
     mesaj += _sema_sahnisin_olculeri(plan)
+    mesaj += _sema_gorus_gozleri(plan)
     for rota in plan["rotalar"]:
         noktalar = rota["noktalar"]
         if not noktalar or "m" not in noktalar[0] or "m" not in noktalar[-1]:
@@ -1342,6 +1409,42 @@ def kural_sahnisin(plan, ctx):
     return mesaj
 
 
+# --- rule: GORUS ---------------------------------------------------------------
+
+
+def gorus_grup_durumu(ctx, g, goz, grup):
+    """(seen, points outside the field of view, blocking occluder labels) of one target group from one eye; stops at the first seen point."""
+    alan_disi, engeller = 0, Counter()
+    for hedef in grup["noktalar"]:
+        if not gorus_alaninda_mi(g, goz, hedef):
+            alan_disi += 1
+        elif (engel := ctx.gorus_engeli(goz, hedef)) is None:
+            return True, alan_disi, engeller
+        else:
+            engeller[engel] += 1
+    return False, alan_disi, engeller
+
+
+def kural_gorus(plan, ctx):
+    mesaj = []
+    for g in plan["gorusler"]:
+        gozler = ctx.gorus_gozleri(g)
+        for sira, goz in enumerate(gozler, 1):
+            for grup in g["hedefler"]:
+                goruldu, alan_disi, engeller = gorus_grup_durumu(ctx, g, goz, grup)
+                if goruldu:
+                    continue
+                nedenler = [f"{alan_disi} nokta görüş alanı dışında"] if alan_disi else []
+                if engeller:
+                    sayilar = ", ".join(f"{etiket_} ({adet})" for etiket_, adet in engeller.most_common(3))
+                    nedenler.append(f"{sum(engeller.values())} nokta engelli: {sayilar}")
+                mesaj.append(
+                    f"görüş {g['id']}: örnek {sira}/{len(gozler)} ({goz[0]:.2f}, {goz[1]:.2f}, {goz[2]:.2f}) konumundan "
+                    f"'{grup['id']}' hedef grubunun ({grup['ad']}) hiçbir noktası görünmüyor ({'; '.join(nedenler)})"
+                )
+    return mesaj
+
+
 # --- driver --------------------------------------------------------------------
 
 KURALLAR = (
@@ -1361,6 +1464,7 @@ KURALLAR = (
     ("CIKMAZ", kural_cikmaz),
     ("TAVAN_YOLU", kural_tavan_yolu),
     ("SAHNISIN", kural_sahnisin),
+    ("GORUS", kural_gorus),
     ("SU", kural_su),
 )
 

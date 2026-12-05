@@ -29,6 +29,7 @@
 | `rotalar` | list | Walking routes (below). |
 | `olaylar`, `ipuclari` | list | Event and clue points: `{id, mekan, nokta: [x, y]}`. |
 | `arazi` | list | Ground for the drawings only (the checker validates its shape, nothing else): `{id, ad, tur, cokgen, kot}`, `tur` one of `gol` (the lake at L0), `yol`, `yamac`, `seki`. A piece is drawn flat at `kot`; where a piece slopes (the road's lower legs), `notlar` says how. |
+| `gorusler` | list | Required sight lines from a doorway (below). |
 | `kesitler` | list | Section lines for the drawings: `{id, ad, a, b}` (`a`→`b`, the viewer looks to the left of that direction). |
 | `notlar` | list | Free notes for modelling (strings). |
 
@@ -88,6 +89,15 @@ Wall body for collisions: the rectangle around `a`→`b`, `kalinlik` wide, each 
 
 `{id, ad, tavan_yolu, noktalar}`; `noktalar` is a list whose items are either `{m: <place id>, p: [x, y]}` or `{merdiven: <stair id>}`. A stair item sits between a point at one end of that stair and a point at the other.
 
+## Sight lines (`gorusler`)
+
+`{id, ad, aciklik, mekan, goz, yon, odak, sensor_yuksekligi, en_boy: [w, h], ornek, kenar_payi, hedefler: [{id, ad, noktalar: [[x, y, z], ...]}]}`
+
+- The eye stands on the threshold of passage `aciklik`, on the face of its wall that looks into `mekan`, `ornek` points spread evenly across the gap less `kenar_payi` at each jamb, at `esik + goz`.
+- The camera is level and looks along compass bearing `yon` (degrees, 0 = north = +y, 90 = east = +x). Its full fields of view: vertical `2·atan(sensor_yuksekligi / 2 / odak)`, horizontal `2·atan(sensor_yuksekligi · w / h / 2 / odak)`.
+- A target point is seen from an eye when it lies inside both fields of view and the straight segment between them meets no occluder, except within 0.05 m of the target.
+- Occluders: wall bodies as boxes from `alt` to `ust`, every opening (windows and loopholes too) cutting its gap × thickness × [`esik`, `esik + yukseklik`]; roofs as solids between underside and top over their rectangle grown by `sacak`, less `delikler`; furniture as boxes from their place's `doseme` to `doseme + yukseklik`; the ground: below `doseme` inside every `dis` place and below `kot` inside every `arazi` piece. Posts, braces and the şahnişin console are thin or under the eave and are not occluders. The leaves of the sight line's own passage stand fully open, folded back flat against the inner face of its wall, and are not occluders; a scene built for the sight line must place them so (KANAT still checks the 90° swing).
+
 ## Lookups the checker and the drawings share
 
 Both tools import them from one module, `plan/geometri.py`; neither keeps its own copy.
@@ -120,4 +130,5 @@ Each rule has a code; the checker prints one line per breach with the code and t
 | `CIKMAZ` | A dead-end chain of more than two places: from a place with one link, the places passed until one with three or more links. |
 | `TAVAN_YOLU` | A cihannüma with less than 2.05 m net height, or an attic-way route point or stair tread under 1.40 m. |
 | `SAHNISIN` | Fewer than three braces, a brace gap over 2.40 m, an outer brace more than 0.35 m from the console's end, a brace standing over an opening of its wall or outside it. |
+| `GORUS` | A sight line whose eye samples do not each see at least one point of every target group. |
 | `SU` | A water level at which a listed place cannot be reached from that level's start through walkable places. |

@@ -191,6 +191,14 @@ def temel_plan():
         ],
         "ipuclari": [{"id": "I01", "mekan": "07", "nokta": [3.0, 3.0]}],
         "kesitler": [{"id": "KS1", "ad": "Boy kesiti", "a": [0.0, 3.2], "b": [8.0, 3.2]}],
+        "gorusler": [
+            {"id": "G1", "ad": "Ana kapıdan avluya bakış", "aciklik": "K1", "mekan": "01", "goz": 1.62, "yon": 180, "odak": 20.8,
+             "sensor_yuksekligi": 24.0, "en_boy": [16, 9], "ornek": 3, "kenar_payi": 0.2,
+             "hedefler": [
+                 {"id": "duvar", "ad": "Karşı avlu duvarı", "noktalar": [[5.0, -6.8, 1.2], [8.0, -6.8, 1.2]]},
+                 {"id": "kuyu", "ad": "Kuyu", "noktalar": [[6.0, -4.0, 0.0]]},
+             ]},
+        ],
         "notlar": ["Test planı."],
     }
 
@@ -227,9 +235,9 @@ class DenetleTestleri(unittest.TestCase):
     def test_temiz_plan_ihlalsiz(self):
         ihlaller, kural_sayisi = self.sonuc(temel_plan())
         self.assertEqual(ihlaller, [])
-        self.assertEqual(kural_sayisi, 17)
+        self.assertEqual(kural_sayisi, 18)
         self.assertEqual([kod for kod, _ in denetle.KURALLAR][:2], ["SEMA", "HIKAYE"])
-        self.assertEqual(len({kod for kod, _ in denetle.KURALLAR}), 17)
+        self.assertEqual(len({kod for kod, _ in denetle.KURALLAR}), 18)
 
     # --- SEMA --------------------------------------------------------------
 
@@ -997,6 +1005,101 @@ class DenetleTestleri(unittest.TestCase):
         bul(plan["merdivenler"], "S1")["baslangic"] = [0.6, 3.2]
         self.assertTrue(any("K2" in m and "S1" in m for m in self.mesajlar(plan, "KANAT")))
 
+    # --- GORUS -------------------------------------------------------------
+
+    def test_gorus_arkadaki_duvar_gormeyi_keser(self):
+        plan = temel_plan()
+        plan["duvarlar"].append(duvar("A9", "dis", [3, -5], [9, -5], 0.0, 2.0, "avlu"))
+        self.kesin(plan, "GORUS")
+        mesajlar = self.mesajlar(plan, "GORUS")
+        self.assertEqual(len(mesajlar), 3)  # every eye misses the 'duvar' group
+        self.assertIn("G1", mesajlar[0])
+        self.assertIn("1/3", mesajlar[0])
+        self.assertIn("'duvar'", mesajlar[0])
+        self.assertIn("A9", mesajlar[0])
+
+    def test_gorus_acikliktan_gecer(self):
+        plan = temel_plan()
+        plan["duvarlar"].append(duvar("A9", "dis", [3, -5], [9, -5], 0.0, 2.0, "avlu"))
+        plan["acikliklar"].append(acik("PX", "gecit", "A9", 3.0, 3.0, 1.2, 0.8, ["01", "01"]))  # 0.8..2.0 m cut out of the wall
+        self.assertEqual(self.sonuc(plan)[0], [])
+        bul(plan["acikliklar"], "PX")["esik"] = 1.9  # the sill rises above the rays
+        self.kesin(plan, "GORUS")
+
+    def test_gorus_cati_altinda_kapali_delikten_acik(self):
+        plan = temel_plan()
+        plan["catilar"].append({"id": "CX", "tur": "duz", "dikdortgen": [3.0, -4.0, 9.0, -1.5], "oturma": 1.5, "egim": 0,
+                                "sacak": 0.0, "kalinlik": 0.3, "kaplama": 0.1})
+        self.kesin(plan, "GORUS")
+        plan["catilar"][-1]["delikler"] = [[2.9, -4.1, 9.1, -1.4]]
+        self.assertEqual(self.sonuc(plan)[0], [])
+
+    def test_gorus_alani_disinda_kalan_hedef(self):
+        plan = temel_plan()
+        plan["gorusler"][0]["yon"] = 90  # looking east: both groups lie to the south
+        self.kesin(plan, "GORUS")
+        self.assertIn("görüş alanı dışında", self.mesajlar(plan, "GORUS")[0])
+
+    def test_gorus_zeminin_altindaki_hedef(self):
+        plan = temel_plan()
+        plan["gorusler"][0]["hedefler"][1]["noktalar"] = [[6.0, -4.0, -0.5]]
+        self.kesin(plan, "GORUS")
+        self.assertIn("zemin 01", self.mesajlar(plan, "GORUS")[0])
+
+    def test_gorus_bazi_orneklerde_gorunen_hedef(self):
+        plan = temel_plan()
+        plan["esyalar"].append({"id": "ESX", "mekan": "01", "ad": "sandık", "cokgen": dik(6.05, -1.7, 6.25, -1.3), "yukseklik": 2.0})
+        self.kesin(plan, "GORUS")
+        (mesaj,) = self.mesajlar(plan, "GORUS")  # only the first of the three eyes, only the 'kuyu' group
+        self.assertIn("1/3", mesaj)
+        self.assertIn("'kuyu'", mesaj)
+        self.assertIn("ESX", mesaj)
+
+    def test_gorus_ornek_konumlari_mesajda(self):
+        plan = temel_plan()
+        plan["gorusler"][0]["yon"] = 0
+        self.assertIn("(6.20, -0.20, 1.62)", self.mesajlar(plan, "GORUS")[0])
+
+    def test_sema_gorusler_zorunlu_anahtar(self):
+        plan = temel_plan()
+        del plan["gorusler"]
+        self.kesin(plan, "SEMA")
+
+    def test_sema_gorus_alanlari(self):
+        degisiklikler = {
+            "bilinmeyen açıklık": lambda g: g.update(aciklik="YOK"),
+            "açıklık bir geçit değil": lambda g: g.update(aciklik="P1", mekan="12"),
+            "mekan açıklığın mekanlarından değil": lambda g: g.update(mekan="12"),
+            "göz sıfır": lambda g: g.update(goz=0),
+            "odak negatif": lambda g: g.update(odak=-1),
+            "sensör sıfır": lambda g: g.update(sensor_yuksekligi=0),
+            "en_boy sıfır": lambda g: g.update(en_boy=[16, 0]),
+            "ornek sıfır": lambda g: g.update(ornek=0),
+            "ornek kesirli": lambda g: g.update(ornek=2.5),
+            "kenar payı negatif": lambda g: g.update(kenar_payi=-0.1),
+            "kenar payı aralığı yutar": lambda g: g.update(kenar_payi=0.8),
+            "hedef yok": lambda g: g.update(hedefler=[]),
+            "hedefin noktası yok": lambda g: g["hedefler"][0].update(noktalar=[]),
+            "nokta iki sayı": lambda g: g["hedefler"][0].update(noktalar=[[1.0, 2.0]]),
+            "nokta sayı değil": lambda g: g["hedefler"][0].update(noktalar=[[1.0, 2.0, "z"]]),
+            "hedef kimliği yinelenir": lambda g: g["hedefler"][1].update(id="duvar"),
+            "hedef adı yok": lambda g: g["hedefler"][0].pop("ad"),
+            "anahtar eksik": lambda g: g.pop("yon"),
+        }
+        for ad, degistir in degisiklikler.items():
+            with self.subTest(ad):
+                plan = temel_plan()
+                degistir(plan["gorusler"][0])
+                self.kesin(plan, "SEMA")
+
+    def test_sema_gorus_mekani_duvarin_yuzunde_olmali(self):
+        plan = temel_plan()
+        k1 = bul(plan["acikliklar"], "K1")
+        k1["mekanlar"], k1["kanat"]["yon"] = ["01", "09"], "09"  # 09 is nowhere near K1's faces; the opening itself stays valid
+        plan["gorusler"][0]["mekan"] = "09"
+        self.kesin(plan, "SEMA")
+        self.assertTrue(any("G1" in m and "09" in m for m in self.mesajlar(plan, "SEMA")))
+
     # --- command line ------------------------------------------------------
 
     def test_komut_satiri_temiz_ve_ihlalli(self):
@@ -1007,7 +1110,7 @@ class DenetleTestleri(unittest.TestCase):
             kod = denetle.main([str(plan_yolu), "--hikaye", str(self.hikaye)])
         satirlar = cikti.getvalue().strip().splitlines()
         self.assertEqual(kod, 0)
-        self.assertEqual(satirlar[-1], "Plan denetimi: 17 kural, 0 ihlal.")
+        self.assertEqual(satirlar[-1], "Plan denetimi: 18 kural, 0 ihlal.")
         self.assertEqual(len(satirlar), 2)
 
         bozuk = temel_plan()
@@ -1019,7 +1122,7 @@ class DenetleTestleri(unittest.TestCase):
         satirlar = cikti.getvalue().strip().splitlines()
         self.assertEqual(kod, 1)
         self.assertTrue(satirlar[0].startswith("ROTA_BAS: "))
-        self.assertEqual(satirlar[-1], "Plan denetimi: 17 kural, 1 ihlal.")
+        self.assertEqual(satirlar[-1], "Plan denetimi: 18 kural, 1 ihlal.")
 
 
 KOK = Path(__file__).resolve().parent.parent
@@ -1145,6 +1248,34 @@ class GercekPlanTestleri(unittest.TestCase):
         plan = self.plan()
         bul(plan["acikliklar"], "K-CIH")["yukseklik"] = 1.0  # the attic-way door K-CIH is on a tavan wall: limit 1.40
         self.assertTrue(any("K-CIH" in m for m in self.yeni_mesajlar(plan, "ROTA_BAS")))
+
+    def test_avlu_kapisi_eski_yerine_alinirsa_gorus(self):
+        plan = self.plan()
+        bul(plan["acikliklar"], "A-AVLU")["merkez"] = 2.9  # the gate back at y = -2.6: the façade is no longer 9 m away
+        self.assertIn("GORUS", self.yeni_kodlar(plan))
+
+    def test_samanlik_dami_yukselirse_gorus(self):
+        plan = self.plan()
+        # The outbuilding roof rises into the road and lake sight lines. (At 3.3 its underside, 2.9, passes over them: no breach.)
+        bul(plan["catilar"], "C-SAMAN")["oturma"] = 1.3
+        self.assertTrue(any("C-SAMAN" in m for m in self.yeni_mesajlar(plan, "GORUS")))
+
+    def test_istinat_duvari_yukselirse_gorus(self):
+        plan = self.plan()
+        bul(plan["duvarlar"], "SK-1")["ust"] = 0.9  # 0.3 m more than drawn: still clear
+        self.assertEqual(self.yeni_mesajlar(plan, "GORUS"), [])
+        bul(plan["duvarlar"], "SK-1")["ust"] = 1.5
+        self.assertTrue(any("SK-1" in m for m in self.yeni_mesajlar(plan, "GORUS")))
+
+    def test_avlu_guney_duvari_yukselirse_gorus(self):
+        plan = self.plan()
+        bul(plan["duvarlar"], "AV-G")["ust"] = 1.5
+        self.assertTrue(any("AV-G" in m for m in self.yeni_mesajlar(plan, "GORUS")))
+
+    def test_kamera_kuzeydoguya_donerse_gorus(self):
+        plan = self.plan()
+        bul(plan["gorusler"], "G1")["yon"] = 20  # the lake and the road end drop out of the field
+        self.assertTrue(any("görüş alanı dışında" in m for m in self.yeni_mesajlar(plan, "GORUS")))
 
     def test_dis_basamakli_merdiven_dis_ve_zemin_engeli(self):
         baglam = denetle.Baglam(self.plan(), KOK / "docs" / "HIKAYE.md")

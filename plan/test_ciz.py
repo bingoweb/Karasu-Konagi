@@ -4,6 +4,7 @@ import contextlib
 import copy
 import io
 import json
+import math
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -189,6 +190,98 @@ class CizTest(unittest.TestCase):
             return float(etiket.get("y"))
 
         self.assertAlmostEqual(taban_cizgisi(["a"]) - taban_cizgisi(["a", "b"]), 6.0)
+
+
+    # --- sight lines (gorusler) and roof holes of the outbuildings on the site plan ---------------------------------
+
+    @staticmethod
+    def sinif(kok, ad):
+        return [e for e in kok.iter() if e.get("class") == ad]
+
+    def test_p_gorus_cizgileri_yalniz_vaziyet_planinda(self):
+        kok = ET.fromstring(self.sayfalar["kat-dis.svg"])
+        gorusler = KONAK["gorusler"]
+        self.assertEqual(len(self.sinif(kok, "gorus-goz")), sum(g["ornek"] for g in gorusler))
+        self.assertEqual(len(self.sinif(kok, "gorus-kama")), len(gorusler))
+        farkli = {(x, y) for g in gorusler for grup in g["hedefler"] for x, y, _ in grup["noktalar"]}
+        self.assertEqual(len(self.sinif(kok, "gorus-hedef")), len(farkli))
+        satirlar = metinler(self.sayfalar["kat-dis.svg"])
+        bitisik = [t.replace(" ", "") for t in satirlar]  # a wrapped label reads as its lines joined
+        for g in gorusler:
+            self.assertIn(f"{g['id']} — {g['ad']}", satirlar)  # the legend
+            for grup in g["hedefler"]:
+                self.assertIn(grup["ad"].replace(" ", ""), bitisik)  # the group label
+        for dosya in ("kat-zemin.svg", "kat-ust.svg", "kat-tavan.svg"):
+            self.assertNotIn("gorus-", self.sayfalar[dosya], dosya)
+
+    def test_q_gorus_kamasi_sayfaya_kirpilir_ve_gozden_cikar(self):
+        kok = ET.fromstring(self.sayfalar["kat-dis.svg"])
+        kadraj = next(e for e in kok.iter(f"{SVG}clipPath")).find(f"{SVG}rect")
+        sol, ust = float(kadraj.get("x")), float(kadraj.get("y"))
+        sag, alt = sol + float(kadraj.get("width")), ust + float(kadraj.get("height"))
+        (kama,) = self.sinif(kok, "gorus-kama")
+        noktalar = [tuple(map(float, n.split(","))) for n in kama.get("points").split()]
+        self.assertGreaterEqual(len(noktalar), 3)
+        for x, y in noktalar:
+            self.assertTrue(sol - 0.01 <= x <= sag + 0.01 and ust - 0.01 <= y <= alt + 0.01, (x, y))
+        # the wedge starts at the middle of the eye samples and is no longer than 40 m (1600 px) from them
+        gozler = self.sinif(kok, "gorus-goz")
+        merkez = [sum(float(e.get(a)) for e in gozler) / len(gozler) for a in ("cx", "cy")]
+        self.assertTrue(any(abs(x - merkez[0]) < 0.02 and abs(y - merkez[1]) < 0.02 for x, y in noktalar))
+        self.assertTrue(all(math.hypot(x - merkez[0], y - merkez[1]) <= 40 * ciz.S + 0.02 for x, y in noktalar))
+
+    def test_r_gorus_hedefleri_sayfanin_icinde(self):
+        kok = ET.fromstring(self.sayfalar["kat-dis.svg"])
+        kadraj = next(e for e in kok.iter(f"{SVG}clipPath")).find(f"{SVG}rect")
+        sol, ust = float(kadraj.get("x")), float(kadraj.get("y"))
+        sag, alt = sol + float(kadraj.get("width")), ust + float(kadraj.get("height"))
+        for e in self.sinif(kok, "gorus-hedef") + self.sinif(kok, "gorus-goz"):
+            self.assertTrue(sol < float(e.get("cx")) < sag and ust < float(e.get("cy")) < alt, e.attrib)
+
+    def test_s_gorus_etiketleri_okunur_ve_cakismaz(self):
+        kok = ET.fromstring(self.sayfalar["kat-dis.svg"])
+
+        def kutu(t):
+            boyut = float(t.get("font-size"))
+            satirlar = ["".join(s.itertext()) for s in t.iter(f"{SVG}tspan")] or ["".join(t.itertext())]
+            w, h = max(len(x) for x in satirlar) * boyut * ciz.HARF_EN, len(satirlar) * boyut * ciz.SATIR_ORANI
+            x = float(t.get("x"))
+            y = float(t.get("y")) + (len(satirlar) - 1) * boyut * ciz.SATIR_ORANI / 2 - boyut * ciz.YAZI_TABAN  # the block's middle
+            x0 = {"middle": x - w / 2, "end": x - w}.get(t.get("text-anchor"), x)
+            return x0, y - h / 2, x0 + w, y + h / 2
+
+        etiketler = self.sinif(kok, "gorus-etiket")
+        self.assertEqual(len(etiketler), sum(len(g["hedefler"]) for g in KONAK["gorusler"]))
+        digerleri = [t for t in kok.iter(f"{SVG}text") if t.get("class") != "gorus-etiket" and t.get("transform") is None]
+        for t in etiketler:
+            self.assertGreaterEqual(float(t.get("font-size")), 10.0)
+            a = kutu(t)
+            for u in etiketler + digerleri:
+                if u is t:
+                    continue
+                b = kutu(u)
+                with self.subTest(etiket="".join(t.itertext()), ustune="".join(u.itertext())):
+                    self.assertTrue(a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+    def test_t_ek_yapi_cati_delikleri_vaziyet_planinda(self):
+        kok = ET.fromstring(self.sayfalar["kat-dis.svg"])
+        dis_mekanlar = [m["cokgen"] for m in KONAK["mekanlar"] if m["kat"] == "dis"]
+        ek_catilar = [
+            c for c in KONAK["catilar"]
+            if any(ciz.nokta_cokgende(((c["dikdortgen"][0] + c["dikdortgen"][2]) / 2, (c["dikdortgen"][1] + c["dikdortgen"][3]) / 2), p)
+                   for p in dis_mekanlar)
+        ]
+        self.assertEqual({c["id"] for c in ek_catilar}, {"C-AHIR", "C-SAMAN", "C-TANDIR"})
+        self.assertEqual(len(self.sinif(kok, "cati-delik")), sum(len(c.get("delikler", [])) for c in ek_catilar))
+        for dosya in ("kat-zemin.svg", "kat-ust.svg", "kat-tavan.svg"):
+            self.assertNotIn("cati-delik", self.sayfalar[dosya], dosya)
+
+    def test_u_gorussuz_plan_cizilir(self):
+        d = copy.deepcopy(KONAK)
+        d["gorusler"] = []
+        sayfa = ciz.uret(d)["kat-dis.svg"]
+        ET.fromstring(sayfa)
+        self.assertNotIn("gorus-", sayfa)
 
 
 if __name__ == "__main__":

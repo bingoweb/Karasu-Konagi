@@ -58,12 +58,17 @@ YAMAC_RENK = "#efefef"
 CATI_RENK = "#7a4b3a"
 ROTA_RENKLERI = ("#1b6ca8", "#2a8a5a", "#a23b8f", "#c77d12", "#0f8b8d", "#6b4fbb", "#b5651d")
 KESIT_RENK = "#1f3a5f"
+GORUS_RENK = "#d9480f"
 GRI = "#888888"
 KOSELI = 15.0  # derece: merdiven boyuna kesit eşiği
 
 BASLIK_SATIRI = "Karasu Konağı — ölçülü plan (K5)"
 OLCEK_SATIRI = "Ölçek 1:100 (1 m = 40 px)"
 KAYNAK_SATIRI = "Kaynak: plan/konak.json"
+
+KAMA_UZUNLUGU = 40.0  # görüş kamasının yarıçapı, m
+KAMA_ADIMI = 24  # kamanın yayındaki dilim sayısı
+GORUS_PAYI = 2.0  # vaziyet planı, hedef noktalarının dışında bırakılan pay, m
 
 ENAZ_YAZI = 10.0  # hiçbir yazı bunun altında olmaz, px
 YAZI_MEKAN = 11.0  # mekân etiketi, px
@@ -694,8 +699,46 @@ def dis_cephe_duvarlari(K: Konak):
     return sonuc
 
 
-def plan_sayfasi(K: Konak, kat: str) -> str:
+def plan_penceresi(K: Konak, kat: str) -> tuple[float, float, float, float]:
+    """Sayfanın dünya penceresi; vaziyet planı görüş hedeflerinin hepsini (GORUS_PAYI pay ile, tam metreye yuvarlanmış) içine alır."""
     x0, y0, x1, y1 = PLAN_PENCERE[kat]
+    if kat == "dis":
+        for g in K.plan.get("gorusler", []):
+            for grup in g["hedefler"]:
+                for x, y, _ in grup["noktalar"]:
+                    x0, y0 = min(x0, math.floor(x - GORUS_PAYI)), min(y0, math.floor(y - GORUS_PAYI))
+                    x1, y1 = max(x1, math.ceil(x + GORUS_PAYI)), max(y1, math.ceil(y + GORUS_PAYI))
+    return x0, y0, x1, y1
+
+
+def gorus_merkezi(gozler) -> tuple[float, float]:
+    """Göz örneklerinin plandaki ortası."""
+    return sum(g[0] for g in gozler) / len(gozler), sum(g[1] for g in gozler) / len(gozler)
+
+
+def gorus_kamasi(g: dict, merkez, x0, y0, x1, y1) -> list[tuple[float, float]]:
+    """Yatay görüş alanı: merkezden `yon` doğrultusunda, yarı açısı atan(sensör genişliği / 2 / odak), KAMA_UZUNLUGU yarıçaplı dilim; pencereye kırpılır."""
+    yari = math.atan(g["sensor_yuksekligi"] * g["en_boy"][0] / g["en_boy"][1] / 2 / g["odak"])
+    yon = math.radians(g["yon"])
+    yay = [
+        (merkez[0] + KAMA_UZUNLUGU * math.sin(yon + yari * (2 * k / KAMA_ADIMI - 1)),
+         merkez[1] + KAMA_UZUNLUGU * math.cos(yon + yari * (2 * k / KAMA_ADIMI - 1)))
+        for k in range(KAMA_ADIMI + 1)
+    ]
+    return kirp_dikdortgen([tuple(merkez), *yay], x0, y0, x1, y1)
+
+
+def ek_yapi_catilari(K: Konak) -> list[dict]:
+    """Ek yapı damları: dikdörtgenlerinin ortası bir `dis` mekânının içinde kalanlar (vaziyet planında çizilir)."""
+    dis = [m["cokgen"] for m in K.mekan_kat.get("dis", [])]
+    return [
+        c for c in K.plan["catilar"]
+        if any(nokta_cokgende(((c["dikdortgen"][0] + c["dikdortgen"][2]) / 2, (c["dikdortgen"][1] + c["dikdortgen"][3]) / 2), p) for p in dis)
+    ]
+
+
+def plan_sayfasi(K: Konak, kat: str) -> str:
+    x0, y0, x1, y1 = plan_penceresi(K, kat)
     dw, dh = (x1 - x0) * S, (y1 - y0) * S
 
     def X(x):
@@ -739,6 +782,14 @@ def plan_sayfasi(K: Konak, kat: str) -> str:
         for d in K.plan["dolgular"]
         if d["kat"] == kat
     )
+
+    # görüş kamaları (vaziyet planında): yatay görüş alanı, duvarların altında
+    gorusler = K.plan.get("gorusler", []) if kat == "dis" else []
+    for gr in gorusler:
+        kama = gorus_kamasi(gr, gorus_merkezi(K.gorus_gozleri(gr)), x0, y0, x1, y1)
+        if len(kama) >= 3:
+            g.append(poligon(kama, fill=GORUS_RENK, fill_opacity=0.09, stroke=GORUS_RENK, stroke_width=1.0, stroke_dasharray="7 4",
+                             class_="gorus-kama"))
 
     # dış hat (ana gövde + kanat), vaziyet planında
     if kat == "dis":
@@ -917,6 +968,11 @@ def plan_sayfasi(K: Konak, kat: str) -> str:
                     for pa, pb in parcala_deliksiz(p, q, delikler(c)):
                         qa, qb = P(pa), P(pb)
                         g.append(el("line", x1=qa[0], y1=qa[1], x2=qb[0], y2=qb[1], stroke=CATI_RENK, stroke_width=1.2, stroke_dasharray="9 4"))
+    if kat == "dis":
+        for c in ek_yapi_catilari(K):
+            for hx0, hy0, hx1, hy1 in delikler(c):
+                g.append(poligon([(hx0, hy0), (hx1, hy0), (hx1, hy1), (hx0, hy1)], fill="none", stroke=CATI_RENK, stroke_width=1.6,
+                                 stroke_dasharray="5 2", class_="cati-delik"))
     if kat == "tavan":
         for c in K.plan["catilar"]:
             if c["tur"] != "kirma":
@@ -980,6 +1036,30 @@ def plan_sayfasi(K: Konak, kat: str) -> str:
             px, py = P(e["nokta"])
             g.append(el("polygon", points=pts([(px, py - 5.5), (px + 4.5, py), (px, py + 5.5), (px - 4.5, py)]), fill=OKRA, stroke="#ffffff", stroke_width=0.8))
             kimlik_etiketi(px, py, e["id"], OKRA, 11)
+
+    # görüş çizgileri: göz örnekleri, hedef noktaları ve hedef grubu etiketleri
+    for gr in gorusler:
+        lejant.append((GORUS_RENK, f"{gr['id']} — {gr['ad']}"))
+        gorulen: set[tuple[float, float]] = set()
+        for grup in gr["hedefler"]:
+            for hx, hy, _ in grup["noktalar"]:
+                if (hx, hy) not in gorulen:
+                    gorulen.add((hx, hy))
+                    px, py = P((hx, hy))
+                    g.append(el("circle", cx=px, cy=py, r=3.4, fill="#ffffff", stroke=GORUS_RENK, stroke_width=1.6, class_="gorus-hedef"))
+        for goz in K.gorus_gozleri(gr):
+            px, py = P(goz)
+            g.append(el("circle", cx=px, cy=py, r=3.6, fill=GORUS_RENK, stroke="#ffffff", stroke_width=0.9, class_="gorus-goz"))
+        for grup in gr["hedefler"]:
+            noktalar = [P(n) for n in grup["noktalar"]]
+            satirlar = sar(grup["ad"], 24)
+            kw, kh = yazi_kutusu(satirlar, ENAZ_YAZI)
+            ortx, orty = sum(n[0] for n in noktalar) / len(noktalar), min(n[1] for n in noktalar)
+            if max(n[0] for n in noktalar) - min(n[0] for n in noktalar) > kw:  # dağınık grup: ortaya en yakın noktanın üstüne
+                ortx, orty = min(noktalar, key=lambda n: math.hypot(n[0] - ortx, n[1] - sum(m[1] for m in noktalar) / len(noktalar)))
+            ortx = min(max(ortx, M + kw / 2 + 4), M + dw - kw / 2 - 4)
+            px, py = yer.yerles(ortx, orty - 10 - kh / 2, kw, kh)
+            etiketler.append(yazi_cok(px, py, satirlar, ENAZ_YAZI, GORUS_RENK, class_="gorus-etiket"))
 
     # kesit çizgileri
     for k in K.plan["kesitler"]:

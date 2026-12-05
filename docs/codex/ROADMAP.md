@@ -2,7 +2,7 @@
 
 > **Only open cards live here.** Claude removes finished cards at every audit; git keeps them.
 > One card = one commit. Order = `docs/codex/STATUS.md` → "Agent queue". A long card may take several messages (AGENTS.md → EXECUTION MANDATE 4).
-> A card gives the goal, the limits and how it is judged. The design, the method and the code are yours.
+> A card gives the goal, the limits and how it is judged. The Blender method is yours; the design and the site's code are Claude's (ADR 0004).
 
 ## Product goal
 
@@ -118,7 +118,7 @@ The user has seen the six key frames (D5, Blender) and the one-page story. Their
 
 **Limits:** the user watches: work step by step, as `docs/codex/BLENDER.md` §1 and §3 say. The grey plan of K6 and the packed shell must agree to 5 mm.
 
-**Acceptance:** from an empty Blender, one command rebuilds the shell; the walk test passes on the packed shell; frames of the bare structure from inside and outside look like a house under construction, with no gap, floating part or double surface.
+**Acceptance:** from an empty Blender, one command rebuilds the shell; the packed shell agrees with `plan/konak.json` within 5 mm and its packed files are listed in the asset list (the walk on the packed shell is Claude's K7S); frames of the bare structure from inside and outside look like a house under construction, with no gap, floating part or double surface.
 
 ### K8 — Courtyard, façade, hillside and the lake
 

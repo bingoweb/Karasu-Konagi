@@ -127,7 +127,7 @@ User, 2026-12-04: "korku unsurlarına sansür uygulanmayacak, dibine kadar korku
 4. Colour: the site renders linear HDR and applies **one** AgX and film pass at the end (`GZ\src\son.js`). Pictures that are placed into the site as surfaces or figures are rendered with the view transform Standard, or they get the film look twice.
 5. Iris Xe at 1080p **[measured]**: 4× MSAA cost 56 ms a frame, none 25 ms; 13–24 ms after tuning. Worst view 1.5 million triangles and 276 calls. Measure early on the first room.
 6. Close seams: matching vertices where walls meet, wall ends hidden under casings, no lines thinner than a pixel.
-7. The frame from the site and the Blender frame from the same camera are put side by side. The visitor sees the site, so the site's frame is the one that is judged.
+7. The frame from the site and the Blender frame from the same camera are put side by side. The visitor sees the site, so the site's frame is the one that is judged; you judge the Blender frame, Claude judges the site frame under the card's `<ID>S` line.
 
 ## 11. Blender 5.3: what differs from older examples
 

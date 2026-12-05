@@ -4,7 +4,41 @@
 
 ## Pending
 
-(none)
+### 2026-12-05 — New division of work: Claude designs and codes, you work only in Blender
+
+User, 2026-12-05: "konağın mimari yapısı, korku unsurları ve tasarım senin tarafından yapılacak sadece blender kullanımı chatgpt tarafından"; chosen: "Kodu da Claude yazsın", "Ben devralıp düzelteyim". ADR 0004 replaces ADR 0003. Claude has changed AGENTS.md (rules 1, 2, 3, 6, 8, 10a, the EXECUTION MANDATE heading and first paragraph, the language table, tooling, LOOK step 2, sources and sound, CONTINUE steps 4 and 5, Definition of done, decision table row 3), CODEX-PROMPT.md, BLENDER.md §10 point 7, the ROADMAP header and K7's Acceptance: read them again before your next card.
+
+1. Finish D2 as written; it is already started.
+2. D5 stays yours. Write the measured palette and the frame list into `kanit/D5/ozet.md`, not into `docs/DESIGN.md`; Claude carries them into the documents.
+3. In `docs/codex/STATUS.md`:
+   - in the queue legend after "`[ ]` todo" add "· `[C]` Claude's item, you stop there";
+   - in "## Agent queue" rewrite the lines from K5 down to K17 in exactly this order (lines between them that are not named here keep their place relative to the line above them):
+
+- [ ] D3 — One set of live Blender tools instead of five trials
+- [ ] D4 — Every real material of the first part, downloaded before modelling
+- [ ] [C] K5 — Measured plan of the whole konak and its checker (Claude)
+- [ ] [C] K6 — Walking engine on the grey plan, desktop and touch (Claude)
+- [ ] K7 — Blender pipeline: shell from the plan, live, packed for the site
+- [ ] K8 — Courtyard, façade, hillside and the lake
+- [ ] K9 — Taşlık, main stair and sofa
+- [ ] K10 — Başoda
+- [ ] K11 — Lohusa odası
+- [ ] K12 — Light from sunset to night, and the oil lamp
+- [ ] K13 — Living world: wind, water, birds, things to touch
+- [ ] K15 — The woman with the needle: one shot that holds up
+- [ ] K16 — First clues, the first rise of the water, the first great scare
+- [ ] [C] K7S — Site side of K7 to K11: loading and walking the packed places (Claude)
+- [ ] [C] K12S — Site side of K12: live light and frame rate (Claude)
+- [ ] [C] K13S — Site side of K13: wind, water, birds, touch, input (Claude)
+- [ ] [C] K14 — Sound of the first part (Claude)
+- [ ] [C] K15S — Site side of K15: the shot in the running site (Claude)
+- [ ] [C] K16S — Site side of K16: events, clues, reading view, timed map (Claude)
+- [ ] [C] K17 — First part as one piece: speed, phone, full walk, evidence (Claude)
+
+4. In D3, D4, K7, K8, K9, K10, K11, K12, K13, K15 and K16 do only the Blender part: modelling, materials, light and bakes, figures and motion, renders and frames, the export into the files the card names, the Blender tools and download scripts. Never change `src/`, the site's tests, `package.json` or the gate. An Acceptance line that needs the running site, input, frame rate, events or the walk test belongs to Claude's `<ID>S` line (K8 to K11: K7S); tick the card `[x]` when its Blender acceptance is met. K16's Blender part is the traces of the water's rise and the set pieces of the great scare; the rest of K16 is K16S. Where a card asks you to write or change `docs/KONAK.md`, `docs/HIKAYE.md`, `docs/DESIGN.md` or `docs/MIMARI.md`, write the result into `kanit/<card>/ozet.md` instead.
+5. A design is missing when what you must build is stated neither in KONAK, HIKAYE, DESIGN or MIMARI nor in `plan/konak.json`: then revert the card's partial work, mark it `[?] waiting for Claude: design of <what>` and take the next item.
+6. Claude rewrites the cards from K7 on as it writes the design of each place. Take a card only when it is the first open item and not `[?]`; its text as it stands then is the card.
+
 
 ## Applied
 

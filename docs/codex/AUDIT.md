@@ -1,6 +1,6 @@
 # Audit procedure — Karasu Konağı
 
-Trigger: the user says "Karasu Konağı'nı denetle", "kontrol et" or "ChatGPT ne yaptı bak". The auditor is Claude. Every finding becomes a `D<n>` card; Claude builds nothing in this repository (ADR 0003). The report to the user is in Turkish.
+Trigger: the user says "Karasu Konağı'nı denetle", "kontrol et" or "ChatGPT ne yaptı bak". The auditor is Claude. Every finding becomes a `D<n>` card; Claude designs and writes the site's code itself and never opens Blender (ADR 0004); a code or design finding Claude fixes as a `[C]` item, a Blender finding becomes a `D<n>` card. The report to the user is in Turkish.
 
 ## 0. Starting point
 - After every audit an annotated tag `audit/YYYY-MM-DD-NN` is placed on the last audited commit and pushed to both remotes. The next audit reviews `<newest audit/* tag>..HEAD`.

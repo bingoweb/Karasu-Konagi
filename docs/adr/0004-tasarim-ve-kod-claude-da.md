@@ -1,0 +1,5 @@
+# ADR 0004 — Tasarım ve kod Claude'da, Blender ChatGPT'de
+
+- **Durum:** Kabul edildi (kullanıcı, 5 Aralık 2026: "konağın mimari yapısı, korku unsurları ve tasarım senin tarafından yapılacak sadece blender kullanımı chatgpt tarafından"; seçilenler: "Kodu da Claude yazsın", "Ben devralıp düzelteyim"). ADR 0003'ün yerini alır.
+- **Karar:** Konağın mimarisini, korku unsurlarını, hikâyeyi, sesi ve bütün görünüşü Claude tasarlar; sitenin bütün kodunu ve testlerini Claude yazar. Uygulayıcı ajan yalnız Blender'da çalışır: modelleme, malzeme, ışık, pişirme, figür ve hareketi, render ve sitenin yüklediği dışa aktarma, bunların Blender araçları ve indirmeleri; hepsi Claude'un yazılı tasarımına göre. Claude Blender'ı açmaz. Görünüşü kullanıcı aşama kapılarında onaylar.
+- **Sonuçlar:** Kod ve tasarım işleri kuyrukta `[C]` satırıdır; ajan böyle bir satıra gelince durur. K4'ün hikâye ve tasarım kitabını Claude devralır, K5'in ölçülü planını Claude yapar. Ajan `src/`, sitenin testleri, `package.json`, kapı ve tasarım belgeleri (KONAK, HIKAYE, DESIGN, MIMARI) dışında kalır; sürmekte olan D2 yazıldığı gibi biter.

@@ -1,21 +1,21 @@
 # Karasu Konağı — Tasarım belgesi
 
-> **Sabit** yazan bölümler yöndür. Öteki bölümleri K4 kartında ajan yazar; yazıldıktan sonra her görünen kart onlara uyar.
+> Bu belge Claude'un tasarımıdır (ADR 0004); ajan değiştirmez, her görünen kart ona uyar. **Sabit** bölümler yalnız kullanıcının kararıyla değişir; §1–§2, kullanıcının 5 Aralık 2026 kararıyla `docs/KONAK.md`'ye uyduruldu. Dış görünüş, kütle ve yerleşimde KONAK bu belgeden önce gelir; korku `docs/HIKAYE.md` §4 ve §7'ye uyar.
 
 ## 1. Yön (Sabit)
 
 - **Kavram:** Suyun geri istediği ev. Konak ağır, zengin ve bir zamanlar sıcak bir evdir; su, kireç ve sessizlik onu içten içe alır.
 - **Görüntü:** 35 mm filmle, var olan ışıkta çekilmiş gibi. Alacakaranlık soğuk ve geniş, lamba ışığı sıcak ve dardır. Karanlık siyah boşluk değildir; içinde biçim seçilir.
 - **Işık yayı:** gün batımı avluda başlar (batıdan gelen son kızıllık, gölün soğuk aydınlığı), içeride mavi saate, sonra ay ışığına ve gaz lambasına döner. Ziyaretçi ışığın değiştiğini fark etmez, yalnız bir an gecenin geldiğini anlar.
-- **İmza görüntü:** duvarlarda ve bütün eşyada aynı yükseklikte duran ince su ve kireç izi. İz her büyük ipucundan sonra biraz yükselir.
+- **İmza görüntü:** avlu duvarını, dutu, taşı ve eşyayı tek bir düzeyde, terazi gibi kesen ince su ve kireç izi. İz önce yalnız dışarıda ve alt kattadır; su her yükselişte yeni kotunda yeni bir iz bırakır.
 - **İmza ses:** evin her yerinde, çok uzaktan, bir kadının tokaçla çamaşır dövmesi.
 
 ## 2. Mimari kimlik (Sabit)
 
-- **Dış:** düzensiz moloz ve kesme taştan, ahşap hatıllı alt kat; kerpiç ve ahşap karkas üzerine kireç sıvalı üst kat; derin saçak; eskimiş alaturka kiremitli, birkaç parçalı kırma çatı; ahşap payandalara oturan köşe cumbası; dar ve yüksek pencereler; çift kanatlı, dövme çivili avlu kapısı. Kullanıcının beğendiği dış görünüm `kaynak/referans/agin-onayli.json` dosyasında anlatılır (K2 getirir). Yöredeki eski evlerin düz toprak damı ek yapılarda (ahır, samanlık) yaşar.
+- **Dış (`docs/KONAK.md` §3–4):** uzun, ağır, iki katlı ana gövde ve doğu ucundan göle uzanan alçak harem kanadı; birlikte avluyu saran bir L. Alt kat yöre taşından düzensiz moloz örgü, köşelerde kesme taş, aralarda ahşap hatıl; avluya yalnız kapı ve birkaç demir parmaklıklı mazgal açılır. Üst kat kerpiç ve ahşap karkas üstüne yorgun kireç sıva; döküldüğü yerin nedeni bellidir. Cephenin ortasında, ağır ahşap payandalara oturan, kendi çatısı olmayan düz yüzlü şahnişin; tam altında duvara gömülü, basık kemerli, çift kanatlı kapı ve iki aşınmış taş basamak. Dar, yüksek, ahşap kepenkli pencereler; yalnız lohusa odasının batı penceresi içeriden çivilidir. Ana gövdenin üstünde 1930'larda eklenmiş, az eğimli, tek parça, derin saçaklı kiremit çatı ve ortadan doğuya kaymış alçak, enine geniş cihannüma; altında 1890'ların düz toprak damı durur. Harem kanadı, ahır, samanlık ve tandır evi düz toprak damlıdır. Harem kanadının göl köşesi oturmuş, sıvası o köşeden çatlamıştır. Avlu kapısı batı duvarındadır: çift kanatlı, dövme çivili, kemersiz, kalın ahşap lentolu.
 - **İçeride:** taş döşeli avlu ve taşlık; ahşap merdivenle çıkılan sofa; sedirli, yüklüklü, ocaklı odalar; oymalı ahşap tavan göbeği, gömme dolap ve taka (niş) dizileri; parlatılmış kil sıva.
 - **Eşya:** gaz lambası, sini, bakır ibrik ve bakraç, mangal, çeyiz sandığı, halı, kilim, dokuma tezgâhı, kahve dibeği ve cezve, ahşap beşik, ayna, duvar saati, aile fotoğrafları, kürsübaşı sofrası, yöre sazları. 1890'lardan 1974'e uzanan kuşakların eşyası üst üste durur: gramofonun yanında transistörlü radyo, bakırın yanında emaye.
-- **Yok:** sivri kemerli kale penceresi, kule, şömine rafı, şamdan, Viktorya mobilyası, rastgele Arap harfli süs. Görünen her yazı okunur ve doğrudur; 1928 öncesi yazı gerekiyorsa doğru Osmanlı Türkçesidir, doğrulanamıyorsa kullanılmaz.
+- **Yok:** köşe cumbası, kesişen çok parçalı kiremit çatılar, sundurma ve oymalı sütun, taş baca dizisi, içeriden yanan pencere, sivri kemerli kale penceresi, kule, şömine rafı, şamdan, Viktorya mobilyası, rastgele Arap harfli süs. Görünen her yazı okunur ve doğrudur; 1928 öncesi yazı gerekiyorsa doğru Osmanlı Türkçesidir, doğrulanamıyorsa kullanılmaz.
 
 ## 3. İnsan (Sabit)
 
@@ -29,7 +29,7 @@ Batı tarzı gotik, mor gece, neon, parlayan göz, ekranın üstüne yapıştır
 
 ## 5. Palet ve film tonu
 
-**KONAK.md önceliklidir.** Dış kütle yeni tasarımdır: 20 × 12 m ana gövde, ana gövdenin doğu ucundan güneye uzanan 7 × 11 m düz damlı kanat; ortada 4,5 m geniş ve 1,1 m çıkan düz şahnişin, altında basık kemerli kapı, alçak cihannüma. Batı duvarındaki kapıdan çapraz bakışta yapı, göl ve suya giren eski yol aynı kareye sığar. K3'ün ölçü tablosu başlangıçtır; K5 kesin geometriyi belirler. Eski denemenin hiçbir konak görüntüsü/ölçüsü bu tasarıma girmemiştir.
+Kütle ve ölçüler `docs/KONAK.md` §3'tedir; K3'ün ölçü tablosu başlangıçtır, K5 kesin geometriyi belirler. Eski denemenin hiçbir konak görüntüsü ve ölçüsü bu tasarıma girmez.
 
 35 mm film görünümü: düşük doygunluk, ayrıntılı koyular, çok hafif doğal film tanesi, parlaklarda yumuşak omuz. Tek sıcak ve tek soğuk aydınlık karşılaşır; yapay renkli kenar ışığı, vinyet ve sürekli sis yok. Göz 1,62 m, genel bakış 25–35 mm eşdeğer, insanın ilk karşılaşması yaklaşık 35 mm; dikeyler doğal, balıkgözü yok. Konseptte renk yönetimi film tonuna yön verir; K12'de ölçülmüş render ve ekran ayarı ayrıdır.
 
@@ -45,13 +45,13 @@ Aşağıdaki renkler **ön tasarım hedefidir.** Altı ana kare D5'te aynı üç
 
 Işık kaynağı görünür ya da yönü anlaşılır olmalı. Kasım güneşi yaklaşık 240° batı-güneybatı, ufuktan 2–4° yüksekte; ilk karede ziyaretçinin sağ arkasındadır. Doğu göğü ve sağdaki göl soğuktur. Kapı ve duvarın gölgesi alt kata ve avluya düşer; yalnız üst kat son kızıllığı alır. Taşlığın gömülü kuzey duvarı kördür; gün ışığı yalnız bir karış aralık güney kapısından ve bir mazgaldan gelir. Üst kat soğuk gök ve ziyaretçinin taşıdığı gaz lambasıyla aydınlanır; başka yanan lamba yoktur. Su çizgisi tek dünya kotunda ince, kesintili mineral kabuğudur; başlangıçta yalnız dışarıda ve alt katta, taş, ahşap ve kapıyı aynı kotta keser. Üst katta su o kata ulaşana kadar kireç çizgisi yoktur; ayrı doğal nem lekeleri su çizgisi değildir. Son A tüm suyu, Son B yürüyen kişinin birkaç adım önünü boşaltır.
 
-**Altı ana kare — D5, Blender.** Aynı konak, 1920 × 1080, göz yüksekliği 1,62 m, bütün karelerde 24 mm sensör yüksekliği üzerinde 20,8 mm mercek ve 60° düşey görüş açısı. Her karede bir baskın biçim, bir gerekçeli ışık ve bir yanlış şey vardır. İkinci bakışta bulunan ayrıntılar da D5'e aittir: avluda çivili lohusa penceresinin tahtaları arasında dışarı sarkan uzun ıslak siyah saç teli; taşlıkta en karanlık köşedeki siltte dizlerini toplamış oturur biçimli beden çöküntüsü; sofada aralık uzak harem kapısının kasasında omuz hizasında ıslak el izi; başodada bağlı fotoğraf örtüsünün kaymış köşesinde, camın yansıttığı arkadaki kapıda koyu bir biçim. İlk su yükselişinden önce bu ayrıntılar hareket etmez ve doğal olarak açıklanabilir.
+**Altı ana kare — D5, Blender.** Aynı konak, 1920 × 1080, göz yüksekliği 1,62 m, bütün karelerde 24 mm sensör yüksekliği üzerinde 20,8 mm mercek ve 60° düşey görüş açısı. Her karede bir baskın biçim, bir gerekçeli ışık ve bir yanlış şey vardır. İkinci bakışta bulunan ayrıntılar `docs/HIKAYE.md` §7a'nın sürprizleridir ve D5'e aittir: avluda dutun altında eve dönük, insan gibi duran çoban kepeneği; avlunun kuyu ağzında, kovada keçeleşmiş ıslak siyah yün; taşlıkta merdiven ayağında arka duvardan ve tavan tahtalarından sarkan solgun kökler; sofada durmuş duvar saati ve gevşek döşeme tahtası; başodada kürsü yorganının kalkık köşesinin altında 1974'ün donmuş son sofrası. İlk su yükselişinden önce bunların hepsinin doğal nedeni görülür; hiçbiri kendiliğinden kıpırdamaz.
 
-1. **Son ışıkta avlu kapısından konak.** KONAK §7.1'deki altı unsur birlikte okunur. Güneş 240° yönünde, ufkun 2–4° üstünde, ziyaretçinin sağ arkasındadır; son kızıllık yalnız üst kattadır. Avlu duvarının, kapının ve ziyaretçinin gölgeleri avluya ve alt kata düşer; sağdaki göl ve karşıdaki gök soğuktur. Hiçbir pencere yanmaz.
-2. **Su çizgisiyle taşlık.** Soğuk, yarı karanlık; ışık yalnız bir karış aralık ana kapıdan ve bir mazgaldan gelir. Tek dünya kotundaki kireç çizgisi taş duvarı, merdiven ayağını, kapıyı ve yan oda kapılarını keser; altında köşelerde silt vardır. Annenin gaz lambası hikâyedeki yerinde sönük durur.
+1. **Son ışıkta avlu kapısından konak.** KONAK §7.1'deki altı unsur birlikte okunur; dutun altında kepenek insan gibi durur. Güneş 240° yönünde, ufkun 2–4° üstünde, ziyaretçinin sağ arkasındadır; son kızıllık yalnız üst kattadır. Avlu duvarının, kapının ve ziyaretçinin gölgeleri avluya ve alt kata düşer; sağdaki göl ve karşıdaki gök soğuktur. Hiçbir pencere yanmaz.
+2. **Su çizgisiyle taşlık.** Soğuk, yarı karanlık; ışık yalnız bir karış aralık ana kapıdan ve bir mazgaldan gelir. Tek dünya kotundaki kireç çizgisi taş duvarı, merdiven ayağını, kapıyı ve yan oda kapılarını keser; altında köşelerde silt vardır. Merdiven ayağında arka duvardan ve tavan tahtalarından solgun kökler sarkar. Annenin gaz lambası hikâyedeki yerinde sönük durur.
 3. **Mavi saatte sofa.** Merdiven başından şahnişine ve göle bakış; iki kepenk dışa açılmıştır. Batıda selamlık, doğuda harem kapıları; şahnişinden soğuk gök ışığı, oda kapıları şahnişin penceresinden yaklaşık iki durak daha karanlık.
 4. **Lamba ışığında başoda.** Güneybatı köşe odası; tek ışık gaz lambası ve elin gölgesi. Sedir, takalarıyla ocak, musandara, soğumuş mangal, bırakıldığı gibi kurulu alçak sofra; duvardaki üç aile fotoğrafı bağlı örtünün altındadır (üçü görülmeden önceki hâl). Güney ve batı pencerelerinde gece.
-5. **Lohusa odası.** Harem kanadının göl ucu; kapıdaki ziyaretçinin lambası tek ışık. Yetişkin doğum kanının lekesini taşıyan döşek, altında bir ağzı kenardan görünen demir makas, yatağın yanında bakır leğen; kapıdan yatağa uzanan, parmakları yeniden kapıya dönük çıplak yetişkin ayak izleri. Çivili batı penceresi içeriden, çivileri ve tahtalarıyla görünür. Bakması zor bir kare.
+5. **Lohusa odası.** Harem kanadının göl ucu; kapıdaki ziyaretçinin lambası tek ışık. Yetişkin doğum kanının lekesini taşıyan döşek, altında bir ağzı kenardan görünen demir makas, yatağın yanında bakır leğen; kapıdan yatağa uzanan, parmakları yeniden kapıya dönük çıplak yetişkin ayak izleri. Çivili batı penceresi içeriden, çivileri ve tahtalarıyla görünür. Döşekte Zehra'nın bedeni (HIKAYE E27) yüzü duvara dönük, saçı yüzünü örter; ≥9 eşiğini geçmezse aynı yerde ağır, ıslak keten durur. Bakması zor bir kare.
 6. **İğneli kadın.** Cihannümada, alçak pencerelerin önünde sırtı ziyaretçiye dönük, onun lambasının ışığında; uzun ıslak siyah saç, üç dönemin yamasını taşıyan ıslak entari, yakada küçük iğne parıltısı. İnsan için 9/10 eşiği geçerlidir; üçüncü turda geçemezse dördüncü turda aynı yer ve ışıkta gerçek askıya asılmış ıslak entari, yakadaki aynı iğne, duvarda yaşayan bir insanın gölgesi ve soluğu ile E30 karşılığı oluşturulur.
 
 D5 bu kareleri ve ölçülmüş paleti sağlar. Kareler sitede arka plan veya doku olarak kullanılmaz; K5 ölçülü planı kurar.
@@ -120,7 +120,7 @@ Dünyaya bağlı üç boyutlu ses: açık havada rüzgâr ve uzak kıyı, taşl�
 | Avlu, kuyu, çamaşır taşı | Göl kıyısı, dut, uzakta üç tokaç; kuyu halatı | Kuru taş, sığ su, ahşap kapı |
 | Ahır, samanlık, tandır | Kuru saman, metal halka, sönük kül | Toprak, saman, ağır demir |
 | Taşlık, kiler, hizmetkâr, depo, çamaşırlık | Soğuk taş yankısı, kapı aralığı, küp, damla; su artınca boğuk düşük ses | Taş, ıslak eşik, tahta kapı |
-| Sofa, başoda, kahve, misafir | Dış gök sessizliği, durmuş saat sessiz, sedir lifleri; kahve fincanı | Ahşap basamak, döşeme, kilim |
+| Sofa, başoda, kahve, misafir | Dış gök sessizliği, sofadaki durmuş saat (bir kez vurur), sedir lifleri; kahve fincanı | Ahşap basamak, döşeme, kilim |
 | Harem, gelin, nine, dokuma | Kepenk arası, ince kumaş, tezgâh gerilimi, sandık | Ahşap, kumaş, metal makas |
 | Lohusa odası | Çok düşük göl sesi, çivili kepenk; yetişkin fısıltısı; olay sonrası sessizlik | Bez ve ahşap; boş beşik sesi değil, kapı ve su |
 | Eyvan, helâ, tavan arası, cihannüma | Kuzey rüzgârı, damla, kiriş, ay altı su | Taş, tahta; uzakta çözülemeyen ezgi |

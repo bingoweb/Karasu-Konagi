@@ -4,6 +4,15 @@
 
 ## Pending
 
+### 2026-12-05 — D5: new second-look details and the body in frame 5
+
+Claude took over K4 and rewrote `docs/HIKAYE.md` §6–§9 and `docs/DESIGN.md` §1, §2 and §5 (user rule: fear is seen in every place, each place has its own surprise, the story stays plain). Read both again before D5. In `docs/codex/ROADMAP.md`, card D5, apply exactly this; leave the rest of the card as it is:
+
+1. In "The six frames", replace the sentence that starts "The second-look things:" up to the closing parenthesis with: "The second-look things are the surprises of `docs/HIKAYE.md` §7a, each with its natural cause visible: frame 1, an old felt shepherd's cloak hanging from the dry mulberry branch, which reads as a man standing under the tree facing the house; frame 3, the stopped wall clock on the sofa above one loose floorboard; frame 4, under the lifted corner of the kürsü quilt, the last meal of 1974: grey soup set hard in the bowl with a spoon standing upright in it, black mouldy bread, places for three; frames 2, 5 and 6 carry theirs in the description below)".
+2. In frame 2, replace "On the second look: in the silt of the darkest corner, the hollow of a body that sat there, knees drawn up, for a long time." with "On the second look: pale roots of the hillside's shrubs hanging from the stones of the buried back wall and from the ceiling boards above the foot of the stair, low enough to touch a face."
+3. In frame 5, after "nails and boards." add: "On the döşek lies Zehra's body (HIKAYE E27), turned to the wall, her hair over her face; a human body needs ≥ 9, otherwise heavy wet linen lies in its place."
+4. Nothing else in the queue changes. Finish D2 first.
+
 ### 2026-12-05 — New division of work: Claude designs and codes, you work only in Blender
 
 User, 2026-12-05: "konağın mimari yapısı, korku unsurları ve tasarım senin tarafından yapılacak sadece blender kullanımı chatgpt tarafından"; chosen: "Kodu da Claude yazsın", "Ben devralıp düzelteyim". ADR 0004 replaces ADR 0003. Claude has changed AGENTS.md (rules 1, 2, 3, 6, 8, 10a, the EXECUTION MANDATE heading and first paragraph, the language table, tooling, LOOK step 2, sources and sound, CONTINUE steps 4 and 5, Definition of done, decision table row 3), CODEX-PROMPT.md, BLENDER.md §10 point 7, the ROADMAP header and K7's Acceptance: read them again before your next card.

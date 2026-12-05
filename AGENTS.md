@@ -245,7 +245,10 @@ A film-real, deeply frightening first-person experience in the browser: the visi
 
 | Path | What |
 |---|---|
-| `docs/PRODUCT.md`, `docs/HIKAYE.md`, `docs/DESIGN.md`, `docs/MIMARI.md`, `docs/KAYNAKLAR.md` | product, story, design, architecture evidence, sources and licences (Turkish) |
+| `docs/KONAK.md` | the konak itself: site, massing, surfaces, the walk inside; wins over `docs/DESIGN.md` §2, the cards and every reference file (Turkish, Claude's) |
+| `docs/HIKAYE.md`, `docs/DESIGN.md`, `docs/MIMARI.md` | story, places, clues and events; look, materials, motion and sound; architecture evidence (Turkish, Claude's design) |
+| `docs/PRODUCT.md`, `docs/KAYNAKLAR.md`, `docs/MALZEME-AVI.md` | product, sources and licences, the real materials to download (Turkish) |
+| `docs/adr/`, `docs/codex/` | decisions; the queue, cards, Blender guide and audit files for the agent |
 | `plan/konak.json`, `plan/denetle.py`, `plan/cizim/` | the measured plan, its checker, the drawn floor plans |
 | `blender/` | scripts that build the whole scene from nothing; one module per place or subject |
 | `src/` | the web scene: `yuru/` walking, `oda/` visibility and streaming, `isik/`, `ses/`, `olay/` events, `iz/` clues, `metin/tr.ts` |
@@ -268,7 +271,7 @@ Only the active phase in `docs/codex/STATUS.md`. A phase closes only when every 
 2. No force push, history rewriting, `reset --hard`, branch deletion.
 3. Never turn red into green by deleting or skipping tests.
 4. Never show a failed action as successful.
-5. Protected files change only through Claude: `AGENTS.md`, `docs/adr/*`, `docs/codex/AUDIT.md`, `docs/codex/CODEX-PROMPT.md`, `README.md`, `docs/PRODUCT.md`, the sections of `docs/HIKAYE.md` and `docs/DESIGN.md` marked **Sabit**.
+5. Protected files change only through Claude: `AGENTS.md`, `docs/adr/*`, `docs/codex/AUDIT.md`, `docs/codex/CODEX-PROMPT.md`, `README.md`, `docs/PRODUCT.md`, the design documents `docs/KONAK.md`, `docs/HIKAYE.md`, `docs/DESIGN.md` and `docs/MIMARI.md` (D2, already started, finishes as written), and the site's code and tests (`src/`, the site's tests, `package.json`, the gate).
 6. Never create, move or delete `audit/*` or release tags.
 7. Repository commands run only as the signed-in user (SYSTEM tools are forbidden); remote git verbs never run as LocalSystem.
 8. Infrastructure and the release pipeline are read-only for the agent; changes go to the User queue or to Claude.

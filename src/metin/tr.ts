@@ -51,9 +51,8 @@ export const tr = {
     I11: {"title":"Zehra'nın mektubu","text":"Emine abla, resimleri gördüm. Sabah gel, ne olur; Nine duymasın. Salih'e söyleyecektim ama…"},
     I12: {"title":"Zehra'nın notu","text":"Nine'nin sözü: Kırk gün dolacak. Soframız kurulacak, kimse ekmeğini bırakıp gitmeyecek."},
     I13: {"title":"Zehra'nın son sözleri","text":"Beni bırak. Bebeği suya ver. Beni duydun mu? Bebeği suya ver."},
-    I15: {"title":"Rıza'nın notu","text":"Sabah son yük için döndüm; avlu kapısının içinde yakasında demir parlayan siyah saçlı bir kadın, kundağı kuru yol eşiğine bırakıp içeride kaldı. Bebek canlıydı, bezine bağlı sandık anahtarıyla birlikte kamyona aldım. İçeriden eşiğe kadar tek kişinin ayak izleri vardı; dışarıda iz yoktu.","margin":"Rıza amca beni bu eşikten almış. Annem Zehra, babam Salih. Anahtar kundağımdan çıkmış; yıllardır bende. 1998."},
+    I15: {"title":"Rıza'nın notu","text":"Sabah son yük için döndüm. Avlu kapısının içinde, yakasında demir parlayan siyah saçlı bir kadın kundağı yol eşiğine bıraktı, kendisi içeride kaldı. Bebek canlıydı; bezine bağlı sandık anahtarıyla birlikte kamyona aldım.","margin":"Rıza amca beni bu eşikten almış. Annem Zehra. Anahtar kundağımdaymış; yıllardır bende. 1998."},
     I16: {"title":"Çuvaldız","text":"İğneyi çıkar."},
-    I17: {"title":"Aile kaydı","text":"1932 kaydı: Şakir'in kız kardeşi Meryem, 1894'te lohusalığının yirminci günü çamaşır taşının dibinde ölü bulundu. Bohçasını geri getirdik. Üç kırmızı ilmek onun işareti."},
   },
   voices: {
     E21Zehra: 'Nine… ne olur. Yakasındaki demiri çıkaracağım.',

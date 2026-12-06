@@ -219,10 +219,12 @@ export function griSahneKur(dunya: Dunya, ag: MekanAgi): GriSahne {
   interface Toplu { anahtar: string; dugumler: string[]; nesneler: (Mesh | LineSegments)[] }
   const gruplar = new Map<string, { renk: RenkAdi; dugumler: string[]; geo: BufferGeometry[] }>();
   for (const p of parcalar) {
-    const anahtar = `${[...p.dugumler].sort().join('+')}|${p.renk}`;
+    const anahtar = `${p.dugumler.toSorted().join('+')}|${p.renk}`;
     const g = gruplar.get(anahtar);
     if (g) g.geo.push(p.geo); else gruplar.set(anahtar, { renk: p.renk, dugumler: p.dugumler, geo: [p.geo] });
   }
+  // The groups own the geometries now; the flat list would keep them alive after they are merged.
+  parcalar.length = 0;
   const toplular: Toplu[] = [];
   const kurulan = new Set<string>();
   const hazirDugum = new Set<string>();
@@ -233,6 +235,9 @@ export function griSahneKur(dunya: Dunya, ag: MekanAgi): GriSahne {
       kurulan.add(anahtar);
       const geo = mergeGeometries(g.geo.map((x) => (x.index ? x.toNonIndexed() : x)).map((x) => { x.deleteAttribute('uv'); return x; }), false);
       if (!geo) throw new Error(`Birleştirilemedi: ${anahtar}`);
+      // The merged copy is the only one kept: the source pieces are released (nothing draws them).
+      for (const x of g.geo) x.dispose();
+      g.geo.length = 0;
       const mesh = new Mesh(geo, malzeme(g.renk));
       mesh.name = anahtar;
       mesh.matrixAutoUpdate = false;
@@ -251,15 +256,17 @@ export function griSahneKur(dunya: Dunya, ag: MekanAgi): GriSahne {
   };
 
   // ---- door leaves: live meshes moved every frame ----
+  // One unit box serves every leaf; each mesh scales it.
+  const kanatGeo = new BoxGeometry(1, 1, 1);
   const kapiMeshleri: { kapi: Kapi; mesh: Group; dugumler: string[] }[] = dunya.kapilar.map((kapi) => {
     const grup = new Group();
     grup.name = `kapi-${kapi.aciklikId}`;
     for (const k of kapi.kutular) {
-      const m = new Mesh(new BoxGeometry(1, 1, 1), malzeme('kanat'));
+      const m = new Mesh(kanatGeo, malzeme('kanat'));
       m.userData.kutu = k;
       grup.add(m);
     }
-    const g = dunya.gecitler.find((p) => p.id === kapi.aciklikId)!;
+    const g = dunya.gecit(kapi.aciklikId)!;
     return { kapi, mesh: grup, dugumler: g.mekanlar.map((id) => ag.dugum(id)) };
   });
   const kapilariGuncelle = (): void => {

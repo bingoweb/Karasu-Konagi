@@ -46,8 +46,11 @@ export interface Gecit {
 
 const GECIT_TURLERI = new Set(['kapi', 'gecit', 'kemer']);
 const HUCRE = 2;
+/** One number per grid cell (cells reach ±65 km), so the per-frame lookups build no strings. */
+const hucreAnahtari = (gx: number, gy: number): number => (gx + 32768) * 65536 + (gy + 32768);
 /** Radius of the foot area that carries the body. */
 export const AYAK = 0.15;
+const BOS_GOVDELER: readonly GovdeDurumu[] = [];
 
 export function diskKutu(k: Kutu, x: number, y: number, r: number): { nx: number; ny: number; derinlik: number } | null {
   const dx = x - k.cx;
@@ -83,6 +86,16 @@ function yuzey(cokgen: Cokgen, z: number, oncelik: 0 | 1 | 2, kaynak: string, de
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y] of cokgen) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   return { cokgen, z, oncelik, delikler, kaynak, x0, y0, x1, y1 };
+}
+
+function icindeDelikVar(s: Yuzey, x: number, y: number): boolean {
+  for (const d of s.delikler) if (noktaCokgende(x, y, d)) return true;
+  return false;
+}
+
+function maskelendi(adaylar: readonly Yuzey[], s: Yuzey): boolean {
+  for (const o of adaylar) if (o.oncelik > s.oncelik && Math.abs(o.z - s.z) <= 0.6) return true;
+  return false;
 }
 
 /** One leaf of a door, hinged on the face of the wall that looks into the place it swings into. */
@@ -170,7 +183,13 @@ export class Dunya {
   readonly gecitler: Gecit[] = [];
   readonly kapilar: Kapi[] = [];
   private readonly yuzeyler: Yuzey[] = [];
-  private readonly izgara = new Map<string, number[]>();
+  private readonly izgara = new Map<number, number[]>();
+  private readonly yuzeyIzgarasi = new Map<number, Yuzey[]>();
+  private readonly gecitHaritasi = new Map<string, Gecit>();
+  /** Scratch lists of the per-frame queries: one answer lives until the next call. */
+  private readonly yakinListe: Kutu[] = [];
+  private readonly zeminAdaylari: Yuzey[] = [];
+  private adimGovdeleri: readonly GovdeDurumu[] = [];
   private damga = 0;
   private readonly damgalar: number[] = [];
   private readonly mekanlar = new Map<string, Mekan>();
@@ -186,7 +205,8 @@ export class Dunya {
     this.merdivenleriKur();
     this.digerleriniKur();
     this.yuzeyleriKur();
-    for (const k of this.kutular) this.izgarayaKoy(k, this.kutular.indexOf(k));
+    for (const [i, k] of this.kutular.entries()) this.izgarayaKoy(k, i);
+    for (const y of this.yuzeyler) this.yuzeyiIzgarayaKoy(y);
   }
 
   // ---- building --------------------------------------------------------------------------
@@ -227,6 +247,7 @@ export class Dunya {
       alcak: a.esik + a.yukseklik - zemin < GOVDE.ayakta + 0.03,
     };
     this.gecitler.push(gecit);
+    this.gecitHaritasi.set(gecit.id, gecit);
     const hu = a.genislik / 2, hv = t / 2;
     this.yuzeyler.push(yuzey(kutuCokgen({ cx: x, cy: y, c: u[0], s: u[1], hu, hv, alt: 0, ust: 0, basilir: false, kaynak: a.id, tur: 'duvar' }), zemin, 1, a.id));
     if (a.tur === 'kapi' && a.kanat) {
@@ -365,7 +386,7 @@ export class Dunya {
     const r = Math.hypot(k.hu, k.hv);
     for (let gx = Math.floor((k.cx - r) / HUCRE); gx <= Math.floor((k.cx + r) / HUCRE); gx++) {
       for (let gy = Math.floor((k.cy - r) / HUCRE); gy <= Math.floor((k.cy + r) / HUCRE); gy++) {
-        const anahtar = `${gx},${gy}`;
+        const anahtar = hucreAnahtari(gx, gy);
         const liste = this.izgara.get(anahtar);
         if (liste) liste.push(i); else this.izgara.set(anahtar, [i]);
       }
@@ -373,26 +394,48 @@ export class Dunya {
     this.damgalar.push(0);
   }
 
+  /** A floor surface is listed in every cell its bounding box reaches (with the query's own tolerance). */
+  private yuzeyiIzgarayaKoy(y: Yuzey): void {
+    for (let gx = Math.floor((y.x0 - 1e-9) / HUCRE); gx <= Math.floor((y.x1 + 1e-9) / HUCRE); gx++) {
+      for (let gy = Math.floor((y.y0 - 1e-9) / HUCRE); gy <= Math.floor((y.y1 + 1e-9) / HUCRE); gy++) {
+        const anahtar = hucreAnahtari(gx, gy);
+        const liste = this.yuzeyIzgarasi.get(anahtar);
+        if (liste) liste.push(y); else this.yuzeyIzgarasi.set(anahtar, [y]);
+      }
+    }
+  }
+
   // ---- queries ---------------------------------------------------------------------------
 
-  /** Every box (doors included) near a disc. */
-  *yakinKutular(x: number, y: number, r: number): Generator<Kutu> {
+  /**
+   * Every box (doors included) near a disc, each once. The list is reused: it holds this answer
+   * until the next call, so a caller must finish with it (or copy it) before asking again.
+   */
+  yakinKutular(x: number, y: number, r: number): readonly Kutu[] {
+    const sonuc = this.yakinListe;
+    sonuc.length = 0;
     this.damga++;
     for (let gx = Math.floor((x - r) / HUCRE); gx <= Math.floor((x + r) / HUCRE); gx++) {
       for (let gy = Math.floor((y - r) / HUCRE); gy <= Math.floor((y + r) / HUCRE); gy++) {
-        for (const i of this.izgara.get(`${gx},${gy}`) ?? []) {
+        const liste = this.izgara.get(hucreAnahtari(gx, gy));
+        if (!liste) continue;
+        for (const i of liste) {
           if (this.damgalar[i] === this.damga) continue;
           this.damgalar[i] = this.damga;
-          yield this.kutular[i]!;
+          sonuc.push(this.kutular[i]!);
         }
       }
     }
     for (const kapi of this.kapilar) {
       for (const k of kapi.kutular) {
-        if (Math.abs(k.cx - x) < k.hu + r + 0.1 && Math.abs(k.cy - y) < k.hu + r + 0.1) yield k;
+        if (Math.abs(k.cx - x) < k.hu + r + 0.1 && Math.abs(k.cy - y) < k.hu + r + 0.1) sonuc.push(k);
       }
     }
+    return sonuc;
   }
+
+  /** The passage of an opening by its id. */
+  gecit(id: string): Gecit | undefined { return this.gecitHaritasi.get(id); }
 
   /** Does box k stop a body standing with its feet at z (it ducks to the crouch height)? */
   engelMi(k: Kutu, z: number): boolean {
@@ -402,18 +445,20 @@ export class Dunya {
 
   /** The highest plan floor at (x, y) not above `ust`; null where there is none. */
   zemin(x: number, y: number, ust: number): number | null {
-    let enIyi: number | null = null;
-    const adaylar: Yuzey[] = [];
-    for (const s of this.yuzeyler) {
+    const adaylar = this.zeminAdaylari;
+    adaylar.length = 0;
+    const liste = this.yuzeyIzgarasi.get(hucreAnahtari(Math.floor(x / HUCRE), Math.floor(y / HUCRE)));
+    if (!liste) return null;
+    for (const s of liste) {
       if (x < s.x0 - 1e-9 || x > s.x1 + 1e-9 || y < s.y0 - 1e-9 || y > s.y1 + 1e-9) continue;
-      if (!noktaCokgende(x, y, s.cokgen)) continue;
-      if (s.delikler.some((d) => noktaCokgende(x, y, d))) continue;
+      if (!noktaCokgende(x, y, s.cokgen) || icindeDelikVar(s, x, y)) continue;
       adaylar.push(s);
     }
+    let enIyi: number | null = null;
     for (const s of adaylar) {
       if (s.z > ust + 1e-9) continue;
       // A tread or a doorway masks the plain floor of the same height band under it.
-      if (adaylar.some((o) => o.oncelik > s.oncelik && Math.abs(o.z - s.z) <= 0.6)) continue;
+      if (maskelendi(adaylar, s)) continue;
       if (enIyi === null || s.z > enIyi) enIyi = s.z;
     }
     return enIyi;
@@ -494,14 +539,20 @@ export class Dunya {
 
   // ---- doors and interaction -------------------------------------------------------------
 
-  adim(dt: number, govdeler: readonly GovdeDurumu[]): void {
-    for (const kapi of this.kapilar) {
-      kapi.adim(dt, (k) => govdeler.some((g) => {
-        const z = g.konum.z;
-        if (k.ust <= z + 0.02 || k.alt >= z + g.yukseklik) return false;
-        return diskKutu(k, g.konum.x, g.konum.y, GOVDE.yaricap + 0.01) !== null;
-      }));
+  /** Is a door leaf blocked by one of the bodies of the current step? One function for every frame. */
+  private readonly kapiEngeli = (k: Kutu): boolean => {
+    for (const g of this.adimGovdeleri) {
+      const z = g.konum.z;
+      if (k.ust <= z + 0.02 || k.alt >= z + g.yukseklik) continue;
+      if (diskKutu(k, g.konum.x, g.konum.y, GOVDE.yaricap + 0.01) !== null) return true;
     }
+    return false;
+  };
+
+  adim(dt: number, govdeler: readonly GovdeDurumu[]): void {
+    this.adimGovdeleri = govdeler;
+    for (const kapi of this.kapilar) kapi.adim(dt, this.kapiEngeli);
+    this.adimGovdeleri = BOS_GOVDELER;
   }
 
   /** The door the eye looks at within reach (E, click or tap acts on it). */
@@ -509,7 +560,7 @@ export class Dunya {
     const fx = Math.sin(g.yaw), fy = Math.cos(g.yaw);
     let enIyi: { kapi: Kapi; puan: number } | null = null;
     for (const kapi of this.kapilar) {
-      const gecit = this.gecitler.find((p) => p.id === kapi.aciklikId)!;
+      const gecit = this.gecitHaritasi.get(kapi.aciklikId)!;
       const dx = gecit.merkez.x - g.konum.x, dy = gecit.merkez.y - g.konum.y;
       const d = Math.hypot(dx, dy);
       if (d > 2.0 || d < 1e-6) continue;
@@ -538,7 +589,7 @@ export class Dunya {
    * `on` the point just in front of the doorway on the passage axis.
    */
   gecitYanNoktalari(id: string): [GecitYani, GecitYani] {
-    const g = this.gecitler.find((p) => p.id === id);
+    const g = this.gecitHaritasi.get(id);
     if (!g) throw new Error(`Bilinmeyen geçit: ${id}`);
     const kapi = this.kapilar.find((k) => k.aciklikId === id);
     const eskiOran = kapi?.aciklikOrani ?? 0;

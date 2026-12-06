@@ -20,10 +20,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6.1.1
-      - uses: actions/setup-node@v7.2.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26.13.1'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: bingoweb/modern-tara@v0.6.0
+      - uses: bingoweb/modern-tara@9abf1699403371bacf37f693def5afc1e68c78fd # v0.7.1

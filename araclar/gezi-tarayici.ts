@@ -29,7 +29,8 @@ function chromeYolu(): string {
 }
 
 
-interface Oturum { page: Page; hatalar: string[] }
+/** An open page and what it reported; leaving its scope closes the page. */
+interface Oturum extends AsyncDisposable { page: Page; hatalar: string[] }
 
 async function sayfaAc(
   tarayici: Browser,
@@ -48,7 +49,7 @@ async function sayfaAc(
     if (yanit.status() >= 400) hatalar.push(`HTTP ${yanit.status()}: ${yanit.url()}`);
   });
   await page.setViewport({ deviceScaleFactor: 1, ...gorunum });
-  return { page, hatalar };
+  return { page, hatalar, [Symbol.asyncDispose]: () => page[Symbol.asyncDispose]() };
 }
 
 interface Durum {
@@ -127,7 +128,7 @@ async function hataEkraniKaydet(oturum: Oturum, ad: string): Promise<string | nu
 // ---- a. desktop ----
 
 async function masaustu(tarayici: Browser): Promise<void> {
-  const oturum = await sayfaAc(tarayici, { width: 1280, height: 800 });
+  await using oturum = await sayfaAc(tarayici, { width: 1280, height: 800 });
   const { page } = oturum;
   try {
     await page.goto(`${anaAdres}/`, { waitUntil: 'networkidle0' });
@@ -171,8 +172,6 @@ async function masaustu(tarayici: Browser): Promise<void> {
     const yol = await hataEkraniKaydet(oturum, 'masaustu');
     if (yol) console.error(`Hata ekran görüntüsü: ${yol}`);
     throw hata;
-  } finally {
-    await page.close();
   }
 }
 
@@ -184,18 +183,17 @@ async function dokunmatikMi(page: Page): Promise<boolean> {
   return page.evaluate(() => matchMedia('(pointer: coarse)').matches);
 }
 
-/** Opens the phone view and makes sure `(pointer: coarse)` is true; says which route did it. */
-async function telefonAc(tarayici: Browser): Promise<{ oturum: Oturum; yontem: string }> {
-  const oturum = await sayfaAc(tarayici, TELEFON);
+/** Opens the phone view in `oturum` and makes sure `(pointer: coarse)` is true; says which route did it. */
+async function telefonAc(oturum: Oturum): Promise<string> {
   const { page } = oturum;
   await page.goto(`${anaAdres}/`, { waitUntil: 'networkidle0' });
-  if (await dokunmatikMi(page)) return { oturum, yontem: 'setViewport(isMobile + hasTouch)' };
+  if (await dokunmatikMi(page)) return 'setViewport(isMobile + hasTouch)';
   const cdp = await page.createCDPSession();
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await cdp.send('Emulation.setEmitTouchEventsForMouse', { enabled: true, configuration: 'mobile' });
   await page.emulateMediaFeatures([{ name: 'pointer', value: 'coarse' }, { name: 'hover', value: 'none' }]);
   await page.reload({ waitUntil: 'networkidle0' });
-  if (await dokunmatikMi(page)) return { oturum, yontem: 'CDP Emulation.setTouchEmulationEnabled + emulateMediaFeatures' };
+  if (await dokunmatikMi(page)) return 'CDP Emulation.setTouchEmulationEnabled + emulateMediaFeatures';
   throw new Error('(pointer: coarse) telefon görünümünde doğru olmadı');
 }
 
@@ -206,7 +204,8 @@ async function telefonaGir(oturum: Oturum): Promise<void> {
 }
 
 async function telefon(tarayici: Browser): Promise<void> {
-  const { oturum, yontem } = await telefonAc(tarayici);
+  await using oturum = await sayfaAc(tarayici, TELEFON);
+  const yontem = await telefonAc(oturum);
   const { page } = oturum;
   try {
     console.log(`✓ Telefon: (pointer: coarse) doğru, yöntem: ${yontem}`);
@@ -264,13 +263,11 @@ async function telefon(tarayici: Browser): Promise<void> {
     const yol = await hataEkraniKaydet(oturum, 'telefon');
     if (yol) console.error(`Hata ekran görüntüsü: ${yol}`);
     throw hata;
-  } finally {
-    await page.close();
   }
 }
 
 async function darEkran(tarayici: Browser): Promise<void> {
-  const oturum = await sayfaAc(tarayici, { width: 320, height: 640, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await using oturum = await sayfaAc(tarayici, { width: 320, height: 640, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const { page } = oturum;
   try {
     await page.goto(`${anaAdres}/`, { waitUntil: 'networkidle0' });
@@ -285,8 +282,6 @@ async function darEkran(tarayici: Browser): Promise<void> {
     const yol = await hataEkraniKaydet(oturum, 'dar');
     if (yol) console.error(`Hata ekran görüntüsü: ${yol}`);
     throw hata;
-  } finally {
-    await page.close();
   }
 }
 
@@ -308,7 +303,7 @@ async function jpegKaydet(page: Page, dosya: string): Promise<void> {
 
 async function kareler(tarayici: Browser): Promise<void> {
   for (const ad of ['avlu', 'taslik', 'sofa', 'tavan']) {
-    const oturum = await sayfaAc(tarayici, { width: 1920, height: 1080 });
+    await using oturum = await sayfaAc(tarayici, { width: 1920, height: 1080 });
     try {
       await oturum.page.goto(`${anaAdres}/?camera=${ad}`, { waitUntil: 'networkidle0' });
       await hazirBekle(oturum, ad);
@@ -319,22 +314,17 @@ async function kareler(tarayici: Browser): Promise<void> {
       const yol = await hataEkraniKaydet(oturum, ad);
       if (yol) console.error(`Hata ekran görüntüsü: ${yol}`);
       throw hata;
-    } finally {
-      await oturum.page.close();
     }
   }
-  const { oturum } = await telefonAc(tarayici);
-  try {
-    await hazirBekle(oturum);
-    await bekle(500);
-    await jpegKaydet(oturum.page, 'telefon-acilis.jpg');
-    await telefonaGir(oturum);
-    await bekle(500);
-    await jpegKaydet(oturum.page, 'telefon-gezi.jpg');
-    await hataVarsaAt(oturum, 'telefon kareleri');
-  } finally {
-    await oturum.page.close();
-  }
+  await using oturum = await sayfaAc(tarayici, TELEFON);
+  await telefonAc(oturum);
+  await hazirBekle(oturum);
+  await bekle(500);
+  await jpegKaydet(oturum.page, 'telefon-acilis.jpg');
+  await telefonaGir(oturum);
+  await bekle(500);
+  await jpegKaydet(oturum.page, 'telefon-gezi.jpg');
+  await hataVarsaAt(oturum, 'telefon kareleri');
 }
 
 // ---- main ----
@@ -350,9 +340,8 @@ const adres = sunucu.httpServer.address();
 if (adres === null || typeof adres === 'string') throw new Error(`Önizleme sunucusunun adresi okunamadı: ${String(adres)}`);
 const anaAdres = `http://127.0.0.1:${adres.port}`;
 
-let tarayici: Browser | undefined;
 try {
-  tarayici = await puppeteer.launch({
+  await using tarayici = await puppeteer.launch({
     browser: 'chrome',
     executablePath: chromeYolu(),
     headless: true,
@@ -371,6 +360,5 @@ try {
   console.error(`✗ ${hata instanceof Error ? hata.message : String(hata)}`);
   process.exitCode = 1;
 } finally {
-  await tarayici?.close();
   await sunucu.close();
 }

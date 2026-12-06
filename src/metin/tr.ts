@@ -34,6 +34,9 @@ export const tr = {
   },
   loading: 'Konak hazırlanıyor…',
   webglMissing: 'Bu tarayıcı üç boyutlu görüntüyü açamıyor. Güncel bir tarayıcıyla yeniden dene.',
+  startFailed: 'Konak açılamadı. Sayfayı yenileyip yeniden dene.',
+  deviceLost: 'Görüntü bağlantısı koptu. Devam etmek için sayfayı yenile.',
+  reload: 'Sayfayı yenile',
   interaction: {
     examine: 'İncele',
     read: 'Oku',

@@ -35,7 +35,7 @@ export class Kamera {
     // Never above the head room the body has.
     this.z = Math.min(this.z, govde.konum.z + govde.yukseklik - 0.08);
     const yurur = Math.hypot(govde.hiz.x, govde.hiz.y) > 0.2 && govde.yerde;
-    this.genlik += ((yurur ? 1 : 0) - this.genlik) * Math.min(1, dt * 6);
+    this.genlik += ((yurur ? 1 : 0) - this.genlik) * (1 - Math.exp(-6 * dt));
     const faz = (govde.adimYolu / ADIM_BOYU) * Math.PI;
     const salinim = hareketiAzalt ? 0 : this.genlik * SALINIM * Math.abs(Math.sin(faz));
     const yuvarlanma = hareketiAzalt ? 0 : this.genlik * YUVARLANMA * Math.sin(faz);

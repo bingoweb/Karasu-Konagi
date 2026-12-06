@@ -5,7 +5,8 @@ import {
   PerspectiveCamera, Scene, Vector3, WebGPURenderer,
 } from 'three/webgpu';
 import { Arayuz } from './arayuz/arayuz.ts';
-import { ANAHTAR, ayarlariOku, pikselOrani, type Ayarlar } from './ayarlar.ts';
+import { arizaGoster } from './ariza.ts';
+import { ANAHTAR, ayarlariOku, hareketTercihiDegisti, pikselOrani, type Ayarlar } from './ayarlar.ts';
 import { Girdiler, isaretciKilidi } from './giris/girdi.ts';
 import { tr } from './metin/tr.ts';
 import { ACIK_HAVA, MekanAgi, portalYakin, type Portal } from './oda/gorunurluk.ts';
@@ -15,6 +16,7 @@ import { Dunya, type Konum } from './yuru/dunya.ts';
 import { Govde } from './yuru/govde.ts';
 import { Kamera, type Goz } from './yuru/kamera.ts';
 import type { Plan } from './yuru/plan.ts';
+import { altAdimSayisi, kareSuresi } from './yuru/zaman.ts';
 
 export interface Durus { konum: Konum; yaw: number; pitch: number; acikKapilar?: string[] }
 
@@ -41,11 +43,37 @@ export function duruslar(dunya: Dunya): Record<string, Durus> {
   };
 }
 
+/**
+ * Opens the walk. A renderer that cannot start ends on its own message; any other failure on the
+ * way is thrown to the caller (src/main.ts), which shows the start-up failure screen.
+ */
 export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: string): Promise<void> {
+  const renderer = new WebGPURenderer({ canvas: tuval, antialias: true });
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  try {
+    await renderer.init();
+  } catch (hata) {
+    arizaGoster(tr.webglMissing, hata);
+    return;
+  }
+  // Every listener of the walk hangs on this signal; a failed start or a lost device lets go of all of them.
+  const kesici = new AbortController();
+  try {
+    await sahneyiKur(plan, tuval, kamera, renderer, kesici);
+  } catch (hata) {
+    kesici.abort();
+    renderer.setAnimationLoop(null);
+    void renderer.dispose().catch(console.error);
+    throw hata;
+  }
+}
+
+async function sahneyiKur(plan: Plan, tuval: HTMLCanvasElement, kamera: string, renderer: WebGPURenderer, kesici: AbortController): Promise<void> {
+  const { signal } = kesici;
   const kok = document.documentElement;
-  const yukleniyor = Object.assign(document.createElement('p'), { className: 'yukleniyor', textContent: tr.loading });
-  yukleniyor.setAttribute('role', 'status');
-  document.body.append(yukleniyor);
+  // The loading line is already on the page (index.html); it goes once the first frame is on screen.
+  const yukleniyor = document.querySelector('.yukleniyor');
   const dunya = new Dunya(plan);
   const ag = new MekanAgi(dunya);
   const durus = duruslar(dunya);
@@ -53,21 +81,10 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
   if (!durus[kamera]) kamera = 'opening';
   const secili = durus[kamera]!;
 
-  const hareketAzaltIstegi = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ayarlar: Ayarlar = ayarlariOku(localStorage.getItem(ANAHTAR), hareketAzaltIstegi);
+  const hareketSorgusu = matchMedia('(prefers-reduced-motion: reduce)');
+  let sistemHareketi = hareketSorgusu.matches;
+  let ayarlar: Ayarlar = ayarlariOku(localStorage.getItem(ANAHTAR), sistemHareketi);
   const dokunmatik = matchMedia('(pointer: coarse)').matches;
-
-  const renderer = new WebGPURenderer({ canvas: tuval, antialias: true });
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  try {
-    await renderer.init();
-  } catch {
-    yukleniyor.remove();
-    document.body.append(Object.assign(document.createElement('p'), { className: 'ariza', textContent: tr.webglMissing }));
-    kok.dataset.sceneReady = 'false';
-    return;
-  }
 
   const sahne = new Scene();
   sahne.background = new Color('#2b3138');
@@ -96,6 +113,12 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
   let durum: 'acilis' | 'gezi' | 'durak' = 'acilis';
   // Paused or on the opening screen the world stands still; only a change of state or size draws again.
   let ciz = true;
+  // The system's choice can change while the page is open: follow it unless the visitor chose otherwise.
+  hareketSorgusu.addEventListener('change', (e) => {
+    ayarlar = hareketTercihiDegisti(ayarlar, sistemHareketi, e.matches);
+    sistemHareketi = e.matches;
+    arayuz.hareketiAzaltYaz(ayarlar.hareketiAzalt);
+  }, { signal });
   const arayuz = new Arayuz(ayarlar, {
     gir: () => gir(),
     devam: () => gir(),
@@ -129,12 +152,12 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
     const kilitli = document.pointerLockElement === tuval;
     if (!kilitli && durum === 'gezi' && !dokunmatik) durumYap('durak');
     arayuz.kilitIpucu(durum === 'gezi' && !kilitli && !dokunmatik);
-  });
+  }, { signal });
   globalThis.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && durum === 'gezi' && !document.pointerLockElement) durumYap('durak');
-  });
-  document.addEventListener('pointerlockerror', () => arayuz.kilitIpucu(durum === 'gezi' && !dokunmatik));
-  document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'gezi') durumYap('durak'); });
+  }, { signal });
+  document.addEventListener('pointerlockerror', () => arayuz.kilitIpucu(durum === 'gezi' && !dokunmatik), { signal });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'gezi') durumYap('durak'); }, { signal });
 
   function uygula(): void {
     girdiler.bakisHizi = ayarlar.bakisHizi;
@@ -151,7 +174,12 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
     kamera3.updateProjectionMatrix();
     ciz = true;
   }
-  window.addEventListener('resize', boyutla);
+  window.addEventListener('resize', boyutla, { signal });
+  // A new pixel ratio (the window moved to another screen, browser zoom) fires no resize: watch for it.
+  const oranIzle = (): void => {
+    matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => { boyutla(); oranIzle(); }, { once: true, signal });
+  };
+  oranIzle();
   uygula();
 
   // ---- visibility ----
@@ -181,6 +209,7 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
   // ---- the loop ----
   let onceki = performance.now();
   let sonYazim = -1;
+  const govdeler: Govde[] = [govde];
   let gelistirici: ((dt: number, gorunen: number) => void) | null = null;
   if (import.meta.env.DEV) {
     const { gelistiriciKatmani } = await import('./gelistirici/katman.ts');
@@ -188,7 +217,7 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
   }
   const kare = (): void => {
     const simdi = performance.now();
-    const dt = Math.min(0.1, (simdi - onceki) / 1000);
+    const dt = kareSuresi(simdi, onceki);
     onceki = simdi;
     if (durum !== 'gezi' && !ciz) return;
     ciz = false;
@@ -196,10 +225,12 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
       const b = girdiler.bakisAl();
       govde.yaw += b.x;
       govde.pitch = Math.max(-1.45, Math.min(1.45, govde.pitch - b.y));
-      const parca = Math.max(1, Math.ceil(dt / (1 / 60)));
-      for (let i = 0; i < parca; i++) {
-        govde.adim(dt / parca, girdiler.durum);
-        dunya.adim(dt / parca, [govde]);
+      const sayi = altAdimSayisi(dt);
+      const sure = dt / sayi;
+      govdeler[0] = govde;
+      for (let i = 0; i < sayi; i++) {
+        govde.adim(sure, girdiler.durum);
+        dunya.adim(sure, govdeler);
       }
       const h = dunya.etkilesimHedefi(govde);
       arayuz.eylemYaz(h ? (h.eylem === 'open' ? tr.interaction.open : tr.interaction.close) : null);
@@ -223,6 +254,21 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
     gelistirici?.(dt, gorunen.size);
   };
 
+  // A lost GPU device ends the walk: the loop stops, the visitor is told and can reload.
+  let kayip = false;
+  const varsayilanKayip = renderer.onDeviceLost;
+  renderer.onDeviceLost = (bilgi) => {
+    varsayilanKayip.call(renderer, bilgi);
+    kayip = true;
+    kesici.abort();
+    renderer.setAnimationLoop(null);
+    // No pause screen: the failure screen is all the visitor gets. Walking input is switched off.
+    if (document.pointerLockElement) document.exitPointerLock();
+    girdiler.etkin = false;
+    girdiler.birak();
+    arizaGoster(tr.deviceLost, new Error(`${bilgi.api} device lost: ${bilgi.message}`));
+  };
+
   // The places in view are built before the first picture.
   goz.yerlestir(govde);
   kamera3.position.set(goz.goz.x, goz.goz.z, -goz.goz.y);
@@ -231,20 +277,22 @@ export async function oyunuBaslat(plan: Plan, tuval: HTMLCanvasElement, kamera: 
   const ilk = gorunenBul(goz.goz);
   for (const d of ilk) gri.dugumuKur(d);
   await yukleyici.oncelikle(ilk, sonMekan);
+  if (kayip) return;
   renderer.setAnimationLoop(kare);
   if (kamera === 'opening') durumYap('acilis');
   else { durumYap('gezi'); girdiler.etkin = false; arayuz.durum('gezi'); }
   kok.dataset.camera = kamera;
-  // Ready once every place is built and one frame is on screen.
+  // Ready once the places in view are built and one frame is on screen; the rest keeps loading behind it.
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  yukleniyor.remove();
+  if (kayip) return;
+  yukleniyor?.remove();
   kok.dataset.sceneReady = 'true';
   // Leaving the page pauses the walk; a page brought back from the back/forward cache draws again.
-  window.addEventListener('pagehide', () => { if (durum === 'gezi') durumYap('durak'); renderer.setAnimationLoop(null); });
+  window.addEventListener('pagehide', () => { if (durum === 'gezi') durumYap('durak'); renderer.setAnimationLoop(null); }, { signal });
   window.addEventListener('pageshow', (e) => {
-    if (!e.persisted) return;
+    if (!e.persisted || kayip) return;
     onceki = performance.now();
     ciz = true;
     renderer.setAnimationLoop(kare);
-  });
+  }, { signal });
 }

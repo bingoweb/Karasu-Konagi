@@ -39,6 +39,7 @@ export class Arayuz {
   private readonly cubukTopu = el('div', 'cubuk-top');
   private ayarDonus: HTMLElement = this.acilis;
   private ayarlar: Ayarlar;
+  private hareketKutusu: HTMLInputElement | undefined;
   private readonly olaylar: ArayuzOlaylari;
   readonly dokunmatik: boolean;
 
@@ -109,6 +110,7 @@ export class Arayuz {
     const isaret = el('input');
     isaret.type = 'checkbox';
     isaret.checked = a.hareketiAzalt;
+    this.hareketKutusu = isaret;
     isaret.addEventListener('change', () => { this.ayarlar.hareketiAzalt = isaret.checked; this.bildir(); });
     kutu.append(isaret, el('span', undefined, s.reduceMotion));
 
@@ -130,6 +132,12 @@ export class Arayuz {
       kalite,
       this.menu([dugme(s.close, () => this.ayarlariKapat(), 'metin-dugme ana')]),
     );
+  }
+
+  /** The system's reduced-motion choice moved the setting: the checkbox and the kept copy follow (nothing is stored). */
+  hareketiAzaltYaz(deger: boolean): void {
+    this.ayarlar.hareketiAzalt = deger;
+    if (this.hareketKutusu) this.hareketKutusu.checked = deger;
   }
 
   private bildir(): void { this.olaylar.ayarDegisti({ ...this.ayarlar }); }

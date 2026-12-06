@@ -42,3 +42,11 @@ export function pikselOrani(kalite: Kalite, cihaz: number): number {
   const tavan = kalite === 'dusuk' ? 1 : kalite === 'orta' ? 1.5 : 2;
   return Math.min(cihaz, tavan);
 }
+
+/**
+ * The system's reduced-motion choice went from `onceki` to `yeni`. The setting follows it only
+ * while it still equals the old system value; a visitor who chose otherwise keeps their choice.
+ */
+export function hareketTercihiDegisti(ayarlar: Ayarlar, onceki: boolean, yeni: boolean): Ayarlar {
+  return ayarlar.hareketiAzalt === onceki ? { ...ayarlar, hareketiAzalt: yeni } : ayarlar;
+}

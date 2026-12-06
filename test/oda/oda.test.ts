@@ -1,5 +1,5 @@
 // Visibility by place and the loading order.
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { ACIK_HAVA, MekanAgi, portalYakin, type Portal } from '../../src/oda/gorunurluk.ts';
 import { Yukleyici } from '../../src/oda/yukleyici.ts';
 import { Dunya } from '../../src/yuru/dunya.ts';
@@ -106,6 +106,8 @@ describe('loading places one after another', () => {
     const y = new Yukleyici(ag, async (d) => { sira.push(d); });
     const bas = ag.dugum('16');
     await y.oncelikle(new Set([bas, ag.dugum('17')]), bas);
+    // The call resolves with the seen places; the rest keeps loading behind it.
+    await y.bitti();
     expect(sira.slice(0, 2).toSorted()).toEqual([bas, ag.dugum('17')].toSorted());
     const uzak = ag.uzakliklar(bas);
     const sonraki = sira.slice(2).map((d) => uzak.get(d)!);
@@ -118,8 +120,65 @@ describe('loading places one after another', () => {
     const ag = new MekanAgi(new Dunya(plan));
     const y = new Yukleyici(ag, async (d) => { if (d === '13') throw new Error('bozuk'); });
     await y.oncelikle(new Set(), ag.dugum('12'));
+    await y.bitti();
     expect(y.durum('13')).toBe('hata');
     expect(y.hatalar).toEqual(['13: bozuk']);
     expect(y.hazir(ag.dugum('12'))).toBe(true);
+  });
+
+  test('a place the network does not know is skipped and never blocks the call', async () => {
+    const ag = new MekanAgi(new Dunya(plan));
+    const y = new Yukleyici(ag, async () => {});
+    const bas = ag.dugum('16');
+    await y.oncelikle(new Set([bas, 'yok-boyle-mekan']), bas);
+    expect(y.hazir(bas)).toBe(true);
+    expect(y.durum('yok-boyle-mekan')).toBe('bekliyor');
+  });
+
+  test('a failure is logged when it happens', async () => {
+    const ag = new MekanAgi(new Dunya(plan));
+    const kayit = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const y = new Yukleyici(ag, async (d) => { if (d === '13') throw new Error('bozuk'); });
+      await y.oncelikle(new Set([ag.dugum('13')]), ag.dugum('13'));
+      expect(kayit).toHaveBeenCalledTimes(1);
+      expect(String(kayit.mock.calls[0]![0])).toContain('13: bozuk');
+    } finally {
+      kayit.mockRestore();
+    }
+  });
+
+  test('a call made while a run is going waits until its own places are loaded', async () => {
+    const ag = new MekanAgi(new Dunya(plan));
+    const kapilar = new Map<string, PromiseWithResolvers<void>>();
+    const kapi = (d: string): PromiseWithResolvers<void> => {
+      let k = kapilar.get(d);
+      if (!k) { k = Promise.withResolvers<void>(); kapilar.set(d, k); }
+      return k;
+    };
+    const yuklenen: string[] = [];
+    const y = new Yukleyici(ag, async (d) => { yuklenen.push(d); await kapi(d).promise; });
+    const bosluk = () => new Promise((r) => setTimeout(r, 0));
+    const merkez = ag.dugum('16');
+    void y.oncelikle(new Set(), merkez);
+    await bosluk();
+    const aktif = yuklenen[0]!;
+    expect(y.durum(aktif)).toBe('yukleniyor');
+
+    const istenen = [ag.dugum('13'), ag.dugum('17')].filter((d) => d !== aktif);
+    let bitti = false;
+    void y.oncelikle(new Set(istenen), merkez).then(() => { bitti = true; });
+    kapi(aktif).resolve();
+    await bosluk();
+    // The asked places come next, one after the other; the call stays open until the last is loaded.
+    for (const [i] of istenen.entries()) {
+      expect(istenen, `place ${i + 1} loaded`).toContain(yuklenen[1 + i]);
+      expect(bitti, 'not while its places are still loading').toBe(false);
+      kapi(yuklenen[1 + i]!).resolve();
+      await bosluk();
+    }
+    expect(bitti).toBe(true);
+    expect(istenen.every((d) => y.hazir(d))).toBe(true);
+    expect(y.hazir(ag.dugum('12')), 'the rest of the queue still waits').toBe(false);
   });
 });

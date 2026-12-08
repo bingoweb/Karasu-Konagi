@@ -26,4 +26,4 @@ jobs:
           node-version: '26.13.1'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: bingoweb/modern-tara@9abf1699403371bacf37f693def5afc1e68c78fd # v0.7.1
+      - uses: bingoweb/modern-tara@e61d11184f2fa0f916b7f56e1d8f087cad6a1f16 # v0.9.1

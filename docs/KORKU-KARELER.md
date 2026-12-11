@@ -6,10 +6,11 @@
 
 1. **Her öğe yöreden ve hikâyeden doğar.** Al karısı inanışı (HİKAYE §2: demir, kırmızı kurdele, tuz, ateş; lohusanın ciğerinin suya götürülmesi), Keban'ın yuttuğu köy ve onun mezarlığı, Harput evinin kendi eşyası (kürsü, sini, tandır ekmeği, kepenek, şahideli mezar taşı). Batı gotiği yoktur: haç, Batı tipi mezar taşı, örümcek ağı perdesi, kafatası yığını, şeytan simgesi kullanılmaz.
 2. **Hikâyeyle çelişmez.** Evin boğulmuş yüzleri yalnız cihannümadaki iki köylüdür (E29); Zehra'nın yüzü duvara dönüktür (E27); ıslak yalın ayak izleri yalnız lohusa odasındadır. Bu belgedeki öteki öğelerde yüz yoktur; el, saç, tırnak, diş, kan, beden izi ve beden biçimi vardır.
-3. **Önce kütle, sonra ayrıntı.** Her öğe gri karede kütlesiyle okunur (D5 adım sırası); malzeme ve kan rengi malzeme aşamasındadır. İnsan bedeni ya da bedenin parçası ≥ 9 kalite eşiğini geçmeden siteye girmez; gri karede doğru boyda, doğru duruşta bir vekil kütle olarak kurulur.
-4. **Her karede iki tür korku:** ilk bakışta görülen bir sert öğe ve ikinci bakışta fark edilen bir yanlış ayrıntı. Sert öğe karede en az 120 piksel, ince ayrıntı en az 40 piksel tutar. Kameranın bir pikseli d metre uzakta yaklaşık d × 0,9 mm'dir (20,8 mm mercek, 36 mm algılayıcı, 1920 piksel): 3 m'de 120 piksel 32 cm, 6 m'de 65 cm demektir. Bu yüzden sert öğe beden ölçeğindedir ya da kameranın yakın üçte birindedir; el, diş ya da tırnak boyunda bir şey sert öğe olamaz.
-5. **Tek ev.** Bir öğe sitenin aynı mekânında aynı yerde ve aynı büyüklükte durur.
-6. **Kurmadan önce ölç.** Her öğenin yeri kurulmadan önce kameradan izdüşürülür (`blender/d5/camera_check.py`). Yazılı yerde ölçüyü tutmayan öğe büyütülmez ve kendiliğinden taşınmaz; izdüşüm sınırlarıyla "Findings for Claude" satırına yazılır ve Claude yerini değiştirir.
+3. **Kritik sahneler Claude'undur** (kullanıcı, 2026-12-11, proje kuralı): "sert" diye işaretli her öğeyi, her insan bedenini ve beden parçasını Claude kendi Blender'ında kurar (`blender/sahne/`); ajan yerine boş bir işaretçi koyar.
+4. **Önce kütle, sonra ayrıntı.** Her öğe gri karede kütlesiyle okunur (D5 adım sırası); malzeme ve kan rengi malzeme aşamasındadır. İnsan bedeni ya da bedenin parçası ≥ 9 kalite eşiğini geçmeden siteye girmez; gri karede doğru boyda, doğru duruşta bir vekil kütle olarak kurulur.
+5. **Her karede iki tür korku:** ilk bakışta görülen bir sert öğe ve ikinci bakışta fark edilen bir yanlış ayrıntı. Sert öğe karede en az 120 piksel, ince ayrıntı en az 40 piksel tutar. Kameranın bir pikseli d metre uzakta yaklaşık d × 0,9 mm'dir (20,8 mm mercek, 36 mm algılayıcı, 1920 piksel): 3 m'de 120 piksel 32 cm, 6 m'de 65 cm demektir. Bu yüzden sert öğe beden ölçeğindedir ya da kameranın yakın üçte birindedir; el, diş ya da tırnak boyunda bir şey sert öğe olamaz.
+6. **Tek ev.** Bir öğe sitenin aynı mekânında aynı yerde ve aynı büyüklükte durur.
+7. **Kurmadan önce ölç.** Her öğenin yeri kurulmadan önce kameradan izdüşürülür (`blender/d5/camera_check.py`). Yazılı yerde ölçüyü tutmayan öğe büyütülmez ve kendiliğinden taşınmaz; izdüşüm sınırlarıyla "Findings for Claude" satırına yazılır ve Claude yerini değiştirir.
 
 ## 2. Kareler
 

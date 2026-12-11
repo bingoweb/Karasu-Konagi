@@ -7,8 +7,9 @@
 1. **Her öğe yöreden ve hikâyeden doğar.** Al karısı inanışı (HİKAYE §2: demir, kırmızı kurdele, tuz, ateş; lohusanın ciğerinin suya götürülmesi), Keban'ın yuttuğu köy ve onun mezarlığı, Harput evinin kendi eşyası (kürsü, sini, tandır ekmeği, kepenek, şahideli mezar taşı). Batı gotiği yoktur: haç, Batı tipi mezar taşı, örümcek ağı perdesi, kafatası yığını, şeytan simgesi kullanılmaz.
 2. **Hikâyeyle çelişmez.** Evin boğulmuş yüzleri yalnız cihannümadaki iki köylüdür (E29); Zehra'nın yüzü duvara dönüktür (E27); ıslak yalın ayak izleri yalnız lohusa odasındadır. Bu belgedeki öteki öğelerde yüz yoktur; el, saç, tırnak, diş, kan, beden izi ve beden biçimi vardır.
 3. **Önce kütle, sonra ayrıntı.** Her öğe gri karede kütlesiyle okunur (D5 adım sırası); malzeme ve kan rengi malzeme aşamasındadır. İnsan bedeni ya da bedenin parçası ≥ 9 kalite eşiğini geçmeden siteye girmez; gri karede doğru boyda, doğru duruşta bir vekil kütle olarak kurulur.
-4. **Her karede iki tür korku:** ilk bakışta görülen bir sert öğe ve ikinci bakışta fark edilen bir yanlış ayrıntı. Sert öğe kameranın okuduğu büyüklüktedir (1920 piksellik karede en az 60 piksel); ince ayrıntı en az 12 piksel.
+4. **Her karede iki tür korku:** ilk bakışta görülen bir sert öğe ve ikinci bakışta fark edilen bir yanlış ayrıntı. Sert öğe karede en az 120 piksel, ince ayrıntı en az 40 piksel tutar. Kameranın bir pikseli d metre uzakta yaklaşık d × 0,9 mm'dir (20,8 mm mercek, 36 mm algılayıcı, 1920 piksel): 3 m'de 120 piksel 32 cm, 6 m'de 65 cm demektir. Bu yüzden sert öğe beden ölçeğindedir ya da kameranın yakın üçte birindedir; el, diş ya da tırnak boyunda bir şey sert öğe olamaz.
 5. **Tek ev.** Bir öğe sitenin aynı mekânında aynı yerde ve aynı büyüklükte durur.
+6. **Kurmadan önce ölç.** Her öğenin yeri kurulmadan önce kameradan izdüşürülür (`blender/d5/camera_check.py`). Yazılı yerde ölçüyü tutmayan öğe büyütülmez ve kendiliğinden taşınmaz; izdüşüm sınırlarıyla "Findings for Claude" satırına yazılır ve Claude yerini değiştirir.
 
 ## 2. Kareler
 
@@ -25,13 +26,14 @@
 
 ### Kare 3 — Mavi saatte sofa
 
-1. **Döşemenin altındaki el (sert).** Saatin altındaki 3 cm kalkık gevşek tahtanın aralığında, aşağıdan tahtanın kenarını kavrayan dört parmak: şişmiş, kireç bağlamış, tırnakları yok, parmak uçları buruşmuş. Başparmak görünmez. Vekil kütle: dört bükük silindir ve bir avuç kenarı.
-2. **Isınmak isteyenlerin elleri (ikinci bakış).** Başodanın kapısının iki yanındaki sıvada, 1,0–1,7 m yükseklikte, üst üste binmiş 30–40 el izi; su çizgisinin kireç kabuğundan yapılmış gibi hafif kabarık, beyazımsı. İzlerin hepsi kapıya doğru eğiktir; en alttakiler yere yakın, sürünür gibidir. Kapının tokmağında kurumuş çamurdan bir el kabı.
+1. **Merdivendeki sürüklenme (sert; 2026-12-11 denetiminde düzeltildi).** Kameraya en yakın merdivenin alt yarısında, basamakların üstünden aşağı, taşlığa doğru sürüklenmiş bir bedenin bıraktığı 35–45 cm geniş, koyu, kurumuş bir çamur ve kan izi: her basamağın burnundan aşağı akmış, basamak yüzlerinde lekelenmiş. İzin iki yanında basamak kenarlarını kavramaya çalışmış, kayarak uzamış el izleri (her biri 18–20 cm, kameradan 2–4 m). İz basamaklar arasında kesilmez; en alt basamaktan döşemeye taşar ve merdiven boşluğunun karanlığına girer.
+2. **Döşemenin altındaki el (ikinci bakış).** Saatin altındaki gevşek tahta 6 cm kalkıktır; aralığın karanlığında, aşağıdan tahtanın kenarını kavrayan dört şişmiş, kireç bağlamış, tırnaksız parmak. Bu öğe uzaktır ve küçük okunur; ikinci bakışın öğesidir.
+3. **Isınmak isteyenlerin elleri (ikinci bakış).** Kadrajdaki en yakın oda kapısının iki yanındaki sıvada, 1,0–1,7 m yükseklikte, üst üste binmiş 30–40 el izi; su çizgisinin kireç kabuğundan yapılmış gibi kabarık, beyazımsı; hepsi kapıya doğru eğik, en alttakiler sürünür gibi. Bu kapı başodanın kapısı değilse izler yine oradadır: su evin her kapısını denemiştir.
 
 ### Kare 4 — Lamba ışığında başoda
 
 1. **Kürsüdeki üç yer (sert).** Kürsü yorganı üç oturma yerinde, içinde hâlâ birileri oturuyormuş gibi diz ve kalça biçiminde kabarık durur; yorgan yarım asırda siltle kaskatı olmuştur. Yorganın sedire bakan kenarından bir yetişkin ayağı çıkar: çıplak, mumsu, ayak bileği ters yöne dönük, tırnakları kararmış. Sofrada kimse yoktur (E16); ayak, yorganın altındadır.
-2. **Örtülü fotoğraflar (sert).** Fotoğrafları örten bez (Claude'un `dugum` parçasıyla bağlı) üçüncü fotoğrafın üstünde ıslakmış gibi yapışır ve arkasında bir yüzün kabartması belirir: göz çukurları, burun, olması gerekenden fazla açılmış bir ağız. Fotoğraf düzdür; kabartma bezin kendisindedir.
+2. **Örtülü fotoğraflar (ikinci bakış).** Fotoğrafları örten bez (Claude'un `dugum` parçasıyla bağlı) üçüncü fotoğrafın üstünde ıslakmış gibi yapışır ve arkasında gerçek boyda (25–30 cm) bir yüzün kabartması belirir; bez bir Cloth benzetimiyle yüzün üstüne oturur, piksel ya da blok kabartma değildir: göz çukurları, burun, olması gerekenden fazla açılmış bir ağız. Fotoğraf düzdür; kabartma bezin kendisindedir.
 3. **Çorbadaki saç (ikinci bakış).** Donmuş çorbanın yüzeyinde, dimdik duran kaşığın çevresine dolanmış uzun siyah saç; çorbanın kenarında bir insan dişi.
 
 ### Kare 5 — Lohusa odası

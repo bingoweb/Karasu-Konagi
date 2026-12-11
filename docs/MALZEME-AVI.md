@@ -17,42 +17,42 @@
 | İhtiyaç | Aday | Bağlantı | Yapımcı | Lisans · çözünürlük | Not | Durum |
 |---|---|---|---|---|---|---|
 | Alt kat moloz taş, kireç harç | Plaster Stone Wall 02 | https://polyhaven.com/a/plaster_stone_wall_02 | Charlotte Baglioni | CC0 · 8K | Harca gömülü düzensiz taş; en yakın aday | indirildi (C1) |
-| | Plaster Stone Wall 01 | https://polyhaven.com/a/plaster_stone_wall_01 | Charlotte Baglioni | CC0 · 16K | Aynı aile | |
-| | Rocks 025 | https://ambientcg.com/view?id=Rocks025 | ambientCG | CC0 · 8K, fotogrametri | Düzensiz taş örgü | |
+| | Plaster Stone Wall 01 | https://polyhaven.com/a/plaster_stone_wall_01 | Charlotte Baglioni | CC0 · 16K | Aynı aile | indirildi (D5), 2K |
+| | Rocks 025 | https://ambientcg.com/view?id=Rocks025 | ambientCG | CC0 · 8K, fotogrametri | Düzensiz taş örgü | indirildi (D5), 2K |
 | | Roman Limestone Wall | https://www.fab.com/listings/d8e4cf18-01f7-4e5c-bc6a-be51f317905c | Quixel | Fab · ~8K | Kireç taşı etiketli tek duvar taraması | |
 | | Old Fort Wall | https://www.fab.com/listings/1e253866-d890-402a-8a81-2dcb3b55510f | Quixel | Fab · ~8K | Harçlı, kırık | |
-| | Rock Wall 13, Rustic Stone Wall 02, Old Stone Wall 02 | https://polyhaven.com/a/rock_wall_13 · https://polyhaven.com/a/rustic_stone_wall_02 · https://polyhaven.com/a/old_stone_wall_02 | Amal Kumar; Charlotte Baglioni | CC0 · 16K | Yedek; renk kireç taşına göre denetlenir | |
+| | Rock Wall 13, Rustic Stone Wall 02, Old Stone Wall 02 | https://polyhaven.com/a/rock_wall_13 · https://polyhaven.com/a/rustic_stone_wall_02 · https://polyhaven.com/a/old_stone_wall_02 | Amal Kumar; Charlotte Baglioni | CC0 · 16K | Yedek; renk kireç taşına göre denetlenir | indirildi (D5): Rustic Stone Wall 02, Old Stone Wall 02 (2K); Rock Wall 13 bekliyor |
 | Köşe kesme taşı, lento | Medieval Blocks 06 | https://polyhaven.com/a/medieval_blocks_06 | Rob Tuytel | CC0 · 8K | Kesme blok | indirildi (C1) |
 | | Old Sandstone 02 | https://polyhaven.com/a/old_sandstone_02 | Dimitrios Savva | CC0 · 8K | Kum taşı; ton kireç taşına çekilir | |
 | Kerpiç, toprak sıva | Straw And Mud Surface | https://www.fab.com/listings/7bee0a25-8d7a-47a6-b033-5689a9226a7d | Quixel | Fab · ~4K, 0,42 m | Samanlı çamur; kerpiç ve toprak sıvaya en yakın | |
 | | Brick Mud | https://www.fab.com/listings/77db8506-4af9-48e9-ab52-c8c07e0f4e25 | Quixel | Fab · ~4K | Çamur tuğla | |
 | | Yellow Plaster 02 | https://polyhaven.com/a/yellow_plaster_02 | Rob Tuytel | CC0 · 8K | Çatlak çamur sıva; önizlemede ahşap var mı bak | indirildi (C1) |
-| Yorgun kireç sıva, dökülme, leke | Worn Mossy Plasterwall | https://polyhaven.com/a/worn_mossy_plasterwall | Amal Kumar | CC0 · 16K | Çatlak, kabaran sıva, kahve lekeler | |
+| Yorgun kireç sıva, dökülme, leke | Worn Mossy Plasterwall | https://polyhaven.com/a/worn_mossy_plasterwall | Amal Kumar | CC0 · 16K | Çatlak, kabaran sıva, kahve lekeler | indirildi (D5) |
 | | Damaged Plaster | https://polyhaven.com/a/damaged_plaster | Amal Kumar | CC0 · 16K | Büyük dökülme | indirildi (C1) |
-| | Worn Plaster Wall | https://polyhaven.com/a/worn_plaster_wall | Dimitrios Savva | CC0 · 8K | Dağılan sıva | |
-| | Plaster 007 | https://ambientcg.com/view?id=Plaster007 | ambientCG | CC0 · 8K, fotogrametri | Kırık beyaz sıva | |
+| | Worn Plaster Wall | https://polyhaven.com/a/worn_plaster_wall | Dimitrios Savva | CC0 · 8K | Dağılan sıva | indirildi (D5) |
+| | Plaster 007 | https://ambientcg.com/view?id=Plaster007 | ambientCG | CC0 · 8K, fotogrametri | Kırık beyaz sıva | indirildi (D5), 2K |
 | | Coral Fort Wall 01 | https://polyhaven.com/a/coral_fort_wall_01 | Dimitrios Savva, Rico Cilliers | CC0 · 16K | Nemli, gözenekli, çatlak açık sıva | |
 | | Old Plaster Wall | https://www.fab.com/listings/1297b8b6-c073-4d18-a834-c4c52893d7f6 | Quixel | Fab · ~8K | Lekeli, aşınmış | |
 | Hatıl, kiriş, tavan tahtası | Old Wooden Beam | https://www.fab.com/listings/13d1a4c3-1f5b-4e85-85bd-a5a343c1620f | Quixel | Fab · 3B tarama | Elle yontulmuş köy kirişi; hatıla en yakın | |
 | | Raw Wooden Floor 01 | https://polyhaven.com/a/raw_wooden_floor_01 | Charlotte Baglioni | CC0 · 16K | Kaba biçilmiş, çivi delikli | indirildi (C1) |
-| | Planks 039 | https://ambientcg.com/view?id=Planks039 | ambientCG | CC0 · 8K, fotogrametri | Geniş, eski tahta | |
+| | Planks 039 | https://ambientcg.com/view?id=Planks039 | ambientCG | CC0 · 8K, fotogrametri | Geniş, eski tahta | indirildi (D5), 2K |
 | Kepenk, kapı | Wood Shutter | https://polyhaven.com/a/wood_shutter | Dimitrios Savva | CC0 · 8K | Testere izi, aralık, eski çivi başları | indirildi (C1) |
 | | Weathered Brown Planks | https://polyhaven.com/a/weathered_brown_planks | Dimitrios Savva, Rico Cilliers | CC0 · 16K | Boyalı, kavlamış | indirildi (C1) |
-| | Wood Peeling Paint Weathered | https://polyhaven.com/a/wood_peeling_paint_weathered | Rob Tuytel, Dimitrios Savva | CC0 · 8K | Boyası pul pul dökülen gri ahşap | |
-| Alaturka kiremit (1930'lar çatısı) | Roof 26 | https://www.sharetextures.com/textures/roof/roof-26 | M. Tolga Arslan; fotoğraf Özgen Karagöl Arslan | CC0 · 4K, kayıtsız | Eski, kırık kil kiremit; fotoğraf tabanlı | indirildi (C1) |
-| | Roof Tiles | https://polyhaven.com/a/roof_tiles | Stephan Seeliger | CC0 · 16K | Yosunlu terakota; dizilişin alaturka oluğa uyduğunu denetle | |
-| | Roof 07, Clay Roof Tiles 02 | https://polyhaven.com/a/roof_07 · https://polyhaven.com/a/clay_roof_tiles_02 | Rob Tuytel; Amal Kumar | CC0 · 8K | Eski kil kiremit | indirildi (C1): Roof 07 |
+| | Wood Peeling Paint Weathered | https://polyhaven.com/a/wood_peeling_paint_weathered | Rob Tuytel, Dimitrios Savva | CC0 · 8K | Boyası pul pul dökülen gri ahşap | indirildi (D5), 2K |
+| Alaturka kiremit (1930'lar çatısı) | Roof 26 | https://www.sharetextures.com/textures/roof/roof-26 | M. Tolga Arslan; fotoğraf Özgen Karagöl Arslan | CC0 · 4K, kayıtsız | Eski, kırık kil kiremit; fotoğraf tabanlı | kullanılmaz: lisans (2026-12-06) |
+| | Roof Tiles | https://polyhaven.com/a/roof_tiles | Stephan Seeliger | CC0 · 16K | Yosunlu terakota; dizilişin alaturka oluğa uyduğunu denetle | indirildi (D5), 2K |
+| | Roof 07, Clay Roof Tiles 02 | https://polyhaven.com/a/roof_07 · https://polyhaven.com/a/clay_roof_tiles_02 | Rob Tuytel; Amal Kumar | CC0 · 8K | Eski kil kiremit | indirildi (C1): Roof 07; indirildi (D5): Clay Roof Tiles 02 |
 | | Mossy Roof Tiles, Dirty Roof Tiles | https://www.fab.com/listings/18fc152c-68df-456a-b1de-73c78f9df81d · https://www.fab.com/listings/bef0093b-4a19-4bc7-9c6b-5ebed1492e07 | Quixel | Fab · ~8–16K | Liken, kir | |
 | Toprak dam, sıkışmış toprak | Dry Mud Field 001 | https://polyhaven.com/a/dry_mud_field_001 | Rob Tuytel, Rico Cilliers | CC0 · 16K | Sıkışmış kahve toprak; dam ve yol | indirildi (C1) |
 | | Ground 109 | https://ambientcg.com/view?id=Ground109 | ambientCG | CC0 · 8K, fotogrametri | Kuru, çakıllı toprak | |
 | Avlu taş döşemesi, basamak | Dirty Flagstone Floor | https://www.fab.com/listings/21c3ecc8-f0f1-4980-a5c2-ba2425956018 | Quixel | Fab · ~16K | Eski, aralarına toprak dolmuş kayrak | |
 | | PavingStones149 | https://ambientcg.com/view?id=PavingStones149 | ambientCG | CC0 · 8K, fotogrametri | Çatlak, yosunlu | indirildi (C1) |
-| | Stone Floor, Monastery Stone Floor | https://polyhaven.com/a/stone_floor · https://polyhaven.com/a/monastery_stone_floor | Dimitrios Savva; Amal Kumar | CC0 · 8K | Eğri, aşınmış | indirildi (C1): Monastery Stone Floor |
-| Dövme demir, çivi, menteşe | Rust Coarse 01 | https://polyhaven.com/a/rust_coarse_01 | Dimitrios Savva, Rico Cilliers | CC0 · 16K | Parmaklık için | |
+| | Stone Floor, Monastery Stone Floor | https://polyhaven.com/a/stone_floor · https://polyhaven.com/a/monastery_stone_floor | Dimitrios Savva; Amal Kumar | CC0 · 8K | Eğri, aşınmış | indirildi (C1): Monastery Stone Floor; indirildi (D5): Stone Floor (2K) |
+| Dövme demir, çivi, menteşe | Rust Coarse 01 | https://polyhaven.com/a/rust_coarse_01 | Dimitrios Savva, Rico Cilliers | CC0 · 16K | Parmaklık için | indirildi (D5) |
 | | Medieval Iron Gate | https://www.fab.com/listings/7cf4c4ea-88c9-4442-af79-05a632da0e66 | Quixel | Fab · 3B tarama | Perçin, mandal, anahtar deliği; menteşe ve çivi başı için kaynak | |
 | Kıyı çakılı, kireç tutmuş taş | River Small Rocks, Ganges River Pebbles | https://polyhaven.com/a/river_small_rocks · https://polyhaven.com/a/ganges_river_pebbles | Rob Tuytel, Rico Cilliers; Amal Kumar | CC0 · 16K | Yuvarlak dere çakılı | indirildi (C1): River Small Rocks |
 | | Rocks 022 | https://ambientcg.com/view?id=Rocks022 | ambientCG | CC0 · 12K | Çakıl | |
-| | Lichen Rock, Dry Riverbed Rock | https://polyhaven.com/a/lichen_rock · https://polyhaven.com/a/dry_riverbed_rock | Rico Cilliers; Amal Kumar | CC0 · 8–16K | Taş üstünde kabuk | |
+| | Lichen Rock, Dry Riverbed Rock | https://polyhaven.com/a/lichen_rock · https://polyhaven.com/a/dry_riverbed_rock | Rico Cilliers; Amal Kumar | CC0 · 8–16K | Taş üstünde kabuk | indirildi (D5): Lichen Rock (2K); Dry Riverbed Rock bekliyor |
 
 ## 2. Gök, arazi, su ve bitki
 
@@ -112,7 +112,7 @@
 
 Üç araştırmada ücretsiz ve uygun lisanslı gerçek taraması bulunamadı. Bunlar `MIMARI.md`, K3 fotoğrafları ve gerçek fotoğraflardan modellenir. D4 aramayı sürdürür ve nerede aradığını buraya yazar.
 
-- Gerçek kerpiç duvar taraması: en yakınlar Fab "Straw And Mud Surface" ve "Brick Mud".
+- Gerçek kerpiç duvar taraması: 5 Aralık D5 araştırmasında [Pared interior adobe](https://sketchfab.com/3d-models/0c3aaff0e1054fcf92c5667f80045f39), CC BY 4.0, 1.490.043 yüz, indirilebilir, önizlemede sıva altında gerçek samanlı toprak bulundu. En güçlü aday; indirildi (D5, 6 Aralık), Blender'da açıldı: 1.490.043 yüz, 8K doku. Fiziksel ölçek ve sahne kabulü bekliyor. Fab "Straw And Mud Surface" ve "Brick Mud" alternatifleri bekliyor.
 - Duvarda kireç kabuğu ve su çizgisi: lekeli sıvalar üstüne kendi katmanıyla yapılır.
 - Sini, lengeri, sahan (Bakırcı dükkânı taramasından ayrılabilir), mangal (Kıbrıs taraması var ama indirilemiyor), beşik, tandır, loğ taşı, yüklük, çamaşır taşı, dokuma tezgâhı, bohça, yorgan, tespih, Anadolu köy kilimi taraması.
 - Göl suyu ya da su basmış yol taraması: su Blender'da kurulur, kıyı taramalarla yapılır.

@@ -1,8 +1,20 @@
 {
   "schemaVersion": 1,
-  "verifiedAtUtc": "2026-12-05T17:27:20Z",
-  "scope": "D2: research source corrections and archive integrity",
-  "libraries": [],
-  "vendorSources": [],
-  "noLookup": "D2: card explicitly requires no Context7 lookup; existing PyMuPDF calls and standard Python file, hash and URL operations."
+  "verifiedAtUtc": "2026-12-11T18:35:18Z",
+  "scope": "D5 checkpoint: current hall geometry, common flood trace and measured ground contact; earlier API checks remain in the STATUS log",
+  "libraries": [
+    {
+      "libraryId": "/blender/blender",
+      "verified": "2026-12-11 D5: common world-position flood trace shader node group interface and links, exercised in live Blender 5.3.1 across 11 materials (query: \"Blender 5.3 ShaderNodeTree group interface.new_socket input output NodeSocketFloat NodeSocketColor ShaderNodeNewGeometry Position world coordinates node group linking\")"
+    },
+    {
+      "libraryId": "/blender/blender",
+      "verified": "2026-12-11 D5: Object.ray_cast uses object-space origin and direction; hall sediment base contacts measured in the live scene (query: \"Blender Python Object.ray_cast origin direction object space return hit location normal index and evaluated mesh behavior\")"
+    },
+    {
+      "libraryId": "/blender/blender",
+      "verified": "2026-12-11 D5: Mesh.from_pydata creates indexed mesh topology and Mesh.validate checks data validity; post mesh already built and validated in the live scene (query: \"Blender 5.3 Python Mesh.from_pydata mesh.validate verbose False mesh.update UV loop indices and Object.matrix_world inverse transform for constructing a closed mesh from world space vertices\")"
+    }
+  ],
+  "vendorSources": []
 }

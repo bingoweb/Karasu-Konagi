@@ -1,6 +1,7 @@
 """Reusable Turkish progress overlay for the interactive Blender session."""
 import blf
 import bpy
+from mathutils import Vector
 
 
 class LiveView:
@@ -30,6 +31,66 @@ class LiveView:
             for area in window.screen.areas:
                 if area.type in {"VIEW_3D", "IMAGE_EDITOR"}:
                     area.tag_redraw()
+
+    def focus_camera(self, prefix):
+        """Move the visible modelling view once when work changes rooms.
+
+        Keep the actual render camera transforms unchanged. Do not reapply
+        the view from update(): the user may freely orbit after this step.
+        """
+        scene = bpy.context.scene
+        if bpy.app.background or scene.blendermcp_port != 9877:
+            raise RuntimeError("Project's visible Blender window required")
+        cameras = [o for o in scene.objects
+                   if o.type == "CAMERA" and o.name.startswith(prefix)]
+        if len(cameras) != 1:
+            raise RuntimeError(f"Expected one work-area camera: {prefix}")
+        scene.camera = cameras[0]
+        count = 0
+        for area in main_window().screen.areas:
+            if area.type != "VIEW_3D":
+                continue
+            space = area.spaces.active
+            space.overlay.show_overlays = False
+            space.shading.type = "SOLID"
+            space.shading.color_type = "TEXTURE" if scene.get("d5_texture_preview") else "MATERIAL"
+            space.shading.show_shadows = True
+            space.shading.show_cavity = True
+            region = space.region_3d
+            region.view_perspective = "CAMERA"
+            region.view_camera_zoom = 0
+            region.view_camera_offset = (0, 0)
+            area.tag_redraw()
+            count += 1
+        if not count:
+            raise RuntimeError("No visible modelling viewport")
+        return cameras[0].name, count
+
+    def focus_detail(self, center, direction, distance):
+        """Show the actual detail being constructed, once per work area."""
+        scene = bpy.context.scene
+        if bpy.app.background or scene.blendermcp_port != 9877:
+            raise RuntimeError("Project's visible Blender window required")
+        count = 0
+        for area in main_window().screen.areas:
+            if area.type != "VIEW_3D":
+                continue
+            space = area.spaces.active
+            space.overlay.show_overlays = False
+            space.shading.type = "SOLID"
+            space.shading.color_type = "TEXTURE" if scene.get("d5_texture_preview") else "MATERIAL"
+            space.shading.show_shadows = True
+            space.shading.show_cavity = True
+            region = space.region_3d
+            region.view_location = Vector(center)
+            region.view_rotation = Vector(direction).to_track_quat("Z", "Y")
+            region.view_distance = distance
+            region.view_perspective = "PERSP"
+            area.tag_redraw()
+            count += 1
+        if not count:
+            raise RuntimeError("No visible modelling viewport")
+        return count
 
 
 def main_window():

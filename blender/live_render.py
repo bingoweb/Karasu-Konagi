@@ -38,9 +38,11 @@ def check_png(path: Path, width: int, height: int):
 
 
 class LiveRender:
-    def __init__(self, scene, root, job, frames, prepare, display="SCREEN"):
+    def __init__(self, scene, root, job, frames, prepare, display="SCREEN", *, output_dir=None, label_prefix="K2"):
         self.scene = scene
         self.root = root
+        self.output_dir = output_dir if output_dir is not None else root / "uretim" / "k2"
+        self.label_prefix = label_prefix
         self.frames = iter(frames)
         self.prepare = prepare
         self.display = display
@@ -80,7 +82,7 @@ class LiveRender:
 
     def fail(self):
         self.log(traceback.format_exc())
-        self.label.update("K2 · Render doğrulaması durdu")
+        self.label.update(f"{self.label_prefix} · Render doğrulaması durdu")
         self.cleanup(1)
 
     def next_frame(self):
@@ -95,11 +97,11 @@ class LiveRender:
             self.restore_attempts = 0
             self.current = next(self.frames, None)
             if self.current is None:
-                self.label.update("K2 · Render dizisi tamamlandı")
+                self.label.update(f"{self.label_prefix} · Render dizisi tamamlandı")
                 self.cleanup(0)
                 return None
             name, width, height, samples, angle = self.current
-            path = self.root / "uretim" / "k2" / name
+            path = self.output_dir / name
             path.parent.mkdir(parents=True, exist_ok=True)
             if path.exists():
                 self.log(f"Existing output will not be overwritten: {name}")
@@ -117,7 +119,7 @@ class LiveRender:
             self.scene.render.use_file_extension = True
             self.scene.render.engine = "CYCLES"
             self.scene.cycles.device = "CPU"
-            self.label.update(f"K2 · {name} — canlı render hazırlanıyor")
+            self.label.update(f"{self.label_prefix} · {name} — canlı render hazırlanıyor")
             self.log(f"PREPARE:{name} {width}x{height} {samples} samples")
             self.finished = None
             self.was_visible = False
@@ -152,7 +154,7 @@ class LiveRender:
                 raise RuntimeError("Render cancelled")
             if self.finished == "complete" and not running:
                 name, width, height, _, _ = self.current
-                path = self.root / "uretim" / "k2" / name
+                path = self.output_dir / name
                 if not path.exists() and time.monotonic() - self.started_at < 180:
                     return 0.2
                 details = check_png(path, width, height)

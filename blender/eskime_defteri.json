@@ -1,0 +1,1089 @@
+{
+  "schema": 1,
+  "source": "docs/ESKIME.md §2",
+  "coordinate_convention": "World-axis metre offsets from plan anchor: wall a at its storey floor, room/object first polygon point at room floor, roof lower-left rectangle at roof seat, opening center at sill, stair start at lower level, post center at floor. Offsets are placement choices for the first geometry pass; shared_with references one physical deformation. Counts, percentages and angles explicitly identify their unit; other measures in olcu_cm are centimeters.",
+  "kareler": {
+    "1": [
+      {
+        "id": "K1-1",
+        "eleman": "Main roof ridge and eaves",
+        "neden": "Long-term load and rafter settlement",
+        "tur": "sag",
+        "olcu_cm": {
+          "ridge": 15,
+          "corners": 5
+        },
+        "yer": {
+          "plan_id": "C-ANA",
+          "offset_m": [
+            10,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K1-2",
+          "K1-4"
+        ],
+        "detail": "Two unequal local eave deflections; check visible silhouette before choosing ridge vs eave."
+      },
+      {
+        "id": "K1-2",
+        "eleman": "Eave tile rows and battens",
+        "neden": "Wind and weakened nails after roof settlement",
+        "tur": "piece_loss",
+        "olcu_cm": {
+          "missing_percent": 20,
+          "largest_cluster_count": 8,
+          "slipped_count": 5
+        },
+        "yer": {
+          "plan_id": "C-ANA",
+          "offset_m": [
+            5,
+            -1.3,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K1-3",
+          "K1-4",
+          "K3-1"
+        ],
+        "detail": "Separate channel and cover tiles; expose battens and roof boards."
+      },
+      {
+        "id": "K1-3",
+        "eleman": "Fallen clay tile fragments",
+        "neden": "Tiles lost above",
+        "tur": "debris",
+        "olcu_cm": {
+          "large_piles": 1,
+          "small_piles": 2
+        },
+        "yer": {
+          "plan_id": "C-ANA",
+          "offset_m": [
+            5,
+            -1.3,
+            -6.35
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Three asymmetric deposits directly below losses; not on walking line."
+      },
+      {
+        "id": "K1-4",
+        "eleman": "Eave board and rafter ends",
+        "neden": "Repeated roof leakage",
+        "tur": "split_hanging",
+        "olcu_cm": {
+          "board_loss": 60,
+          "broken_rafter_count": 2
+        },
+        "yer": {
+          "plan_id": "C-ANA",
+          "offset_m": [
+            3,
+            -1.3,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K1-7"
+        ],
+        "detail": "One end still nailed, wood splits along grain."
+      },
+      {
+        "id": "K1-5",
+        "eleman": "Cihannuma glazing and boarding",
+        "neden": "Abandonment and wind",
+        "tur": "window_damage",
+        "olcu_cm": {
+          "broken_glazing_percent": 30,
+          "intact_center_count": 3
+        },
+        "yer": {
+          "plan_id": "GT-CG",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K6-5"
+        ],
+        "detail": "G1 and G7 boarded differently; G6 sash absent; preserve G3–G5.",
+        "shared_with": [
+          "K6-3",
+          "K6-8"
+        ]
+      },
+      {
+        "id": "K1-6",
+        "eleman": "Upper lime plaster over adobe and timber",
+        "neden": "Eave drip and settlement",
+        "tur": "layer_loss",
+        "olcu_cm": {
+          "max_width": 60,
+          "max_height": 45,
+          "patch_count": 4
+        },
+        "yer": {
+          "plan_id": "GU-G1",
+          "offset_m": [
+            3,
+            0,
+            1.4
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Other losses on GU-G1/GU-KB; exposed unfired earth and hatil, never tile or fired brick; each loss has debris.",
+        "patches": [
+          {"label": "main-lintel-drip", "wall_id": "GU-G1", "side": -1, "offset_m": [3.62, 5.25], "size_cm": [60, 45], "seed": 761, "cause": "lintel runoff", "debris_floor_z": 0.4, "crack_path_m": [[3.201,5.101],[3.238,5.122],[3.273,5.118],[3.312,5.171],[3.351,5.192],[3.396,5.242],[3.48,5.245],[3.62,5.25]], "runoff_path_m": [[3.65,6.73],[3.638,6.42],[3.652,6.11],[3.625,5.89],[3.649,5.65],[3.62,5.25]]},
+          {"label": "main-eave", "wall_id": "GU-G1", "side": -1, "offset_m": [1.04, 6.50], "size_cm": [41, 34], "seed": 289, "cause": "eave drip", "debris_floor_z": 0.4, "runoff_path_m": [[1.07,6.741],[1.058,6.67],[1.04,6.50]]},
+          {"label": "wing-drip", "wall_id": "GU-KB", "side": 1, "offset_m": [5.65, 5.13], "size_cm": [48, 36], "seed": 874, "cause": "earth roof drainage", "debris_floor_z": 0.4, "runoff_path_m": [[5.68,6.185],[5.71,5.92],[5.68,5.74],[5.69,5.51],[5.65,5.13]]},
+          {"label": "wing-base", "wall_id": "GU-KB", "side": 1, "offset_m": [0.58, 3.23], "size_cm": [36, 30], "seed": 537, "cause": "wall base settlement", "debris_floor_z": 0.4, "crack_path_m": [[0.13,3.10],[0.22,3.16],[0.28,3.15],[0.37,3.19],[0.45,3.22],[0.58,3.23]]}
+        ]
+      },
+      {
+        "id": "K1-7",
+        "eleman": "Exterior drip streaks and crack",
+        "neden": "Water following eave and window joint",
+        "tur": "decal_crack",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "P-BAS-G2",
+          "offset_m": [
+            0,
+            0,
+            1.35
+          ]
+        },
+        "yol_acar": [
+          "K1-6"
+        ],
+        "detail": "Follow gravity from actual drip, end at window corner."
+      },
+      {
+        "id": "K1-8",
+        "eleman": "Shahnisin and left bracket",
+        "neden": "Eccentric cantilever load",
+        "tur": "tilt_split",
+        "olcu_cm": {
+          "angle_deg": 3
+        },
+        "yer": {
+          "plan_id": "GU-SG",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Whole projected assembly, left bracket split; no opening intrusion."
+      },
+      {
+        "id": "K1-9",
+        "eleman": "One exterior shutter",
+        "neden": "Failed hinge",
+        "tur": "hinge_drop",
+        "olcu_cm": {
+          "angle_deg": 30
+        },
+        "yer": {
+          "plan_id": "P-BAS-G1",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "One surviving hinge; coordinate with K4-4."
+      },
+      {
+        "id": "K1-10",
+        "eleman": "Lower stone masonry and flood trace",
+        "neden": "Repeated immersion and mortar washout",
+        "tur": "stone_loss_waterline",
+        "olcu_cm": {
+          "fallen_stones": 3
+        },
+        "yer": {
+          "plan_id": "GZ-G1",
+          "offset_m": [
+            5.4,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K2-7"
+        ],
+        "detail": "Same world water height; irregular rubble stone; deep mortar joints and lime scale."
+      },
+      {
+        "id": "K1-11",
+        "eleman": "Courtyard flagstones and shoreline deposits",
+        "neden": "Flood sediment and root growth",
+        "tur": "piece_settlement",
+        "olcu_cm": {
+          "silt_slope": 8
+        },
+        "yer": {
+          "plan_id": "01",
+          "offset_m": [
+            11,
+            -7,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Individual stones, weeds in gaps, shore-parallel drift; clearance cap 3 cm on walking line."
+      },
+      {
+        "id": "K1-12",
+        "eleman": "Mulberry and fallen branch",
+        "neden": "Drought and branch failure",
+        "tur": "branch_loss",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "S-DUT",
+          "offset_m": [
+            0.25,
+            0.25,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Felt cloak on remaining branch is separate story prop."
+      },
+      {
+        "id": "K1-13",
+        "eleman": "Main entrance leaf",
+        "neden": "Hinge wear and threshold friction",
+        "tur": "hinge_drop",
+        "olcu_cm": {
+          "drop": 3
+        },
+        "yer": {
+          "plan_id": "A-GIRIS",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Leave hand-width opening without reducing clear passage beyond 3 cm."
+      },
+      {
+        "id": "K1-14",
+        "eleman": "Lake corner of harem wing",
+        "neden": "Differential foundation settlement",
+        "tur": "corner_settlement",
+        "olcu_cm": {
+          "drop": 18
+        },
+        "yer": {
+          "plan_id": "GU-KG",
+          "offset_m": [
+            6.6,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K5-7"
+        ],
+        "detail": "One shared structural displacement of the lake-side corner.",
+        "shared_with": [
+          "K5-4"
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "K2-1",
+        "eleman": "Corner silt",
+        "neden": "Floodwater dries after retreat",
+        "tur": "silt_wedge",
+        "olcu_cm": {
+          "corner_max": 15,
+          "route_max": 3
+        },
+        "yer": {
+          "plan_id": "07",
+          "offset_m": [
+            0.5,
+            0.5,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K2-2",
+          "K2-4"
+        ],
+        "detail": "Cracked wedge, thicker at wall, never obstruct passage."
+      },
+      {
+        "id": "K2-2",
+        "eleman": "Waterborne debris",
+        "neden": "Deposited as water receded",
+        "tur": "debris",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "07",
+          "offset_m": [
+            0.7,
+            0.7,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Branch, leaves, pot rim and single slipper; irregular placements in silt."
+      },
+      {
+        "id": "K2-3",
+        "eleman": "Stair treads",
+        "neden": "Wet wood, wear and fracture",
+        "tur": "piece_split",
+        "olcu_cm": {
+          "end_drop": 4,
+          "route_max": 3
+        },
+        "yer": {
+          "plan_id": "M-ANA",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K2-4"
+        ],
+        "detail": "One longitudinal split, one hanging side fragment reaching silt outside path."
+      },
+      {
+        "id": "K2-4",
+        "eleman": "Stair balusters and handrail",
+        "neden": "Rot and impact",
+        "tur": "piece_loss",
+        "olcu_cm": {
+          "missing_percent": 30,
+          "fallen_count": 4,
+          "buried_count": 2,
+          "rail_sag": 5
+        },
+        "yer": {
+          "plan_id": "M-ANA",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Irregular missing balusters; four beneath stair."
+      },
+      {
+        "id": "K2-5",
+        "eleman": "Stone hall timber post foot",
+        "neden": "Prolonged damp and rot",
+        "tur": "rot_tilt",
+        "olcu_cm": {
+          "foot_loss": 4,
+          "angle_deg": 2
+        },
+        "yer": {
+          "plan_id": "P1",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Fibrous irregular loss at foot, dark rot later."
+      },
+      {
+        "id": "K2-6",
+        "eleman": "Ceiling boards and hanging roots",
+        "neden": "Water and roots through buried rear wall",
+        "tur": "piece_loss",
+        "olcu_cm": {
+          "board_sag": 20,
+          "missing_count": 1
+        },
+        "yer": {
+          "plan_id": "07",
+          "offset_m": [
+            4.8,
+            6.8,
+            2.55
+          ]
+        },
+        "yol_acar": [],
+        "detail": "One hanging board above stair foot, one missing elsewhere; reveal beams and root path."
+      },
+      {
+        "id": "K2-7",
+        "eleman": "Water line on stone and doors",
+        "neden": "One flood level, evaporation",
+        "tur": "waterline_scale",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "07",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "World height from plan water; extend to the side doors, flaking scale below."
+      },
+      {
+        "id": "K2-8",
+        "eleman": "Side room door",
+        "neden": "Wet hinge and lower edge",
+        "tur": "hinge_drop",
+        "olcu_cm": {
+          "route_max": 3
+        },
+        "yer": {
+          "plan_id": "A-TAS-KIL",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Open lower corner touches silt outside passage."
+      }
+    ],
+    "3": [
+      {
+        "id": "K3-1",
+        "eleman": "Bagdadi ceiling plaster and laths",
+        "neden": "Water from failed roof covering",
+        "tur": "layer_loss",
+        "olcu_cm": {
+          "width": 40,
+          "length": 80
+        },
+        "yer": {
+          "plan_id": "12",
+          "offset_m": [
+            2.2,
+            3.3,
+            3.1
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Broken lath tips, straw fibres and matching floor fragments."
+      },
+      {
+        "id": "K3-2",
+        "eleman": "Two ceiling boards",
+        "neden": "Water and nail failure",
+        "tur": "piece_split",
+        "olcu_cm": {
+          "sag_min": 10,
+          "sag_max": 20,
+          "count": 2
+        },
+        "yer": {
+          "plan_id": "12",
+          "offset_m": [
+            2.7,
+            4.3,
+            3.1
+          ]
+        },
+        "yol_acar": [],
+        "detail": "One end detached on one board; distinct locations."
+      },
+      {
+        "id": "K3-3",
+        "eleman": "Sofa floor boards",
+        "neden": "Settlement and repeated use",
+        "tur": "piece_settlement",
+        "olcu_cm": {
+          "toward_projection": 5,
+          "loose_board_rise": 3,
+          "missing_count": 1
+        },
+        "yer": {
+          "plan_id": "12",
+          "offset_m": [
+            2.1,
+            0.9,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Loose board below clock; missing board at wall, outside walking line."
+      },
+      {
+        "id": "K3-4",
+        "eleman": "Sofa room doors",
+        "neden": "Hinge wear",
+        "tur": "hinge_drop",
+        "olcu_cm": {
+          "route_max": 3
+        },
+        "yer": {
+          "plan_id": "K-BAS",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Second door K-HAR at different angle."
+      },
+      {
+        "id": "K3-5",
+        "eleman": "Window corner plaster",
+        "neden": "Frame stress",
+        "tur": "layer_crack",
+        "olcu_cm": {
+          "max_length": 70
+        },
+        "yer": {
+          "plan_id": "P-SAH-G2",
+          "offset_m": [
+            0,
+            0,
+            0.95
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Diagonal cracks and stepped plaster layers at one corner."
+      },
+      {
+        "id": "K3-6",
+        "eleman": "Swallow nest",
+        "neden": "Weather and abandonment",
+        "tur": "piece_loss",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "12",
+          "offset_m": [
+            0.3,
+            0.25,
+            3
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Half nest near projection ceiling; debris below."
+      },
+      {
+        "id": "K3-7",
+        "eleman": "Projection sill and floor",
+        "neden": "Broken glazing and wind",
+        "tur": "glass_debris",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "P-SAH-G1",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Glass below, dried leaves on sill."
+      },
+      {
+        "id": "K3-8",
+        "eleman": "Floor dust",
+        "neden": "Undisturbed decades",
+        "tur": "dust_attribute",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "12",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Stronger at door thresholds and wall bases."
+      }
+    ],
+    "4": [
+      {
+        "id": "K4-1",
+        "eleman": "Sedir and cushions",
+        "neden": "Long loading and textile failure",
+        "tur": "piece_sag",
+        "olcu_cm": {
+          "center_drop": 6
+        },
+        "yer": {
+          "plan_id": "S-SEDIR-BG",
+          "offset_m": [
+            1.9,
+            0.38,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Front board sprung at one end; one torn cushion with clumped wool."
+      },
+      {
+        "id": "K4-2",
+        "eleman": "Musandira leaves",
+        "neden": "Humidity and hinge wear",
+        "tur": "hinge_warp",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "S-MUSANDIRA-B",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "One warped leaf, other ajar, mould on upper edge."
+      },
+      {
+        "id": "K4-3",
+        "eleman": "Ceiling beam and board",
+        "neden": "Load and water",
+        "tur": "piece_sag",
+        "olcu_cm": {
+          "beam_sag": 8,
+          "missing_boards": 1
+        },
+        "yer": {
+          "plan_id": "13",
+          "offset_m": [
+            1.5,
+            2.9,
+            3.1
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Fallen board beside sofra, not an arbitrary duplicate hole."
+      },
+      {
+        "id": "K4-4",
+        "eleman": "South window and shutter",
+        "neden": "Wind and frame settlement",
+        "tur": "window_damage",
+        "olcu_cm": {
+          "broken_panes": 2,
+          "sash_angle_deg": 2
+        },
+        "yer": {
+          "plan_id": "P-BAS-G1",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Coordinate exterior shutter with K1-9."
+      },
+      {
+        "id": "K4-5",
+        "eleman": "Hearth plaster and hood",
+        "neden": "Heat, soot and decay",
+        "tur": "layer_loss",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "S-OCAK-B",
+          "offset_m": [
+            0,
+            0,
+            1.2
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Fallen lime plaster on hearth stone; soot from hood."
+      },
+      {
+        "id": "K4-6",
+        "eleman": "Sofra, plates and brazier",
+        "neden": "Dust and rodents",
+        "tur": "dust_debris",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "S-KURSU",
+          "offset_m": [
+            0.6,
+            0.6,
+            0.6
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Tracks in dust, gnawed crumbs outside; bread under quilt remains undisturbed."
+      },
+      {
+        "id": "K4-7",
+        "eleman": "West wall plaster",
+        "neden": "Ceiling leak",
+        "tur": "decal_layer",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "GU-B",
+          "offset_m": [
+            0,
+            2.8,
+            2.3
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Water streak from ceiling with blistered lime."
+      },
+      {
+        "id": "K4-8",
+        "eleman": "Room floor boards",
+        "neden": "Moisture and joist deflection",
+        "tur": "piece_settlement",
+        "olcu_cm": {
+          "center_drop": 6
+        },
+        "yer": {
+          "plan_id": "13",
+          "offset_m": [
+            2.05,
+            2.7,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Swollen spaced boards; preserve safe route."
+      }
+    ],
+    "5": [
+      {
+        "id": "K5-1",
+        "eleman": "Ceiling and successive drying rings",
+        "neden": "Leak from harem roof",
+        "tur": "piece_sag",
+        "olcu_cm": {
+          "sag": 12
+        },
+        "yer": {
+          "plan_id": "17",
+          "offset_m": [
+            3.6,
+            2.8,
+            2.8
+          ]
+        },
+        "yol_acar": [
+          "K5-2"
+        ],
+        "detail": "Layered rings track actual leak, not repeated texture."
+      },
+      {
+        "id": "K5-2",
+        "eleman": "Ceiling collapse",
+        "neden": "Leak at center of ring",
+        "tur": "piece_loss",
+        "olcu_cm": {
+          "width": 50,
+          "length": 50
+        },
+        "yer": {
+          "plan_id": "17",
+          "offset_m": [
+            3.6,
+            2.8,
+            2.8
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Jagged hanging ends; fallen pieces next to mattress and basin."
+      },
+      {
+        "id": "K5-3",
+        "eleman": "Mattress and seam",
+        "neden": "Weight and damp fibre",
+        "tur": "cloth_sag",
+        "olcu_cm": {
+          "center_drop": 10
+        },
+        "yer": {
+          "plan_id": "S-DOSEK-L",
+          "offset_m": [
+            0.8,
+            0.9,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Split seam, clumped wool."
+      },
+      {
+        "id": "K5-4",
+        "eleman": "Lake corner floor and diagonal plaster crack",
+        "neden": "Same harem settlement as exterior",
+        "tur": "corner_settlement",
+        "olcu_cm": {
+          "drop": 18
+        },
+        "yer": {
+          "plan_id": "GU-KG",
+          "offset_m": [
+            6.6,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Use K1-14 geometry, not a second displacement; debris below crack.",
+        "shared_with": [
+          "K1-14"
+        ]
+      },
+      {
+        "id": "K5-5",
+        "eleman": "Nailed west window",
+        "neden": "Boards fitted at different times",
+        "tur": "board_age",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "P-LOH-B",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Real uneven boards and rusty nail streaks; no light leakage."
+      },
+      {
+        "id": "K5-6",
+        "eleman": "Copper basin",
+        "neden": "Corrosion and evaporation",
+        "tur": "patina_decal",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "S-LEGEN",
+          "offset_m": [
+            0.3,
+            0.3,
+            0.3
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Verdigris and dried water ring."
+      },
+      {
+        "id": "K5-7",
+        "eleman": "Two interior lime plaster losses",
+        "neden": "Water and corner movement",
+        "tur": "layer_loss",
+        "olcu_cm": {
+          "patch_count": 2
+        },
+        "yer": {
+          "plan_id": "17",
+          "offset_m": [
+            0.1,
+            2.3,
+            1.1
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Unfired adobe and timber only; irregular pieces on floor.",
+        "patches": [
+          {"label": "lohusa-window-edge", "wall_id": "GU-KB", "side": -1, "offset_m": [3.18, 5.14], "size_cm": [49, 38], "seed": 643, "cause": "window joint leak", "debris_floor_z": 3.0, "crack_path_m": [[2.801,5.101],[2.838,5.129],[2.874,5.124],[2.912,5.172],[2.957,5.160],[3.008,5.185],[3.07,5.167],[3.18,5.14]]},
+          {"label": "lohusa-lake-wall", "wall_id": "GU-KG", "side": 1, "offset_m": [1.23, 3.45], "size_cm": [57, 43], "seed": 109, "cause": "settlement and damp", "debris_floor_z": 3.0, "crack_path_m": [[0.25,3.15],[0.40,3.205],[0.54,3.19],[0.69,3.275],[0.82,3.294],[0.98,3.416],[1.23,3.45]]}
+        ]
+      },
+      {
+        "id": "K5-8",
+        "eleman": "Dried puddle and tracks",
+        "neden": "Evaporated pooled water",
+        "tur": "decal",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "17",
+          "offset_m": [
+            2.5,
+            2.2,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Ring under footprint layer."
+      }
+    ],
+    "6": [
+      {
+        "id": "K6-1",
+        "eleman": "Ceiling and hanging board",
+        "neden": "Roof leaks and nail failure",
+        "tur": "piece_sag",
+        "olcu_cm": {
+          "sag": 10
+        },
+        "yer": {
+          "plan_id": "24",
+          "offset_m": [
+            2.6,
+            1.8,
+            2.2
+          ]
+        },
+        "yol_acar": [
+          "K6-7"
+        ],
+        "detail": "Hanging board tip and dark leak holes."
+      },
+      {
+        "id": "K6-2",
+        "eleman": "Floor towards lake",
+        "neden": "Long-term differential settlement",
+        "tur": "piece_tilt",
+        "olcu_cm": {
+          "angle_deg": 1.5
+        },
+        "yer": {
+          "plan_id": "24",
+          "offset_m": [
+            2.6,
+            1.8,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Read tilt via wall-floor gap; no camera compensation."
+      },
+      {
+        "id": "K6-3",
+        "eleman": "End windows and missing sash",
+        "neden": "Wind and later repairs",
+        "tur": "window_damage",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "GT-CG",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Same end boards and east-second missing sash as K1-5.",
+        "shared_with": [
+          "K1-5"
+        ]
+      },
+      {
+        "id": "K6-4",
+        "eleman": "Window frames and sills",
+        "neden": "Timber decay and settlement",
+        "tur": "piece_warp",
+        "olcu_cm": {
+          "frame_angle_min_deg": 1,
+          "frame_angle_max_deg": 2,
+          "sill_drop": 3,
+          "dropped_count": 2
+        },
+        "yer": {
+          "plan_id": "GT-CG",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [
+          "K6-5"
+        ],
+        "detail": "Different directions; one broken sill."
+      },
+      {
+        "id": "K6-5",
+        "eleman": "Broken glass on sills and floor",
+        "neden": "Glazing failure",
+        "tur": "glass_debris",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "GT-CG",
+          "offset_m": [
+            0,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Sharp pieces under the actual broken panes."
+      },
+      {
+        "id": "K6-6",
+        "eleman": "Corner feathers and leaves",
+        "neden": "Bird nesting and wind",
+        "tur": "debris",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "24",
+          "offset_m": [
+            0.2,
+            3.35,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Feathers, droppings and leaves cluster in sheltered corner."
+      },
+      {
+        "id": "K6-7",
+        "eleman": "Ceiling-edge lime plaster",
+        "neden": "Water and separation of lath",
+        "tur": "layer_loss",
+        "olcu_cm": {},
+        "yer": {
+          "plan_id": "24",
+          "offset_m": [
+            0.1,
+            1.8,
+            2.2
+          ]
+        },
+        "yol_acar": [],
+        "detail": "Broken layered edge, corresponding debris at wall base."
+      },
+      {
+        "id": "K6-8",
+        "eleman": "Central glazing",
+        "neden": "Intact protected panes",
+        "tur": "preserve",
+        "olcu_cm": {
+          "intact_count": 3
+        },
+        "yer": {
+          "plan_id": "GT-CG",
+          "offset_m": [
+            2.6,
+            0,
+            0
+          ]
+        },
+        "yol_acar": [],
+        "detail": "G3–G5 unobstructed from courtyard; same geometry as K1-5.",
+        "shared_with": [
+          "K1-5"
+        ]
+      }
+    ]
+  }
+}

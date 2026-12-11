@@ -11,6 +11,10 @@
 
 ## Elimizde olanlar (salt okunur)
 
+**9 Aralık 2026 — D5 kıyı:** [The Euphrates River in Turkey in Agın (52032274900).jpg](https://commons.wikimedia.org/wiki/File:The_Euphrates_River_in_Turkey_in_Ag%C4%B1n_(52032274900).jpg), Carole Raddato, 21 Nisan 2022, CC BY-SA 2.0, 8.522.130 bayt, SHA-256 `f30b9acbcc8fdb1e35cbadffd970390d03ad99f4ccfd1c0e51e3b0e39f8c45ef`; `uretim/referans/D5/agin-kiyi-2022.jpg` yalnız yerel biçim referansı, doku veya site dosyası değil. [Ağın Belediyesi kıyı görüntüsü](https://agin.bel.tr/kisaca-agin/) ve [AA, 7 Ocak 2023, Keban kıyısındaki çekilme](https://www.aa.com.tr/tr/pg/foto-galeri/kuraklik-ve-yagis-azliginin-etkisiyle-keban-baraj-golunde-cekilme-suruyor-/0) yalnız çevrim içi araştırma. Mevcut [River Small Rocks](https://polyhaven.com/a/river_small_rocks), Rob Tuytel ve Rico Cilliers, CC0, 2,9 m tarama; gerçek renk, pürüzlülük ve yükseklik haritaları su altı taş eteği ve ölçülü alan dışındaki doğu kıyısı için yeniden kullanıldı. Yeni üretim dokusu indirilmedi; bu kurgusal kıyı bir tarihî rölöve değildir.
+
+**6 Aralık 2026 — K3-6 kırlangıç yuvası:** [Swallows nest.jpg](https://commons.wikimedia.org/wiki/File:Swallows_nest.jpg), Ralph Oesker, CC BY-SA 2.0 DE, 192.619 bayt, SHA-256 `ca95f7806f44f879f120d5db1953518bd7729b6c03415a5ae0e8cc7c1e3200d4`; [Barn Swallows and nest.jpg](https://commons.wikimedia.org/wiki/File:Barn_Swallows_and_nest.jpg), D. Gordon E. Robertson, CC BY-SA 3.0, 1.010.440 bayt, SHA-256 `6e9e3f13afc87cef73d1251a6738c31d83decb2de627a8a872e56184ebecea90`. Yalnız yerel biçim referansı; fotoğraflar doku olarak kullanılmadı, sitede yayımlanmayacak; tam boy görsel inceleme bekliyor. [Cornell Lab](https://www.allaboutbirds.org/guide/Barn_Swallow/lifehistory) ve [Environment and Climate Change Canada](https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/residence-descriptions/barn-swallow.html) çamur ve ot saplı, duvara yapışan yarım çanak biçimini tarif eder. Mevcut CC0 Brown Mud Dry taraması yüzey için kullanıldı; yuva ölçüleri model tahmini, fotoğraflardan ölçülmedi.
+
 | Yer | İçerik |
 |---|---|
 | `C:\Users\tayla\Kalem\kaynak-ortak\korku-evi` (`LISTE.md`) | 59 Fab ve 10 Sketchfab arşivi, 4,7 GB |
@@ -21,7 +25,218 @@
 | Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Nerede kullanıldı |
 |---|---|---|---|---|---|---|
 
+## D5 — Hasar defteri için yeni taramalar (5 Aralık 2026)
+
+**6 Aralık 2026 — sofa oda kapıları:** Mevcut kaynak Keskin ve Yıldırım (2016), [Geleneksel Kemaliye Evlerine Ait Kapıların İncelenmesi](https://dergipark.org.tr/tr/download/article-file/227604), basılı s. 136, Şekil 10 özgün sayfasında Tevfik Eryiğit Evi oda kapısının üç düşey tahtası, bini çıtaları, yatay kuşakları, kabara çivileri ve küçük halkası incelendi. Harput M1-p012-i05 ve M11-p009-i01 fotoğraflarında üç ve iki tablalı iç kapılar görüldü; yöresel karşılaştırma, Ağın'a özgü ölçülü rölöve değil. Başoda, misafir ve harem kapılarında tablalı, hizmet odalarında tahtalı ve kabaralı özgün geometri; mevcut CC0 Medieval Wood kabartması kullanıldı. Ücretsiz, doğrulanmış Ağın iç kapısı taraması bulunamadı; Mostar Osmanlı kapısı adayının kullanıcı hesabı gerektiren indirme kaydı açık, yöre dışı hazır model uygulanmadı. Fotoğraf ve makale görselleri yalnız araştırma içindir, sahneye veya siteye kopyalanmadı.
+
+**6 Aralık 2026 — sofa tavanı:** Ağın/Harput/Kemaliye yöresine uygun, ücretsiz ve dağıtımı doğrulanmış hazır tavan taraması bulunamadı; yöre dışı hazır doğrama, ücretli veya lisansı belirsiz modeller alınmadı. K3 yerel arşivinde Küçük Efendi Konağı M11-p009-i01/i02 ve M1-p023-i07/i09 yeniden açıldı: kısa yönde paralel ahşap parçalar, sade kenar ve geniş enine kuşaklar, görünür taşıyıcılar. Yöresel karşılaştırma, Ağın'ın ölçülü rölövesi değildir. Mevcut CC0 Medieval Wood (Rob Tuytel, 2 × 2 m, 2K) taramasının kabartması yeniden kullanıldı; yeni model/doku indirilmedi. Arşivlenmiş [Texel Density Checker 2026.1.1](https://extensions.blender.org/add-ons/texel-density-checker/) (Ivan Vostrikov, GPL-3.0-or-later) paketinin SHA-256 değeri doğrulanarak gerçek geometrik alan hesaplama işlevi üretim ölçümünde kullanıldı; uygulama arayüzüne veya genel Blender tercihlerine kurulum yapılmadı, eklenti kodu siteye aktarılmadı.
+
+**6 Aralık 2026 — yöresel ahşap işçiliği araştırması (yalnız inceleme):** Ağın Kaymakamlığı [Ekrem İspir Konağı](https://agin.gov.tr/ekrem-ispir-konagi-restorasyon-projesi) 19. yüzyıl ahşap merdivenini, doğramaları ve çift kanatlı giriş kapısını belgeliyor. [Elazığ İl Kültür ve Turizm Müdürlüğü](https://elazig.ktb.gov.tr/TR-58556/mimari.html) iç bezemelerin ve yöresel ahşap işçiliğinin önemini; [Kemaliye Kaymakamlığı](https://kemaliye.gov.tr/genel-bilgiler-kemaliye) kepenk donanımını, oyma kenarları ve kapı tokmaklarını anlatıyor. [Keskin ve Yıldırım, 2016](https://dergipark.org.tr/tr/pub/sanatvetasarim/article/261115) ve [Keskin, 2016](https://avesis.gazi.edu.tr/yonetilen-tez/7c25e252-4295-4046-a94e-c4fa3fd96063/geleneksel-kemaliye-evlerinin-ahsap-kapi-ve-pencerelerinin-incelenmesi) doğrama, süsleme, metal donanım ve yapım tekniği araştırmalarıdır. MEB'in [Harput Evleri](https://okuldisiogrenme.eba.gov.tr/place-detail/harput-evleri-9646) sofa fotoğrafı biçimli parmaklıkları; [Şefik Gül Kültür Evi](https://okuldisiogrenme.eba.gov.tr/place-detail/sefik-gul-kultur-evi-8620) fotoğrafı oyma mobilya örneğini gösteriyor. Bu kamu ve yayın fotoğrafları üretim dosyası değildir; yeniden dağıtım lisansı belirlenmediğinden kopyalanmadı. Yerel K3 arşivindeki M1-p013-i02, M1-p023-i05 ve M1-p023-i06 merdiven fotoğrafları ile M1-p011-i03 ve M1-p012-i05 kapı fotoğrafları yeniden açıldı; telif durumu daha önceki araştırma kaydındaki gibidir. Harput/Eğin biçimleri Ağın için birebir rölöve değil, bölgesel karşılaştırma dayanağıdır. Yeni ahşap parçalar özgün geometri olarak modellenir.
+
+[Poly Haven CC0 lisansı](https://polyhaven.com/license) ve resmî dosya API'si doğrulandı. 26 yeni 2K tarama, 104 harita, toplam 380.390.206 bayt. Her haritanın kaynak MD5 değeri ve yerel SHA-256 değeri `kaynak/material-index.json` içinde; özgün API bilgisi ilgili `source.json` dosyasında. Malzemeler henüz karelerde görsel olarak onaylanmadı. Tuğla veya beton duvar dokusu kullanılması yasaktır.
+
+| Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Durum |
+|---|---|---|---|---|---|---|
+| Worn Cracked Plaster | 2K yüzey | https://polyhaven.com/a/worn_cracked_plaster | Amal Kumar | CC0 | 2026-12-05 | 1,8 × 1,8 m; D5 adayı; görsel onay bekliyor |
+| Worn Mossy Plasterwall | 2K yüzey | https://polyhaven.com/a/worn_mossy_plasterwall | Amal Kumar | CC0 | 2026-12-05 | 1,8 × 1,8 m; D5 adayı; görsel onay bekliyor |
+| Old Planks 02 | 2K yüzey | https://polyhaven.com/a/old_planks_02 | Rob Tuytel | CC0 | 2026-12-05 | 2 × 2 m; D5 adayı; görsel onay bekliyor |
+| Worn Plaster Wall | 2K yüzey | https://polyhaven.com/a/worn_plaster_wall | Dimitrios Savva | CC0 | 2026-12-05 | 1,8 × 1,8 m; D5 adayı; görsel onay bekliyor |
+| Rough Plaster Brick 02 | 2K yüzey | https://polyhaven.com/a/rough_plaster_brick_02 | Rob Tuytel | CC0 | 2026-12-05 | 1,5 × 1,5 m; yalnız enkaz kırılma referansı; duvar yüzeyi olarak yasak |
+| Broken Brick Wall | 2K yüzey | https://polyhaven.com/a/broken_brick_wall | Amal Kumar | CC0 | 2026-12-05 | 1,8 × 1,8 m; yalnız enkaz kırılma referansı; duvar yüzeyi olarak yasak |
+| Clay Roof Tiles | 2K yüzey | https://polyhaven.com/a/clay_roof_tiles | Amal Kumar | CC0 | 2026-12-05 | 4 × 4 m; D5 adayı; görsel onay bekliyor |
+| Clay Roof Tiles 02 | 2K yüzey | https://polyhaven.com/a/clay_roof_tiles_02 | Amal Kumar | CC0 | 2026-12-05 | 2,5 × 2,5 m; D5 adayı; görsel onay bekliyor |
+| Clay Roof Tiles 03 | 2K yüzey | https://polyhaven.com/a/clay_roof_tiles_03 | Amal Kumar | CC0 | 2026-12-05 | 2,6 × 2,6 m; D5 adayı; görsel onay bekliyor |
+| Ceramic Roof 01 | 2K yüzey | https://polyhaven.com/a/ceramic_roof_01 | Rob Tuytel | CC0 | 2026-12-05 | 3,5 × 3,5 m; D5 adayı; görsel onay bekliyor |
+| Dark Wooden Planks | 2K yüzey | https://polyhaven.com/a/dark_wooden_planks | Amal Kumar | CC0 | 2026-12-05 | 2 × 2 m; D5 adayı; görsel onay bekliyor |
+| Old Wood Floor | 2K yüzey | https://polyhaven.com/a/old_wood_floor | Guillaume Monsergent | CC0 | 2026-12-05 | 3 × 3 m; D5 adayı; görsel onay bekliyor |
+| Distressed Painted Planks | 2K yüzey | https://polyhaven.com/a/distressed_painted_planks | Rob Tuytel | CC0 | 2026-12-05 | 1,6 × 1,6 m; D5 adayı; görsel onay bekliyor |
+| Roof Planks | 2K yüzey | https://polyhaven.com/a/roof_planks | Rob Tuytel | CC0 | 2026-12-05 | 1,5 × 1,5 m; D5 adayı; görsel onay bekliyor |
+| Rusted Shutter | 2K yüzey | https://polyhaven.com/a/rusted_shutter | Dimitrios Savva | CC0 | 2026-12-05 | 1,8 × 1,8 m; D5 adayı; görsel onay bekliyor |
+| Rusty Metal 02 | 2K yüzey | https://polyhaven.com/a/rusty_metal_02 | Rob Tuytel | CC0 | 2026-12-05 | 1 × 1 m; D5 adayı; görsel onay bekliyor |
+| Rusty Metal 03 | 2K yüzey | https://polyhaven.com/a/rusty_metal_03 | Amal Kumar | CC0 | 2026-12-05 | 1,35 × 1,35 m; D5 adayı; görsel onay bekliyor |
+| Rusty Metal 04 | 2K yüzey | https://polyhaven.com/a/rusty_metal_04 | Amal Kumar | CC0 | 2026-12-05 | 2 × 2 m; D5 adayı; görsel onay bekliyor |
+| Rusty Metal 05 | 2K yüzey | https://polyhaven.com/a/rusty_metal_05 | Amal Kumar | CC0 | 2026-12-05 | 1,25 × 1,25 m; D5 adayı; görsel onay bekliyor |
+| Rust Coarse 01 | 2K yüzey | https://polyhaven.com/a/rust_coarse_01 | Dimitrios Savva, Rico Cilliers | CC0 | 2026-12-05 | 2,2 × 2,2 m; D5 adayı; görsel onay bekliyor |
+| Brown Mud Dry | 2K yüzey | https://polyhaven.com/a/brown_mud_dry | Rob Tuytel | CC0 | 2026-12-05 | 1,3 × 1,3 m; D5 adayı; görsel onay bekliyor |
+| Brown Mud Leaves 01 | 2K yüzey | https://polyhaven.com/a/brown_mud_leaves_01 | Rob Tuytel | CC0 | 2026-12-05 | 1,3 × 1,3 m; D5 adayı; görsel onay bekliyor |
+| Forest Ground 06 | 2K yüzey | https://polyhaven.com/a/forest_ground_06 | Charlotte Baglioni | CC0 | 2026-12-05 | 2,11 × 2,11 m; D5 adayı; görsel onay bekliyor |
+| Cracked Red Ground | 2K yüzey | https://polyhaven.com/a/cracked_red_ground | Amal Kumar | CC0 | 2026-12-05 | 2 × 2 m; D5 adayı; görsel onay bekliyor |
+| Clay Floor 001 | 2K yüzey | https://polyhaven.com/a/clay_floor_001 | Dimitrios Savva, Rico Cilliers | CC0 | 2026-12-05 | 2 × 2 m; D5 adayı; görsel onay bekliyor |
+| Concrete Debris | 2K yüzey | https://polyhaven.com/a/concrete_debris | Amal Kumar | CC0 | 2026-12-05 | 2 × 2 m; yalnız enkaz kırılma referansı; duvar yüzeyi olarak yasak |
+
+Yapım tekniği karşılaştırması: [Elazığ/Hüseynik geleneksel kerpiç mimarisi](https://dergipark.org.tr/tr/download/article-file/5339753) ve [Ulukent geleneksel konutlarında yapısal hasarlar](https://www.researchgate.net/publication/377384402_HUSEYNIKULUKENT_MAHALLESINDEKI_GELENEKSEL_EVLERDE_GOZLEMSEL_OLARAK_BELIRLENEN_YAPISAL_HASARLARIN_TEK_YAPI_OLCEGINDE_DEGERLENDIRILMESI) yalnız araştırma; fotoğrafları dağıtıma alınmadı.
+
+## D5 — Hasar defteri, ikinci kaynak grubu (5 Aralık 2026)
+
+[ambientCG CC0 1.0](https://docs.ambientcg.com/license/) ve [Poly Haven CC0](https://polyhaven.com/license) resmî lisansları doğrulandı. 7 adet 2K malzeme ve 4 adet 2K model: 55 harita/model dosyası, toplam 201.943.296 bayt; arşiv boyutu, SHA-256 ve Poly Haven kaynak MD5 değerleri denetlendi. ambientCG kaynak API'sinde beş adayın fiziksel boyutu verilmedi; dizindeki 1 m geçici değer kabul değildir. Leaking012A çıkartması ayrıca saydamlık ve fiziksel ölçü denetimi gerektirir. Henüz hiçbir yeni malzeme nihai sahneye uygulanmadı.
+
+| Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Durum |
+|---|---|---|---|---|---|---|---|
+| Plaster 007 | 2K yüzey | https://ambientcg.com/a/Plaster007 | ambientCG | CC0 | 2026-12-05 | Kırık kireç sıvası; ölçü bilinmiyor; indirildi (D5) |
+| Painted Plaster 016 | 2K yüzey | https://ambientcg.com/a/PaintedPlaster016 | ambientCG | CC0 | 2026-12-05 | Kavlamış sıva; ölçü bilinmiyor; indirildi (D5) |
+| Roofing Tiles 014 B | 2K yüzey | https://ambientcg.com/a/RoofingTiles014B | ambientCG | CC0 | 2026-12-05 | 2,90 × 2,90 m; alaturka biçimiyle görsel karşılaştırma şart; indirildi (D5) |
+| Rust 009 | 2K yüzey | https://ambientcg.com/a/Rust009 | ambientCG | CC0 | 2026-12-05 | Pas; ölçü bilinmiyor; indirildi (D5) |
+| Moss 001 | 2K yüzey | https://ambientcg.com/a/Moss001 | ambientCG | CC0 | 2026-12-05 | 0,45 × 0,45 m; indirildi (D5) |
+| Moss 002 | 2K yüzey | https://ambientcg.com/a/Moss002 | ambientCG | CC0 | 2026-12-05 | Yosun; ölçü bilinmiyor; indirildi (D5) |
+| Leaking 012 A | 2K çıkartma | https://ambientcg.com/a/Leaking012A | ambientCG | CC0 | 2026-12-05 | Akıntı çıkartması; ölçü ve saydamlık henüz denetlenmedi; indirildi (D5) |
+| Dry Quiver Leaf | 2K model | https://polyhaven.com/a/dry_quiver_leaf | Greg Zaal, Rico Cilliers | CC0 | 2026-12-05 | Yöre dışı tür olabilir; yalnız kırıntı ve biçim araştırması, üretim kabulü yok; indirildi (D5) |
+| Bark Debris 01 | 2K model | https://polyhaven.com/a/bark_debris_01 | Greg Zaal, Jenelle van Heerden | CC0 | 2026-12-05 | Kuru kabuk parçaları; yöresel bitki kontrolü; indirildi (D5) |
+| Moss 01 | 2K model | https://polyhaven.com/a/moss_01 | Rob Tuytel | CC0 | 2026-12-05 | Yosun; yalnız görsel karşılaştırmadan sonra; indirildi (D5) |
+| Nettle Plant | 2K model | https://polyhaven.com/a/nettle_plant | Rob Tuytel, Rico Cilliers | CC0 | 2026-12-05 | Isırgan adayı; dönem, yöre ve mevsim denetimi; indirildi (D5) |
+
+**Sketchfab hasar adayları:** resmî model API'sinden 2026-12-05 tarihinde yedi dosyanın CC BY 4.0 lisansı ve indirilebilirliği doğrulandı. Yalnız üç aday kullanıcı kuyruğuna alındı, hiçbiri indirilmedi. Oyun amaçlı ve düşük poligonlu varlıklar elendi.
+
+| Model | Yapımcı | Bağlantı | Durum |
+|---|---|---|---|
+| Roof Rubble Pile Debris Tiles Scan | Pers Scans | https://sketchfab.com/3d-models/c7544d9183c24ed3a716f8255536afa8 | CC BY 4.0; gerçek tarama adayı, hesap gerekiyor |
+| Rotten Wood Plank | cremini | https://sketchfab.com/3d-models/31cd6e2c92e44c2ebdb28367f9d144f1 | CC BY 4.0; tarama olduğu görsel olarak doğrulanmadı, hesap gerekiyor |
+| Wooden planks (rotten) | shadowdraak | https://sketchfab.com/3d-models/f20d249e4fb8415fbbc1f96a9b1ac4b6 | CC BY 4.0; el boyaması, elendi |
+| Freebie - Game Art: Broken Painted Wooden Plank | Alex Filip | https://sketchfab.com/3d-models/4a6097fdc19b45c59dc545ae57f78eca | CC BY 4.0; oyun varlığı, elendi |
+| Broken Wooden Planks — Game Ready | Skipperino | https://sketchfab.com/3d-models/de9f2b52cc0f444ca9e48ba2bd1a4af9 | CC BY 4.0; oyun varlığı, elendi |
+| Stone Debris | Bull studios | https://sketchfab.com/3d-models/7aa1a1c3aebd40c982ac2e3cd201e7a8 | CC BY 4.0; düşük poligon, elendi |
+| Interior Debris Scan | CommonSpence | https://sketchfab.com/3d-models/26a39af97df845f49b4a16e33a5fa06a | CC BY 4.0; gerçek tarama adayı, hesap gerekiyor |
+
+**Gerçek hasar fotoğrafları — yalnız araştırma:** `uretim/referans/D5/` içinde 12 yeni açık lisanslı fotoğraf ve yeniden indirilmeyen üç mevcut Harput/Şefik Gül fotoğrafı. Ayrıntılı kaynak, lisans bağlantısı, boyut ve SHA-256 değerleri `index.json` içinde. CC BY-SA fotoğraflar yalnız araştırma için; sitede, dağıtımda veya sahne dokusunda kullanılmaz. Başka yörenin şekli kopyalanmaz; yıkım fotoğraflarında beton/tuğla yapı malzemesi örnek alınmaz.
+
+| Dosya | Kaynak | Yapımcı | Lisans | Araştırma durumu |
+|---|---|---|---|---|
+| `malatya-2123.jpg` | https://commons.wikimedia.org/wiki/File:Malatya_old_house_2123.jpg | Dosseman | CC BY-SA 4.0 | Saçak altı ve pencere çevresi çatlağı; K1-4, K3-5 |
+| `malatya-2124.jpg` | https://commons.wikimedia.org/wiki/File:Malatya_old_house_2124.jpg | Dosseman | CC BY-SA 4.0 | Açılan ahşap karkas, kaba toprak olasılığı ve sıva kenarı; K1-6/K5-7 |
+| `malatya-2007.jpg` | https://commons.wikimedia.org/wiki/File:Malatya_old_houses_2007.jpg | Dosseman | CC BY-SA 4.0 | Kapı, sıva kaybı, açıklık üstü çatlağı; K1-13/K3-5 |
+| `malatya-2009.jpg` | https://commons.wikimedia.org/wiki/File:Malatya_old_houses_2009.jpg | Dosseman | CC BY-SA 4.0 | Çatı-saçak ilişkisi, açık ahşap ve sıva; K1-1/K1-6 |
+| `konya-01.jpg` | https://commons.wikimedia.org/wiki/File:Konya_-_Y%C4%B1k%C4%B1k_Ev_01.jpg | Satirdan kahraman | CC BY-SA 4.0 | Modern betonarme; yalnız katman kırığı ve parça dağılımı; yapı malzemesi yasak |
+| `konya-02.jpg` | https://commons.wikimedia.org/wiki/File:Konya_-_Y%C4%B1k%C4%B1k_Ev_02.jpg | Satirdan kahraman | CC BY-SA 4.0 | Modern yıkım; yalnız farklı kırıntı boyları; yapı malzemesi yasak |
+| `yayci.jpg` | https://commons.wikimedia.org/wiki/File:Yayc%C4%B1_k%C3%B6y%C3%BC_y%C4%B1k%C4%B1k_ev_-_panoramio.jpg | carsigdir | CC BY-SA 3.0 | Aday, henüz görsel inceleme yok |
+| `abandoned-wood-interior.jpg` | https://commons.wikimedia.org/wiki/File:Abandoned_house_Lepp%C3%A4vaara_interior.JPG | Catlemur | CC BY-SA 4.0 | Yöre dışı; yalnız fiziksel ahşap bozulması adayı |
+| `water-flaking-render.jpg` | https://commons.wikimedia.org/wiki/File:A_water_damaged_public_house_wall_in_Broadstairs_Kent_England.jpg | Acabashi | CC BY-SA 4.0 | Yöre dışı; yalnız su kaynaklı katman ayrılması |
+| `water-efflorescence.jpg` | https://commons.wikimedia.org/wiki/File:Venecia,_paredes_(1984)_01.jpg | LBM1948 | CC BY-SA 4.0 | Yöre dışı; yalnız kapiler nem ve tuz kusması |
+| `gaziantep-derelict.jpg` | https://commons.wikimedia.org/wiki/File:Derelict_Mansion_in_Old_City_-_Gaziantep_(Antep)_-_Turkey_(5768417655).jpg | Adam Jones | CC BY-SA 2.0 | Yöre dışı Anadolu; yalnız terk edilme karşılaştırması adayı |
+| `abandoned-interior.jpg` | https://commons.wikimedia.org/wiki/File:Abandoned_House_Interior_-_panoramio.jpg | Wasteland Wanderer | CC BY 3.0 | Yalnız iç mekân bozulması adayı |
+| `harput-82084.jpg` | Daha önceki Harput kaydı | Ruhsuz25 (Commons) | CC BY-SA 4.0 | Mevcut dosya yeniden kullanıldı; gerçek yapı tekniği karşılaştırması |
+| `sefik-1146.jpg` | Daha önceki Şefik Gül kaydı | Dosseman | CC BY-SA 4.0 | Mevcut dosya yeniden kullanıldı |
+| `sefik-1165-stone.jpg` | Daha önceki 1165 ayrıntısı | Dosseman | CC BY-SA 4.0 | Mevcut kırpım yeniden kullanıldı |
+
+İlk bağımsız kaynak okuması (altı fotoğraf, iş `d1a9bd8dee28442e96a76e393d17c4bb`): Malatya 2124'te sıva altında kaba dolgu ve yatay/düşey ahşaplar; Malatya 2123/2007/2009'da çatlak, açıklık ve saçak ilişkisi. Konya örnekleri modern betonarme yıkım, yalnız enkaz dağılımı ve kopma biçimi karşılaştırması; yapı malzemesi olarak kullanılmaz. Fotoğraflar hasar mekanizmasının biçimini destekler, sayısal hasar değerlerinin kanıtı değildir.
+
+## D5 — Daha ağır eskime için üçüncü kaynak grubu (5 Aralık 2026)
+
+Kullanıcının daha yıpranmış, korkutucu konak ve yeni internet kaynakları isteği üzerine: 13 Poly Haven 2K yüzey, dört Poly Haven 2K model ve iki ambientCG 2K fotogrametri malzemesi; **19 kaynak, 78 dosya, 300.215.783 bayt**. Var olan dizinlerle karşılaştırıldı; tekrar indirme yok. Poly Haven kaynak MD5, tüm dosyaların boyut ve SHA-256 değerleri bağımsız doğrulandı. Resmî lisanslar: [Poly Haven CC0](https://polyhaven.com/license), [ambientCG CC0](https://docs.ambientcg.com/license/). Bunlar görsel kabul bekleyen adaylardır; hiçbiri henüz sahneye uygulanmadı. Pişmiş tuğla, kiremit veya beton sıvanın altında yapı malzemesi olarak kullanılmaz.
+
+| Ad | Tür | Bağlantı | Yapımcı | Lisans | Ölçek / kullanım |
+|---|---|---|---|---|---|---|
+| White Rough Plaster | 2K yüzey | https://polyhaven.com/a/white_rough_plaster | Rob Tuytel | CC0 | 1,00 × 1,00 m; İnce, pul pul ayrılan kireç yüzeyi adayı; K1-6/K5-7 |
+| Patterned Clay Wall | 2K yüzey | https://polyhaven.com/a/patterned_clay_wall | Dario Barresi, Dimitrios Savva, Rico Cilliers | CC0 | 1,25 × 1,25 m; Yalnız pişmemiş toprak dolgu mikro dokusu adayı; örgüsü yöreye göre denetlenir |
+| Painted Plaster Wall | 2K yüzey | https://polyhaven.com/a/painted_plaster_wall | Amal Kumar | CC0 | 2,00 × 2,00 m; Geniş aşınmış sıva ve düzensiz kir; modern boya görünümü denetlenir |
+| Wood Peeling Paint Weathered | 2K yüzey | https://polyhaven.com/a/wood_peeling_paint_weathered | Rob Tuytel, Dimitrios Savva | CC0 | 0,762 × 0,762 m; Kepenk ve kanatların pul pul boya kaybı |
+| Wood Planks | 2K yüzey | https://polyhaven.com/a/wood_planks | Amal Kumar | CC0 | 1,50 × 1,50 m; Aşınmış ahşap lifleri |
+| Wooden Planks | 2K yüzey | https://polyhaven.com/a/wooden_planks | Dario Barresi, Charlotte Baglioni | CC0 | 2,00 × 2,00 m; Kurumuş çatlak tahta |
+| Rustic Stone Wall 02 | 2K yüzey | https://polyhaven.com/a/rustic_stone_wall_02 | Amal Kumar | CC0 | 1,50 × 1,50 m; Kırılmış düzensiz moloz taş |
+| Old Stone Wall 02 | 2K yüzey | https://polyhaven.com/a/old_stone_wall_02 | Charlotte Baglioni | CC0 | 2,085 × 2,085 m; Yıpranmış taş ve derz |
+| Plaster Stone Wall 01 | 2K yüzey | https://polyhaven.com/a/plaster_stone_wall_01 | Charlotte Baglioni | CC0 | 2,30 × 2,30 m; Taş ve sıva/harç ilişkisi; beton görünümü elenir |
+| Stone Floor | 2K yüzey | https://polyhaven.com/a/stone_floor | Dimitrios Savva | CC0 | 1,85 × 1,85 m; Aşınmış taş döşemesi |
+| Cobblestone Floor 06 | 2K yüzey | https://polyhaven.com/a/cobblestone_floor_06 | Amal Kumar | CC0 | 2,00 × 2,00 m; Eski avlu taşı; döşeme biçimi yerel kaynakla denetlenir |
+| Roof Tiles | 2K yüzey | https://polyhaven.com/a/roof_tiles | Stephan Seeliger | CC0 | 2,00 × 2,00 m; Kil kiremitte yosun ve yaşlanma, biçim alaturka kalır |
+| Lichen Rock | 2K yüzey | https://polyhaven.com/a/lichen_rock | Rico Cilliers | CC0 | 2,00 × 2,00 m; Taşta liken ve yerel kabuk |
+| Root Cluster 01 | 2K Blender modeli | https://polyhaven.com/a/root_cluster_01 | Jenelle van Heerden, Rico Cilliers | CC0 | K2 taşlıkta sarkan kök için biçim adayı; tür ve ölçü denetimi |
+| Root Cluster 02 | 2K Blender modeli | https://polyhaven.com/a/root_cluster_02 | Jenelle van Heerden | CC0 | Kurumuş kök ağı, K2; yöresel uygunluk denetimi |
+| Single Root | 2K Blender modeli | https://polyhaven.com/a/single_root | Jenelle van Heerden | CC0 | Tek tek kök parçaları, K2 |
+| Rock Moss Set 01 | 2K Blender modeli | https://polyhaven.com/a/rock_moss_set_01 | Kless Gyzen | CC0 | K1/K2 yerel taş ve yosun parçaları; jeoloji denetimi |
+| Planks 039 | 2K fotogrametri | https://ambientcg.com/a/Planks039 | ambientCG | CC0 | 1,50 × 0,75 m; geniş eski tahta |
+| Rocks 025 | 2K fotogrametri | https://ambientcg.com/a/Rocks025 | ambientCG | CC0 | 1,90 × 1,90 m; düzensiz taş örgüsü |
+
+**Blender aracı (yerel üretim, sahne varlığı değil):** [Cell Fracture 0.2.1](https://extensions.blender.org/add-ons/cell-fracture/), ideasman42 / phymec / Sergey Sharybin, GPL-3.0-or-later. Resmî uzantı ZIP'i `kaynak/archives/blender-extensions/add-on-cell-fracture-v0.2.1.zip`, 9.722 bayt; SHA-256 `878bbd46e0c735da689101aeed9ebe99f18c0d8d0cbd2e9e17ed8cda6b264fb2`, resmî indirme adresindeki değerle aynı. Manifest Blender 4.2.0 ve üzeri. Yalnız arşivlendi; kurulmadı/çalıştırılmadı, proje dışı Blender ayarı değiştirilmedi. Bu araç, gerekirse gerçek kırık parça üretimi için kullanılır; ahşap lif kırığı veya katmanlı sıva yerine genel Voronoi görünümü kullanılmaz.
+
+Çatlak/akıntı araştırması: ambientCG `Leaking` 012–019 ailesi resmî API'de prosedürel; zaten indirilen 012A'nın haritalarında opacity yok. Aynı aileyi gereksiz yere yeniden indirmedim. Gerçek akıntı fotoğrafları ve fiziksel kaynakla bağlı yerel maskeler öncelikli. Hesap isteyen üç gerçek hasar modeli önceki kullanıcı kuyruğunda bekliyor.
+
+## D5 — Derin kaynak araştırması, dördüncü grup (5 Aralık 2026)
+
+Mevcut 106 malzeme ve 63 model indeksine göre yeniden arama yapıldı. 11 yeni 2K yüzey (5 Poly Haven, 6 ambientCG fotogrametri) ve 4 Poly Haven 2K model: **15 kaynak, 67 dosya, 273.752.971 bayt**; yerel SHA-256 ve boyut, Poly Haven kaynak MD5 değerleri ayrı okumada doğrulandı. Ek olarak 7 GPL Blender eklentisi, 3.188.835 bayt. Kaynaklar adaydır; sahneye henüz uygulanmadı. Poly Haven/ambientCG CC0 lisansları önceki grupta doğrulandı. Tüm dosya değerleri `kaynak/material-index.json`, `kaynak/model-index.json` ve `kaynak/archives/blender-extensions/d5-addons-index.json` içinde.
+
+| Ad | Tür | Bağlantı | Yapımcı | Lisans | Ölçek / kullanım |
+|---|---|---|---|---|---|
+| Excavated Soil Wall | 2K yüzey | https://polyhaven.com/a/excavated_soil_wall | Amal Kumar | CC0 | 2 × 2 m; Gerçek kazı toprağı, kerpiç dolgunun yalnız mikro yüzeyi adayı |
+| Medieval Wood | 2K yüzey | https://polyhaven.com/a/medieval_wood | Rob Tuytel | CC0 | 2 × 2 m; Yıllanmış tahta ve kiriş yüzeyi |
+| Brown Mud 02 | 2K yüzey | https://polyhaven.com/a/brown_mud_02 | Rob Tuytel | CC0 | 1,3 × 1,3 m; Islak-kuru toprak, silt ve nemli avlu |
+| Mud Cracked Dry 03 | 2K yüzey | https://polyhaven.com/a/mud_cracked_dry_03 | Dario Barresi, Dimitrios Savva | CC0 | 1,5 × 1,5 m; Çekilen su sonrası kurumuş çatlak silt |
+| Grey Plaster 02 | 2K yüzey | https://polyhaven.com/a/grey_plaster_02 | Rob Tuytel | CC0 | 1 × 1 m; Yıpranmış çatlak sıva, kireç görünümü denetlenir |
+| Wood Chips 003 | 2K yüzey | https://ambientcg.com/a/WoodChips003 | ambientCG | CC0 | 1,6 × 1,6 m; Ahşap kırıntısı mikro yüzeyi; gerçek parçaların yerine geçmez |
+| Planks 022 | 2K yüzey | https://ambientcg.com/a/Planks022 | ambientCG | CC0 | 1,1 × 1,1 m; Tozlu kirli tahtalar, tavan/döşeme |
+| Painted Plaster 018 | 2K yüzey | https://ambientcg.com/a/PaintedPlaster018 | ambientCG | CC0 | Ölçek doğrulanmadı; Hasarlı sarımsı boya; yakın planda gerçek eski kireç sıvası ile karşılaştırılacak |
+| Ground 108 | 2K yüzey | https://ambientcg.com/a/Ground108 | ambientCG | CC0 | 1,5 × 1,5 m; Dere yatağı çakılı ve tortu; moloz çeperleri |
+| Scattered Leaves 009 | 2K yüzey | https://ambientcg.com/a/ScatteredLeaves009 | ambientCG | CC0 | 1,7 × 1,7 m; Kuru yaprak örtüsü; seyrek fiziksel yapraklarla birlikte |
+| Planks 021 | 2K yüzey | https://ambientcg.com/a/Planks021 | ambientCG | CC0 | 1,4 × 1,4 m; Kaba biçilmiş eski ahşap için aday |
+| Tree Stump 01 | 2K Blender modeli | https://polyhaven.com/a/tree_stump_01 | Rob Tuytel | CC0 | Kurumuş kütük, lif ve kök kırığı; ağaç türü olarak kullanılmadan önce denetlenir |
+| Rock Moss Set 02 | 2K Blender modeli | https://polyhaven.com/a/rock_moss_set_02 | Kless Gyzen | CC0 | Düşen taş ve suya yakın yosunlu taş; jeoloji denetimi |
+| Stone 01 | 2K Blender modeli | https://polyhaven.com/a/stone_01 | Dario Barresi, Rico Cilliers | CC0 | Gerçek tek taş, düşen moloz için |
+| Dead Tree Trunk | 2K Blender modeli | https://polyhaven.com/a/dead_tree_trunk | Rob Tuytel | CC0 | Yıllanmış gövde/kuru dal, bölgesel dut biçiminin yerine geçmez |
+
+### Resmî Blender eklentileri (kurulmadı)
+
+Resmî sayfaların gerçek güncel indirme bağlantılarından sabitlenen sürümler arşivlendi; her ZIP SHA-256 değeri URL'deki özetle eşleşti, `blender_manifest.toml` içinden sürüm, asgari Blender ve GPL okundu. `scripts/d5-addon-sources.ps1` aynı arşivi tekrar kurar; mevcut doğru dosyayı indirmez. Blender 5.3 içinde çalışma ve sahne çıktısı henüz denenmedi. D5'in bağlayıcı yapım yöntemi değişmedi.
+
+| Eklenti ve sürüm | Asıl kaynak | Geliştirici | Lisans | Asgari Blender | Kullanım kararı |
+|---|---|---|---|---|---|
+| Ucupaint 3.0.2 | https://extensions.blender.org/add-ons/ucupaint/ | ucupumar | GPL-3.0-or-later | 4.2 | Katmanlı PBR, toz ve nem maskeleri, bake; geometri önce |
+| Simple Deform Helper 2.7.58 | https://extensions.blender.org/add-ons/simple-deform-helper/ | ACGGIT_LJ | GPL-3.0-or-later | 5.0 | Yerel ölçülü bükülme aracı adayı; bağlayıcı per-piece Lattice/Bend yöntemi korunur |
+| Place Helper 2.0.0 | https://extensions.blender.org/add-ons/placehelper/ | ACGGIT_LJ | GPL-3.0-or-later | 4.2 | Yerleşim araştırması; ölçülü hasar dağıtımında betik/GN kullanılır |
+| Sapling Tree Gen 1.2.1 | https://extensions.blender.org/add-ons/sapling-tree-gen/ | Brad-Chamberlain / Community | GPL-3.0-or-later | 5.2 | Dut ağacının bölgeye özgü gövde ve dalları için kontrollü ağaç yapımı |
+| IvyGen 0.1.5 | https://extensions.blender.org/add-ons/ivygen/ | Community | GPL-2.0-or-later | 4.2 | Yalnız bölgeye ve neme uygun yerel bitki; sarmaşıkla dekoratif kaplama yok |
+| Texel Density Checker 2026.1.1 | https://extensions.blender.org/add-ons/texel-density-checker/ | IvanVostrikov | GPL-3.0-or-later | 4.2 | UV ölçeği ve texel yoğunluğu kontrolü |
+| H-Style RBD Nodes 1.0.2 | https://extensions.blender.org/add-ons/h-style-rbd-nodes/ | Excifroge | GPL-3.0-or-later | 5.2 | Araştırma arşivi; D5 kırılma yöntemi §5c nedeniyle kurulmaz/kullanılmaz; fiziksel doğrulama yok |
+
+### Hesap gerektiren gerçek hasar taramaları
+
+Sketchfab resmî herkese açık API'sinde 13 arama ailesi (kerpiç, ham tuğla, bağdadi, kiremit enkazı, kırık kil kiremit, çürümüş ahşap, kırık kiriş, eski tahta, sıva enkazı, kırık çömlek, Osmanlı evi, Türkiye eski kapısı) tarandı. Yedi tekil adayın lisansı [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), indirilebilirlik durumu ve önizlemesi doğrulandı. Yedi önizleme tek tek açıldı; dört aday kullanıcı kuyruğunda, üçü elendi. Önizleme ve API kayıtları yalnız yerel `uretim/referans/D5/source-candidates/` içinde; model dosyası değildir. İndirilince gerçek mesh, doku, ölçek ve kullanım denetimi yapılır.
+
+| Model | Yapımcı | Bağlantı | Lisans | Karar |
+|---|---|---|---|---|---|
+| Pared interior adobe (1.490.043 yüz) | yelizegi - PUNTTULANBRO | https://sketchfab.com/3d-models/0c3aaff0e1054fcf92c5667f80045f39 | CC BY 4.0 | Gerçek tarama: kabuk halinde dökülen sıva altında saman lifli ham toprak; en önemli yeni aday. Yerel mimari biçimi kopyalanmaz; mikro yapı, kırılma ve malzeme için; indirildi (D5), canlı Blender aktarımı doğrulandı, sahne kabulü bekliyor |
+| Rotted wood (110.728 yüz) | Andykk | https://sketchfab.com/3d-models/670bcf0286004d82bc587feeb193a29a | CC BY 4.0 | Fotogrametri; ayrışmış lifler, gri dış yüz ve kahve iç yüz; çürümüş hatıl ve saçak ucunun küçük parçası; indirildi (D5), canlı Blender aktarımı doğrulandı, sahne kabulü bekliyor |
+| Broken spruce beam (23.950 yüz) | FlyingQuercus | https://sketchfab.com/3d-models/4e5a8dab81694fe6af6c05ecc1f8d65c | CC BY 4.0 | Eğilerek kırılmış gerçek ladin kesiti; yalnız lif yönünde kırılma ve geometri dayanağı, açık renk yeni ahşap dokusu kullanılmaz; indirildi (D5), canlı Blender aktarımı doğrulandı, sahne kabulü bekliyor |
+| Rotting wooden post sticking out of a river bank (299.986 yüz) | tomarranskinner | https://sketchfab.com/3d-models/51db977a647f4aab967a9b262e10efda | CC BY 4.0 | 192 fotoğraftan fotogrametri, 4K; altı çürümüş ve içi boşalmış direk, su hasarı ve lif erozyonu; Cornwall zemini kullanılmaz; indirildi (D5), canlı Blender aktarımı doğrulandı, sahne kabulü bekliyor |
+| Wooden Fence #free | Abandoned Scans | https://sketchfab.com/3d-models/689c4692efc347328ed0daaa07effe5e | CC BY 4.0 | Elendi: modern graffiti ve levhalar |
+| Broken Pottery | tracy3hanna | https://sketchfab.com/3d-models/d0bd3dfdc31c492297ff2fb6e238d720 | CC BY 4.0 | Elendi: küçük parça ve taramaya karışmış zemin |
+| Damaged wall / RealityScan | hhdev | https://sketchfab.com/3d-models/e7bc57e7e1b24973b453a9e5d18b5e73 | CC BY 4.0 | Elendi: Berlin'de pişmiş tuğla ve modern fayans |
+
+### Diğer taranan kataloglar ve eleme
+
+- [cgbookcase](https://www.cgbookcase.com/textures/) CC0 1.0: [Dirt Dust 01](https://www.cgbookcase.com/textures/dirt-dust-01), [Liquid Stains 03](https://www.cgbookcase.com/textures/liquid-stains-03), [Dust Wipes 01](https://www.cgbookcase.com/textures/dust-wipes-01) ve eski ahşaplar görüldü; üç maske için resmî teşekkür sayfası açıldı, doğrudan dosya bu araştırmada doğrulanmadı. İndirildi sayılmaz; eldeki gerçek maskeler önce.
+- ShareTextures: özel CC0 lisansı otomatik indirmeyi, yeniden dağıtımı ve şiddet içeren içerikte kullanımı yasaklıyor; Roof 26 kullanılmaz: lisans (2026-12-06), yerine Poly Haven clay_roof_tiles_02.
+- BlenderKit Royalty Free ve ücretli varlıklar, ücretli Geo-Scatter, düşük poligonlu/stilize/yapay zekâ üretimi paketler, modern beton-tuğla-fayans duvarlar kabul edilmedi.
+
+## D5 — Kullanıcının indirdiği gerçek taramalar (6 Aralık 2026)
+
+Beş özgün dosya masaüstünden kopyalandı; asıllar silinmedi veya değiştirilmedi. Toplam 236.640.342 bayt özgün arşiv, 21 açılmış kaynak dosyası; tamamının SHA-256 değerleri doğrulandı. Ayrı Blender sahnesinde beş model canlı açıldı ve `uretim/D5/source-library/` içinde yeniden kullanılabilir koleksiyon dosyaları oluşturuldu. D5 konağının kayıtlı sahnesine henüz eklenmedi. Boyut/ölçek, model yerleşimi ve görsel kabul bekliyor. Lisans: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), her varlığın yapımcısı sitede anılmalı.
+
+| Model | Yapımcı | Kaynak | Lisans | İçe aktarılan kaynak / doku |
+|---|---|---|---|---|
+| Pared interior adobe | yelizegi - PUNTTULANBRO | https://sketchfab.com/3d-models/0c3aaff0e1054fcf92c5667f80045f39 | CC BY 4.0 | FBX; 1.490.043 yüz; 8192 × 8192 renk |
+| Rotted wood | Andykk | https://sketchfab.com/3d-models/670bcf0286004d82bc587feeb193a29a | CC BY 4.0 | OBJ; 110.728 yüz; 4096 × 4096 renk |
+| Broken spruce beam | FlyingQuercus | https://sketchfab.com/3d-models/4e5a8dab81694fe6af6c05ecc1f8d65c | CC BY 4.0 | GLB; 23.950 yüz; gömülü 4096 × 4096 renk; yeni ahşap görünümü yalnız kırılma referansı |
+| Rotting wooden post sticking out of a river bank | tomarranskinner | https://sketchfab.com/3d-models/51db977a647f4aab967a9b262e10efda | CC BY 4.0 | OBJ; 299.986 yüz; 4096 × 4096 renk ve normal |
+| Roof Rubble Pile Debris Tiles Scan | Pers Scans | https://sketchfab.com/3d-models/c7544d9183c24ed3a716f8255536afa8 | CC BY 4.0 | BLEND'den yalnız ağ verisi; 26.810 yüz; 8192 × 8192 renk, pürüzlülük, normal |
+
+Özgünler `kaynak/archives/sketchfab/`, açılmış dosyalar `kaynak/models/`; arşiv ve dosya özetleri, kütüphane dosyası özeti, yüz sayıları ve UV/doku kayıtları `kaynak/model-index.json` içinde. `blender/d5_user_scan_intake.py` çalıştırılarak koleksiyon dosyaları yeniden üretilebilir. Kiremit yığınının kaynak nesne dönüşümü alınmadı; fiziksel ölçeği ve yönü kullanılmadan önce ayarlanacak. Kırık kirişin ikinci ağı UV'siz; içeriği ve kullanım kararı incelenecek.
+
 ## D5 — Gerçek gökyüzü taraması (5 Aralık 2026)
+
+| Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Durum |
+|---|---|---|---|---|---|---|
+| Clay Block Wall | Gerçek yüzey taraması, 4K | https://polyhaven.com/a/clay_block_wall | Amal Kumar | CC0 | 2026-12-05 | İndirildi ve doğrulandı; kullanıcının reddettiği düzenli blok görünümü nedeniyle elendi, sahnede kullanılmaz. |
+| Clay Plaster | Gerçek toprak sıva, 4K | https://polyhaven.com/a/clay_plaster | Amal Kumar | CC0 | 2026-12-05 | Dört harita, kaynak MD5 ve SHA-256 doğrulandı; düzensiz toprak alt katmanı, 2 × 2 m. |
+| Old Stone Wall | Gerçek 19. yy. taş duvar taraması, 4K | https://polyhaven.com/a/old_stone_wall | Charlotte Baglioni | CC0 | 2026-12-05 | Dört harita, kaynak MD5 ve SHA-256 doğrulandı; gerçek düzensiz taş şekilleri, 2 × 2 m; yöreye uygun doku örneği, yöresel rölöve değil. |
+
+**D5 su izi (2026-12-11):** [Historic England – Decontamination](https://historicengland.org.uk/advice/technical-advice/flooding-and-historic-buildings/repair-and-emergency-works/decontamination), 30 Ekim 2025; su çekildikten sonra tuz kristalleşmesi ve silt birikimi için teknik referans, görsel indirilmedi. Mevcut kayıtlı CC0 White Rough Plaster renk/yükseklik haritaları ve `uretim/referans/D5/water-efflorescence.jpg` kullanıldı. Ağın'a ait gerçek kireç kabuğu taraması veya 1974 kot ölçümü değildir.
+
+**D5 taşıyıcı ahşap (2026-12-11):** Yukarıda kayıtlı Andykk Rotted wood (CC BY 4.0) taramasının gerçek yüzey biçimleri P1 ayağındaki kayıp profilini oluşturmak için yeniden örneklendi; mevcut fotoğraflanmış ahşap kaplaması korundu. M1-p023-i05/i06, terk edilmiş ahşap iç mekân ve iki tarama önizlemesi tam boyutlarında incelendi. Cornwall toprak ve yeşil örtüleri kullanılmadı. Bu, yöresel rölöve veya mühendislik hesabı değildir.
+
+**D5 çatı ölçü kontrolü (2026-12-08):** [Ülkü Alaturka Kiremit](https://ulku.com.tr/alaturka-kiremit/) ve [Parıltı BK04](https://www.pariltikiremit.com.tr/urunler/d-bk04-alaturka-kiremit). Üretici ölçüleri 42 cm uzunluk, yaklaşık 13–16,5 cm uç genişlikleri; modern karşılaştırma verisi, özgün Ağın kiremidinin rölövesi değil. Yalnız sayısal ölçüler kullanıldı, kaynak görselleri veya modeli indirilmedi.
+
+**D5 kil kırığı tarama araması (2026-12-08):** [Urban Ruin Tile Roof Terracotta L 01](https://www.fab.com/listings/28fdbe77-2a45-4272-b831-31305eb5f454), Quixel Megascans, 21 × 40 × 4 cm; [Roof Tile](https://www.fab.com/listings/f65c7824-538c-48ac-a447-eac331e2b14e), artfletch, tarihî kil parçası. İkisi de ücretsiz aday; hesapla indirme ve edinim lisansının teyidi gerekli. [Fab lisans koşulları](https://www.fab.com/eula): varlığı tek başına dağıtma yok. Ağ ve alaturka biçimi görülmeden kabul yok. Azael Trujillo'nun ücretsiz Clay Roof Tile Pile kaydı NoAI işaretli; kullanılmadı. Hiçbiri indirilmedi.
+
+**D5 ikinci eskitme araştırması:** [Elazığ Hüseynik'in sahipsiz konakları](https://www.elazighakimiyethaber.com/huseynik-in-sahipsiz-konaklari/75809/), [Ulukent geleneksel konutlarında yapısal hasarlar](https://www.researchgate.net/publication/377384402_HUSEYNIKULUKENT_MAHALLESINDEKI_GELENEKSEL_EVLERDE_GOZLEMSEL_OLARAK_BELIRLENEN_YAPISAL_HASARLARIN_TEK_YAPI_OLCEGINDE_DEGERLENDIRILMESI), [Harput Küçük Efendi Konağı](https://dergipark.org.tr/tr/pub/neujfa/article/1465472), [ÇEKÜL Elazığ ve Harput koruma çalışmaları](https://www.cekulvakfi.org.tr/haber/elazig-ve-harput-ornekleri-ile-koruma-calismalarina-bakis), [NPS earthen architecture deterioration](https://www.nps.gov/articles/000/earthen-architecture-faqs.htm). İnternetteki basın/araştırma fotoğrafları yalnız görüntülenerek karşılaştırıldı; dağıtım için kopyalanmadı. K3 yerel arşivindeki M1-p011-i04, M1-p018-i03 ve M1-p010-i03 gibi örnekler yapı tekniği dayanağıdır. Dışta saçak sızıntısı ve oturma ile ilişkili düzensiz aşınma; toprak sıva altında mat toprak ve ahşap hatıl, alt katta düzensiz taş ve kireç; düzenli tuğla/kiremit desenli duvar yamaları yasak. İndirilen yeni taramaların kaynak kayıtları kaynak/material-index.json ve kendi source.json dosyalarındadır.
+
+Kaynak: Poly Haven resmî API, 2 × 2 m fiziksel alan. Dört harita toplam 59.430.728 bayt; `kaynak/materials/clay_block_wall/source.json` ve `kaynak/material-index.json`. Hücre kırma eklentisi Cell Fracture 0.2.1 (GPL-3.0+, https://extensions.blender.org/add-ons/cell-fracture/) ve IvyGen 0.1.5 (GPL-2.0+, https://extensions.blender.org/add-ons/ivygen/) araştırıldı; rastgele duvar yıkımı ve yöre dışı yoğun sarmaşık yerine kontrollü geometrik eskime tercih edildi. Eklentiler kurulmadı.
 
 | Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Durum |
 |---|---|---|---|---|---|---|

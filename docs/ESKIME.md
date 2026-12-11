@@ -11,6 +11,7 @@ Claude'un tasarımı (ADR 0004). Kullanıcı, 5 Aralık 2026: eskime yetersiz ka
 5. **Kırık kenar kırık görünür.** Tahta lifleri boyunca yarılır, sıva kat kat ve pürüzlü kopar, cam sivri üçgenler bırakır, kerpiç ufalanır. Düz kesilmiş kenar yoktur.
 6. **Ev ayakta durur.** Kapı geçişi ve basamak sınırları §5a'daki gibidir: her kapı geçişinin 1 m çevresinde ve yürüme çizgisi boyunca silt ve enkaz en çok 3 cm'dir, döşemedeki delik ve eksik tahta yürüme çizgisinin dışındadır, merdivende yürüme çizgisindeki basamak en çok 3 cm değişir. Daha büyük bozulmalar yürüme çizgisinin dışında kalır.
 7. **Tek ev.** Aynı hasar iki karede görünüyorsa iki karede de aynı yerde ve aynı büyüklüktedir (ör. harem kanadının göl köşesi, cihannümanın pencereleri).
+8. **Korku öğeleri** `docs/KORKU-KARELER.md`'dedir; her karede bu defterle birlikte kurulur.
 
 ## 2. Kareler
 
@@ -95,7 +96,7 @@ Gri kapıda (nötr ışık) her kaydın geometride var olduğu karede denetlenir
 - Düz kesilmiş delik, dikdörtgen sıva yaması ya da damgalanmış tuğla deseni kullanılmaz.
 - Altında enkazı olmayan düşük parça bırakılmaz.
 - Sahne dekoru gibi dizilmiş enkaz yoktur.
-- Batı gotiği yoktur: örümcek ağı perdeleri, gotik mobilya ya da mezar taşı kullanılmaz.
+- Batı gotiği yoktur: örümcek ağı perdeleri, gotik mobilya ya da Batı tipi mezar taşı kullanılmaz. Köyün kendi şahideli baş taşları yalnız `docs/KORKU-KARELER.md` Kare 1'deki yerde, göl kıyısında durur.
 
 ## 4. Gerçek kaynaklar
 

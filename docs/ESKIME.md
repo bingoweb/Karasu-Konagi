@@ -58,7 +58,7 @@ Gri kapıda (nötr ışık) her kaydın geometride var olduğu karede denetlenir
 
 ### Kare 4 — Lamba ışığında başoda
 
-1. Sedir ortada 6 cm çökmüştür; ön tahtası bir ucundan fırlamıştır. Minderler yığılmış, biri yırtıktır ve yünü dışarı taşar.
+1. Sedir ortada 6 cm çökmüştür; ön tahtası bir ucundan fırlamıştır. Minderler yığılmış ve ezilmiştir; birinde, üstünde hâlâ biri oturuyormuş gibi bir çukur vardır. Yırtık ve taşan yün yoktur.
 2. Musandıra kapaklarından biri çarpılmış, öteki aralıktır; üst kenarında küf lekesi vardır.
 3. Tavan kirişi 8 cm sehim yapar. Bir tavan tahtası eksiktir; düşen tahta sofranın yanında yatar.
 4. Güney penceresinde iki cam kırıktır; kanat 2° yamuktur. Kepenk dışarıda eğri durur.

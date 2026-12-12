@@ -1,4 +1,6 @@
-"""Shared mesh helpers for Claude's parts: plain bmesh, metres, no materials."""
+"""Shared helpers for Claude's parts: plain bmesh in metres, scan materials, clean rebuilds."""
+import functools
+import inspect
 import math
 import random
 
@@ -66,3 +68,90 @@ def tube(bm, points, radii, sides, rng, wobble=0.12, cap_base=True):
 
 def seeded(seed):
     return random.Random(seed)
+
+
+def material(name, fill):
+    """The material of that name; made once by fill(make), where make(kind, {input: value or
+    socket}, **properties) adds a shader node. A failed fill (a scan is missing) leaves nothing."""
+    mat = bpy.data.materials.get(name)
+    if mat:
+        return mat
+    mat = bpy.data.materials.new(name)
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    def make(kind, inputs=None, **props):
+        node = nt.nodes.new("ShaderNode" + kind)
+        for key, value in props.items():
+            setattr(node, key, value)
+        for key, value in (inputs or {}).items():
+            if isinstance(value, bpy.types.NodeSocket):
+                nt.links.new(value, node.inputs[key])
+            else:
+                node.inputs[key].default_value = value
+        return node
+    try:
+        fill(make)
+    except BaseException:
+        bpy.data.materials.remove(mat)
+        raise
+    return mat
+
+
+def scan(path, data=False):
+    """The photograph at that path, loaded once; data: not a colour map."""
+    image = bpy.data.images.load(str(path), check_existing=True)
+    image.colorspace_settings.name = "Non-Color" if data else "sRGB"
+    return image
+
+
+def own(block, name):
+    """Marks a material or image as made for that one part, so it goes when the part is replaced."""
+    block["claude_name"] = name
+    return block
+
+
+def replaces(part):
+    """For a builder with a name argument: what its last call with the same name left (found by its
+    mark, whatever it is called now) goes once the new one stands. A call that fails removes its
+    own pieces and leaves the earlier ones as they were. A copy carries the mark and goes too:
+    delete its claude_name to keep it."""
+    kinds = ("objects", "meshes", "hair_curves", "materials", "images")
+
+    def blocks():
+        return [b for kind in kinds for b in getattr(bpy.data, kind)]
+
+    def wrap(build):
+        signature = inspect.signature(build)
+
+        @functools.wraps(build)
+        def again(*args, **options):
+            call = signature.bind(*args, **options)
+            call.apply_defaults()
+            name = call.arguments["name"]
+            old = [o for o in bpy.data.objects if o.get("claude_part") == part and o.get("claude_name") == name]
+            old += {o.data.session_uid: o.data for o in old if o.data}.values()
+            old += [b for b in (*bpy.data.materials, *bpy.data.images) if b.get("claude_name") == name and b.get("claude_part", part) == part]
+            names = [b.name for b in old]
+            for b in old:
+                b.name = "Eski_parca"   # the new pieces take the names
+            before = {b.session_uid for b in blocks()}
+            try:
+                made = build(*args, **options)
+            except BaseException:
+                bpy.data.batch_remove([b for b in blocks() if b.session_uid not in before])
+                for b, was in zip(old, names):
+                    b.name = was
+                raise
+            for b in blocks():
+                if b.session_uid not in before and (isinstance(b, bpy.types.Object) or b.get("claude_name") == name):
+                    b["claude_part"], b["claude_name"] = part, name
+            things = [b for b in old if isinstance(b, bpy.types.Object)]
+            rest = [b for b in old if not isinstance(b, bpy.types.Object)]
+            bpy.data.batch_remove(things)
+            for b in rest:   # data, then materials, then images: each frees the next
+                if not b.users:
+                    bpy.data.batch_remove([b])
+            return made
+        return again
+    return wrap

@@ -175,7 +175,9 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
     board_tree = surface(boards) if boards else None
     a, b = Vector((*start, 0.0)), Vector((*end, 0.0))
     b.x = wall_x  # the trail ends in the wall
-    under = drop(tree, b + east * 0.05, 9.0) if tree else None
+    under = None
+    for aside in (0.0, 0.03, -0.03, 0.07, -0.07):   # the first ray may fall through a joint between boards
+        under = under or (drop(tree, b + east * 0.05 + north * aside, 9.0) if tree else None)
     floor_z = under[0].z if under else 0.0
     sill_z = sill_top if sill_top is not None else floor_z + 0.825
     on_wall = drop(wall_tree, b - east * 0.05, sill_z + 0.5) if wall_tree else None

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import bpy
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sahne import beden_izi, cigerin_yolu, koyluler, kursu, mezarlik, sac, suruklenme, yuz, zehra  # noqa: E402
@@ -185,10 +186,13 @@ for obj in list(bpy.data.objects):
 man, woman, *rest = made = koyluler.build(None, seed=3)
 named = {o.name: o for o in made}
 lap, scarf = named["Koyluler_battaniye"], named["Koyluler_yazma"]
+feet = [BVHTree.FromPolygons([v.co[:] for v in o.data.vertices], [
+    tuple(p.vertices) for p in o.data.polygons if all(o.data.vertices[k].co.z < 7.34 for k in p.vertices)]) for o in (man, woman)]
 checks = {
     "every piece": len(made) == 16 and all(o.get("claude_scene") == koyluler.TAG for o in made),
     "both sit, feet on the floor": all(7.185 < span(o, 2)[0] < 7.22 and 8.2 < span(o, 2)[1] < 8.6 for o in (man, woman)),
     "in front of the wall": all(span(o, 1)[0] > 2.06 for o in (man, woman)),
+    "their feet do not cross": not feet[0].overlap(feet[1]),
     "the blanket lies on their knees": span(lap, 2)[1] > 7.7 and span(lap, 2)[0] > 7.18,
     "the head cloth is on her head": span(scarf, 2)[1] > span(woman, 2)[1] - 0.02,
     "four eyes": sum("_goz" in n for n in named) == 4,

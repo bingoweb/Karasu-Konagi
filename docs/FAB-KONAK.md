@@ -40,3 +40,5 @@ Bunları `blender/sahne/tarama.py` yerleştirir: tarama gerçek ölçüsünde ba
 | `housefly_florian5000` (model) | Karasinek (K5) | [Housefly](https://www.fab.com/listings/8033878c-de5b-4904-8727-f6979ff3c3db) | 33,7 MB | `c56eb2b6eb33f0f4db193646c22243df44a8056d850e7a5e2bc6d95d91217f87` |
 
 Karasinek CC BY 4.0'dır; adı yapımcı sayfasında anılır: "Housefly", Florian 5000 (Fab).
+
+Fab dışından: `kaynak/materials/hair_calinou/hair_calinou_BaseColor.jpg`, gerçek insan saçının dikişsiz fotoğrafı (K6), [Hair Texture](https://opengameart.org/content/hair-texture), Calinou, CC0, SHA-256 `14a6a0fb8e28a3950c48d2f7d99ce8113a578fba42e96686f136d5de79feb82a`.

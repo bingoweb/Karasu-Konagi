@@ -9,7 +9,7 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sahne import beden_izi, cigerin_yolu, kursu, suruklenme  # noqa: E402
+from sahne import beden_izi, cigerin_yolu, kursu, sac, suruklenme  # noqa: E402
 
 for obj in list(bpy.data.objects):
     bpy.data.objects.remove(obj)
@@ -110,6 +110,29 @@ checks = {
 }
 for name, ok in checks.items():
     print("cigerin_yolu", name, "OK" if ok else "BAD")
+    bad += 0 if ok else 1
+
+for obj in list(bpy.data.objects):
+    bpy.data.objects.remove(obj)
+stand_ins = []
+for location, size in (((0.0, 2.0, -0.05), (8.0, 8.0, 0.1)), ((0.0, 0.35, 0.2), (6.0, 0.6, 0.4)),
+                       ((0.0, 0.0, 0.385), (6.0, 0.16, 0.77))):  # the floor, the sedir, the wall under the window
+    bpy.ops.mesh.primitive_cube_add(size=1, location=location)
+    bpy.context.object.scale = size
+    stand_ins.append(bpy.context.object)
+(hair,) = sac.build(None, seed=3, window=(-0.2, 0.2, 0.77, 1.57), wall=(-0.08, 0.08), targets=stand_ins,
+                    gaps=((0.5, 0.8, 1.15, 1.15),), goal=(-1.2, 2.1), hanks=40, through=5)
+sedir = [v.co for v in hair.data.vertices if 0.15 < v.co.y < 0.6 and abs(v.co.x) < 2.9]
+checks = {
+    "strands": len(hair.data.polygons) > 50000 and "kenar" in hair.data.attributes,
+    "hangs from above the window": span(hair, 2)[1] > 1.65,
+    "creeps across the floor": span(hair, 1)[1] > 1.0 and span(hair, 2)[0] < 0.03,
+    "lies on the sedir": sum(p.z < 0.395 for p in sedir) < 0.02 * len(sedir),
+    "photograph packed": all(n.image.packed_file for n in hair.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE"),
+    "tag": hair.get("claude_scene") == sac.TAG,
+}
+for name, ok in checks.items():
+    print("sac", name, "OK" if ok else "BAD")
     bad += 0 if ok else 1
 print("bad:", bad)
 sys.exit(1 if bad else 0)

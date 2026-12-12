@@ -45,7 +45,7 @@
 
 ### Kare 6 — Cihannüma
 
-1. **Pencerelerden giren saç (sert).** Tahtayla kapatılmış uç pencerelerin tahta aralıklarından, dışarıdan içeri uzun, ıslak, siyah saç sızar: aralıklardan demetler hâlinde iner, denizlikten döşemeye akar ve döşemede köklerin yayılması gibi odanın ortasına, sedire doğru 2–3 m uzanır. Kadın görünmez; saçın geldiği yer penceredir.
+1. **Pencereden giren saç (sert; 2026-12-12'de yeniden tasarlandı, gerçek insan saçının fotoğrafıyla kuruldu, incelemeden geçti; Claude kurdu: `blender/sahne/sac.py`).** Camı kalmamış pencerenin dışında, saçakta baş aşağı biri asılıdır. Kendisi görünmez; yalnız uzun, ıslak, siyah saçı görünür: açıklığı doldurur, denizlikten içeri taşar, sedirin üstünde yığılır, kenarından sarkar ve döşemede ziyaretçinin ayağına doğru sürünür. Yanındaki tahtalı iki pencerenin aralıklarından ince tutamlar çıkar. Kamera K4 ve K5'teki gibi 12° aşağı bakar; düz bakınca döşeme kadraja girmiyordu.
 2. **Sedirdeki ağırlık.** E29'un iki köylüsü sedirde birbirine sokulmuştur (gri karede vekil kütle). Önlerindeki döşemede, pencereye dönük diz çökmüş iki kişinin ıslak diz ve el izleri; izlerden saça doğru sürünme çizgileri.
 
 ## 3. Kaynak

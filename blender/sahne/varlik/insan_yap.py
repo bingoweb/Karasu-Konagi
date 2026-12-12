@@ -4,7 +4,8 @@ Source: the MakeHuman base mesh, its age targets, its game rig and its old man's
 skin, all CC0, from the MPFB extension's data folders. Run once:
     uv run --no-project --with numpy --with pillow python -I insan_yap.py <mpfb/data> <user mpfb/data>
 insan.npz: per variant the vertices (metres; x the body's left, -y its front, z up) and joints;
-quads and their UVs, the bones' names, parents and weights.
+the eyes (left and right: middle, radius); quads and their UVs; the teeth and the
+tongue (agiz: vertices, quads, 1 where it is tongue); the bones' names, parents and weights.
 """
 import gzip
 import json
@@ -25,6 +26,25 @@ VARIANTS["adam_ciglik"] = (*VARIANTS["adam_yasli"], *((FACE + name, share) for n
     ("mouth-open", 1.0), ("eye-left-closure", 0.9), ("eye-right-closure", 1.0), ("eyebrows-left-inner-up", 0.8),
     ("eyebrows-right-inner-up", 0.8), ("eyebrows-left-down", 0.5), ("eyebrows-right-down", 0.3),
     ("nose-left-elevation", 0.8), ("nose-right-elevation", 0.5), ("neck-platysma", 1.0), ("mouth-depression", 0.5))))
+# The drowned villagers: swollen faces gone slack, no two sides alike; nothing in them is surprised any more.
+SWOLLEN = (("../head/head-fat-incr", 0.6), ("../cheek/l-cheek-volume-incr", 0.5), ("../cheek/r-cheek-volume-incr", 1.0),
+           ("../cheek/l-cheek-trans-down", 0.8), ("../cheek/r-cheek-trans-down", 1.0), ("../cheek/l-cheek-inner-decr", 0.8),
+           ("../eyes/l-eye-bag-incr", 1.0), ("../eyes/r-eye-bag-incr", 1.0), ("../eyes/l-eye-corner1-down", 0.8),
+           ("../eyes/r-eye-corner1-down", 1.0), ("../eyes/l-eye-push2-in", 0.6), ("../eyes/r-eye-push2-in", 0.6),
+           ("../asym/asym-eye-1-l", 0.8), ("../asym/asym-cheek-1-r", 1.0), (FACE + "eyebrows-left-extern-up", -0.5),
+           (FACE + "eyebrows-right-down", 0.5))
+# The woman of the three photographs, behind the wet cloth: a mouth opened further than it goes.
+VARIANTS["kadin_ciglik"] = (*VARIANTS["kadin"], (FACE + "mouth-open", 1.5), (FACE + "mouth-depression", 1.0),
+                            (FACE + "mouth-elevation", 0.6), (FACE + "neck-platysma", 1.0),
+                            ("../cheek/l-cheek-volume-decr", 1.0), ("../cheek/r-cheek-volume-decr", 1.0),
+                            ("../cheek/l-cheek-bones-incr", 0.6), ("../cheek/r-cheek-bones-incr", 0.6))
+VARIANTS["koylu"] = (*VARIANTS["adam_yasli"], *SWOLLEN, (FACE + "mouth-open", 1.15), (FACE + "mouth-depression", 1.0),
+                     (FACE + "mouth-corner-puller", -0.3), ("../chin/chin-jaw-drop-incr", 1.0), ("../asym/asym-jaw-1-l", 1.0),
+                     ("../asym/asym-mouth-1-l", 1.0), ("../mouth/mouth-scale-horiz-incr", 0.6),
+                     ("../mouth/mouth-upperlip-volume-decr", 1.0), ("../mouth/mouth-lowerlip-middle-down", 0.6),
+                     (FACE + "eye-right-closure", 0.55), (FACE + "eye-left-opened-up", 0.35))
+VARIANTS["koylu_kadin"] = (*VARIANTS["kadin_yasli"], *SWOLLEN, (FACE + "mouth-open", 0.45), (FACE + "mouth-depression", 0.8),
+                           (FACE + "eye-left-opened-up", 0.7), (FACE + "eye-right-opened-up", 0.4))
 
 
 def upright(points):
@@ -33,6 +53,8 @@ def upright(points):
 
 def main(data, user):
     vertices, texture, faces, uvs, joints, group = [], [], [], [], {}, ""
+    eyes = {"helper-l-eye": set(), "helper-r-eye": set()}
+    mouth = {"helper-upper-teeth": [], "helper-lower-teeth": [], "helper-tongue": []}
     for line in (data / "3dobjs" / "base.obj").read_text(encoding="utf-8").splitlines():
         part = line.split()
         if not part or part[0] not in ("v", "vt", "g", "f"):
@@ -49,16 +71,24 @@ def main(data, user):
                 assert len(corner) == 4
                 faces.append([c[0] for c in corner])
                 uvs.append([texture[c[1]] for c in corner])
+            elif group in eyes:
+                eyes[group].update(c[0] for c in corner)
+            elif group in mouth:
+                mouth[group].append([c[0] for c in corner])
             elif group.startswith("joint-"):
                 joints.setdefault(group, set()).update(c[0] for c in corner)
     base = np.array(vertices, np.float64)
     rig = json.loads((data / "rigs/standard/rig.game_engine.json").read_text(encoding="utf-8"))
+    bite = np.array([f for part in mouth.values() for f in part], np.int64)
+    inner, bite = np.unique(bite, return_inverse=True)
     weight = json.loads((data / "rigs/standard/weights.game_engine.json").read_text(encoding="utf-8"))["weights"]
     names = []
     while len(names) < len(rig):  # parents before children
         names += [n for n in rig if n not in names and (not rig[n]["parent"] or rig[n]["parent"] in names)]
     out = {"quads": np.array(faces, np.uint16), "uv": np.array(uvs, np.float32), "bones": np.array(names),
            "parents": np.array([names.index(rig[n]["parent"]) if rig[n]["parent"] else -1 for n in names], np.int16)}
+    out["agiz_quads"] = bite.reshape(-1, 4).astype(np.uint16)
+    out["agiz_dil"] = np.repeat([0, 0, 1], [len(part) for part in mouth.values()]).astype(np.uint8)
     w = np.zeros((BODY, len(names)), np.float32)
     for k, name in enumerate(names):
         for i, value in weight[name]:
@@ -84,7 +114,12 @@ def main(data, user):
             for part in moves:
                 points[int(part[0])] += [share * float(x) for x in part[1:]]
         points = upright(points)
+        balls = [points[sorted(v)] for v in eyes.values()]  # left, right: middle and radius
+        balls = [(*(b.min(axis=0) + b.max(axis=0)) / 2, np.ptp(b, axis=0).max() / 2) for b in balls]
+        out[f"{name}_goz"] = np.array(balls, np.float32)
         out[f"{name}_v"] = points[:BODY].astype(np.float32)
+        if name.startswith("koylu"):  # the only ones whose mouths are seen into
+            out[f"{name}_agiz"] = points[inner].astype(np.float32)
         out[f"{name}_bas"] = np.array([end(points, rig[n]["head"]) for n in names], np.float32)
         out[f"{name}_uc"] = np.array([end(points, rig[n]["tail"]) for n in names], np.float32)
     here = Path(__file__).resolve().parent

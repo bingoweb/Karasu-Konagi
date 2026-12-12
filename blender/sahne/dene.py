@@ -3,13 +3,14 @@
 Builds each scene onto a small stand-in (a stair of boxes and a floor) and checks that it made
 real geometry with its attributes and material. It does not judge the look: that is done from
 the frame's camera."""
+import math
 import sys
 from pathlib import Path
 
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sahne import beden_izi, cigerin_yolu, kursu, sac, suruklenme  # noqa: E402
+from sahne import beden_izi, cigerin_yolu, koyluler, kursu, mezarlik, sac, suruklenme, yuz, zehra  # noqa: E402
 
 for obj in list(bpy.data.objects):
     bpy.data.objects.remove(obj)
@@ -38,7 +39,8 @@ for obj in list(bpy.data.objects):
     bpy.data.objects.remove(obj)
 quilt, foot = kursu.build(None, seed=2, top_centre=(0, 0, 0.535), floor_z=0.0, frames=30)
 checks = {
-    "quilt mesh": len(quilt.data.polygons) > 5000 and all(a in quilt.data.attributes for a in ("dikis", "camur", "islak", "astar")),
+    "quilt mesh": len(quilt.data.polygons) > 5000
+    and all(a in quilt.data.attributes for a in ("dikis", "camur", "islak", "astar")),
     "quilt drapes below the table top": min(v.co.z for v in quilt.data.vertices) < 0.15,
     "quilt material": bool(quilt.data.materials),
     "foot mesh": len(foot.data.polygons) > 1000 and all(a in foot.data.attributes for a in ("morluk", "burkulma")),
@@ -133,6 +135,83 @@ checks = {
 }
 for name, ok in checks.items():
     print("sac", name, "OK" if ok else "BAD")
+    bad += 0 if ok else 1
+
+for obj in list(bpy.data.objects):
+    bpy.data.objects.remove(obj)
+stand_ins = []
+for location, size in (((2.7, -5.5, 0.3), (22.8, 10.4, 0.2)), ((-0.5, -12.2, 0.55), (7.0, 3.0, 0.2)),
+                       ((-6.4, -13.2, 0.65), (4.8, 5.0, 0.2))):  # the yard, the roofs of the straw store and the stable
+    bpy.ops.mesh.primitive_cube_add(size=1, location=location)
+    bpy.context.object.scale = size
+    stand_ins.append(bpy.context.object)
+silt, shroud, arm, *stones = mezarlik.build(None, seed=3, targets=stand_ins)
+watcher = stones[-1]
+checks = {
+    "eight stones": len(stones) == 8 and all(0.5 < span(o, 2)[1] - span(o, 2)[0] < 1.5 for o in stones),
+    "stones stand in the silt": all(0.24 < span(o, 2)[0] < 0.72 for o in stones),
+    "the first is at the door": span(stones[0], 0)[0] > 11.0,
+    "the one that looks back is on the roof": span(watcher, 1)[1] < -11.0,
+    "silt lies on the ground": span(silt, 2)[0] > 0.38 and span(silt, 2)[1] < 1.0,
+    "the shrouded one is adult and low": 1.6 < math.dist((span(shroud, 0)[0], span(shroud, 1)[0]),
+                                                         (span(shroud, 0)[1], span(shroud, 1)[1])) < 3.4
+    and span(shroud, 2)[1] < 1.35 and span(shroud, 2)[0] > 0.38,
+    "the arm reaches past it": span(arm, 2)[0] > 0.38 and len(arm.data.polygons) > 1000,
+    "the simulation left nothing": not any(o.name.startswith("_") for o in [*bpy.data.objects, *bpy.data.scenes]),
+    "tags": all(o.get("claude_scene") == mezarlik.TAG for o in (silt, shroud, arm, *stones)),
+}
+for name, ok in checks.items():
+    print("mezarlik", name, "OK" if ok else "BAD")
+    bad += 0 if ok else 1
+
+for obj in list(bpy.data.objects):
+    bpy.data.objects.remove(obj)
+body, *ribs, gown, quilt, sheet, pillow, slab, slab2, hair = made = zehra.build(None, seed=3)
+checks = {
+    "every piece": len(ribs) == 4 and all(o.get("claude_scene") == zehra.TAG for o in made),
+    "she lies on her bed": span(body, 2)[0] > 3.2 and 1.2 < span(body, 0)[1] - span(body, 0)[0] < 2.0,
+    "her hips are covered": span(quilt, 2)[1] > 3.5 and span(gown, 0)[0] < span(quilt, 0)[1],
+    "the sheet reaches the floor": span(sheet, 2)[0] < 3.1 and span(sheet, 2)[0] > 2.98,
+    "the quilt does not fall through": span(quilt, 2)[0] > 2.98,
+    "hair": len(hair.data.polygons) > 50000,
+    "nothing left": not any(o.name.startswith("_") for o in [*bpy.data.objects, *bpy.data.scenes]),
+}
+for name, ok in checks.items():
+    print("zehra", name, "OK" if ok else "BAD")
+    bad += 0 if ok else 1
+
+for obj in list(bpy.data.objects):
+    bpy.data.objects.remove(obj)
+man, woman, *rest = made = koyluler.build(None, seed=3)
+named = {o.name: o for o in made}
+lap, scarf = named["Koyluler_battaniye"], named["Koyluler_yazma"]
+checks = {
+    "every piece": len(made) == 16 and all(o.get("claude_scene") == koyluler.TAG for o in made),
+    "both sit, feet on the floor": all(7.185 < span(o, 2)[0] < 7.22 and 8.2 < span(o, 2)[1] < 8.6 for o in (man, woman)),
+    "in front of the wall": all(span(o, 1)[0] > 2.06 for o in (man, woman)),
+    "the blanket lies on their knees": span(lap, 2)[1] > 7.7 and span(lap, 2)[0] > 7.18,
+    "the head cloth is on her head": span(scarf, 2)[1] > span(woman, 2)[1] - 0.02,
+    "four eyes": sum("_goz" in n for n in named) == 4,
+    "nothing left": not any(o.name.startswith("_") for o in [*bpy.data.objects, *bpy.data.scenes]),
+}
+for name, ok in checks.items():
+    print("koyluler", name, "OK" if ok else "BAD")
+    bad += 0 if ok else 1
+
+for obj in list(bpy.data.objects):
+    bpy.data.objects.remove(obj)
+cloth, tie = made = yuz.build(None, seed=3)
+face = [v.co.y for v in cloth.data.vertices if abs(v.co.x - 2.38) < 0.05 and abs(v.co.z - 5.5) < 0.08]
+checks = {
+    "tags": all(o.get("claude_scene") == yuz.TAG for o in made),
+    "a face stands out of the cloth": max(face) > 0.53,
+    "its mouth is a hollow": max(face) - min(face) > 0.03,
+    "the cloth stays on its frames": 1.5 < span(cloth, 0)[0] < 1.62 and 2.52 < span(cloth, 0)[1] < 2.64,
+    "it does not go into the wall": span(cloth, 1)[0] > 0.40,
+    "nothing left": not any(o.name.startswith("_") for o in [*bpy.data.objects, *bpy.data.scenes]),
+}
+for name, ok in checks.items():
+    print("yuz", name, "OK" if ok else "BAD")
     bad += 0 if ok else 1
 print("bad:", bad)
 sys.exit(1 if bad else 0)

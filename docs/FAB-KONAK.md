@@ -41,4 +41,18 @@ Bunları `blender/sahne/tarama.py` yerleştirir: tarama gerçek ölçüsünde ba
 
 Karasinek CC BY 4.0'dır; adı yapımcı sayfasında anılır: "Housefly", Florian 5000 (Fab).
 
+Köylülerin giysisi ve battaniyesi (K6): `fabric_085` ([Fabric 085](https://ambientcg.com/a/Fabric085), ambientCG, CC0) ve `urban_shanty_town_blanket_fabric_worn_ycblbew` ([Urban Shanty Town Blanket Fabric Worn](https://www.fab.com/listings/7eb429de-cc8f-4497-8024-1bf3e2f76c9e), Quixel Megascans); ikisinin de dosyaları `kaynak/` altındadır.
+
 Fab dışından: `kaynak/materials/hair_calinou/hair_calinou_BaseColor.jpg`, gerçek insan saçının dikişsiz fotoğrafı (K6), [Hair Texture](https://opengameart.org/content/hair-texture), Calinou, CC0, SHA-256 `14a6a0fb8e28a3950c48d2f7d99ce8113a578fba42e96686f136d5de79feb82a`.
+
+Avludaki mezar taşları (K1): Saraybosna ve Tuzi'deki gerçek Müslüman mezar taşlarının fotoğraftan çıkarılmış taramaları, Sketchfab, CC BY 4.0. Yapımcılarının adı yapımcı sayfasında anılır. Ham dosyalar `kaynak/models/` altındadır; `blender/sahne/varlik/tas_yap.py` taşı zemininden ayırır, dikleştirir ve küçültür. Üzerinde okunan ad olan taş kullanılmaz.
+
+| Klasör | Depodaki parça | Eser | Yapımcı | SHA-256 |
+|---|---|---|---|---|
+| `tas_sarayova_direk_peglamo` | `tas_direk` | [Old tombstone No:2](https://sketchfab.com/3d-models/old-tombstone-no2-80bcbce5b39748b8ab7828ed985888b5) | [peglamo](https://sketchfab.com/peglamo) | `2eb4040977af3896b8a997d5153a18a99044ae4316af83e8d60ae564bcf1f39a` |
+| `tas_sarayova_nisan_moco` | `tas_nisan` | [Memorial stone - nišan Sarajevo](https://sketchfab.com/3d-models/memorial-stone-nisan-sarajevo-87689da5280b4a659579f8729a22cd08) | [Amer Moco](https://sketchfab.com/AmerMoco) | `3266c5318f4cfdd6f3518c7bed4498f39ac58777a09fa53a69cdbb3dafa0c25f` |
+| `tas_sarayova_sarik_peglamo` | `tas_sarik` | [Old tombstone](https://sketchfab.com/3d-models/old-tombstone-e437c737f5cc49508173ac0f948ba8ca) | [peglamo](https://sketchfab.com/peglamo) | `1a9c756ca55a76c77f3ead4f60fda48caf28670bebe5b69b8038ab5659e249a7` |
+| `tas_tuzi_boyunlu` | `tas_boyunlu` | [Sasha's Nishan in Tuzi, Montenegro](https://sketchfab.com/3d-models/sashas-nishan-in-tuzi-montenegro-9dc68e2e6e114c69be44c5e60b66fdf9) | [SA_SHAntich](https://sketchfab.com/SA_SHAntich) | `cea20479fffcb549ad30f57157f18c2bf1fc5e501289c7efb1cdee1c285073f0` |
+| `tas_tuzi_gogus` | `tas_gogus` | [Anthropomorphic Stela 1 in Tuzi](https://sketchfab.com/3d-models/anthropomorphic-stela-1-in-tuzi-b82426c75fb84127bf2b0bea1a7d1e2a) | [SA_SHAntich](https://sketchfab.com/SA_SHAntich) | `93aeffbc0e5580d0b66209833086d13e4b2f916b2efc52fdc27d2903464eaa47` |
+| `tas_tuzi_hanadi` | `tas_hanadi` | [Hanadi Monolith Nishan, Tuzi](https://sketchfab.com/3d-models/hanadi-monolith-nishan-tuzi-0e3e226b444e4aeea23da52045297da8) | [SA_SHAntich](https://sketchfab.com/SA_SHAntich) | `1b708145642477f08c7c4c29cebca304daa8e2545e9875757093cb6947cb01f6` |
+| `tas_tuzi_kollu` | `tas_kollu` | [Hena's Nishan in Tuzi](https://sketchfab.com/3d-models/henas-nishan-in-tuzi-879e557db8134e018042c8b78d7c56f3) | [SA_SHAntich](https://sketchfab.com/SA_SHAntich) | `5e9485dc8407508c830175e052a777b7152b65e14bebd46e541462d69bd9e030` |

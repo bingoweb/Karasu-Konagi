@@ -182,12 +182,14 @@ def leg(collection, location, out, twist=1.75, flex=1.1, side=1.0, name="Kursu_a
 
 
 def _scans(nt, make, name, vector, kinds=("BaseColor", "Roughness", "Normal")):
-    """A scan's maps (Megascans or Poly Haven names) read at vector."""
+    """A scan's maps (Megascans, Poly Haven or ambientCG names) read at vector."""
     other = {"BaseColor": "diff", "Roughness": "rough", "Normal": "nor_gl"}
+    third = {"BaseColor": "Color", "Roughness": "Roughness", "Normal": "NormalGL"}
     folder = source() / "materials" / name
     out = []
     for kind in kinds:
-        path = next(f for f in [*sorted(folder.glob(f"*_{kind}.jpg")), *sorted(folder.glob(f"*_{other[kind]}_*"))])
+        path = next(f for f in [*sorted(folder.glob(f"*_{kind}.jpg")), *sorted(folder.glob(f"*_{other[kind]}_*")),
+                                  *sorted(folder.glob(f"*_{third[kind]}.jpg"))])
         image = bpy.data.images.load(str(path), check_existing=True)
         image.colorspace_settings.name = "sRGB" if kind == "BaseColor" else "Non-Color"
         out.append(make("TexImage", {"Vector": vector}, image=image).outputs["Color"])

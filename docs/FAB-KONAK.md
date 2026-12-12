@@ -20,3 +20,23 @@ Arşivler `kaynak/archives/fab/<ad>.zip`, açılmışları `kaynak/materials/<ad
 | `military_trenches_debris_patch_rock_corner_ydyqbjds` (model) | Köşeye birikmiş moloz | [Debris Patch Rock Corner](https://www.fab.com/listings/9c255b4f-d759-4504-bb68-3371d657d23f) | 31,7 MB | `aa6c5239baf7ab2723a730268e1699df67372335f98986b3a8eae45de86c37a2` |
 
 Hepsinin yapımcısı Quixel Megascans (Epic Games). Batı tipi tuğla ya da beton taramaları bilerek alınmadı.
+
+## Kritik sahneler (kan, et, kumaş, sinek)
+
+Bunları `blender/sahne/tarama.py` yerleştirir: tarama gerçek ölçüsünde basılır, yaşlandırılır, sahneye paketlenir. Kritik sahnelerde kodla boyanmış kan, çamur, kumaş ya da et kullanılmaz (kullanıcı, 2026-12-12). Karasinek dışındakiler Quixel Megascans, Fab Standard License, "Generated with AI: No".
+
+| Ad (klasör) | Nerede | Fab | Boyut | SHA-256 (zip) |
+|---|---|---|---|---|
+| `hand_smear_se0wefxp` | Kanlı el, parmaklarıyla sürtünmüş (K5) | [Hand Smear](https://www.fab.com/listings/c7c2c077-6765-4e8a-97f5-fc7222bb5c75) | 15,9 MB | `87c8133469a88eb13ada88671f686df1f4dd1bc89e2778dd302475be7fbabbce` |
+| `meat_steak_rmuhwqp2` | Çiğ et; K5'teki ciğerin yüzeyi | [Meat Steak](https://www.fab.com/listings/d87e1290-45f2-4d2c-9557-d1c91d1e2ef0) | 14,7 MB | `ac5ae82d87c70c8050853fc3791c1f2e7ed011a2ead756bc8674f2a80a9aed2f` |
+| `high_velocity_blood_spatter_sfhuaivp` | Emilmiş kan ve çevresindeki sıçrama; gölcükler | [High Velocity Blood Spatter](https://www.fab.com/listings/a63636c8-61fd-4807-a5d2-344ec409535e) | 25,1 MB | `cef235b6a0a4f110930bd8bf82b839c397d916ee7aaebff4a10d8d57fdb3589b` |
+| `high_velocity_blood_spatter_se1ueh1p` | Geniş kan şeridi | [High Velocity Blood Spatter](https://www.fab.com/listings/9168039a-e26c-4d30-b4a1-48e028bc4c48) | 23,2 MB | `9cbc7f3f1689b4b692ecf3f33ce9dc37d0043e188b0d83db8e759039cd4d1a11` |
+| `high_velocity_blood_spatter_sgeoahup` | İnce kan şeridi | [High Velocity Blood Spatter](https://www.fab.com/listings/dec333e9-cc82-424b-9736-5cfd29331379) | 22,0 MB | `1fef7465dc0f02b03624da4d95dd9d65ff854e4c41367165b7198b245e8ccbe7` |
+| `blood_stain_shemcaac` | İki uzun akıntılı kan lekesi | [Blood Stain](https://www.fab.com/listings/e1f22061-889b-4e80-9f6a-4bc1bd5422eb) | 15,3 MB | `f14be35cdffce3687f995c71b3dc071435ae9e906fc3b4c6d1aa18e7687e392a` |
+| `blood_stain_sg2lfbxc` | Tek uzun akıntı ve damlalar | [Blood Stain](https://www.fab.com/listings/be04a904-f372-4f3f-86ef-ec64b275bd4c) | 16,0 MB | `7a1d7af9f0a498bbf2f6510191e174cddda5f66d7c053beb66c02782940b67d1` |
+| `blood_stain_sheadaac` | Yere düşmüş damlalar | [Blood Stain](https://www.fab.com/listings/cce4d53a-6581-460a-834d-56e98ea121a4) | 20,3 MB | `f776e7a09b689768f473a0b59c0aae85017aabbf9bbca5ed5d304c2a1c5e5540` |
+| `patterned_fabric_uculeewfw` | Kırmızı yollu dokuma; kürsü yorganının yüzü (K4) | [Patterned Fabric](https://www.fab.com/listings/40144ab9-8acf-48e2-a3f4-5caab4ee36d1) | 102,7 MB | `15fa7e9b758259a945df8269fda18b8a70bf89ade890e0501dbc4fe582aed9cf` |
+| `fabric_clothes_cotton_plain_weave_white_xfeced0qx` | Beyaz pamuklu; yorgan astarı, örtü, kefen | [Fabric Clothes Cotton Plain Weave White](https://www.fab.com/listings/5b36dee7-0dfc-4d85-929f-85e07554b807) | 109,8 MB | `5576747ea0e7e5256157c98207f500e72d5a056324b9a1cb7f6e477c24d04598` |
+| `housefly_florian5000` (model) | Karasinek (K5) | [Housefly](https://www.fab.com/listings/8033878c-de5b-4904-8727-f6979ff3c3db) | 33,7 MB | `c56eb2b6eb33f0f4db193646c22243df44a8056d850e7a5e2bc6d95d91217f87` |
+
+Karasinek CC BY 4.0'dır; adı yapımcı sayfasında anılır: "Housefly", Florian 5000 (Fab).

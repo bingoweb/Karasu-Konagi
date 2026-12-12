@@ -22,17 +22,17 @@ build() returns [trail, wall, boards, stain, liver, flies].
 """
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
 import bmesh
 import bpy
-import numpy as np
 from mathutils import Matrix, Vector, noise
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from parca.ortak import seeded
 
-from sahne.ortak import blur, drop, fbm, finish, smooth_step, surface
+from sahne.ortak import drop, finish, surface
 from sahne.tarama import (
     DRIP,
     DROPS,
@@ -40,72 +40,16 @@ from sahne.tarama import (
     RUN,
     SMEAR,
     SPRAY,
-    Canvas,
-    decal_material,
     flesh_material,
     fly_mesh,
+    gouge,
+    sheet,
 )
 
 TAG = "K5_cigerin_yolu"
 UP = Vector((0.0, 0.0, 1.0))
 LIVER = 0.29  # an adult's, along its length
 FINGERS = (0.30, 0.10, 0.76, 0.94)  # the hand scan's three long fingers: drawn out, a drag mark
-
-
-def _sheet(name, collection, origin, eu, ev, normal, size, tree, paint, texel=0.001,
-           step=0.01, lift=0.0012, **look):
-    """A sheet of scans lying on a surface: a grid from origin along eu and ev (eu x ev =
-    normal), raycast onto the tree's surface. paint(canvas) stamps the scans, in metres along
-    eu and ev. look: decal_material's settings."""
-    cols, rows = int(size[0] / step) + 1, int(size[1] / step) + 1
-    co = np.zeros((rows, cols, 3), np.float32)
-    ok = np.zeros((rows, cols), bool)
-    for j in range(rows):
-        for i in range(cols):
-            p = origin + eu * (i * step) + ev * (j * step)
-            if tree:
-                hit = tree.ray_cast(p + normal * 0.4, -normal, 0.8)
-                if hit[0] is None:
-                    continue
-                p = hit[0]
-            co[j, i] = p + normal * lift
-            ok[j, i] = True
-    n = round(step / texel)
-    canvas = Canvas(((cols - 1) * step, (rows - 1) * step), texel)
-    paint(canvas)
-    images = canvas.images(name)
-    inked = canvas.opacity.reshape(rows - 1, n, cols - 1, n).max(axis=(1, 3)) > 0.01
-    inked = blur(inked.astype(np.float32), 1.0) > 0.0  # a cell round it, for the soaked halo
-    depth = co @ np.array(normal, np.float32)  # no sheet hangs across a step in the surface
-    corners = np.stack([depth[:-1, :-1], depth[:-1, 1:], depth[1:, 1:], depth[1:, :-1]])
-    face = inked & (np.ptp(corners, axis=0) < 0.015) & ok[:-1, :-1] & ok[:-1, 1:] & ok[1:, 1:] & ok[1:, :-1]
-    used = np.zeros((rows, cols), bool)
-    for dj, di in ((0, 0), (0, 1), (1, 1), (1, 0)):
-        used[dj:rows - 1 + dj, di:cols - 1 + di] |= face
-    index = np.full((rows, cols), -1, np.int64)
-    index[used] = np.arange(int(used.sum()))
-    quads = np.stack([index[:-1, :-1][face], index[:-1, 1:][face], index[1:, 1:][face],
-                      index[1:, :-1][face]], axis=1)
-    jj, ii = np.nonzero(used)
-    mesh = bpy.data.meshes.new(name)
-    mesh.vertices.add(len(jj))
-    mesh.vertices.foreach_set("co", co[used].ravel())
-    mesh.loops.add(quads.size)
-    mesh.loops.foreach_set("vertex_index", quads.astype(np.int32).ravel())
-    mesh.polygons.add(len(quads))
-    mesh.polygons.foreach_set("loop_start", np.arange(len(quads), dtype=np.int32) * 4)
-    mesh.update(calc_edges=True)
-    mesh.validate()
-    uv = np.stack([ii / (cols - 1), jj / (rows - 1)], axis=1).astype(np.float32)
-    loops = np.empty(len(mesh.loops), np.int32)
-    mesh.loops.foreach_get("vertex_index", loops)
-    mesh.uv_layers.new(name="UVMap").uv.foreach_set("vector", uv[loops].ravel())
-    mesh.materials.append(decal_material(f"Sahne_Kan_{name}", *images, **look))
-    obj = bpy.data.objects.new(name, mesh)
-    obj["claude_scene"] = TAG
-    obj.visible_shadow = False
-    collection.objects.link(obj)
-    return obj
 
 
 def _liver(name, collection, tree, rest, yaw, seed):
@@ -239,7 +183,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
     front = max(((o.matrix_world @ Vector(c)).x for o in sill for c in o.bound_box),
                 default=wall_x - 0.125) if sill else (sill_x or wall_x - 0.15) - 0.07
     ledge = max(0.06, wall_x - front)  # how deep the ledge is in front of the sill
-    made = []
+    made, lay = [], partial(sheet, tag=TAG)
 
     # 1. The trail on the floor, in a sheet along x: from 0.6 m behind its start to the wall.
     back, reach = 0.6, 0.6
@@ -286,7 +230,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
             c.stamp(DROPS, (spot[0], spot[1] + rng.uniform(-0.2, 0.2)), (big, big), rng.uniform(0.0, math.tau),
                     age=rng.uniform(0.8, 0.95))
 
-    made.append(_sheet(name, collection, origin, east, north, UP, size, tree, lay_floor))
+    made.append(lay(name, collection, origin, east, north, UP, size, tree, lay_floor))
 
     # 2. Up the wall under the window: hands dragged down, one over another, and the runs that
     # came over the ledge's edge.
@@ -313,7 +257,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
         c.stamp(SPRAY, (middle, 0.0), (0.72, 0.32), 0.1, crop=(0.2, 0.25, 0.8, 0.75), age=0.9, strength=1.5, pool=True)
 
     cell = (top - 0.0005) / round(top / 0.01) * (1.0 - 1e-6)  # whole cells, up to the very edge
-    made.append(_sheet(name + "_duvar", collection, Vector((wall_x, b.y - middle, floor_z)), north, UP,
+    made.append(lay(name + "_duvar", collection, Vector((wall_x, b.y - middle, floor_z)), north, UP,
                        normal, (2 * middle, top - 0.0005), wall_tree, lay_wall, texel=cell / 10, step=cell, soaked=0.2))
 
     # 3. The lowest nailed boards: gouged by fingernails down to clean wood, and the hands again.
@@ -325,9 +269,9 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
         for where, high, big, lean, flip in ((0.10, 0.15, 0.20, 0.18, False), (0.33, 0.33, 0.21, -0.12, True), (0.20, 0.36, 0.19, 0.3, False)):
             c.stamp(HAND, (where, high), (big, big * 1.2), lean, flip=flip, age=0.95, strength=1.1, spread=0.012, grain=0.45)
         c.stamp(RUN, (0.22, 0.13), (0.17, 0.24), 0.0, age=0.92)
-        _gouge(c, nails, seed)
+        gouge(c, nails, seed)
 
-    made.append(_sheet(name + "_tirnak", collection, Vector((wall_x, b.y - 0.33, sill_z + 0.005)), north,
+    made.append(lay(name + "_tirnak", collection, Vector((wall_x, b.y - 0.33, sill_z + 0.005)), north,
                        UP, normal, (0.66, 0.52), board_tree, lay_boards, texel=0.0005, step=0.005, lift=0.0008))
 
     # 4. On the ledge, what ran off those hands.
@@ -336,7 +280,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
                 pool=True)
         c.stamp(DROPS, (0.42, ledge / 2), (0.5, 0.5), 1.0, age=0.85)
 
-    made.append(_sheet(name + "_sizinti", collection, Vector((wall_x - 0.0005, b.y - 0.42, ledge_z)), north, -east,
+    made.append(lay(name + "_sizinti", collection, Vector((wall_x - 0.0005, b.y - 0.42, ledge_z)), north, -east,
                        UP, (0.84, ledge - 0.002), wall_tree, lay_ledge, step=0.005, soaked=0.2))
 
     # 5. The liver in the trail, across the view, and the flies on it and round it.
@@ -359,42 +303,3 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
             spots.append((hit[0], hit[1].normalized(), dead))
     made.append(_flies(name + "_sinekler", collection, spots, rng))
     return made
-
-
-def _gouge(canvas, nails, seed):
-    """Cuts fingernail grooves into the canvas: their bared wood is the rotten-wood scan, darkest
-    where they are deepest; the canvas's normals slope into them."""
-    wood = _bared_wood()
-    n = wood.shape[0]
-    U, V = np.meshgrid((np.arange(canvas.w) + 0.5) * canvas.texel, (np.arange(canvas.h) + 0.5) * canvas.texel)
-    depth, low = np.zeros(U.shape, np.float32), np.zeros(U.shape, np.float32)
-    for x, top_at, run, lean in nails:
-        down = top_at - V
-        t = np.clip(down / run, 0.0, 1.0)
-        line = x + (lean + 1.6 * ((x * 431.0) % 1.0 - 0.5) * down) * down + 0.008 * (fbm(down / 0.07, 0.0 * V + x * 50.0, seed + 31, 2) - 0.5)
-        wide = 0.0052 * np.sin(np.pi * t ** 0.45) ** 0.6  # bites in wide, runs out to a scratch
-        wide = wide * (0.55 + 0.9 * ((x * 977.0) % 1.0))  # each finger bit differently
-        torn = 0.9 * (fbm(U / 0.004, down / 0.09, seed + 34, 2) - 0.5)  # splinters along the grain
-        groove = (down > 0.0) * (down < run) * (1.0 - smooth_step(0.25, 1.0, np.abs(U - line) / np.maximum(wide, 1e-4) + torn))
-        low = np.where(groove > depth, t, low)
-        depth = np.maximum(depth, groove)
-    i, j = (U / 0.5 * n).astype(np.int64) % n, (V / 4.0 * n).astype(np.int64) % n  # drawn out: fibres
-    cut = np.clip(depth * 4.0, 0.0, 1.0).astype(np.float32)
-    # The face has weathered grey; under it the wood is still warm. The scan gives its grain.
-    grain = wood[j, i].mean(axis=-1, keepdims=True)
-    bared = np.clip(grain / grain.mean(), 0.5, 1.5) * np.array((0.34, 0.22, 0.125), np.float32)
-    bared = bared * (1.0 - 0.88 * smooth_step(0.6, 1.0, depth))[..., None]
-    red = (0.85 * smooth_step(0.35, 0.8, low))[..., None]  # the nails bled into the end of each
-    bared = bared * (1.0 - red) + np.array((0.05, 0.012, 0.008), np.float32) * red
-    canvas.colour = canvas.colour * (1.0 - cut[..., None]) + bared * cut[..., None]
-    canvas.opacity = np.maximum(canvas.opacity, cut)
-    gy, gx = np.gradient(blur(depth, 1.5) * 0.0015, canvas.texel)
-    groove = np.stack([gx, gy, np.ones_like(gx)], axis=-1).astype(np.float32)
-    groove /= np.linalg.norm(groove, axis=-1, keepdims=True)
-    canvas.normal = np.where(cut[..., None] > 0.05, groove, canvas.normal)
-
-
-def _bared_wood():
-    from sahne.tarama import _read, linear, source
-    folder = source() / "materials" / "old_rotten_wood_vlzhfekn"
-    return linear(_read(next(folder.glob("*_BaseColor.jpg")), 1024)).astype(np.float32)

@@ -4,6 +4,20 @@
 
 ## Pending
 
+### 2026-12-12 — D5: four critical scenes are delivered (applies to D5 step 7f, no new queue line)
+
+**Why:** the user's rule is that critical scenes use real scans only. Claude rebuilt them; each passed an independent image inspection. This entry wins over the builder lines of ROADMAP D5 step 7f.
+
+- Every builder reads scans from `kaynak/` (`docs/FAB-KONAK.md`; set `KARASU_KAYNAK` if the folder is elsewhere), packs its own images and brings its own materials: never override, bake or recolour them, in the grey pass either. Call each once the frame's mass is final (`sys.path.insert(0, "<repo>/blender")` first), one at a time, and again when the geometry under it moves. `blender/sahne/dene.py` is their headless check.
+- Delete your own proxies of these elements. K2 is no longer a hollow in the floor's silt: `docs/KORKU-KARELER.md` Kare 2.1 and Kare 4.1 changed.
+- **K2 `CRIT_K2_beden`** (`blender/sahne/beden_izi.py`, 2026-12-12, passed the image inspection): `from sahne import beden_izi; beden_izi.build(coll, seed=2, targets=[GZ-I4_0_top])`. Somebody stands in the flood's dried mud on the ground-floor wall, one arm reaching into the room. It returns the crust and the body; the body's shape is frozen, do not add a rig. Light it from the side, from about (13.9, 5.6, 1.95): light from the camera flattens it.
+- **K3 `CRIT_K3_suruklenme`** (`blender/sahne/suruklenme.py`, 2026-12-12, passed the image inspection): `suruklenme.build(coll, seed=3, path=[(11.62,4.35,5.5),(11.60,1.5,3.1),(11.45,1.05,3.0),(10.95,1.6,3.0),(10.6,2.7,3.0),(10.85,3.8,3.0),(11.5,4.75,3.0),(12.05,5.6,3.0)], targets=<every M-CATI_tread_*, Floor_12_2_0 and every D5_K3_3_Plank_*>, width=0.42, marks=[(0.475,1,"el"),(0.56,-1,"tirnak"),(0.585,-1,"el"),(0.655,1,"tirnak"),(0.70,1,"uzun"),(0.745,-1,"el"),(0.80,1,"tirnak"),(0.83,-1,"uzun"),(0.91,1,"tirnak")])`. The path is in world metres for the layout of 2026-12-11; if the attic stair or the sofa floor moved, keep its shape (down the attic stair, a pool at its foot, a curve on the floor towards the camera and back under the stair) and say so under Findings. The stair part is hidden by the near stringer by design.
+- **K4 `CRIT_K4_kursu` and `CRIT_K4_ayak`** (`blender/sahne/kursu.py`, 2026-12-12, passed the image inspection): delete `D5_K4_6_HeavyQuilt` and `D5_K4_H1_FootGreyProxy`, then `from sahne import kursu; kursu.build(coll, seed=5, top_centre=(2.6,2.8,3.494), top_size=(1.05,1.05), floor_z=2.955, watched=D5_04_basoda.location, obstacles=[Reserve_S-SEDIR-BG, Reserve_S-SEDIR-BB, Reserve_S-OCAK-B])`; take the first three from `D5_K4_6_KursuTop` and the floor if they moved. It simulates one quilt over the table and three posed people, applies it and deletes the stand-ins: about two minutes; run it alone, two at once crash Blender. Then lift the sini and everything on it by about 0.035 m so that it rests on the quilt. Camera: tilt `D5_04_basoda` 12 degrees down (rotation X from 90 to 78, nothing else changes); level, it cuts the kürsü at the frame's edge. Note the tilt under Findings so the site's frame 4 follows it.
+- **K5 `CRIT_K5_ciger`** (`blender/sahne/cigerin_yolu.py`, 2026-12-12, passed the image inspection): `from sahne import cigerin_yolu; cigerin_yolu.build(coll, seed=5, floor=<every Floor_17*>, wall=[GU-KB_1_0], boards=<every P-LOH-B_shutter_board_* and P-LOH-B_nailed_batten_*>, sill=[P-LOH-B_sill], sill_top=3.825, sill_x=13.2)`. Tilt `D5_05_lohusa` 12 degrees down (rotation X 78). It reads the scans in `kaynak/` (`docs/FAB-KONAK.md`; set `KARASU_KAYNAK` if the folder is elsewhere), takes about a minute and packs its own images. Keep the liver's shine low in the final light: it must look wet, not like plastic.
+- **K6 `CRIT_K6_sac`**: Claude is still building it; leave the marker.
+
+Copy these lines into D5 step 7f in place of the old builder lines when you apply this entry.
+
 ## Applied
 
 ### 2026-12-06 — Third audit: D5 changes method, ShareTextures is out (applies at once, no new queue line)

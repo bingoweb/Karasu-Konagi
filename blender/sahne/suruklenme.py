@@ -1,32 +1,33 @@
-"""K3 hard element: the drag down the stair (docs/KORKU-KARELER.md, Kare 3.1), Claude's scene.
+"""K3 hard element: the drag down the stair (docs/KORKU-KARELER.md, Kare 3.1).
 
-A body was dragged down the stair half a century ago. What is left is a 35-45 cm band of dried
-mud and blood crust: thicker and lumpy in the middle, scored by drag lines, breaking up at its
-ragged edges. On every nosing it runs over the edge, down the front of the tread, and hangs
-in dried drips. Beside it, on both sides, smeared handprints grip the tread edges: fingers to
-the nosing, the smear behind them where the hand slid. The band does not stop between
-treads; it runs off the bottom tread onto the floor and on into the dark.
+A body was dragged down the attic stair and across the sofa's floor. At the stair's foot it lay
+and bled out: a pool, cracked into flakes. From there the drag itself curves over the boards
+into the dark under the stair, streaked along its length, heavier where the body was set down
+and pulled on again. Beside it are the marks of hands that tried to hold on: whole prints drawn
+out along the floor, and fingernail gouges through the boards' grey face into the wood.
 
-Everything is raycast onto the target objects (treads, floor), so it follows ChatGPT's stair
-exactly. Two objects: the band with its curtains and drips, and the handprints.
+Every mark is a photographed one (Megascans, tarama.py): the code only bends, turns, ages and
+places them. The sheets are raycast onto the treads and floor boards, so they follow ChatGPT's
+stair and floor.
 """
 import math
 import sys
 from pathlib import Path
 
-import bmesh
 import bpy
-from mathutils import Vector, noise
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from parca.ortak import seeded, tube  # noqa: E402
-from sahne.ortak import UP, DOWN, crust_material, drop, finish, surface  # noqa: E402
+from parca.ortak import seeded
+
+from sahne.ortak import UP, drop, surface
+from sahne.tarama import DRIP, DROPS, HAND, RUN, SMEAR, SPRAY, gouge, sheet
 
 TAG = "K3_suruklenme"
-CRUST = (0.012, 0.005, 0.004)
-PRINT = (0.048, 0.015, 0.010)
-MID = (0.030, 0.008, 0.005)
-MUD = (0.062, 0.024, 0.013)
+STEEP = 0.3  # a path segment steeper than this is stair, not floor
+FINGERS = (0.30, 0.10, 0.76, 0.94)  # the hand scan's three long fingers: drawn out, a drag mark
+PALM = (0.0, 0.03, 0.75, 0.62)
+CORE = (0.25, 0.28, 0.75, 0.72)  # the middle of the dense spatter: solid blood
 
 
 def _sampler(points):
@@ -45,284 +46,178 @@ def _sampler(points):
     return at, sum(lengths)
 
 
-def _n(x, y=0.0, z=0.0):
-    return noise.noise(Vector((x, y, z)))
+def _round(points, rounds=3):
+    """The path with its corners cut: a dragged body swings round them."""
+    for _ in range(rounds):
+        cut = [points[0]]
+        for a, b in zip(points, points[1:]):
+            cut += [a.lerp(b, 0.25), a.lerp(b, 0.75)]
+        points = [*cut, points[-1]]
+    return points
 
 
-def band(bm, tree, at, total, half, seed, ztop, pools=(), ds=0.005, dt=0.005):
-    """The crust heightfield; returns the edge records for the curtains.
-
-    Coverage is not a runner: the body touched the nosings hardest, so the crust is heavy at
-    each front edge and thins towards the back of the tread; it is scored by drag streaks,
-    broken by bare patches and ragged at its sides. On the floor it is one continuous smear."""
-    cols = int(round(half * 2.1 / dt))
-    rows = int(total / ds) + 1
-    hits = []
-    for i in range(rows):
-        s = i * ds
-        centre, d = at(s)
-        side = d.cross(UP).normalized()
-        hits.append([(drop(tree, centre + side * (j * dt), ztop), s, j * dt, d)
-                     for j in range(-cols, cols + 1)])
-    width = len(hits[0])
-    ahead = [[None] * width for _ in range(rows)]
-    for j in range(width):
-        nxt = None
-        for i in range(rows - 1, -1, -1):
-            a, b = hits[i][j][0], hits[i + 1][j][0] if i + 1 < rows else None
-            if a and b and a[0].z - b[0].z > 0.03:
-                nxt = hits[i][j][1]
-            ahead[i][j] = None if nxt is None else nxt - hits[i][j][1]
-
-    grid = []
-    for i in range(rows):
-        row = []
-        for j in range(width):
-            hit, s, t, d = hits[i][j]
-            if hit is None:
-                row.append(None)
-                continue
-            loc, normal = hit
-            pool = max([math.exp(-((s - p) / 0.22) ** 2) for p in pools] or [0.0])
-            edge = (half * (0.78 + 0.3 * (0.5 + 0.5 * _n(s * 0.9, seed)) + 0.45 * pool)
-                    + 0.04 * _n(s * 9.0, seed + 1.3))
-            streak = _n(t * 70.0, s * 5.0, seed + 2)  # stretched along the drag
-            r = (abs(t) / max(edge, 0.05) + 0.07 * _n(loc.x * 14, loc.y * 14, seed + 2)
-                 + 0.12 * streak)
-            lateral = max(0.0, 1.0 - r ** 3)
-            a = ahead[i][j]
-            near = 0.75 if a is None or a > 0.5 else math.exp(-a / 0.16)
-            drag = min(1.0, max(0.0, 0.55 + 0.45 * _n(t * 38.0, s * 0.8, seed + 5)
-                                + 0.3 * _n(t * 120.0, s * 2.0, seed + 6)))
-            patch = 0.5 + 0.5 * _n(loc.x * 11, loc.y * 11, seed + 4)
-            cover = lateral * (0.6 + 0.4 * near) * (0.6 + 0.4 * drag) * (0.7 + 0.6 * patch)
-            cover += 0.18 * lateral * _n(t * 90.0, s * 7.0, seed + 12)  # scraped lines
-            cover += 0.35 * pool * lateral
-            lump = max(0.0, _n(loc.x * 26, loc.y * 26, seed + 3) - 0.45)
-            h = 0.0003 + 0.0026 * min(cover, 1.2) + 0.004 * lump * lateral + 0.0015 * pool
-            row.append((loc, normal, h, cover > 0.3, s, t, d, cover, r))
-        grid.append(row)
-
-    thin = bm.verts.layers.float.get("incelik") or bm.verts.layers.float.new("incelik")
-    cov = bm.verts.layers.float.get("kaplama") or bm.verts.layers.float.new("kaplama")
-    verts = [[None] * len(grid[0]) for _ in grid]
-    for i, row in enumerate(grid):
-        for j, cell in enumerate(row):
-            if cell and cell[8] < 1.25:
-                loc, normal, h = cell[0], cell[1], cell[2]
-                verts[i][j] = bm.verts.new(loc + normal * h)
-                verts[i][j][cov] = cell[7]
-                verts[i][j][thin] = max(0.0, min(1.0, 1.05 - (h - 0.0003) / 0.0034
-                                                 + 0.25 * _n(loc.x * 40, loc.y * 40, seed + 13)
-                                                 + 0.35 * _n(cell[5] * 55, cell[4] * 2.5, seed + 16)))
-    for i in range(rows - 1):
-        for j in range(len(grid[0]) - 1):
-            quad = (verts[i][j], verts[i][j + 1], verts[i + 1][j + 1], verts[i + 1][j])
-            if all(quad) and max(v[cov] for v in quad) > 0.15:
-                zs = [v.co.z for v in quad]
-                if max(zs) - min(zs) < 0.02:
-                    bm.faces.new(quad)
-
-    edges = []
-    for i in range(rows - 1):
-        for j in range(len(grid[0])):
-            a, b = grid[i][j], grid[i + 1][j]
-            if not (a and b and a[3]) or a[0].z - b[0].z < 0.03:
-                continue
-            lo, hi = a[4], b[4]
-            for _ in range(10):
-                mid = (lo + hi) / 2
-                c, d = at(mid)
-                hit = drop(tree, c + d.cross(UP).normalized() * a[5], ztop)
-                if hit and abs(hit[0].z - a[0].z) < 0.01:
-                    lo = mid
-                else:
-                    hi = mid
-            c, d = at(lo)
-            top = drop(tree, c + d.cross(UP).normalized() * a[5], ztop)
-            if top is None:
-                continue
-            under, _, _, _ = tree.ray_cast(top[0] - d * 0.012 + DOWN * 0.003, DOWN)
-            if under is None or top[0].z - under.z > 0.2:
-                continue
-            edges.append((j, top[0], under.z, a[2], d, c, a[5], a[7]))
-    return edges
-
-
-def curtains(bm, rng, edges, seed):
-    """Crust running over each nosing and down the front of the tread, with dried drips."""
-    thin = bm.verts.layers.float.get("incelik") or bm.verts.layers.float.new("incelik")
-    cov = bm.verts.layers.float.get("kaplama") or bm.verts.layers.float.new("kaplama")
-    by_lip = {}
-    for j, top, under_z, h, d, _, _, c in edges:
-        by_lip.setdefault((round(top.z, 2), j), (top, under_z, h, d, c))
-    columns = {}
-    for (lip, j), (top, under_z, h, d, c) in by_lip.items():
-        # How far the flow ran down the face: smooth along the nosing, a few long tongues.
-        run = min(1.0, max(0.0, 0.45 + 0.55 * _n(top.x * 22, top.y * 22, seed + 8)
-                           + 0.35 * _n(top.x * 75, top.y * 75, seed + 7)))
-        reach = 1.0 if run > 0.85 else 0.5
-        bottom = under_z - 0.001
-        out = d * 0.0009
-        ring = [top + UP * h, top + out * 0.7 + UP * h * 0.6 + d * 0.0015]
-        for k in range(1, 8):
-            z = top.z - 0.004 - (top.z - 0.004 - bottom) * k / 7
-            ring.append(Vector((top.x, top.y, z)) + out * (1.0 - 0.06 * k) + d * 0.002)
-        columns[(lip, j)] = [bm.verts.new(p) for p in ring]
-        for k, vert in enumerate(columns[(lip, j)]):
-            depth = k / (len(ring) - 1)
-            vert[cov] = c * (0.85 + 0.3 * run) - max(0.0, depth - run) * 2.5
-            vert[thin] = min(1.0, 0.45 + 0.4 * depth
-                             + 0.3 * abs(_n(top.x * 45, vert.co.z * 45, seed + 14)))
-        if reach > 0.97 and rng.random() < 0.06:
-            length = min(0.03, 0.004 + rng.expovariate(1 / 0.008))
-            r = rng.uniform(0.003, 0.005)
-            start = Vector((top.x, top.y, bottom)) + d * (0.002 + r)
-            steps = 7
-            pts = [start + DOWN * (length * k / steps) for k in range(steps + 1)]
-            radii = [r * (1.0 - 0.55 * k / steps) for k in range(steps + 1)]
-            radii[-2] = r * 0.75  # the dried bead at the end
-            rings = tube(bm, pts, radii, 6, rng, wobble=0.15, cap_base=False)
-            for ring in rings:
-                for vert in ring:
-                    vert[cov] = 1.0
-            tip =min((e.other_vert(rings[-1][0]) for e in rings[-1][0].link_edges),
-                      key=lambda v: v.co.z)
-            tip[cov] = 1.0
-    for (lip, j), col in columns.items():
-        nxt = columns.get((lip, j + 1))
-        if nxt is None:
-            continue
-        for k in range(len(col) - 1):
-            bm.faces.new((col[k], nxt[k], nxt[k + 1], col[k + 1]))
-
-
-def _capsule(u, v, a, b, radius):
-    ab = (b[0] - a[0], b[1] - a[1])
-    ap = (u - a[0], v - a[1])
-    f = max(0.0, min(1.0, (ap[0] * ab[0] + ap[1] * ab[1]) / (ab[0] ** 2 + ab[1] ** 2)))
-    dist = math.hypot(ap[0] - ab[0] * f, ap[1] - ab[1] * f)
-    return max(0.0, min(1.0, (radius - dist) / 0.003 + 0.5))
-
-
-def hand(u, v, palm_down=True):
-    """An adult palm-down handprint: palm centre at the origin, fingers towards +v (~19 cm).
-    Without the palm it is the four fingertips of a clawing hand."""
-    palm = math.hypot(u / 0.043, v / 0.052)
-    m = max(0.0, min(1.0, (1.0 - palm) / 0.08 + 0.5)) if palm_down else 0.0
-    if not palm_down:
-        for fu, length in ((-0.029, 0.060), (-0.010, 0.074), (0.010, 0.071), (0.028, 0.056)):
-            tip = (fu * 1.5, 0.042 + length)
-            m = max(m, _capsule(u, v, (tip[0], tip[1] - 0.03), tip, 0.011))
-        return m
-    for fu, length, spread in ((-0.029, 0.060, -0.008), (-0.010, 0.074, -0.003),
-                               (0.010, 0.071, 0.002), (0.028, 0.056, 0.007)):
-        m = max(m, _capsule(u, v, (fu, 0.042), (fu + spread, 0.042 + length), 0.0088))
-    m = max(m, _capsule(u, v, (0.036, -0.012), (0.072, 0.030), 0.0105))
-    hollow = math.hypot((u - 0.004) / 0.026, (v - 0.008) / 0.03)
-    if hollow < 1.0 and v < 0.04:
-        m *= 0.35 + 0.65 * hollow  # the palm's hollow barely touches
-    return m
-
-
-def handprint(bm, tree, rng, centre, d, mirror, ztop, seed, smear, palm_down=True):
-    """One smeared print raycast onto the surface; fingers along d, the smear behind it."""
-    angle = rng.uniform(-0.35, 0.35)
-    fv = Vector((d.x * math.cos(angle) - d.y * math.sin(angle),
-                 d.x * math.sin(angle) + d.y * math.cos(angle), 0.0)).normalized()
-    fu = fv.cross(UP).normalized() * (-1 if mirror else 1)
-    step = 0.003
-    thin = bm.verts.layers.float.get("incelik") or bm.verts.layers.float.new("incelik")
-    cov = bm.verts.layers.float.get("kaplama") or bm.verts.layers.float.new("kaplama")
-    us = [k * step for k in range(int(-0.06 / step), int(0.09 / step) + 1)]
-    vs = [k * step for k in range(int((-0.07 - smear) / step), int(0.14 / step) + 1)]
-    grid = []
-    for v in vs:
-        row = []
-        for u in us:
-            m = 0.0
-            steps = max(8, int(smear / 0.012))
-            for k in range(steps + 1):
-                back = smear * k / steps
-                fade = (1.0 - k / (steps + 1)) ** 0.8 * (0.55 + 0.45 * _n(u * 70, seed + k))
-                m = max(m, hand(u, v + back, palm_down) * (1.0 if k == 0 else fade))
-            m *= 0.45 + 0.75 * (0.5 + 0.5 * _n(u * 55, v * 55, seed + 9))
-            m *= 0.7 + 0.45 * (0.5 + 0.5 * _n(u * 160, v * 30, seed + 10))
-            if m < 0.12:
-                row.append(None)
-                continue
-            hit = drop(tree, centre + fu * u + fv * v, ztop)
-            vert = bm.verts.new(hit[0] + hit[1] * (0.0003 + 0.0011 * m)) if hit else None
-            if vert:
-                vert[thin] = max(0.0, min(1.0, 1.0 - 0.8 * m))
-                vert[cov] = m
-            row.append(vert)
-        grid.append(row)
-    for i in range(len(grid) - 1):
-        for j in range(len(us) - 1):
-            quad = (grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j])
-            if all(quad):
-                zs = [p.co.z for p in quad]
-                if max(zs) - min(zs) < 0.01:
-                    bm.faces.new(quad)
-
-
-def build(parent_collection=None, seed=1, path=None, targets=None, width=0.34, hands=4,
-          hand_offset=0.17, marks=(), name="Suruklenme"):
+def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, marks=(), name="Suruklenme",
+          texel=0.0015):
     """path: world points from the top of the drag down the stair, onto the floor and into the
-    dark (at least two; the band follows their horizontal line). targets: the treads and the
-    floor it lies on (not the stringers). hands: smeared prints, alternating sides, their palm
-    centres hand_offset from the band's centre line: keep them inside the free tread width,
-    where they lie half on the crust and half on bare wood. marks: more prints anywhere on the
-    path, each (fraction of its length, side +1 or -1, "el" for a smeared palm print or
-    "tirnak" for four fingertips clawed along the floor); put them where the camera sees."""
+    dark (at least two); its steep runs are stair, its level runs floor. targets: the treads and
+    the floor boards it lies on (not the stringers); a target hidden from the render is left
+    out, because nothing can lie on it. width: the body's. marks: the hands' marks on the floor,
+    each (fraction of the path's length, side +1 or -1, kind): "el" for a smeared print,
+    "tirnak" for one drawn out to fingernail gouges, "uzun" for a desperate one, a metre long; put them where the camera sees. texel: the
+    trail's image, metres a pixel. Returns the trail, the stair's sheets and one sheet a mark."""
     collection = parent_collection or bpy.context.scene.collection
     rng = seeded(seed)
-    tree = surface(targets)
-    ztop = max(p[2] for p in path) + 1.0
-    at, total = _sampler(path)
-    half = width / 2
-    mat = crust_material("Sahne_Kurumus_Kan_Camur", CRUST, MID, MUD)
+    tree = surface([o for o in targets if not o.hide_render] or list(targets))
+    top = max(p[2] for p in path) + 1.0
+    points = [Vector(p) for p in path]
+    steep = [abs(b.z - a.z) > STEEP * max((b - a).xy.length, 1e-6) for a, b in zip(points, points[1:])]
+    first = steep.index(False) if False in steep else len(points) - 1  # where the floor begins
+    made = []
 
-    bm = bmesh.new()
-    flat = [Vector((p[0], p[1], 0.0)) for p in path]
-    corners, run = [], 0.0
-    for a, b, c in zip(flat, flat[1:], flat[2:]):
-        run += (b - a).length
-        if (b - a).normalized().dot((c - b).normalized()) < 0.95 or b == flat[1]:
-            corners.append(run)  # where the body stopped: the stair's foot and each turn
-    edges = band(bm, tree, at, total, half, seed, ztop, pools=corners)
-    curtains(bm, rng, edges, seed)
-    trail = finish(name, bm, collection, mat, TAG)
-    tree = surface(list(targets) + [trail])
+    # 1. The floor, one sheet over the whole drag.
+    floor = [Vector((p.x, p.y, 0.0)) for p in points[first:]]
+    if len(floor) > 1:
+        reach = 0.75
+        low = Vector((min(p.x for p in floor) - reach, min(p.y for p in floor) - reach, points[-1].z))
+        size = (max(p.x for p in floor) + reach - low.x, max(p.y for p in floor) + reach - low.y)
+        bent = _round([Vector((p.x - low.x, p.y - low.y, 0.0)) for p in floor])
+        line = [(p.x, p.y) for p in bent]
+        at, length = _sampler(bent)
 
-    by_lip = {}
-    for e in sorted(edges, key=lambda e: abs(e[6])):
-        by_lip.setdefault(round(e[1].z, 2), e)
-    lips = [by_lip[z] for z in sorted(by_lip, reverse=True)]
-    bm = bmesh.new()
-    if lips and hands:
-        chosen = [lips[int(k * (len(lips) - 1) / max(hands - 1, 1))] for k in range(hands)]
-        for k, (_, top, _, _, d, line, _, _) in enumerate(chosen):
-            side = 1 if k % 2 == 0 else -1
-            across = d.cross(UP).normalized()
-            offset = hand_offset + rng.uniform(-0.02, 0.02)
-            centre = line + across * (side * offset) - d * rng.uniform(0.11, 0.14)
-            handprint(bm, tree, rng, centre, d, side < 0, ztop, seed + 11 * k,
-                      rng.uniform(0.05, 0.12))
+        def lay_floor(c):
+            foot, _ = at(0.22)
+            c.stamp(SPRAY, foot, (1.55, 1.25), rng.uniform(-0.3, 0.3), age=0.88, strength=1.0)
+            # The body, pulled on in hauls that differ: heavy and wide where it was set down and
+            # bled, a narrow or broken track where an arm or the heels alone touched the floor.
+            s, k = 0.15, 0
+            while s < length:
+                haul = min(rng.uniform(0.5, 1.15), length - s + 0.3)
+                kind = ("agir", "kuru", "topuk", "agir", "kuru")[k % 5]
+                wide = width * {"agir": rng.uniform(1.05, 1.35), "kuru": rng.uniform(0.6, 0.8), "topuk": 1.0}[kind]
+                sway = width * rng.uniform(-0.22, 0.22)
+                if kind == "topuk":  # two heels, or a heel and a hand
+                    lanes = [(side * 0.30 * width + rng.uniform(-0.03, 0.03), width * rng.uniform(0.2, 0.32)) for side in (-1, 1)] * 3
+                else:
+                    for flip, off in ((False, -0.2), (True, 0.2)):
+                        c.drag(SMEAR, line, s - 0.1, haul * 1.3, wide * rng.uniform(0.7, 1.0), sway + off * wide,
+                               crop=(0.05, 0.2, 0.95, 0.8), flip=flip, age=0.88, strength=0.95 if kind == "agir" else 0.5,
+                               dry=0.2 if kind == "agir" else 0.6)
+                    lanes = [(sway + rng.uniform(-0.42, 0.42) * wide, wide * rng.uniform(0.2, 0.5))
+                             for _ in range(8 if kind == "agir" else 4)]
+                for off, broad in lanes:
+                    c.drag(HAND, line, s + rng.uniform(-0.15, 0.35), haul * rng.uniform(0.5, 1.25), broad, off, crop=FINGERS,
+                           flip=rng.random() < 0.5, age=rng.uniform(0.80, 0.96), strength=rng.uniform(0.75, 1.2),
+                           dry=0.15 if kind == "agir" else 0.45)
+                if kind == "agir" and k:  # it was set down here, and it bled
+                    spot, d = at(s)
+                    spot += d.cross(UP) * sway
+                    c.stamp(SPRAY, spot, (width * 2.0, width * 1.6), rng.uniform(0.0, math.tau), age=0.9, strength=0.9)
+                    c.stamp(SPRAY, spot, (width * 1.5, width * 1.15), rng.uniform(0.0, math.tau), crop=CORE, age=0.95,
+                            strength=1.5, pool=True)
+                s += haul * rng.uniform(0.75, 0.95)
+                k += 1
+            for turn, off, size in ((2.4, 0.0, (1.45, 1.15)), (0.6, 0.18, (1.15, 0.95)), (4.1, -0.1, (1.0, 0.85))):
+                c.stamp(SPRAY, foot + Vector((off, -0.4 * off, 0)), size, turn, crop=CORE, age=0.97, strength=1.9, pool=True)
+            for _ in range(16):
+                spot, d = at(length * rng.random() ** 1.4)
+                big = 0.12 + 0.45 * rng.random() ** 2
+                aside = d.cross(UP) * rng.choice((-1, 1)) * width * rng.uniform(0.5, 2.2)
+                c.stamp(DROPS, spot + aside, (big, big), rng.uniform(0.0, math.tau), age=0.88)
+
+        made.append(sheet(name, collection, low, Vector((1, 0, 0)), Vector((0, 1, 0)), UP, size, tree, lay_floor,
+                          texel=texel, step=10 * texel, tag=TAG, bridge=True))
+
+    # 2. The stair: the drag over every tread seen from above, and the runs down their fronts.
+    if first > 0:
+        a, b = points[0], points[first]
+        d = (b - a) * Vector((1, 1, 0))
+        run = d.length
+        d.normalize()
+        across = UP.cross(d)  # across, along d, up: a right-handed frame
+        corner = Vector((a.x, a.y, 0.0)) + across * 0.45
+        eu = -across
+
+        def lay_stair(c):
+            line = [(0.45, 0.0), (0.45, run)]
+            for k in range(math.ceil(run / 0.5)):
+                c.drag(SMEAR, line, 0.5 * k - 0.1, 0.8, width, crop=(0.05, 0.2, 0.95, 0.8), flip=k % 2 == 0, age=0.9,
+                       strength=1.2)
+                for lane in range(5):
+                    c.drag(HAND, line, 0.5 * k + rng.uniform(-0.15, 0.15), rng.uniform(0.5, 0.9), width * 0.35,
+                           (lane / 4 - 0.5) * 0.8 * width, crop=FINGERS, flip=lane % 2 == 0, age=0.92, strength=1.25)
+
+        # eu x ev must look up: the sheet's y runs down the stair, so its x runs to the drag's left.
+        if eu.cross(d).z < 0.0:
+            eu, corner = across, Vector((a.x, a.y, 0.0)) - across * 0.45
+        made.append(_stair(name + "_merdiven", collection, corner, eu, d, (0.9, run), tree, lay_stair, texel, top))
+        lips, last = [], None
+        for k in range(int(run / 0.01)):
+            hit = drop(tree, a + d * (0.01 * k), top)
+            if last is not None and hit is not None and last[0].z - hit[0].z > 0.08:
+                lips.append(last[0].copy())
+            last = hit if hit is not None else last
+        for k, lip in enumerate(lips):
+            wide, tall = 0.6, 0.20
+
+            def lay_front(c, k=k):
+                for n in range(4):
+                    long = rng.uniform(0.12, 0.26)
+                    c.stamp((RUN, DRIP)[(n + k) % 2], (0.3 + rng.uniform(-0.2, 0.2), tall - 0.42 * long), (long * 0.8, long),
+                            flip=n % 2 == 0, age=0.92, strength=1.2)
+                c.stamp(SPRAY, (0.3, tall), (0.55, 0.10), 0.0, crop=CORE, age=0.93, strength=1.4, pool=True)
+
+            left = UP.cross(d)  # seen from the stair's foot: left x up = d
+            origin = Vector((lip.x, lip.y, lip.z - tall)) + d * 0.012 - left * wide / 2
+            made.append(sheet(f"{name}_alin{k}", collection, origin, left, UP, d, (wide, tall + 1e-6), tree, lay_front,
+                              texel=0.001, step=0.005, tag=TAG))
+
+    # 3. The hands that tried to hold on.
+    at, total = _sampler(points)
+    start = sum((q - p).xy.length for p, q in zip(points[:first], points[1:first + 1]))
     for k, (fraction, side, kind) in enumerate(marks):
-        line, d = at(total * fraction)
-        across = d.cross(UP).normalized()
-        offset = half + rng.uniform(0.02, 0.08)
-        if kind == "tirnak":
-            centre = line + across * (side * offset)
-            handprint(bm, tree, rng, centre, -d, side > 0, ztop, seed + 31 * k,
-                      rng.uniform(0.3, 0.45), palm_down=False)
-        else:
-            centre = line + across * (side * (offset + 0.04))
-            handprint(bm, tree, rng, centre, d, side < 0, ztop, seed + 31 * k,
-                      rng.uniform(0.06, 0.14))
-    prints = finish(name + "_el_izleri", bm, collection, mat, TAG)
-    prints.data.materials.clear()
-    prints.data.materials.append(crust_material("Sahne_Kan_El_Izi", CRUST, PRINT, MUD))
-    return [trail, prints]
+        s = fraction * total
+        if s < start:
+            continue
+        spot, d = at(s)
+        along = -d  # the sheet's y looks up the drag, so every streak runs down it
+        eu = along.cross(UP)
+        length = {"el": 0.22, "tirnak": rng.uniform(0.32, 0.45), "uzun": rng.uniform(0.85, 1.05)}[kind]
+        box = (0.40, 1.3 if kind == "uzun" else 0.6)
+        middle = spot + d.cross(UP) * side * (width / 2 + rng.uniform(-0.06, 0.24))
+        under = drop(tree, middle, points[-1].z + 1.0)
+        if under is None:
+            continue
+        origin = Vector((middle.x, middle.y, under[0].z)) - eu * box[0] / 2 - along * box[1] / 2
+        lean = rng.uniform(-0.5, 0.5) if kind == "el" else rng.uniform(-0.2, 0.2)
+        hard = rng.uniform(0.9, 1.4)
+
+        def lay_mark(c, kind=kind, length=length, lean=lean, side=side, k=k, box=box, hard=hard):
+            head = (box[0] / 2, box[1] - 0.14)
+            c.stamp(HAND, head, (0.20, 0.23), lean, flip=side < 0, age=0.9, strength=1.1 * hard, spread=0.010 * hard)
+            c.stamp(HAND, (head[0] + lean * 0.1, head[1] - length / 2), (0.14, length), lean * 0.4, crop=FINGERS,
+                    flip=side < 0, age=0.92, strength=1.0, spread=0.01)
+            if kind == "uzun":
+                for n in range(4):
+                    c.stamp(HAND, (head[0] + rng.uniform(-0.03, 0.03), head[1] - 0.15 - 0.22 * n), (0.15, 0.34), lean * 0.3,
+                            crop=FINGERS, flip=n % 2 == 0, age=0.9, strength=1.15 - 0.15 * n, spread=0.008)
+            if kind != "el":
+                gouge(c, [(head[0] + (f - 1.5) * 0.020 + rng.uniform(-0.003, 0.003), head[1] + 0.05 - 0.012 * abs(f - 1.4),
+                           length * rng.uniform(0.75, 1.0), lean * 0.12) for f in range(4)], seed + k,
+                      1.35 if kind == "uzun" else 1.1, 0.5)
+            else:
+                c.stamp(HAND, (head[0] - 0.02, 0.12), (0.16, 0.15), lean - 0.4, crop=PALM, flip=side < 0, age=0.9, strength=1.0)
+
+        made.append(sheet(f"{name}_el{k}", collection, origin, eu, along, UP, box, tree, lay_mark, texel=0.0005,
+                          step=0.005, lift=0.0024, tag=TAG, bridge=True))
+    return made
+
+
+def _stair(name, collection, corner, eu, ev, size, tree, paint, texel, top):
+    """A sheet laid on the treads from above: the sheet's rays start over the stair."""
+
+    class Above:  # the treads climb further than one sheet's rays reach
+        @staticmethod
+        def ray_cast(origin, direction, _):
+            return tree.ray_cast(Vector((origin.x, origin.y, top)), direction, top + 50.0)
+
+    return sheet(name, collection, corner, eu, ev, UP, size, Above, paint, texel=texel, step=10 * texel, tag=TAG)

@@ -76,16 +76,23 @@ def _fill(make):
     high = span(z, 0.096, 0.144, 0, 1)
     low = span(z, 0.025, 0.094, 1, 0)
     mottling = op("ADD", op("MULTIPLY",patch(5.1,0.5),0.71), op("MULTIPLY",patch(13.7,-1.1),0.55))
-    skin = op("MULTIPLY",span(mottling,0.16,0.8,0,0.96),op("MAXIMUM",high,low))
+    fine = make("Mapping", {"Vector":pos,"Scale":(11,11,11)}).outputs[0]
+    pores = make("TexImage", {"Vector":fine},projection="BOX",projection_blend=0.45,
+                 image=scan(next((source()/"materials"/RUST).glob("*_rough_*.jpg")),True)).outputs[0]
+    mottling = op("ADD",mottling,span(pores,0.33,0.87,-0.16,0.24))
+    skin = op("MULTIPLY",span(mottling,0.025,1.04,0,0.96),op("MAXIMUM",high,low))
     oxide = make("HueSaturation", {"Color":grain, "Saturation":0.08, "Value":1.65}).outputs[0]
     verd = make("Mix", {"Factor":1, "A":oxide, "B":(0.23,0.87,0.69,1)},
                 data_type="RGBA",blend_type="MULTIPLY").outputs["Result"]
     rubbed = span(z,0.142,0.154,0,0.58)
     copper = make("Mix", {"Factor":rubbed,"A":copper,"B":(0.46,0.23,0.094,1)},data_type="RGBA").outputs["Result"]
     colour = make("Mix", {"Factor":skin,"A":copper,"B":verd},data_type="RGBA").outputs["Result"]
-    dull = span(skin,0,1,0.42,0.91)
-    metal = span(skin,0,1,0.54,0.04)
-    bsdf = make("BsdfPrincipled", {"Base Color":colour,"Metallic":metal,"Roughness":dull,"Normal":normal})
+    patina = span(pores,0.25,0.90,0.66,0.80)
+    bronze = op("MULTIPLY",span(z,0.142,0.151,0,1),span(skin,0.02,0.36,1,0))
+    dull = make("Mix", {"Factor":bronze,"A":patina,"B":0.45},data_type="FLOAT").outputs["Result"]
+    metal = span(skin,0,1,0.49,0.04)
+    bsdf = make("BsdfPrincipled", {"Base Color":colour,"Metallic":metal,"Roughness":dull,
+                                   "Specular IOR Level":0.26,"Normal":normal})
     make("OutputMaterial", {"Surface":bsdf.outputs[0]})
 
 
@@ -128,7 +135,21 @@ def _damp(floor, where):
                             "To Min":0.18,"To Max":1},interpolation_type="SMOOTHSTEP")
     colour = next(n for n in tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Base Color"]
     wet = node("VectorMath",{0:colour.links[0].from_socket,"Scale":fade},operation="SCALE")
-    tree.links.new(wet,colour)
+    # A narrow mineral deposit follows the same edge, missing on two arcs.
+    dist = node("Math",{0:d,1:0.855},operation="SUBTRACT")
+    inset = node("Math",{0:dist},operation="ABSOLUTE")
+    line = node("MapRange",{"Value":inset,"From Min":0.006,"From Max":0.018,
+                            "To Min":0.19,"To Max":0},interpolation_type="SMOOTHSTEP")
+    along = node("SeparateXYZ",{"Vector":xy})
+    gap = node("Math",{0:along,1:0.28},operation="SUBTRACT")
+    broken = node("MapRange",{"Value":node("Math",{0:gap},operation="ABSOLUTE"),
+                              "From Min":0.12,"From Max":0.26},interpolation_type="SMOOTHSTEP")
+    alpha = node("Math",{0:line,1:broken},operation="MULTIPLY")
+    lime = scan(next((source()/"materials"/"cracked_wall_plaster_ti2ifacfw").glob("*_BaseColor.jpg")))
+    chalk = node("TexImage",{"Vector":xy},image=lime)
+    chalk = node("VectorMath",{0:chalk,"Scale":0.62},operation="SCALE")
+    residue = node("Mix",{"Factor":alpha,"A":wet,"B":chalk},data_type="RGBA")
+    tree.links.new(residue.node.outputs["Result"],colour)
     floor.data.materials[0] = mat
 
 
@@ -168,12 +189,13 @@ def _lathe(rng):
             a = math.atan2(p.y,p.x)
             r = math.hypot(p.x,p.y)
             h = min(1.0,max(0.0,(p.z-0.060)/0.080))
-            delta = math.remainder(a-2.46,math.tau)
-            dent = math.exp(-(delta/0.31)**2) * h*h*(3-2*h)
+            delta = math.remainder(a-0.39+0.08*(1-h),math.tau)
+            fold = 0.57*math.exp(-(delta/0.255)**2) + 0.43*math.exp(-(delta/0.079)**2)
+            dent = fold * h*h*(3-2*h)
             relief = strikes[k]*min(1,r/0.15) * (0.65+0.35*math.sin(p.z*145+3*a))
-            radius = r+relief-0.044*dent
+            radius = r+relief-0.041*dent
             p.x, p.y = radius*math.cos(a), radius*math.sin(a)
-            p.z -= 0.022*dent
+            p.z -= 0.027*dent
     bm.normal_update()
     for f in bm.faces:
         center = f.calc_center_median()

@@ -21,13 +21,22 @@ def _mud():
         place = make("Mapping", {"Vector": uv, "Scale": (1 / 1.3, 1 / 1.3, 1.0)}).outputs["Vector"]
         folder = source() / "materials" / "straw_and_mud_surface_sbzlhbp0"
         colour = make("TexImage", {"Vector": place}, image=scan(next(folder.glob("*_BaseColor.jpg")))).outputs["Color"]
-        colour = make("HueSaturation", {"Saturation": 0.45, "Value": 0.86, "Color": colour}).outputs["Color"]
+        colour = make("HueSaturation", {"Saturation": 0.88, "Value": 0.55, "Color": colour}).outputs["Color"]
         rough = make("TexImage", {"Vector": place}, image=scan(next(folder.glob("*_Roughness.jpg")), True)).outputs["Color"]
         bend = make("TexImage", {"Vector": place}, image=scan(next(folder.glob("*_Normal.jpg")), True)).outputs["Color"]
         bsdf = make("BsdfPrincipled", {"Base Color": colour, "Roughness": rough, "Specular IOR Level": 0.16,
                                        "Normal": make("NormalMap", {"Color": bend, "Strength": 1.2}, uv_map="UVMap").outputs["Normal"]})
         make("OutputMaterial", {"Surface": bsdf.outputs["BSDF"]})
     return scans_material("Parca_Dokuntu_Kerpic", build)
+
+
+def _whitewash():
+    """Freshly exposed chalk under the surface dust."""
+    mat = _lime("Parca_Dokuntu_Kirec")
+    tree = mat.node_tree
+    tint = next(n for n in tree.nodes if n.type == "MIX")
+    tint.inputs["B"].default_value = (1.65,1.53,1.31,1)
+    return mat
 
 
 def _contact(base):
@@ -79,17 +88,47 @@ def _fragment(bm, rng, radius, thick, chip):
         x, y = r * math.cos(a), r * math.sin(a) * 0.84
         top.append(bm.verts.new((x, y, thick * rng.uniform(0.42, 0.57))))
         low.append(bm.verts.new((x * 0.93, y * 0.93, -thick * rng.uniform(0.4, 0.5))))
-    caps = [bm.faces.new(top), bm.faces.new(low[::-1])]
-    caps[1].material_index = 0 if chip else 1
-    for i in range(sides):
-        bm.faces.new((top[i], top[i-1], low[i-1], low[i])).material_index = 0 if chip else 1
-    bmesh.ops.triangulate(bm, faces=caps)
+    rings = [top,low]
+    if not chip:
+        # The thin lime skin breaks short of the thicker, friable backing.
+        fracture = seeded(phase)
+        face, shoulder, core, back = [], [], [], []
+        for i in range(sides):
+            for t in (0.0,0.36,0.69):
+                a = top[i-1].co.lerp(top[i].co,t)
+                b = low[i-1].co.lerp(low[i].co,t)
+                chip_depth = fracture.uniform(0.0,0.16)
+                a.xy *= 1-chip_depth
+                a.z -= chip_depth*thick
+                b.xy *= fracture.uniform(0.89,1.06)
+                lip = a.copy()
+                lip.xy *= 0.974
+                face.append(bm.verts.new(lip))
+                p = a.lerp(b,fracture.uniform(0.09,0.23))
+                p.xy *= fracture.uniform(0.98,1.07)
+                shoulder.append(bm.verts.new(p))
+                q = a.lerp(b,fracture.uniform(0.65,0.91))
+                q.xy *= fracture.uniform(0.96,1.10)
+                core.append(bm.verts.new(q))
+                b.xy *= 0.93
+                back.append(bm.verts.new(b))
+        for v in top+low:
+            bm.verts.remove(v)
+        rings = [face,shoulder,core,back]
+    for side,ring in enumerate((rings[0],rings[-1][::-1])):
+        centre = bm.verts.new((0,0,thick*(0.51 if not side else -0.46)))
+        for i in range(len(ring)):
+            bm.faces.new((centre,ring[i-1],ring[i])).material_index = side if not chip else 0
+    for k,(a,b) in enumerate(zip(rings,rings[1:])):
+        for i in range(len(a)):
+            bm.faces.new((a[i],a[i-1],b[i-1],b[i])).material_index = int(k > 0)
 
 
-def _dress(bm, uv, rng, wood):
+def _dress(bm, uv, rng, wood, chip):
     bm.normal_update()
-    bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.calc_face_angle() > 0.6],
-                    offset=0.0015 if wood else 0.0008, segments=2, affect="EDGES", clamp_overlap=True)
+    if wood or chip:
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.calc_face_angle() > 0.6],
+                        offset=0.0015 if wood else 0.0008, segments=2, affect="EDGES", clamp_overlap=True)
     bm.normal_update()
     du, dv = rng.random(), rng.random()
     x, y, z = Vector((1,0,0)), Vector((0,1,0)), Vector((0,0,1))
@@ -199,7 +238,7 @@ def sofa(collection, seed=1, name="Sofa_Dokuntu", frames=60):
     floor = bpy.data.objects.get("Doseme_sofa") or bpy.data.objects["Sofa_Zemin"]
     rng = seeded(seed)
     old = _hide_old()
-    lime, mud, wood = map(_contact, (_lime(), _mud(), _wood()))
+    lime, mud, wood = map(_contact, (_whitewash(), _mud(), _wood()))
     slabs, chips, laths = [], [], []
     for i in range(134):
         bm = bmesh.new()
@@ -216,7 +255,7 @@ def sofa(collection, seed=1, name="Sofa_Dokuntu", frames=60):
             center = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
             for v in bm.verts:
                 v.co -= center
-        _dress(bm, uv, rng, stick)
+        _dress(bm, uv, rng, stick, chip)
         obj = new_object(f"{name}_{i:03d}", bm, collection)
         obj.data.materials.append(wood if stick else lime)
         if not chip and not stick:

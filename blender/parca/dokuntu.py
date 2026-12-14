@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sahne.tarama import source
 
 from parca.ortak import material as scans_material
-from parca.ortak import new_object, replaces, scan, seeded
+from parca.ortak import new_object, replaces, scan, seeded, tube
 from parca.sofa_sedir import _project, _wood
 from parca.tahta import _lime
 
@@ -95,21 +95,32 @@ def _fragment(bm, rng, radius, thick, chip):
             t = rng.uniform(0.09, 0.45)
             corners.append((x + t * (other[0]-x), y + t * (other[1]-y)))
     top, shoulder, base, back = [], [], [], []
-    slope = rng.uniform(-0.11, 0.11)
-    for x, y in corners:
+    slope = rng.uniform(-0.12, 0.12)
+    fractured = []
+    for i, (x, y) in enumerate(corners):
+        a, b = corners[i - 1]
+        if math.hypot(x - a, y - b) > 0.65:
+            t = rng.uniform(0.24, 0.75)
+            inset = rng.uniform(0.69, 1.08)
+            fractured.append(((a + t * (x-a)) * inset, (b + t * (y-b)) * inset))
+        fractured.append((x, y))
+    for x, y in fractured:
         p = Vector((radius * (x + skew * y), radius * aspect * y, 0))
-        z = thick * (0.49 + slope * x)
+        z = thick * (rng.uniform(0.31, 0.55) + slope * x)
         top.append(bm.verts.new(p * 0.94 + Vector((0, 0, z))))
         shoulder.append(bm.verts.new(p * rng.uniform(0.966, 1.015) + Vector((0, 0, z - thick * 0.17))))
         base.append(bm.verts.new(p * rng.uniform(0.89, 1.07) - Vector((0, 0, thick * rng.uniform(0.19, 0.37)))))
         back.append(bm.verts.new(p * 0.84 - Vector((0, 0, thick * 0.48))))
-    bm.faces.new(top).material_index = 0
+    # The coat survives in patches over the crown of the earth core.
+    crown = bm.verts.new((0, 0, thick * rng.uniform(0.59, 0.94)))
+    earth = rng.random() < 0.41
+    for i, v in enumerate(top):
+        bm.faces.new((top[i-1], v, crown)).material_index = int(earth or rng.random() < 0.22)
     bm.faces.new(back[::-1]).material_index = 1
     for k, (a, b) in enumerate(((top, shoulder), (shoulder, base), (base, back))):
         for i in range(len(a)):
             bm.faces.new((a[i], a[i-1], b[i-1], b[i])).material_index = int(k > 0)
-    if not chip:
-        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) == 4])
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
 
 
 def _dress(bm, uv, rng, wood, chip):
@@ -220,6 +231,69 @@ def _join(objects, name):
     return keep
 
 
+def _scatter(collection, floor, rng, name, centre, reach, count):
+    """Fine earth, short straw and the occasional larger crumb on the actual boards."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    for k in range(count):
+        t = rng.random() ** 0.63
+        angle = rng.gauss(0.25, 0.53)
+        x = centre[0] + reach * t * math.cos(angle)
+        y = centre[1] + reach * t * math.sin(angle)
+        ok, at, normal, _ = floor.ray_cast((x, y, 3.25), (0, 0, -1), distance=0.36)
+        if not ok or normal.z < 0.72:
+            continue
+        if k % 8 == 0:
+            turn = rng.uniform(0, math.tau)
+            step = Vector((math.cos(turn), math.sin(turn), 0)) * rng.uniform(0.009, 0.038)
+            tube(bm, [at, at + step * 0.52 + Vector((0, 0, 0.002)), at + step],
+                 [0.00083, 0.0011, 0], 5, rng, wobble=0.28)
+        else:
+            radius = (1.12 - 0.69 * t) * (0.0014 + 0.009 * rng.random() ** 4)
+            grit = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=radius)
+            for v in grit["verts"]:
+                v.co.z *= rng.uniform(0.38, 0.82)
+                v.co = at + v.co * rng.uniform(0.68, 1.23)
+    bm.normal_update()
+    for f in bm.faces:
+        u = (f.verts[1].co - f.verts[0].co).normalized()
+        v = f.normal.cross(u)
+        for loop in f.loops:
+            loop[uv].uv = (loop.vert.co.dot(u), loop.vert.co.dot(v))
+    obj = new_object(name, bm, collection)
+    obj.data.materials.append(_mud())
+    return obj
+
+
+@replaces("lohusa_dokuntu")
+def lohusa(collection, seed=1, name="Lohusa_Dokuntu"):
+    floor = bpy.data.objects["Doseme_lohusa"]
+    rng = seeded(seed)
+    made = []
+    for old in list(bpy.context.scene.objects):
+        if not old.name.startswith("D5_K5-7-south_Chip_"):
+            continue
+        old.hide_render = old.hide_viewport = True
+        mid = old.matrix_world @ (sum(map(Vector, old.bound_box), Vector()) / 8)
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+        _fragment(bm, rng, rng.uniform(0.038, 0.102), rng.uniform(0.021, 0.055), False)
+        _dress(bm, uv, rng, False, False)
+        bm.transform(Matrix.Translation((mid.x, mid.y, 0)) @ Matrix.Rotation(rng.uniform(0, math.tau), 4, "Z"))
+        gaps = []
+        for v in bm.verts:
+            ok, p, *_ = floor.ray_cast((v.co.x, v.co.y, 3.18), (0, 0, -1), distance=0.28)
+            if ok:
+                gaps.append(p.z - v.co.z)
+        bm.transform(Matrix.Translation((0, 0, max(gaps, default=3.0))))
+        obj = new_object(f"{name}_{len(made)}", bm, collection)
+        obj.data.materials.append(_whitewash())
+        obj.data.materials.append(_mud())
+        made.append(obj)
+    made.append(_scatter(collection, floor, rng, name + "_toz", (13.92, -10.45), 1.0, 470))
+    return made
+
+
 @replaces("dokuntu")
 def sofa(collection, seed=1, name="Sofa_Dokuntu", frames=60):
     """Drop 134 separate solids, including a small drift at the wall."""
@@ -239,7 +313,7 @@ def sofa(collection, seed=1, name="Sofa_Dokuntu", frames=60):
         else:
             size = rng.uniform(0.073, 0.134) if i < 26 else rng.uniform(0.031, 0.068)
             _fragment(bm, rng, rng.uniform(0.009, 0.031) if chip else size,
-                      rng.uniform(0.006, 0.014) if chip else rng.uniform(0.022, 0.042), chip)
+                      rng.uniform(0.007, 0.018) if chip else rng.uniform(0.025, 0.057), chip)
         if stick:
             center = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
             for v in bm.verts:
@@ -284,6 +358,7 @@ def sofa(collection, seed=1, name="Sofa_Dokuntu", frames=60):
         low = min(zs)
         height = obj.data.attributes.new("HeightFromBase", "FLOAT", "POINT")
         height.data.foreach_set("value", [z-low for z in zs])
+    _scatter(collection, floor, rng, name + "_toz", (9.93, 2.12), 0.96, 1380)
     print(f"{name}: {len(pieces)} pieces, {len(old)} old objects hidden")
     return [_join(group, f"{name}_{suffix}") for group, suffix in
             ((slabs, "dokulen"), (chips, "kirintilar"), (laths, "citak"))]

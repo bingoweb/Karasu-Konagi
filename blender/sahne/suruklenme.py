@@ -69,7 +69,7 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
     the floor boards it lies on (not the stringers); a target hidden from the render is left
     out, because nothing can lie on it. width: the body's. marks: the hands' marks on the floor,
     each (fraction of the path's length, side +1 or -1, kind): "el" for a smeared print,
-    "tirnak" for one drawn out to fingernail gouges, "uzun" for a desperate one, a metre long; put them where the camera sees. texel: the
+    "tirnak" for four short scratches, "uzun" for a deeper pull. texel: the
     trail's image, metres a pixel. Returns the trail, the stair's sheets and one sheet a mark."""
     collection = parent_collection or bpy.context.scene.collection
     rng = seeded(seed)
@@ -84,6 +84,8 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
     if previous:
         previous.show_viewport = False
     try:
+        if timber and treads and timber.name == "Doseme_sofa":
+            _pry(timber, name)
         tree = surface(boards or visible)
     finally:
         if previous:
@@ -105,11 +107,11 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
         at, length = _sampler(bent)
 
         def lay_floor(c):
-            foot, _ = at(0.47)
+            foot, _ = at(0.24)
             c.stamp(SPRAY, foot, (1.23, 1.04), rng.uniform(-0.3, 0.3), age=0.88, strength=0.74)
             # The body, pulled on in hauls that differ: heavy and wide where it was set down and
             # bled, a narrow or broken track where an arm or the heels alone touched the floor.
-            s, k = 0.15, 0
+            s, k = 0.025, 0
             while s < length:
                 haul = min(rng.uniform(0.5, 1.15), length - s + 0.3)
                 kind = ("agir", "kuru", "topuk", "agir", "kuru")[k % 5]
@@ -139,7 +141,12 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
             for n, fraction in enumerate((-0.39, -0.24, -0.08, 0.04, 0.31, 0.45)):
                 c.drag(HAND, line, 0.16, length * rng.uniform(0.87, 1.1), width * rng.uniform(0.11, 0.22),
                        width * fraction, crop=FINGERS, flip=n % 2 == 0, age=0.94, strength=0.89, dry=0.36)
-            c.stamp(SPRAY, foot, (1.15, 0.90), 2.4, crop=CORE, age=0.97, strength=1.48, pool=True)
+            c.drag(HAND, line, -0.11, length * 1.12, width * 0.54, width * 0.075,
+                   crop=FINGERS, age=0.92, strength=0.97, dry=0.24)
+            for off in (-0.173, -0.158, -0.141):
+                c.drag(HAND, line, 0.28 * length, 0.52 * length, 0.042, off,
+                       crop=FINGERS, age=0.79, strength=1.45, dry=0.17)
+            c.stamp(SPRAY, foot, (0.78, 0.65), 2.4, crop=CORE, age=0.97, strength=1.37, pool=True)
             for _ in range(16):
                 spot, d = at(length * rng.random() ** 1.4)
                 big = 0.12 + 0.45 * rng.random() ** 2
@@ -148,8 +155,8 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
             # Preserve grain through the centre. Only a narrow meniscus catches the lamp.
             edge = blur(c.opacity, 0.005 / texel)
             c.rough[:] = np.clip(0.32 + 0.47 * c.rough - 1.47 * edge * (1 - edge), 0.18, 0.91)
-            c.colour *= (2.35, 1.88, 1.32)
-            c.opacity *= 0.90
+            c.colour *= (1.64, 1.15, 1.12)
+            c.opacity *= 0.96
 
         made.append(sheet(name, collection, low, Vector((1, 0, 0)), Vector((0, 1, 0)), UP, size, tree, lay_floor,
                           texel=texel, step=4 * texel, lift=0.00085, tag=TAG, bridge=True,
@@ -175,7 +182,8 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
                 for x, size in tracks:
                     c.stamp(DRIP, (x, distance - 0.042), (size, 0.14), math.pi, age=0.87)
                     c.stamp(DROPS, (x, distance - 0.055), (0.21, 0.18), age=0.89)
-            c.colour *= (1.67, 1.35, 1.0)
+            c.drag(HAND, line, run - 0.63, 0.83, 0.265, -0.014, crop=FINGERS, age=0.86, strength=1.25)
+            c.colour *= (1.44, 0.89, 0.94)
 
         # eu x ev must look up: the sheet's y runs down the stair, so its x runs to the drag's left.
         if eu.cross(d).z < 0.0:
@@ -191,6 +199,8 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
         runs = [((lip - a).dot(d), [(rng.uniform(0.24, 0.66), rng.uniform(0.07, 0.16))
                                     for _ in range(rng.randint(1, 3))]) for lip in lips]
         made.append(_stair(name + "_merdiven", collection, corner, eu, d, (0.9, run), stair, lay_stair, texel, top))
+        if timber and treads:
+            _drops(collection, stair, lips, runs, eu, d, name, rng)
         wide, tall = 0.6, 0.20
         for k, (lip, (_, tracks)) in enumerate(zip(lips, runs, strict=True)):
 
@@ -217,9 +227,9 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
         spot, d = at(s)
         along = -d  # the sheet's y looks up the drag, so every streak runs down it
         eu = along.cross(UP)
-        length = {"el": 0.22, "tirnak": rng.uniform(0.32, 0.45), "uzun": rng.uniform(0.85, 1.05)}[kind]
-        box = (0.40, 1.3 if kind == "uzun" else 0.6)
-        middle = spot + d.cross(UP) * side * (width / 2 + rng.uniform(-0.06, 0.24))
+        length = {"el": 0.27, "tirnak": rng.uniform(0.129, 0.193), "uzun": rng.uniform(0.225, 0.267)}[kind]
+        box = (0.34, 0.52)
+        middle = spot + d.cross(UP) * side * (width / 2 + rng.uniform(0.0, 0.076))
         under = drop(tree, middle, points[-1].z + 1.0)
         if under is None:
             continue
@@ -230,20 +240,22 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
 
         def lay_mark(c, kind=kind, length=length, lean=lean, side=side, k=k, box=box, hard=hard, nails=nails):
             head = (box[0] / 2, box[1] - 0.14)
-            c.stamp(HAND, head, (0.175, 0.22), lean, flip=side < 0, age=0.9, strength=hard, spread=0.006 * hard)
-            c.stamp(HAND, (head[0] + lean * 0.1, head[1] - length / 2), (0.14, length), lean * 0.4, crop=FINGERS,
-                    flip=side < 0, age=0.92, strength=0.68, spread=0.003)
-            if kind == "uzun":
-                for n in range(4):
-                    c.stamp(HAND, (head[0] + rng.uniform(-0.03, 0.03), head[1] - 0.15 - 0.22 * n), (0.15, 0.34), lean * 0.3,
-                            crop=FINGERS, flip=n % 2 == 0, age=0.9, strength=1.15 - 0.15 * n, spread=0.008)
-            if kind != "el":
-                nails.extend((head[0] + (f - 1.5) * 0.021 + rng.uniform(-0.003, 0.003), head[1] + 0.05 - 0.012 * abs(f - 1.4),
-                              min(length, 0.45) * rng.uniform(0.75, 1.0), lean * 0.12) for f in range(4))
-                gouge(c, nails, seed + k, 0.86, 0.19)
+            if kind == "el":
+                c.stamp(HAND, head, (0.193, 0.242), lean, flip=side < 0, age=0.9, strength=hard, grain=0.56)
+                for j in range(3):
+                    c.stamp(HAND, (head[0] + lean * 0.08 + 0.035 * (j - 1), head[1] - length * 0.49),
+                            (0.069, length * rng.uniform(0.82, 1.33)), lean * 0.48, crop=FINGERS,
+                            flip=side < 0, age=0.92, strength=0.55, grain=0.45)
+                c.stamp(HAND, (head[0] + lean * 0.10, 0.14), (0.137, 0.135), lean, crop=PALM, flip=side < 0,
+                        age=0.95, strength=0.49)
+                c.colour[:] = np.minimum(c.colour, (0.11, 0.027, 0.015))
             else:
-                c.stamp(HAND, (head[0] - 0.02, 0.12), (0.16, 0.15), lean - 0.4, crop=PALM, flip=side < 0, age=0.9, strength=1.0)
-            c.colour[:] = np.minimum(c.colour, (0.072, 0.019, 0.011))
+                # Keep the same fractional curvature in the scan and in the cutter.
+                for f in range(4):
+                    x = head[0] + (f - 1.5) * 0.019
+                    x = (round(x * 431 - 0.5) + 0.5) / 431
+                    nails.append((x, head[1] - 0.012 * abs(f - 1.4), length * rng.uniform(0.81, 1.0), lean * 0.28))
+                gouge(c, nails, seed + k, 0.44, 1.24)
             c.rough[:] = 0.66 + 0.30 * c.rough
 
         made.append(sheet(f"{name}_el{k}", collection, origin, eu, along, UP, box, tree, lay_mark, texel=0.0005,
@@ -258,6 +270,7 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
         timber.modifiers.remove(previous)
     if timber and any(o.name == "Merdiven_basamak" for o in treads):
         _stair_details(collection, tree, name, seed)
+        _rag(collection, surface(treads), treads[0], name)
     return made
 
 
@@ -278,6 +291,155 @@ def _solid(bm, name, collection, mat=None):
     return obj
 
 
+def _pry(timber, name):
+    """Lift the nearest real plank end from its last fixing, before projecting the stains."""
+    key = name + "_tahta"
+    keys = timber.data.shape_keys
+    if keys and key in keys.key_blocks:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(timber.data)
+    try:
+        remaining = {v for v in bm.verts if 10.19 < v.co.x < 11.03 and 2.58 < v.co.y < 3.92}
+        ends = []
+        while remaining:
+            stack = [remaining.pop()]
+            plank = set(stack)
+            while stack:
+                v = stack.pop()
+                for edge in v.link_edges:
+                    w = edge.other_vert(v)
+                    if w not in plank:
+                        plank.add(w)
+                        stack.append(w)
+            remaining.difference_update(plank)
+            y0, y1 = min(v.co.y for v in plank), max(v.co.y for v in plank)
+            if y1 - y0 < 0.70:
+                continue
+            x = sum(v.co.x for v in plank) / len(plank)
+            for y in (y0, y1):
+                ends.append((math.hypot(x - 10.56, y - 3.48), y, plank))
+        if not ends:
+            return
+        _, end, plank = min(ends, key=lambda item: item[0])
+        if not keys:
+            timber.shape_key_add(name="Basis")
+        raised = timber.shape_key_add(name=key)
+        for v in plank:
+            fraction = max(0, 1 - abs(v.co.y - end) / 0.65)
+            raised.data[v.index].co.z += 0.048 * fraction**2
+        raised.value = 1
+    finally:
+        bm.free()
+    bpy.context.view_layer.update()
+
+
+def _drops(collection, tree, lips, runs, across, down, name, rng):
+    """Follow each worn lip from the top surface to the bead at its underside."""
+    bm = bmesh.new()
+    for lip, (_, tracks) in zip(lips, runs, strict=True):
+        for x, size in tracks:
+            start = lip + across * (x - 0.45)
+            edge = None
+            for i in range(-17, 22):
+                p = start + down * (i * 0.002)
+                hit = drop(tree, p, lip.z + 0.065)
+                if hit and abs(hit[0].z - lip.z) < 0.035:
+                    edge = hit[0]
+            if edge is None:
+                continue
+            w = size * rng.uniform(0.021, 0.045)
+            z = rng.uniform(0.027, 0.064)
+            path = [edge - down * 0.023, edge - down * 0.009 + UP * 0.001, edge + down * 0.001,
+                    edge + down * 0.002 - UP * 0.012, edge - UP * (z - w * 2), edge - UP * (z - w), edge - UP * z]
+            tube(bm, path, [w * 1.4, w, w, w * 0.74, w * 0.46, w * 0.91, 0], 8, rng)
+            spot = drop(tree, edge - down * rng.uniform(0.042, 0.154) + across * rng.uniform(-0.06, 0.06), lip.z + 0.07)
+            if not spot:
+                continue
+            p, normal = spot
+            radius = rng.uniform(0.005, 0.017)
+            rings = []
+            for scale, height in ((0.5, -0.0015), (1, 0.00015), (0.84, 0.0016), (0.52, 0.0008)):
+                ring = []
+                for j in range(16):
+                    a = math.tau * j / 16
+                    r = radius * scale * (1 + 0.13 * math.sin(7 * a + x))
+                    h = height * (rng.uniform(0.64, 1.7) if scale == 0.84 else 1.0)
+                    ring.append(bm.verts.new(p + r * (across * math.cos(a) + down * math.sin(a)) + normal * h))
+                rings.append(ring)
+            for a, b in pairwise(rings):
+                for j in range(len(a)):
+                    bm.faces.new((a[j-1], a[j], b[j], b[j-1]))
+            bm.faces.new(rings[0][::-1])
+            bm.faces.new(rings[-1])
+    if not bm.faces:
+        bm.free()
+        return
+
+    def wet(make):
+        photo = scan(next((source() / "materials" / RUN).glob("*_BaseColor.jpg")))
+        tex = make("TexImage", image=photo)
+        colour = make("Mix", {"Factor": 1.0, "A": tex.outputs["Color"], "B": (0.39, 0.09, 0.14, 1)},
+                      data_type="RGBA", blend_type="MULTIPLY")
+        shader = make("BsdfPrincipled", {"Base Color": colour.outputs["Result"], "Roughness": 0.27, "Coat Weight": 0.39})
+        make("OutputMaterial", {"Surface": shader.outputs["BSDF"]})
+
+    _solid(bm, name + "_damla", collection, material("Sahne_Basamak_Kan", wet))
+
+
+def _rag(collection, tree, obj, name):
+    """A torn, blood-soaked length of linen caught at the top nosing."""
+    from sahne.kursu import LINING
+    from sahne.tarama import Canvas
+    from sahne.zehra import cloth_material
+
+    pts = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    x = 0.5 * (min(p.x for p in pts) + max(p.x for p in pts)) - 0.052
+    y = max(p.y for p in pts) - 0.12
+    high = max(p.z for p in pts) + 0.12
+    hit = drop(tree, Vector((x, y, 0)), high)
+    if not hit:
+        return
+    top = hit[0].z
+    # The tail slides over successive treads and hangs into the stairwell.
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    attr = bm.verts.layers.float.new("islak")
+    rows = []
+    for j in range(136):
+        t = j / 135
+        row = []
+        for i in range(33):
+            u = i / 32
+            phase = 23 * u + 1.8 * math.sin(6 * t + 3 * u)
+            fold = math.sin(phase) + 0.38 * math.cos(2.4 * phase)
+            along = 1.58 * t + t**9 * (0.062 * math.sin(19 * u) + 0.029 * math.cos(52 * u))
+            px = x + (u - 0.5) * (0.39 - 0.14 * t) + 0.055 * math.sin(4 * t)
+            py = y + 0.07 - along * 0.774 + 0.017 * fold
+            support = drop(tree, Vector((px, py, 0)), high)
+            z = top - max(0, along - 0.22) * 0.642 + 0.012 * fold
+            if support:
+                z = max(z, support[0].z + 0.009 + 0.005 * fold)
+            v = bm.verts.new((px, py, z))
+            v[attr] = 0.55 + 0.19 * fold
+            row.append(v)
+        if rows:
+            for i in range(1, len(row)):
+                face = bm.faces.new((rows[-1][i-1], row[i-1], row[i], rows[-1][i]))
+                for loop, coord in zip(face.loops, ((i-1,j-1),(i-1,j),(i,j),(i,j-1)), strict=True):
+                    loop[uv].uv = (coord[0] / 32, coord[1] / 135)
+        rows.append(row)
+    rag = new_object(name + "_bez", bm, collection)
+    rag["claude_scene"] = TAG
+    rag.data.uv_layers.new(name="kan", do_init=True)
+    canvas = Canvas((0.39, 1.58), 0.001)
+    canvas.stamp(SPRAY, (0.20, 0.76), (0.55, 1.22), 0.03, crop=CORE, age=0.92, pool=True)
+    canvas.stamp(RUN, (0.21, 1.27), (0.41, 0.61), math.pi, age=0.86)
+    rag.data.materials.append(cloth_material("Sahne_Bez", LINING, 1.4, (0.51, 0.45, 0.36),
+                                             canvas.images(name + "_bez"), soaked=True))
+    rag.modifiers.new("Hem", "SOLIDIFY").thickness = 0.0028
+
+
 def _incise(collection, timber, tree, cuts, name, rng):
     """One removable cut through the face of the boards. Use the scan's exact scratch paths."""
     cutter, fibres = bmesh.new(), bmesh.new()
@@ -293,9 +455,9 @@ def _incise(collection, timber, tree, cuts, name, rng):
                 if hit and abs(hit[0].z - origin.z) < 0.04:
                     p = hit[0]
                 bite = max(0.05, math.sin(math.pi * (t / run) ** 0.45)) ** 0.6
-                w = 0.0044 * bite * (0.55 + 0.9 * ((x * 977) % 1))
+                w = 0.0023 * bite * (0.55 + 0.9 * ((x * 977) % 1))
                 rings.append([cutter.verts.new(p + eu * dx + UP * dz) for dx, dz in
-                              ((-w, 0.006), (-w, 0.0001), (0, -0.0036 * bite), (w, 0.0001), (w, 0.006))])
+                              ((-w, 0.003), (-w, 0.0001), (0, -0.0018 * bite), (w, 0.0001), (w, 0.003))])
             for a, b in pairwise(rings):
                 for i in range(5):
                     cutter.faces.new((a[i-1], a[i], b[i], b[i-1]))

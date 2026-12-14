@@ -226,11 +226,13 @@ def cloth_material(name, scan, tile, tint, images, soaked=False):
     if soaked:
         blood = make("TexImage", {"Vector": over}, image=images[1], extension="CLIP").outputs["Color"]
         split = make("SeparateColor", {"Color": blood}).outputs
-        worn = _ramp(make, make("RGBToBW", {"Color": dust[0]}).outputs["Val"], 0.04, 0.28, 1.0, 0.95)
+        worn = _ramp(make, make("RGBToBW", {"Color": dust[0]}).outputs["Val"], 0.04, 0.28, 1.0, 0.91)
         core = _math(make, "MULTIPLY", _ramp(make, split["Red"], 0.045, 0.76), worn)
         rim = _ramp(make, _math(make, "MULTIPLY", split["Red"], _math(make, "SUBTRACT", 1.0, split["Red"])), 0.05, 0.22)
-        dried = _mix(make, rim, _tone(make, old, (0.20, 0.048, 0.025)), _tone(make, old, (0.076, 0.021, 0.014)))
-        halo = _mix(make, split["Blue"], old, _tone(make, old, (0.55, 0.23, 0.12)))
+        pigment = make("TexImage", {"Vector": over}, image=images[0], extension="CLIP").outputs["Color"]
+        dark = _mix(make, 0.16, _tone(make, old, (0.048, 0.009, 0.033)), _tone(make, pigment, (0.31, 0.15, 0.32)))
+        dried = _mix(make, rim, dark, _tone(make, old, (0.24, 0.052, 0.084)))
+        halo = _mix(make, split["Blue"], old, _tone(make, old, (0.42, 0.14, 0.17)))
         colour = _mix(make, core, halo, dried)
         rough = _mix(make, core, rough, (0.93, 0.93, 0.93, 1.0))
     else:
@@ -252,8 +254,8 @@ def wax_skin(images):
     uv = make("UVMap", uv_map="UVMap").outputs["UV"]
     photo = make("TexImage", {"Vector": uv}, image=bpy.data.images.load(str(SKIN), check_existing=True)).outputs["Color"]
     skin = make("HueSaturation", {"Saturation": 0.13, "Value": 0.76, "Color": photo}).outputs["Color"]
-    skin = _tone(make, skin, (0.50, 0.86, 0.87))
-    for name, most, stain in (("morluk", 0.8, (0.46, 0.33, 0.42)), ("kararma", 0.95, (0.16, 0.10, 0.11))):
+    skin = _tone(make, skin, (0.57, 0.63, 0.55))
+    for name, most, stain in (("morluk", 0.91, (0.45, 0.18, 0.38)), ("kararma", 0.88, (0.27, 0.16, 0.18))):
         amount = _ramp(make, make("Attribute", attribute_name=name).outputs["Fac"], 0.0, 1.0, 0.0, most)
         skin = _mix(make, amount, skin, _tone(make, skin, stain))
     at = make("VectorMath", {0: make("TexCoord").outputs["Object"], 1: (3.2, 3.2, 3.2)}, operation="MULTIPLY").outputs[0]
@@ -263,7 +265,9 @@ def wax_skin(images):
     light = make("RGBToBW", {"Color": lime[0]}).outputs["Val"]
     much = make("Attribute", attribute_name="kirec").outputs["Fac"]
     shell = _ramp(make, _math(make, "ADD", much, _math(make, "MULTIPLY", light, 0.5)), 0.52, 0.76, 0.0, 0.92)
-    colour = _mix(make, shell, skin, _tone(make, lime[0], (0.29, 0.46, 0.48)))
+    colour = _mix(make, shell, skin, _tone(make, lime[0], (0.23, 0.26, 0.24)))
+    colour = _mix(make, _ramp(make, make("Attribute", attribute_name="morluk").outputs["Fac"], 0.24, 0.87),
+                  colour, _tone(make, colour, (0.65, 0.37, 0.54)))
     rough = _ramp(make, shell, 0.0, 1.0, 0.79, 0.96)
     over = make("UVMap", uv_map="kan").outputs["UV"]
     colour, rough = _blooded(make, colour, rough, images, over, 0.56)
@@ -302,9 +306,9 @@ def bone_material():
     scaled = make("VectorMath", {0: uv, 1: (2.0, 4.0, 1.0)}, operation="MULTIPLY").outputs[0]
     patch = make("VectorMath", {0: scaled, 1: (0.48, 0.41, 0.0)}, operation="ADD").outputs[0]
     sinew, _, normal = _scans(nt, make, MEAT, patch)
-    colour = _mix(make, exposed, _tone(make, sinew, (0.46, 0.21, 0.18)), _tone(make, lime[0], (0.32, 0.21, 0.13)))
+    colour = _mix(make, exposed, _tone(make, sinew, (0.25, 0.038, 0.11)), _tone(make, lime[0], (0.17, 0.11, 0.078)))
     bend = make("NormalMap", {"Color": normal, "Strength": 0.62}, uv_map="UVMap")
-    bsdf = make("BsdfPrincipled", {"Base Color": colour, "Roughness": 0.62, "Specular IOR Level": 0.17,
+    bsdf = make("BsdfPrincipled", {"Base Color": colour, "Roughness": _ramp(make, stain, 0.1, 0.85, 0.23, 0.54), "Specular IOR Level": 0.32,
                                    "Normal": bend.outputs["Normal"]})
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     mat.diffuse_color = (0.5, 0.4, 0.25, 1.0)
@@ -318,7 +322,7 @@ def _lying():
     figure = Figure("kadin")
     turns = {}
     figure.pose(POSE)
-    for side, curls in (("l", (0.35, 0.6, 0.4)), ("r", (0.30, 0.75, 0.55))):  # the hands half closed
+    for side, curls in (("l", (0.35, 0.6, 0.4)), ("r", (0.19, 0.42, 0.24))):  # the hands half closed
         knuckles = figure.at(f"index_01_{side}") - figure.at(f"pinky_01_{side}")
         for k, finger in enumerate(("index", "middle", "ring", "pinky")):
             for joint, curl in zip(("01", "02", "03"), curls, strict=True):
@@ -345,10 +349,14 @@ def _open(co, quads, seed):
     rag = fbm(a / 0.022, b / 0.022, seed, 4) - 0.5
     r = np.hypot(a / LONG, (b + 0.009 * np.sin(43 * a)) / WIDE) + 0.67 * rag
     facing = smooth_step(0.1, 0.5, normal @ out) * (np.abs(deep) < 0.10)
-    inside = (1.0 - smooth_step(0.48, 1.09, r)) * facing
+    inside = (1.0 - smooth_step(0.57, 1.12, r)) * facing
     lumps = fbm(a / 0.018, b / 0.018, seed + 1, 4)
     lip = np.exp(-((r - 1.12) / 0.16) ** 2) * facing  # the edge swollen and turned out
-    co = co - out * (inside * (0.078 + 0.029 * (lumps - 0.5)))[:, None] + normal * (lip * (0.003 + 0.012 * lumps))[:, None]
+    floor = 0.087 + 0.034 * (lumps - 0.5)
+    # A shallow pocket of liquid lies level across the low side of the hollow.
+    basin = smooth_step(0.81, 0.46, r) * facing
+    floor += basin * (deep + b * across[2] / out[2] + a * along[2] / out[2] + 0.080 - floor)
+    co = co - out * (inside * floor)[:, None] + normal * (lip * (0.002 + 0.017 * lumps))[:, None]
     co = co + (np.sign(b) * lip * (0.003 + 0.012 * rag))[:, None] * across
     return co, inside, (middle, along, across, out)
 
@@ -360,16 +368,16 @@ def _ribs(collection, frame, name):
     up = across if across[0] > 0 else -across  # towards the head
     membrane = bone_material()
     for k, (off, sink, first, last) in enumerate((
-            (-0.039, 0.046, -1.0, -0.28), (-0.015, 0.034, -1.0, -0.16),
-            (0.012, 0.042, 1.0, 0.41), (0.031, 0.038, -1.0, 0.06))):
+            (-0.034, 0.053, -0.92, -0.41), (-0.012, 0.049, -0.94, -0.31),
+            (0.009, 0.059, 0.96, 0.46), (0.032, 0.047, -0.91, -0.23))):
         t = np.linspace(first, last, 40)
-        bow = 0.068 * np.abs(t) ** 2.2
+        bow = 0.046 * np.abs(t) ** 2.2 + 0.004 * np.sin(13 * t + 3 * k)
         way = middle + along * (t * 0.095)[:, None] - out * (sink + bow)[:, None]
         way = way + up * (off + 0.009 * t * t + 0.003 * np.sin(6 * t))[:, None]
         angle = np.linspace(0.0, math.tau, 14, endpoint=False)
         rough = 1.0 + 0.5 * (fbm(t[:, None] / 0.12, np.cos(angle)[None, :] * 1.5 + k, 5 + k, 3) - 0.5)
         end = smooth_step(0.0, 0.019, 0.019 - np.abs(last - t) * 0.095)[:, None]
-        rough *= 1.0 - 0.46 * end
+        rough *= 0.83 - 0.32 * end
         ring = way[:, None] + up * (np.cos(angle)[None, :] * 0.0058 * rough)[..., None] + out * (
             np.sin(angle)[None, :] * 0.0031 * rough)[..., None]
         ring += along * (end * 0.005 * np.sin(5 * angle + k))[..., None]
@@ -475,7 +483,7 @@ def _hair(collection, co, quads, head, beds, seed, name, locks=640):
         # Wet hair gathers into a few shared trails instead of spreading in a fan.
         drift = (-0.47, -0.36, -0.31, 0.06, 0.12, 0.26)[k % 6]
         goal = np.array((0.12 if over else drift, -1.0 if over else 1.0))
-        goal[0] += rng.normal(0, 0.048)
+        goal[0] += rng.normal(0, 0.026) - 0.65 * rel[0]
         goal = goal / np.linalg.norm(goal)
         length = rng.uniform(0.32, 0.49) if over else rng.uniform(0.36, 0.68)
         here, way = root.copy(), np.array((*goal * 0.8, -0.2))
@@ -502,9 +510,21 @@ def _hair(collection, co, quads, head, beds, seed, name, locks=640):
             here = new
             path.append(here.copy())
         path = _ease(_resample(path, HAIR_STEP), 2)
-        _lock(strips, path, rng.uniform(0.0016, 0.0054), rng.uniform(0.00045, 0.0015), 9, rng, seed + k, spread=0.38)
+        _lock(strips, path, rng.uniform(0.0009, 0.0037), rng.uniform(0.00022, 0.00082), 8, rng, seed + k, spread=0.22)
     mesh = strips.mesh(name)
-    mesh.materials.append(hair_material())
+    mat = bpy.data.materials.get("Sahne_Zehra_Sac")
+    if mat is None:
+        mat = hair_material().copy()
+        mat.name = "Sahne_Zehra_Sac"
+        nt = mat.node_tree
+        shader = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        shader.inputs["Specular IOR Level"].default_value = 0.105
+        dull = shader.inputs["Roughness"].links[0].from_node
+        dull.inputs["To Min"].default_value = 0.77
+        dull.inputs["To Max"].default_value = 0.48
+        tint = shader.inputs["Base Color"].links[0].from_node
+        tint.inputs[7].default_value = (0.21, 0.067, 0.063, 1)
+    mesh.materials.append(mat)
     hair = bpy.data.objects.new(name, mesh)
     hair["claude_scene"] = TAG
     collection.objects.link(hair)
@@ -550,9 +570,9 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     wrinkles = dark * (1 - np.abs(2 * folds - 1)) ** 4
     co += _normals(co, quads) * (dark * 0.0009 - wrinkles * 0.0013)[:, None]
     co, inside, frame = _open(co, quads, seed + 1)
-    low = 1.0 - smooth_step(0.02, 0.16, co[:, 2] - (high - 0.055))
+    low = 1.0 - smooth_step(0.058, 0.204, co[:, 2] - (high - 0.055))
     blotch = fbm(co[:, 0] * 7, co[:, 1] * 7 + co[:, 2] * 5, seed + 2, 4)
-    bruise = smooth_step(0.5, 0.7, blotch)
+    bruise = smooth_step(0.45, 0.62, blotch)
     lime = np.clip(0.26 + 1.4 * (fbm(co[:, 0] * 9 + 9, co[:, 1] * 10 - co[:, 2] * 8, seed + 3, 4) - 0.35), 0.0, 1.0)
     lime = lime * (1.0 - 0.9 * np.exp(-((np.linalg.norm(co - frame[0], axis=1) / 0.17) ** 4)))  # waxy round the wound
     flat = co - np.array((lo[0], 0.0, 0.0))
@@ -585,13 +605,22 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     nt.links.new(depth.outputs["Fac"], pooled.inputs["Value"])
     shade = nt.nodes.new("ShaderNodeVectorMath")
     shade.operation = "SCALE"
-    nt.links.new(shader.inputs["Base Color"].links[0].from_socket, shade.inputs[0])
+    tint = nt.nodes.new("ShaderNodeVectorMath")
+    tint.operation = "MULTIPLY"
+    tint.inputs[1].default_value = (0.70, 0.20, 0.51)
+    nt.links.new(shader.inputs["Base Color"].links[0].from_socket, tint.inputs[0])
+    nt.links.new(tint.outputs[0], shade.inputs[0])
     nt.links.new(pooled.outputs["Result"], shade.inputs["Scale"])
     nt.links.new(shade.outputs[0], shader.inputs["Base Color"])
-    shader.inputs["Coat Weight"].default_value = 0.48
-    shader.inputs["Coat Roughness"].default_value = 0.23
+    shader.inputs["Coat Weight"].default_value = 0.73
+    shader.inputs["Coat Roughness"].default_value = 0.145
+    wetness = nt.nodes.new("ShaderNodeMapRange")
+    wetness.inputs["To Min"].default_value = 0.42
+    wetness.inputs["To Max"].default_value = 0.115
+    nt.links.new(depth.outputs["Fac"], wetness.inputs["Value"])
+    nt.links.new(wetness.outputs["Result"], shader.inputs["Roughness"])
     made[0].data.materials.append(flesh)
-    within = inside[quads].mean(axis=1) > 0.09
+    within = inside[quads].mean(axis=1) > 0.025
     made[0].data.polygons.foreach_set("material_index", within.astype(np.int32))
     off = co - frame[0]
     laid = np.stack([off @ frame[1], off @ frame[2] + 0.35 * (off @ frame[3])], axis=1) / 0.36 + 0.46
@@ -651,9 +680,10 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     canvas.stamp(SPRAY, hips + (0.13, 0.32), (0.64, 0.78), 1.4, crop=(0.2, 0.2, 0.8, 0.8),
                  age=0.91, strength=1.1, pool=True)
     # Wicking closes the holes between deposits. Two drying fronts retain the weave.
-    absorbed = blur(canvas.opacity, 0.035 / canvas.texel)
-    tide = smooth_step(0.08, 0.21, absorbed)
-    canvas.opacity = np.maximum(canvas.opacity * 0.68, 0.30 * tide + 0.68 * smooth_step(0.22, 0.53, absorbed))
+    absorbed = blur(canvas.opacity, 0.021 / canvas.texel)
+    thread = blur(canvas.opacity, 0.003 / canvas.texel)
+    tide = smooth_step(0.027, 0.31, absorbed)
+    canvas.opacity = np.maximum(canvas.opacity * 0.68, 0.34 * tide + 0.44 * absorbed + 0.22 * thread)
     for k in range(7):  # it ran over the bed's edge to the room and to the window
         run = rng.uniform(0.28, 0.46)
         side = (hips[0] + rng.uniform(-0.35, 0.35), hi[1] - y[0, 0] - 0.02)
@@ -687,7 +717,7 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     used, g_quads = np.unique(g_quads[keep], return_inverse=True)
     g_quads = g_quads.reshape(-1, 4)
     g = g[used]
-    loose = 0.012 + 0.020 * fbm(g[:, 0] * 8, (g[:, 1] + g[:, 2]) * 8, seed + 9, 3)
+    loose = 0.006 + 0.015 * fbm(g[:, 0] * 8, (g[:, 1] + g[:, 2]) * 8, seed + 9, 3)
     g = g + _normals(g, g_quads) * loose[:, None]
     g[:, 2] = np.maximum(g[:, 2], high - 0.03)
     off = g - frame[0]
@@ -711,7 +741,7 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
         if hit is not None:
             g[i] += hold * (np.array(hit + normal * 0.0016) - g[i])
     gown_up = np.stack([(g[:, 0] - lo[0]) / 1.6, g[:, 2]], axis=1)
-    look = cloth_material("Sahne_Zehra_Entari", LINING, 0.45, (0.66, 0.65, 0.60), back_blood, soaked=True)
+    look = cloth_material("Sahne_Zehra_Entari", LINING, 0.45, (0.41, 0.44, 0.43), back_blood, soaked=True)
     gown = _object(name + "_entari", collection, g + origin, g_quads, g_flat,
                    {"islak": np.clip(0.45 + 1.4 * (fbm(g[:, 0] * 4, g[:, 1] * 4 + g[:, 2] * 3, seed + 11, 3) - 0.4), 0, 1)}, look)
     _second(gown, "kan", gown_up, g_quads)
@@ -737,7 +767,7 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     below = (hull, clothed, (fallen + (0, 0, 0.006), sheet_quads), ground)
     cover = _fall(cover, q_quads, below, 76, mass=0.86, stiff=19.0, bend=0.105, shrink=-0.085)
     ridge = 1.0 - np.abs(2.0 * fbm((q_flat[:, 0] + 0.5 * q_flat[:, 1]) / 0.16, q_flat[:, 1] / 0.5, seed + 14, 3) - 1.0)
-    rumple = 0.032 * np.clip((ridge - 0.5) / 0.5, 0, 1) ** 1.5
+    rumple = 0.016 * np.clip((ridge - 0.5) / 0.5, 0, 1) ** 1.5
     cover = cover + _normals(cover, q_quads) * rumple[:, None]
     cover[:, 2] = np.maximum(cover[:, 2], 0.013)
     shell = BVHTree.FromPolygons(g.tolist(), g_quads.tolist())

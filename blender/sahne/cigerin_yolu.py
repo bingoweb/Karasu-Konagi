@@ -68,11 +68,12 @@ def _liver(name, collection, tree, rest, yaw, seed):
         front = 0.5 - 0.5 * q.y  # 1 at the sharp lower edge
         lump = 1.0 + 0.07 * noise.noise(q * 2.2 + Vector((seed, 0, 0))) \
             + 0.03 * noise.noise(q * 6.0 + Vector((0, seed, 0))) + 0.012 * noise.noise(q * 17.0)
-        cleft = math.exp(-((q.x - 0.17 + 0.085 * q.y) / 0.092) ** 2)
+        cleft = math.exp(-((q.x - 0.22 + 0.122 * q.y + 0.053 * q.y**2) / 0.079) ** 2)
         torn = 0.18 * noise.noise(q * 13.0 + Vector((seed, seed, 0))) * smooth(0.38, 0.94, q.y)
         x = q.x * LIVER / 2
-        y = (q.y + torn) * 0.107 * (1.0 - 0.45 * left ** 1.6) * (1.0 - cleft * (0.18 + 0.35 * front ** 2))
-        tall = 0.079 * (1.0 - 0.62 * left ** 1.3) * (1.0 - 0.47 * cleft) * (1.0 - 0.65 * front ** 2)
+        y = (q.y + torn) * 0.114 * (1.0 - 0.59 * left ** 2) * (1.0 - cleft * (0.14 + 0.38 * front ** 2))
+        y += 0.032 * left**3 - 0.013 * (1 - q.x**2)
+        tall = 0.103 * (1.0 - 0.79 * left ** 1.7) * (1.0 - 0.39 * cleft) * (1.0 - 0.62 * front ** 2)
         z = max(q.z * tall, -0.004 - 0.03 * tall)  # slumped flat where it lies
         v.co = Vector((x * (1 + (lump - 1) * (1 - q.x**2)), y * lump, z * lump))
         flat[v] = (q.x, q.y, q.z)
@@ -90,10 +91,12 @@ def _liver(name, collection, tree, rest, yaw, seed):
         v.co = p + UP * ((under[0].z if under else rest.z) - rest.z + 0.0065)
     flesh = flesh_material("Sahne_Ciger", dark=0.23)
     skin = next(n for n in flesh.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    skin.inputs["Coat Weight"].default_value = 0.64
-    skin.inputs["Coat Roughness"].default_value = 0.21
+    tone = skin.inputs["Base Color"].links[0].from_node
+    tone.inputs["B"].default_value = (0.62, 0.16, 0.34, 1)
+    skin.inputs["Coat Weight"].default_value = 0.78
+    skin.inputs["Coat Roughness"].default_value = 0.17
     bend = next(n for n in flesh.node_tree.nodes if n.type == "NORMAL_MAP")
-    bend.inputs["Strength"].default_value = 0.78
+    bend.inputs["Strength"].default_value = 0.43
     obj = finish(name, bm, collection, flesh, TAG)
     return obj
 
@@ -233,11 +236,17 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
                         (width * thin * rng.uniform(0.4, 0.7), length * rng.uniform(0.15, 0.25)),
                         turn - math.pi / 2 + rng.uniform(-0.09, 0.09), crop=FINGERS, flip=rng.random() < 0.5,
                         age=rng.uniform(0.85, 0.97), strength=1.1)
+        route = [at(t)[0] for t in np.linspace(-0.035, 1.075, 11)]
+        for lane, span, pressure in ((-0.087, 0.061, 0.71), (-0.026, 0.14, 0.98), (0.046, 0.094, 0.82),
+                                     (0.096, 0.037, 0.59)):
+            c.drag(HAND, route, 0, length * 1.16, span, lane, crop=FINGERS,
+                   flip=lane > 0, strength=pressure, dry=0.35)
         spot, turn = at(liver_at)  # it lay there and bled out
-        c.stamp(SPRAY, spot, (0.66, 0.50), turn, crop=(0.25, 0.25, 0.75, 0.75), age=0.94, strength=1.7, pool=True)
+        c.stamp(SPRAY, spot, (0.46, 0.31), turn, crop=(0.25, 0.25, 0.75, 0.75), age=0.94, strength=1.25, pool=True)
         # The compact, opaque pool here used to merge with the stain at the skirting.
         spot, turn = at(0.978)
-        c.stamp(SMEAR, spot, (0.35, 0.22), turn, age=0.91, strength=0.69)
+        c.stamp(SMEAR, spot, (0.44, 0.27), turn, age=0.91, strength=1.12)
+        c.stamp(SPRAY, spot, (0.28, 0.42), turn, crop=(0.28, 0.22, 0.77, 0.72), age=0.95, strength=1.1, pool=True)
         c.stamp(DROPS, spot, (0.46, 0.42), 0.24, age=0.93, strength=0.75)
         for k in range(8):  # drops fell from what was carried
             spot, _ = at(0.03 + 0.13 * k + rng.uniform(-0.03, 0.03))
@@ -252,9 +261,8 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
         wet = np.exp(-(((x * c.texel - cx) / 0.31) ** 2 + ((y * c.texel - cy) / 0.125) ** 2))
         wet *= c.opacity
         c.rough *= 1.0 - 0.93 * wet
-        c.colour *= (1.42, 1.23, 1.06)
-        c.colour[..., 0] *= 1.0 + 1.45 * wet
-        c.opacity *= 0.73 + 0.27 * np.clip(x * c.texel / 0.5, 0, 1)
+        c.colour *= (1.14, 0.92, 1.18)
+        c.colour[..., 0] *= 1.0 + 0.75 * wet
 
     made.append(lay(name, collection, origin, east, north, UP, size, tree, lay_floor,
                     bridge=True, step=0.005, dull=0.11, soaked=0.48, tint=(0.35, 0.115, 0.063)))
@@ -263,6 +271,13 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
     # came over the ledge's edge.
     top = ledge_z - floor_z
     middle = 0.5
+
+    def slide(c, spot, wide, tall, lean, flip, part, hard, travel):
+        # The heel slips sideways as the fingers lose their grip.
+        for t in (0.94, 0.73, 0.55, 0.36, 0.22, 0.11, 0.045, 0):
+            p = (spot[0] + travel * t * (lean + 0.21 * t), spot[1] - travel * t)
+            c.stamp(HAND, p, (wide * (1 - 0.13 * t), tall), lean + t * 0.22, crop=part, flip=flip,
+                    age=0.92, strength=(0.81 if not t else 0.33 * (1 - 0.68 * t)), spread=hard * (1 - t), grain=0.68)
 
     def lay_wall(c):
         # One person's hands, again and again: whole, then only the fingers, then the heel of a palm.
@@ -279,12 +294,13 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
                 u = spot[0] + (j - 1) * 0.027
                 c.stamp(HAND, (u + lean * 0.13, spot[1] - run * 0.41), (wide * 0.24, run),
                         lean * 0.48, crop=FINGERS, flip=flip, age=0.89, strength=0.68, grain=0.67)
-            c.stamp(HAND, spot, (wide, tall), lean, crop=part, flip=flip, age=0.9,
-                    strength=rng.uniform(0.95, 1.4), spread=hard, grain=0.55)
+            slide(c, spot, wide, tall, lean, flip, part, hard, down * (0.31 if flip else 0.48))
         for k in range(3):
             run = rng.uniform(0.32, 0.66)
             c.stamp((DRIP, RUN)[k % 2], (middle + rng.uniform(-0.24, 0.24), top - run * 0.45), (run * 0.7, run),
                     rng.uniform(-0.02, 0.02), flip=k % 3 == 0, age=0.92)
+        c.drag(HAND, [(0.57, top + 0.09), (0.49, top * 0.53), (0.51, -0.10)],
+               -0.07, top + 0.29, 0.12, crop=FINGERS, age=0.96, strength=1.15, dry=0.28)
         c.stamp(DROPS, (middle, 0.025), (0.37, 0.20), 0.1, age=0.9, strength=0.68)
         c.colour *= (1.65, 1.28, 1.08)
 
@@ -300,7 +316,8 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
 
     def lay_boards(c):
         for where, high, big, lean, flip in ((0.11, 0.14, 0.18, 0.54, False), (0.34, 0.35, 0.21, -0.27, True)):
-            c.stamp(HAND, (where, high), (big, big * 1.2), lean, flip=flip, age=0.95, strength=1.1, spread=0.012, grain=0.45)
+            slide(c, (where, high), big, big * 1.24, lean, flip,
+                  (0.04, 0.2 if flip else 0, 0.96, 1.0), 0.007, 0.127 if flip else 0.055)
         c.stamp(RUN, (0.22, 0.13), (0.17, 0.24), 0.0, age=0.92)
         gouge(c, nails, seed)
 
@@ -311,6 +328,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
     def lay_ledge(c):
         c.stamp(SPRAY, (0.42, ledge * 0.12), (0.78, 0.30), 0.05, crop=(0.2, 0.25, 0.8, 0.75), age=0.9, strength=1.5,
                 pool=True)
+        slide(c, (0.62, ledge * 0.55), 0.18, 0.21, -0.39, False, (0.0, 0.14, 1, 0.95), 0.005, 0.078)
         c.stamp(DROPS, (0.42, ledge / 2), (0.5, 0.5), 1.0, age=0.85)
 
     made.append(lay(name + "_sizinti", collection, Vector((wall_x - 0.0005, b.y - 0.42, ledge_z)), north, -east,

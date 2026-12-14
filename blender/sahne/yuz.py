@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from parca import dugum
 
 from sahne.figur import Figure, _asset, turn
-from sahne.kursu import LINING
+from sahne.kursu import CLOTH
 from sahne.ortak import fbm, smooth_step
 from sahne.tarama import Canvas, aged
 from sahne.zehra import _fall, _grid, _object, _second, _thicken, cloth_material
@@ -63,11 +63,17 @@ def build(parent_collection=None, seed=1, cover=(1.56, 2.58, 5.14, 5.78), wall=0
     frames (y); face and knot: their middles (x, z); frames: each one's edges (x), under it.
     Returns [the cloth, the knot]."""
     collection = parent_collection or bpy.context.scene.collection
+    for old in list(collection.objects):
+        if old.get("claude_scene") == TAG and old.name in (name, name + "_dugum"):
+            mesh = old.data
+            bpy.data.objects.remove(old, do_unlink=True)
+            if not mesh.users:
+                bpy.data.meshes.remove(mesh)
     # The cloth's plane: u = -x, v = z, w = y - wall, so that it may fall on the face from above.
     u, v, quads = _grid((-cover[1], cover[2]), (-cover[0], cover[3]), 0.0055)
-    (head, head_quads), eyes = _face((-face[0], face[1]), 0.110, -0.30, 0.10, 1.12)
+    (head, head_quads), eyes = _face((-face[0], face[1]), 0.153, -0.32, 0.16, 1.12)
     lips = eyes[2] + (0.020, 0.030)  # dragged up and aside: no jaw opens there
-    sockets = ((eyes[0], 0.020, 0.028), (eyes[1], 0.024, 0.006))  # (where, how wide, how deep): one lid is still there
+    sockets = ((eyes[0], 0.030, 0.040), (eyes[1], 0.031, 0.020))  # one lid is still there
     tree = BVHTree.FromPolygons(head.tolist(), [tuple(q) for q in head_quads])
 
     def relief(p, q):
@@ -87,7 +93,7 @@ def build(parent_collection=None, seed=1, cover=(1.56, 2.58, 5.14, 5.78), wall=0
     closed = np.maximum.reduce([ground, _blur(ground, 4.0) - 0.006, 1.25 * _blur(ground, 11.0) - 0.012])
     solid = [(np.stack([wide, high, closed], axis=-1).reshape(-1, 3), under)]
     rim = np.minimum(np.minimum(u - u.min(), u.max() - u), v.max() - v)  # how far from a held hem
-    start = 0.004 + (0.112 + 0.006 * fbm(u / 0.12, v / 0.12, seed, 3)) * smooth_step(0.0, 0.085, rim)
+    start = 0.004 + (0.165 + 0.006 * fbm(u / 0.12, v / 0.12, seed, 3)) * smooth_step(0.0, 0.085, rim)
     co = np.stack([u, v, start], axis=-1).reshape(-1, 3)
     edge = np.zeros(u.shape, bool)
     edge[-1] = edge[:, 0] = edge[:, -1] = True  # its hems are drawn round the frames
@@ -103,7 +109,7 @@ def build(parent_collection=None, seed=1, cover=(1.56, 2.58, 5.14, 5.78), wall=0
     r = np.hypot((grid[..., 0] + face[0]) / 0.100, (grid[..., 1] - face[1] + 0.035) / 0.185)
     near = smooth_step(1.25, 0.60, r)
     soft = _blur(np.maximum(depth, grid[..., 2] - 0.050), 0.8)
-    soft = soft + 0.7 * (soft - _blur(soft, 5.0)) + 0.0018  # the water draws it deeper than the face is
+    soft = soft + 1.45 * (soft - _blur(soft, 4.0)) + 0.0022
     w = grid[..., 2] * (1 - near) + near * (0.12 * grid[..., 2] + 0.88 * soft)
     # The mouth: one long hollow the cloth is sucked into, its edge drawn tight round it, askew.
     p, q = grid[..., 0] + face[0] - lips[0], grid[..., 1] - face[1] - lips[1]
@@ -111,7 +117,7 @@ def build(parent_collection=None, seed=1, cover=(1.56, 2.58, 5.14, 5.78), wall=0
     gape = np.hypot(p / (0.030 + 0.10 * np.clip(-q, 0, 0.05)), q / 0.064)
     w = w + 0.007 * np.exp(-((gape - 1.12) / 0.20) ** 2)
     folds = 0.004 * np.cos(np.arctan2(q, p) * 9 + 4 * fbm(p / 0.05, q / 0.05, seed + 6, 2)) * np.exp(-((gape - 1.0) / 0.45) ** 2)
-    w = w + folds - 0.070 * smooth_step(1.0, 0.45, gape)
+    w = w + folds - 0.118 * smooth_step(1.0, 0.34, gape)
     inward = np.abs(np.sin(np.arctan2(q, p) * 7 + 3 * fbm(p / 0.04, q / 0.04, seed + 8, 2)))  # folds run into it
     w = w + 0.006 * (1 - inward) ** 2 * np.exp(-((gape - 0.75) / 0.30) ** 2)
     for (a, b), wide_, deep in sockets:  # and the sockets, with nothing in them, no two alike
@@ -130,8 +136,15 @@ def build(parent_collection=None, seed=1, cover=(1.56, 2.58, 5.14, 5.78), wall=0
     # Drawn creases run from the face to the upper corners and to the knot.
     to = np.arctan2(grid[..., 1] - face[1], grid[..., 0] + face[0])
     pull = 1.0 - np.abs(2.0 * fbm(np.cos(to) * 6 + 9, np.sin(to) * 6, seed + 3, 2) - 1.0)
-    w = w + 0.010 * np.clip((pull - 0.62) / 0.38, 0, 1) * np.exp(-((r - 1.25) / 0.45) ** 2)
-    grid = np.stack([grid[..., 0], grid[..., 1], np.maximum(w, -0.04)], axis=-1)
+    w = w + 0.027 * np.clip((pull - 0.55) / 0.45, 0, 1) * np.exp(-((r - 1.30) / 0.42) ** 2)
+    # The cheek pulls the cloth away from the flat glass. Loose folds hang below the jaw.
+    along = grid[..., 0] + face[0] + 0.015 * sway
+    hanging = np.exp(-((along / 0.17) ** 2)) * smooth_step(face[1] - 0.08, face[1] - 0.23, grid[..., 1])
+    w += hanging * (0.017 + 0.015 * np.cos(82 * along + 1.6 * sway))
+    # The free hem droops between the knot and the two held sides.
+    tuck = np.sin(np.pi * (u - u.min()) / np.ptp(u)) * below
+    hem = v - (0.065 + 0.023 * sway) * tuck + 0.034 * spread - 0.022 * hanging
+    grid = np.stack([grid[..., 0], grid[..., 1] + hem - v, np.maximum(w + 0.041 * tuck, -0.04)], axis=-1)
 
     size = np.array((np.ptp(u), np.ptp(v)))
     flat = np.stack([u - u.min(), v - v.min()], axis=-1).reshape(-1, 2)
@@ -156,9 +169,16 @@ def build(parent_collection=None, seed=1, cover=(1.56, 2.58, 5.14, 5.78), wall=0
         e, f = a - c, b - d
         pit = np.hypot(e / wide_, np.where(f > 0, f / (0.95 * wide_), f / (1.5 * wide_)))
         throat = np.maximum(throat, min(0.80, 28 * deep) * smooth_step(1.15, 0.30, pit + 0.5 * (ran - 0.5)))
-    canvas.opacity[:] = np.maximum(0.70 * soak * (1 - 0.45 * down), 0.96 * throat)
-    canvas.colour[:] = aged(np.full((*a.shape, 3), (0.16, 0.030, 0.016), np.float32), 0.9) * (1 - 0.85 * throat[..., None])
-    look = cloth_material("Sahne_Foto_Ortusu", LINING, 0.5, (0.62, 0.56, 0.45), canvas.images("Yuz_ortu_iz"))
+    # The blood soaked brown-red into the weave round the mouth and nostrils, spread along the
+    # threads and ran down in uneven dried runs; the hollows stay rusty, never black.
+    runs = 0.55 + 0.45 * np.clip(ran, 0, 1)
+    for shift, wide_, length in ((-0.018, 0.006, 0.22), (0.011, 0.005, 0.31), (0.027, 0.004, 0.17)):
+        path = (a - shift - 0.10 * b + 0.006 * np.sin(70 * b + 40 * shift)) / wide_
+        stri = smooth_step(1.6, 0.35, np.abs(path)) * smooth_step(-length, -length + 0.05, b)
+        soak = np.maximum(soak, stri * smooth_step(0.02, -0.03, b) * runs)
+    canvas.opacity[:] = np.maximum(0.64 * soak * (1 - 0.30 * down), 0.32 * throat)
+    canvas.colour[:] = aged(np.full((*a.shape, 3), (0.145, 0.036, 0.020), np.float32), 1.15) * (1 - 0.45 * throat[..., None])
+    look = cloth_material("Sahne_Foto_Ortusu", CLOTH, 0.62, (0.30, 0.26, 0.22), canvas.images("Yuz_ortu_iz"), soaked=True)
     world = np.stack([-grid[..., 0], grid[..., 2] + wall, grid[..., 1]], axis=-1).reshape(-1, 3)
     cloth = _object(name, collection, world, quads, flat + 1.0, {"islak": wet.ravel()}, look)
     _second(cloth, "kan", flat / size, quads)

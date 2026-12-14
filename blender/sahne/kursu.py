@@ -24,6 +24,7 @@ from mathutils import Matrix, Vector, noise
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from parca.ortak import seeded
 
+from sahne import tarama
 from sahne.figur import SKIN, Figure
 from sahne.ortak import fbm, hash2, smooth_step, surface
 from sahne.tarama import DRIP, RUN, SPRAY, Canvas, source
@@ -32,7 +33,7 @@ TAG = "K4_kursu"
 CLOTH, LINING = "patterned_fabric_uculeewfw", "fabric_clothes_cotton_plain_weave_white_xfeced0qx"
 MUD, DUST = "mud_cracked_dry_riverbed_002", "brown_mud_dry"
 UP = Vector((0.0, 0.0, 1.0))
-FLOOD = 0.30  # the flood's line above the floor, metres
+FLOOD = 0.36  # the flood's line above the floor, metres
 # Someone sitting cross-legged, bowed over the table: where each limb points (figur.py's axes).
 SEATED = {"spine_01": (0, 0.02, 1), "spine_02": (0, -0.04, 1), "spine_03": (0, -0.12, 1), "neck_01": (0, -0.25, 1),
           "thigh_l": (0.72, -0.72, -0.02), "thigh_r": (-0.72, -0.72, -0.02),
@@ -127,25 +128,30 @@ def leg(collection, location, out, twist=1.75, flex=1.1, side=1.0, name="Kursu_a
     bruise = bm.verts.layers.float.new("morluk")
     black = bm.verts.layers.float.new("kararma")
     wrung = bm.verts.layers.float.new("burkulma")
+    bile = bm.verts.layers.float.new("safra")
     crease = bm.verts.layers.float.new("oyuk")
     for v in bm.verts:
         v[black] = _smooth(front + 0.055, front + 0.015, v.co.y)
     # Bend the foot down at the ankle, wring the skin, turn the foot round the leg's axis.
     for v in bm.verts:
         x, y, z = v.co.x - axis.x, v.co.y - axis.y, v.co.z
-        bend = flex * _smooth(0.045, -0.015, z)
-        turn = _smooth(0.16, -0.01, z)
+        # Keep the heel, arch and toes together. Let the torsion die out up the tibia.
+        bend = flex * _smooth(0.061, -0.017, z - max(0, -y - 0.02))
+        turn = _smooth(0.162, 0.014, z)
         zone = 4.0 * turn * (1.0 - turn)
         angle = math.atan2(y, x)
         ridge = math.sin(8.0 * angle + 2.0 * noise.noise(Vector((x * 30, y * 30, z * 30))))
-        grow = 1.0 - 0.03 * zone + 0.035 * zone * ridge
+        grow = 1.0 - 0.085 * zone + 0.042 * zone * ridge
         x, y = x * grow, y * grow
         y, z = y * math.cos(bend) - z * math.sin(bend), y * math.sin(bend) + z * math.cos(bend)
         spin = twist * turn * side
         x, y = x * math.cos(spin) - y * math.sin(spin), x * math.sin(spin) + y * math.cos(spin)
-        x += 0.012 * turn * (1.0 - turn) * 4.0  # the foot sits off the shin's line at the break
+        x += side * (0.028 * turn + 0.015 * zone)
         v.co = Vector((x, y, z))
-        v[wrung] = zone
+        blotch = noise.noise(Vector((x * 47, y * 55, z * 36)))
+        mottled = 0.77 + 0.45 * noise.noise(Vector((x * 99, y * 88, z * 72)))
+        v[wrung] = mottled * _smooth(0.125, 0.025, abs(z - 0.066) + 0.065 * blotch)
+        v[bile] = _smooth(0.175, 0.07, abs(z - 0.092) - 0.075 * blotch) * (1.0 - v[wrung])
     out = Vector((out.x, out.y, 0.0)).normalized()
     across = UP.cross(out).normalized()
     # local Z (towards the knee) -> -out, local -Y (the shin's front) -> up.
@@ -173,6 +179,7 @@ def leg(collection, location, out, twist=1.75, flex=1.1, side=1.0, name="Kursu_a
             mean = sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)
             size = sum(e.calc_length() for e in v.link_edges) / len(v.link_edges)
             v[crease] = max(0.0, min(1.0, (mean - v.co).dot(v.normal) / max(size, 1e-6) * 4.0))
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary])
     bm.to_mesh(dense)
     bm.free()
     dense.shade_smooth()
@@ -203,35 +210,59 @@ def _tone(make, colour, by):
 
 def dead_skin():
     """An old man's photographed skin, dead: drained of its blood, dark where it settled, wrung
-    black-purple at the ankle, the toes gone black, the flood's mud (a scan) in its creases and
+    blue-grey at the ankle, the toes mottled, the flood's mud (a scan) in its creases and
     on what faces up."""
     mat = bpy.data.materials.get("Sahne_Olu_Deri") or bpy.data.materials.new("Sahne_Olu_Deri")
     nt, make = _nodes(mat)
     out = make("OutputMaterial")
     uv = make("UVMap", uv_map="UVMap").outputs["UV"]
     photo = make("TexImage", {"Vector": uv}, image=bpy.data.images.load(str(SKIN), check_existing=True)).outputs["Color"]
-    drained = make("HueSaturation", {"Saturation": 0.62, "Value": 0.62, "Color": photo}).outputs["Color"]
-    skin = _tone(make, drained, (0.90, 0.92, 0.74))
-    for name, lo, hi, most, stain in (("morluk", 0.0, 1.0, 0.85, (0.40, 0.25, 0.36)),
-                                      ("burkulma", 0.1, 0.8, 0.95, (0.16, 0.06, 0.10)),
-                                      ("kararma", 0.1, 0.8, 0.95, (0.10, 0.07, 0.07))):
+    drained = make("HueSaturation", {"Saturation": 0.36, "Value": 0.42, "Color": photo}).outputs["Color"]
+    skin = _tone(make, drained, (0.89, 1.12, 1.26))
+    for name, lo, hi, most, stain in (("morluk", 0.0, 1.0, 0.50, (0.42, 0.41, 0.47)),
+                                      ("safra", 0.15, 0.94, 0.76, (0.43, 0.57, 0.32)),
+                                      ("burkulma", 0.08, 0.81, 0.91, (0.14, 0.23, 0.34)),
+                                      ("kararma", 0.1, 0.8, 0.71, (0.42, 0.33, 0.36))):
         amount = _ramp(make, make("Attribute", attribute_name=name).outputs["Fac"], lo, hi, 0.0, most)
         skin = _mix(make, amount, skin, _tone(make, skin, stain))
-    mud, _, _ = _scans(nt, make, DUST, make("VectorMath", {0: make("TexCoord").outputs["Object"], 1: (2.2, 2.2, 2.2)},
+    mud, _, _ = _scans(nt, make, DUST, make("VectorMath", {0: make("TexCoord").outputs["Object"], 1: (4.5, 4.5, 4.5)},
                                                     operation="MULTIPLY").outputs[0])
     up = make("SeparateXYZ", {"Vector": make("NewGeometry").outputs["Normal"]}).outputs["Z"]
     light = make("RGBToBW", {"Color": mud}).outputs["Val"]
-    settled = _math(make, "MULTIPLY", _ramp(make, up, 0.2, 0.95, 0.15, 0.95), _ramp(make, light, 0.10, 0.22))
+    settled = _math(make, "MULTIPLY", _ramp(make, up, 0.2, 0.95, 0.08, 0.44), _ramp(make, light, 0.10, 0.22))
     silt = _math(make, "MAXIMUM", settled, _ramp(make, make("Attribute", attribute_name="oyuk").outputs["Fac"], 0.25, 0.7, 0.0, 0.85))
-    skin = _mix(make, silt, skin, _tone(make, mud, (0.6, 0.6, 0.6)))
+    skin = _mix(make, silt, skin, _tone(make, mud, (0.22, 0.19, 0.16)))
     grain = make("Bump", {"Strength": 0.5, "Distance": 0.0012, "Height": make("RGBToBW", {"Color": photo}).outputs["Val"]})
-    bsdf = make("BsdfPrincipled", {"Base Color": skin, "Roughness": _ramp(make, silt, 0.0, 0.6, 0.45, 0.95),
-                                   "Normal": grain.outputs["Normal"], "Subsurface Weight": 0.12,
-                                   "Subsurface Radius": (0.9, 0.5, 0.3), "Subsurface Scale": 0.005,
-                                   "Specular IOR Level": 0.4})
+    bsdf = make("BsdfPrincipled", {"Base Color": skin, "Roughness": _ramp(make, silt, 0.0, 0.6, 0.80, 0.96),
+                                   "Normal": grain.outputs["Normal"], "Subsurface Weight": 0.028,
+                                   "Subsurface Radius": (0.8, 0.5, 0.35), "Subsurface Scale": 0.0035,
+                                   "Specular IOR Level": 0.10})
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     mat.diffuse_color = (0.5, 0.44, 0.3, 1.0)
     return mat
+
+
+def _drag(collection, ankle, out, boards, name):
+    """Use a dragged print for the broken edges, river mud for the deposit."""
+    def paint(canvas):
+        path = [(0.27, 0.01), (0.21, 0.42), (0.25, 0.67), (0.37, 0.94), (0.32, 1.12)]
+        for offset, width in ((-0.075, 0.27), (0.064, 0.18)):
+            canvas.drag(tarama.HAND, path, 0.02, 1.06, width, offset=offset, crop=(0.12, 0.08, 0.90, 0.69),
+                        flip=offset > 0, strength=1.6, dry=0.38)
+        folder = source() / "materials" / "dry_cracked_mud_vdynded"
+        for field, kind in (("colour", "BaseColor"), ("normal", "Normal"), ("rough", "Roughness")):
+            pixels = tarama._read(next(folder.glob(f"*_{kind}.jpg")), canvas.h)[:, :canvas.w]
+            if field == "colour":
+                canvas.colour = tarama.linear(pixels) * 0.23
+            elif field == "normal":
+                canvas.normal = pixels * 2 - 1
+            else:
+                canvas.rough = pixels[..., 0] * 0.56
+
+    across = out.cross(UP)
+    origin = ankle - 0.76 * out - 0.25 * across
+    tarama.sheet(name, collection, origin, across, out, UP, (0.55, 1.13), surface(boards), paint,
+                 tag=TAG, tint=(0.10, 0.074, 0.048), soaked=0.45, dull=0.1)
 
 
 # --- The quilt -------------------------------------------------------------------------------
@@ -254,31 +285,39 @@ def quilt_material(size, blood):
 
     top, lining = _scans(nt, make, CLOTH, laid(1.25)), _scans(nt, make, LINING, laid(0.8))
     dust, mud = _scans(nt, make, DUST, laid(0.7)), _scans(nt, make, MUD, laid(0.75))
-    old = _tone(make, make("HueSaturation", {"Saturation": 0.72, "Value": 0.42, "Color": top[0]}).outputs["Color"], (1.0, 0.90, 0.74))
+    old = _tone(make, make("HueSaturation", {"Saturation": 0.67, "Value": 0.21, "Color": top[0]}).outputs["Color"], (1.0, 0.90, 0.74))
     white = _tone(make, lining[0], (0.27, 0.225, 0.16))
     edge = mask("astar", 0.45, 0.55)
     cloth = _mix(make, edge, old, white)
     cloth = _mix(make, mask("dikis", to=0.7), cloth, _tone(make, cloth, (0.30, 0.26, 0.22)))
-    cloth = _mix(make, mask("islak", to=0.95), cloth, _tone(make, cloth, (0.36, 0.28, 0.20)))
-    powder = _math(make, "MULTIPLY", mask("silt"), _ramp(make, make("RGBToBW", {"Color": dust[0]}).outputs["Val"], 0.06, 0.36, 0.25, 0.7))
+    cloth = _mix(make, mask("islak", to=0.99), cloth, _tone(make, cloth, (0.13, 0.095, 0.07)))
+    powder = _math(make, "MULTIPLY", mask("silt"), _ramp(make, make("RGBToBW", {"Color": dust[0]}).outputs["Val"], 0.06, 0.36, 0.15, 0.45))
     cloth = _mix(make, powder, cloth, _tone(make, dust[0], (0.62, 0.60, 0.56)))
     # Mud holds on the plates' middles; their cracks show the cloth under them.
-    plate = _ramp(make, make("RGBToBW", {"Color": mud[0]}).outputs["Val"], 0.10, 0.22)
+    plate = _ramp(make, make("RGBToBW", {"Color": mud[0]}).outputs["Val"], 0.09, 0.20)
     shell = _math(make, "MULTIPLY", mask("camur", 0.4, 0.6), plate)
-    colour = _mix(make, shell, cloth, _tone(make, mud[0], (0.60, 0.57, 0.52)))
+    colour = _mix(make, shell, cloth, _tone(make, mud[0], (0.115, 0.094, 0.069)))
+    colour = _mix(make, mask("tortu"), colour, _tone(make, colour, (0.082, 0.06, 0.04)))
+    # The same uninterrupted print, saturated through the batting.
+    cling = mask("yuz")
+    colour = _mix(make, cling, colour, _tone(make, colour, (0.81, 0.75, 0.67)))
     rough = _mix(make, shell, _mix(make, edge, top[1], lining[1]), mud[1])
     bend = _mix(make, shell, _mix(make, edge, top[2], lining[2]), mud[2])
     images = [make("TexImage", {"Vector": flat}, image=image).outputs["Color"] for image in blood]
     split = make("SeparateColor", {"Color": images[1]}).outputs
-    soaked = _tone(make, colour, (0.30, 0.10, 0.075))  # what seeped out round it into the weave
-    colour = _mix(make, _math(make, "MULTIPLY", split["Blue"], 0.9), colour, soaked)
-    wet = _math(make, "MULTIPLY", _ramp(make, split["Red"], 0.12, 0.8), 0.93)
+    soaked = _tone(make, colour, (0.34, 0.048, 0.021))
+    colour = _mix(make, mask("emilme"), colour, soaked)
+    bleed = mask("sizma")
+    halo = _math(make, "MULTIPLY", split["Blue"], bleed)
+    colour = _mix(make, halo, colour, soaked)
+    wet = _math(make, "MULTIPLY", _ramp(make, split["Red"], 0.12, 0.8), bleed)
     weave = make("RGBToBW", {"Color": cloth}).outputs["Val"]  # the stripes and the weave show through it
-    through = make("CombineColor", {k: _ramp(make, weave, 0.01, 0.16, 0.55, 2.6) for k in ("Red", "Green", "Blue")})
+    through = make("CombineColor", {k: _ramp(make, weave, 0.01, 0.16, 0.65, 1.4) for k in ("Red", "Green", "Blue")})
     colour = _mix(make, wet, colour, make("Mix", {"Factor": 1.0, "A": images[0], "B": through.outputs["Color"]},
                                           data_type="RGBA", blend_type="MULTIPLY").outputs["Result"])
     rough = _mix(make, wet, rough, _math(make, "MULTIPLY_ADD", split["Green"], 0.35, 0.40))
     bend = _mix(make, _math(make, "MULTIPLY", wet, 0.15), bend, images[2])
+    rough = _mix(make, cling, rough, _rgb((0.59, 0.59, 0.59)))
     bsdf = make("BsdfPrincipled", {"Base Color": colour, "Roughness": rough, "Specular IOR Level": 0.2,
                                    "Normal": make("NormalMap", {"Color": bend, "Strength": 1.2}, uv_map="UVMap").outputs["Normal"]})
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
@@ -289,17 +328,22 @@ def quilt_material(size, blood):
 def _sitter(collection, spot, facing, rng, k, watched=None):
     """Someone sitting cross-legged at the kürsü, bowed over it: a hidden body that only the
     quilt shows. spot: the middle of the seat on the floor; watched: the point this one has
-    raised and turned the head to. Returns (the body, the face's
-    middle, the way the face looks)."""
-    figure = Figure(("adam_yasli", "kadin_yasli", "adam")[k % 3])
-    bow = rng.uniform(-0.05, 0.12)
+    raised and turned the head to. Return the body, nose, head centre and cloth supports."""
+    figure = Figure("adam_ciglik" if watched is not None else ("adam_yasli", "kadin_yasli", "adam")[k % 3])
+    bow = (0.26, 0.31, 0.50)[k % 3] + rng.uniform(-0.04, 0.04)
     heading = math.atan2(facing.x, -facing.y)  # the body's front, -y, turned to the table
-    nod, aside = 0.10 + bow, rng.uniform(-0.12, 0.12)
+    nod, aside = 0.68, rng.uniform(-0.24, 0.24)
     if watched is not None:
         to = Vector(watched) - spot
         aside = (math.atan2(to.x, -to.y) - heading + math.pi) % (2 * math.pi) - math.pi
-        nod = -0.22
-    points = figure.pose(SEATED, {"head": ((math.cos(aside), math.sin(aside), 0.0), nod), "neck_01": ((0, 0, 1), aside)})
+        nod = -0.34
+        bow = 0.035
+    pose = dict(SEATED, spine_02=(0, -math.sin(bow * 0.65), math.cos(bow * 0.65)),
+                spine_03=(0, -math.sin(bow), math.cos(bow)), neck_01=(0, -math.sin(bow + 0.14), math.cos(bow + 0.14)))
+    # The two elbows do not fall squarely together. Let one take the body's weight.
+    pose.update(upperarm_l=(0.38, -0.53, -0.76), upperarm_r=(-0.29, -0.36, -0.88),
+                thigh_l=(0.85, -0.62, 0.12), thigh_r=(-0.81, -0.68, 0.03))
+    points = figure.pose(pose, {"head": ((math.cos(aside), math.sin(aside), 0.0), nod), "neck_01": ((0, 0, 1), aside)})
     low = points[:, 2].min()
     c, s = math.cos(heading), math.sin(heading)
     world = np.stack([points[:, 0] * c - points[:, 1] * s + spot.x, points[:, 0] * s + points[:, 1] * c + spot.y,
@@ -308,10 +352,20 @@ def _sitter(collection, spot, facing, rng, k, watched=None):
     out = np.array((facing.x, facing.y, 0.0))
     if watched is not None:
         out = np.array((math.sin(heading + aside), -math.cos(heading + aside), 0.0))
-    nose = head[np.argmax(head @ (out - 0.2 * np.array(UP)))]
+    nose = world[np.argmin(figure.rest[:, 1] + 10 * ~figure.part(["head"], 0.9))]
     body = bpy.data.objects.new(f"_sit{k}", figure.mesh(f"_sit{k}", world))
     collection.objects.link(body)
-    return body, Vector(nose), Vector(head.mean(axis=0))
+    # Feed a little extra length over the skull and between ear and shoulder.
+    top = Vector(head[head[:, 2].argmax()])
+    supports = [(top, top - facing * 0.115, 0.079)]
+    for bone, sign in (("upperarm_l", 1), ("upperarm_r", -1)):
+        x, y, z = figure.at(bone)
+        shoulder = spot + Vector((x * c - y * s, x * s + y * c, z - low))
+        shoulder += UP * 0.088
+        pickup = shoulder - facing * 0.11 + UP.cross(facing) * (sign * 0.155)
+        supports.append((shoulder, pickup, 0.057))
+    middle = nose - out * 0.105 if watched is not None else head.mean(axis=0)
+    return body, Vector(nose), Vector(middle), supports
 
 
 def _stand_in(collection, body, cell=0.028):
@@ -367,34 +421,35 @@ def sheet(collection, lo, hi, height, turn, name, walls=(), cell=0.025, corner=0
     return quilt
 
 
-def drape(quilt, frames, crowns=()):
-    """Lets the sheet fall over the stand-ins and settle; its mesh becomes the settled one, in
-    world space. crowns: the tops of the heads; the quilt was pulled up over them and stays there:
-    the patch above each is lowered onto it and held."""
+def drape(quilt, frames, supports):
+    """Settle one sheet over the bodies. Let each contact patch travel as a unit."""
     scene = bpy.context.scene
     held = quilt.vertex_groups.new(name="tut")
     quilt.shape_key_add(name="Basis")
     down = quilt.shape_key_add(name="in")
     for v in quilt.data.vertices:
-        for top in crowns:
-            away = math.hypot(v.co.x - top[0], v.co.y - top[1])
-            if away < 0.075:
-                held.add([v.index], 1.0, "REPLACE")
-                down.data[v.index].co.z = top[2] + 0.014 - 4.0 * away * away
-    for frame, value in ((1, 0.0), (12, 1.0)):
+        for contact, pickup, cap in supports:
+            dx, dy = v.co.x - pickup.x, v.co.y - pickup.y
+            t = math.hypot(dx, dy) / cap
+            if t >= 1.0:
+                continue
+            held.add([v.index], 1.0 - 0.34 * t**4, "REPLACE")
+            down.data[v.index].co = contact + Vector((dx, dy, 0.018 - 0.031 * t**2))
+            break
+    for frame, value in ((1, 0.0), (min(10, frames), 1.0)):
         down.value = value
         down.keyframe_insert("value", frame=frame)
     cloth = quilt.modifiers.new("Cloth", "CLOTH")
     s = cloth.settings
-    s.quality = 10
-    s.mass = 1.6
+    s.quality = 6
+    s.mass = 0.62
     s.vertex_group_mass = "tut"
-    s.tension_stiffness = s.compression_stiffness = 30.0
-    s.shear_stiffness = 12.0
-    s.bending_stiffness = 0.5
+    s.tension_stiffness = s.compression_stiffness = 42.0
+    s.shear_stiffness = 16.0
+    s.bending_stiffness = 0.24
     s.air_damping = 2.0
     cloth.collision_settings.distance_min = 0.008
-    cloth.collision_settings.collision_quality = 6
+    cloth.collision_settings.collision_quality = 4
     cloth.point_cache.frame_start = 1
     cloth.point_cache.frame_end = frames
     old_frame = scene.frame_current
@@ -415,6 +470,22 @@ def drape(quilt, frames, crowns=()):
     return quilt
 
 
+def _turn_back(quilt, ankle, out):
+    """The loose corner folded under at the shin; leave the knee covered."""
+    bm = bmesh.new()
+    bm.from_mesh(quilt.data)
+    across = UP.cross(out)
+    remove = []
+    for v in bm.verts:
+        p = v.co - ankle
+        across_leg = p.dot(across)
+        if p.dot(out) > -0.38 + 0.48 * abs(across_leg) and abs(across_leg) < 0.66 and p.z < 0.25:
+            remove.append(v)
+    bmesh.ops.delete(bm, geom=remove, context="VERTS")
+    bm.to_mesh(quilt.data)
+    bm.free()
+
+
 def _clear(co, table):
     """Keeps the quilt out of the table and flat under the tray in its middle."""
     lo, hi = (np.array(v) for v in table)
@@ -428,11 +499,11 @@ def _clear(co, table):
     co[rows, side[rows]] = middle[side[rows]] + np.where(off[rows, side[rows]] < 0, -1, 1) * half[side[rows]]
     co[inside & ~low, 2] = hi[2] + 0.008
     r = np.hypot(off[:, 0], off[:, 1])
-    co[:, 2] = np.where(co[:, 2] > hi[2], np.minimum(co[:, 2], hi[2] + 0.010 + 3.0 * np.maximum(r - 0.44, 0.0)), co[:, 2])
+    co[:, 2] = np.where(co[:, 2] > hi[2], np.minimum(co[:, 2], hi[2] + 0.036 + 2.4 * np.maximum(r - 0.22, 0.0)), co[:, 2])
     return co
 
 
-def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
+def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None, watcher=None):
     """From the settled sheet to the quilt: it clings to the bodies as wet cloth does (the flood
     soaked it and it dried on them), closest at the faces; the mesh is refined, the stitching
     pulls puffs into it, and it gets its thickness, its masks and its material. faces: (nose,
@@ -466,15 +537,26 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
         for i, p in enumerate(co):
             if p[2] < floor_z + 0.04:
                 continue
-            reach, gap = 0.28, 0.022
+            reach, gap = 0.19, 0.018
             loc, _, _, dist = tree.find_nearest(Vector(p), reach)
             if loc is not None and dist > gap:
-                pull = (1.0 - _smooth(0.6 * reach, reach, dist)) * (0.85 - 0.6 * close[i]) * (dist - gap) / dist
+                pull = (1.0 - _smooth(0.48 * reach, reach, dist)) * (0.73 - 0.37 * close[i]) * (dist - gap) / dist
                 pulled[i] = (np.array(loc) - p) * pull
         # Neighbours move together: pulled one by one, the two sides of a fold shrink to a string.
-        co = co + ease(pulled, 0.5, 40)
+        co = co + ease(pulled, 0.5, 12)
+        # Wet batting rests on the shoulders and spread knees even where the
+        # coarse simulation has slipped through an elbow or a folded thigh.
+        support = np.zeros_like(co)
+        for i, p in enumerate(co):
+            if close[i] > 0.05 or p[2] < floor_z + 0.025:
+                continue
+            loc = tree.ray_cast(Vector(p) + UP * 0.22, -UP, 0.45)[0]
+            if loc is not None:
+                dz = loc.z + 0.037 - p[2]
+                support[i, 2] = max(0.0, dz) * _smooth(0.24, 0.13, abs(dz))
+        co += ease(support, 0.55, 8)
     # Ease the kinks out: a heavy quilt has no sharp creases.
-    co = ease(co, 0.5 - 0.38 * close[:, None], 8)
+    co = ease(co, 0.5 - 0.38 * close[:, None], 5)
     co[:, 2] = np.maximum(co[:, 2], floor_z + 0.002)
     if table:
         co = _clear(co, table)
@@ -507,7 +589,9 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
             field = field + share[:, None] * np.where(chosen[:, None], total / links - field, 0.0)
         return field
 
-    for nose, middle in faces:  # wet through with blood, it was sucked onto the face itself
+    cling = np.zeros(count, np.float32)
+    bleed, wicked = np.ones(count), np.zeros(count)
+    for k, (nose, middle) in enumerate(faces):  # wet through, it was sucked onto the face itself
         ahead = (nose - middle) * Vector((1.0, 1.0, 0.0))
         ahead.normalize()
         off = co - np.array(middle)
@@ -517,14 +601,45 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
             1.0 - smooth_step(0.07, 0.15, off[:, 2]))
         back, stuck = np.zeros((count, 1), np.float32), np.zeros(count, np.float32)
         for i in np.flatnonzero((hold > 0.5) & region & (front > 0.0)):
-            loc, _, _, dist = tree.ray_cast(Vector(co[i]) + ahead * 0.03, -ahead, 0.43)
+            loc, _, _, dist = tree.ray_cast(Vector(co[i]) + ahead * 0.16, -ahead, 0.60)
             if loc is not None:
-                back[i], stuck[i] = dist - 0.036, 1.0
+                back[i], stuck[i] = dist - 0.166, 1.0
         # Round the face the pull dies away into soft folds; on it the cloth bridges the finest hollows.
         back = spread(back, region, 0.9 * (1.0 - stuck), 160)
         co = co - back * np.array(ahead)
         co = spread(co, region, 0.5 * stuck, 2)
         co = spread(co, region, 0.5 * (1.0 - stuck), 14)
+        if k == watcher:
+            # Pressure against the posed face, with folds pulled into the open jaw.
+            delta = co - np.array(nose)
+            x, z = delta @ np.array(UP.cross(ahead)), delta[:, 2]
+            reach = smooth_step(-0.114, -0.05, delta @ np.array(ahead))
+            radius = np.hypot(x / 0.11, (z + 0.005) / 0.16)
+            cling = reach * smooth_step(1.38, 0.62, radius + 0.30 * (fbm(x * 26, z * 24, seed, 3) - 0.5))
+            pull = np.zeros(count)
+            bleed -= reach * smooth_step(-0.028, 0.012, z + 0.009 * np.sin(95 * x))
+            for sign, depth in ((-1, 0.020), (1, 0.013)):
+                pit = np.hypot((x - sign * 0.034) / 0.038, (z - 0.034 - 0.11 * x) / 0.023)
+                pull += depth * smooth_step(1.34, 0.05, pit)     # a socket, its rim drawn in
+            jaw = np.hypot((x + 0.13 * z) / np.clip(0.030 + 0.13 * z, 0.020, 0.034), (z + 0.063) / 0.048)
+            pull += 0.040 * smooth_step(1.12, 0.10, jaw) - 0.004 * np.exp(-((jaw - 1.13) / 0.25) ** 2)
+            pull += 0.004 * np.sin(11 * np.arctan2(z + 0.064, x) + 42 * x) * np.exp(-((jaw - 1.2) / 0.6) ** 2)
+            pull -= 0.006 * np.exp(-((x / 0.014) ** 2 + (z / 0.023) ** 2))
+            co -= (pull * reach)[:, None] * np.array(ahead)
+            # Capillary spread follows the two grain directions. The runs fork below the chin.
+            grain = fbm(x * 125, z * 29, seed + 11, 3) + fbm(x * 21, z * 162, seed + 12, 3) - 1
+            stain = smooth_step(1.95, 0.82, jaw + 0.9 * grain)
+            for sx, length, width, slope in ((-0.014, 0.35, 0.012, -0.06), (0.018, 0.24, 0.009, 0.07),
+                                             (0.031, 0.30, 0.005, 0.11), (-0.031, 0.19, 0.006, -0.08),
+                                             (0.006, 0.46, 0.004, 0.03), (-0.022, 0.28, 0.007, -0.04),
+                                             (0.042, 0.15, 0.004, 0.14)):
+                path = x - sx + slope * z + 0.006 * np.sin(48 * z + sx * 134) + 0.009 * grain
+                streak = smooth_step(1.8, 0.24, abs(path) / width) * smooth_step(-length, -length + 0.035, z)
+                stain = np.maximum(stain, streak * smooth_step(0, -0.016, z))
+            for sx in (-0.011, 0.011):
+                nose = np.hypot((x - sx) / 0.009, (z - 0.014) / 0.006)
+                stain = np.maximum(stain, 0.85 * smooth_step(1.3, 0.25, nose))
+            wicked = stain * smooth_step(0.10, 0.20, front + 0.155) * smooth_step(0.42, 0.21, front)
     mesh.vertices.foreach_set("co", co.ravel())
     mesh.update()
     normal = np.empty(count * 3, np.float32)
@@ -553,8 +668,8 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
     stitched = np.maximum(stitched, 1.0 - smooth_step(0.0, 0.012, np.abs(rim - 0.09)))
     # The flood's crust filled the channels up to its line.
     high = co[:, 2] - floor_z
-    line = FLOOD + 0.22 * (fbm(a * 4.0, b * 4.0, seed + 4, 5) - 0.5)  # the mud slid and fell off unevenly
-    drowned = 1.0 - smooth_step(-0.02, 0.02, high - line)
+    line = FLOOD + 0.066 * (fbm(a * 7.0, b * 7.0, seed + 4, 5) - 0.5)
+    drowned = 1.0 - smooth_step(-0.006, 0.006, high - line)
     lump = fbm(co[:, 0] * 9.0 + co[:, 2] * 5.0, co[:, 1] * 9.0 - co[:, 2] * 5.0, seed + 5, 3)
     near = np.zeros(count, np.float32)
     for nose, middle in faces:
@@ -562,7 +677,8 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
         near = np.maximum(near, 1.0 - smooth_step(0.12, 0.22, away))
     holds = fbm(a * 3.1, b * 3.1, seed + 7, 4)  # where the mud still holds, where it has fallen off
     mud = drowned * smooth_step(0.40, 0.52, holds + 0.25 * np.clip((line - high) / FLOOD, 0.0, 1.0) - 0.30 * (1.0 - smooth_step(0.0, 0.22, rim)))
-    lift = 0.008 * puff * (1.0 - 0.6 * drowned) * (1.0 - 0.85 * near) + mud * (0.0015 + 0.003 * lump)
+    mud *= smooth_step(0.014, 0.044, line - high + 0.025 * (lump - 0.5))
+    lift = 0.009 * puff * (1.0 - 0.6 * drowned) * (1.0 - 0.92 * near) + mud * (0.009 + 0.022 * lump) + 0.010 * smooth_step(0.05, 0.012, abs(high - line))
     co = co + normal * lift[:, None]
     co[:, 2] = np.maximum(co[:, 2], floor_z + 0.002)
     if table:
@@ -573,7 +689,7 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
     hollow = fbm(co[:, 0] * 6.0 + co[:, 2] * 3.0, co[:, 1] * 6.0, seed + 6, 4)
     level = np.clip((normal[:, 2] - 0.8) / 0.2, 0.0, 1.0)
     silt = np.clip(0.8 * smooth_step(0.48, 0.72, hollow) + 0.2 * level * smooth_step(0.35, 0.6, hollow),
-                   0.0, 1.0) * (1.0 - drowned)
+                   0.0, 1.0) * (1.0 - drowned) * (1.0 - 0.85 * near)
     # The blood that came through over each face, and its runs down to the table.
     canvas = Canvas(size, 0.0015)
     for k, (nose, middle) in enumerate(faces):
@@ -588,20 +704,29 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
         down = -(flatly * drop[:, None]).sum(axis=0)
         down = down / max(float(np.hypot(*down)), 1e-6)
         angle = math.atan2(down[0], -down[1])  # a scan's runs go down its own -y
-        canvas.stamp(SPRAY, spot, (0.62, 0.62), angle + 0.7 * k, age=0.45, strength=0.95)
-        for aside, length, name in ((0.0, 0.42, DRIP), (-0.07, 0.34, RUN), (0.08, 0.30, RUN)):
+        if k == watcher:
+            canvas.stamp(SPRAY, spot + down * 0.075, (0.21, 0.21), angle, age=0.78, strength=1.55, spread=0.015)
+            for shift, length, tilt in ((-0.026, 0.31, -0.16), (0.017, 0.42, 0.07), (0.042, 0.23, 0.18)):
+                centre = spot + down * (0.045 + 0.43 * length) + shift * np.array((down[1], -down[0]))
+                canvas.stamp(DRIP, centre, (0.16, length), angle + tilt, age=0.79, strength=1.5, spread=0.009)
+            continue
+        else:
+            canvas.stamp(SPRAY, spot, (0.47, 0.46), angle + 0.7 * k, age=0.65, strength=0.85)
+        for aside, length, name in ((0.0, 0.45, DRIP), (-0.038, 0.43, RUN), (0.042, 0.34, RUN)):
             canvas.stamp(name, spot + down * 0.42 * length + aside * np.array((down[1], -down[0])), (length, length), angle,
                          flip=aside > 0, age=0.55, strength=1.4)
     lining = 1.0 - smooth_step(0.15, 0.156, rim)
-    stained = drowned * (0.55 + 0.45 * lump) + 0.6 * smooth_step(0.06, 0.0, high - line) * (1.0 - drowned)
+    # Cloth on a cheek is wet, but it is not buried under river mud.
+    stained = np.maximum.reduce((drowned, 0.64 * smooth_step(0.055, 0.0, high - line), 0.51 * near))
     for name, values in (("silt", silt), ("dikis", stitched), ("camur", mud), ("islak", np.clip(stained, 0.0, 1.0)),
-                         ("astar", lining)):
+                         ("astar", lining), ("yuz", cling), ("sizma", bleed), ("emilme", wicked),
+                         ("tortu", np.clip(smooth_step(0.045, 0.004, abs(high - line)) * 1.25, 0.0, 1.0))):
         mesh.attributes.new(name, "FLOAT", "POINT").data.foreach_set(
             "value", np.ascontiguousarray(values, np.float32))
     mesh.shade_smooth()
     mesh.update()
     thick = quilt.modifiers.new("Kalinlik", "SOLIDIFY")
-    thick.thickness = 0.02
+    thick.thickness = 0.006
     thick.offset = -1.0
     mesh.materials.append(quilt_material(size, canvas.images("Kursu_kan")))
     quilt["claude_scene"] = TAG
@@ -609,10 +734,10 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None):
 
 
 def build(parent_collection=None, seed=1, top_centre=(2.6, 2.805, 3.49),
-          top_size=(1.04, 1.05), floor_z=2.955, sitters=((0, -1, -0.15), (1, 0, 0.1),
-                                                          (0, 1, -0.2)),
-          foot_at=(-1, 0, -0.5), foot_out=0.70, twist=1.75, quilt_size=4.5, frames=110, watcher=0, watched=None,
-          name="Kursu", obstacles=(), keep_helpers=False, leg_turn=0.98):
+          top_size=(1.04, 1.05), floor_z=2.955, sitters=((-1, 0, 0.29), (0, -1, 0.23),
+                                                          (0, 1, -0.40)),
+          foot_at=(-1, 0, -0.50), foot_out=0.63, twist=3.42, quilt_size=4.65, frames=45, watcher=0, watched=None,
+          name="Kursu", obstacles=(), keep_helpers=False, leg_turn=0.62, flex=1.12):
     """top_centre/top_size: the kürsü's table top (ChatGPT's KursuTop). sitters: (nx, ny,
     offset) per sitter: the side of the table it sits at (a unit axis) and its offset along
     that side in metres. foot_at: (nx, ny, offset) of the hem the leg comes out of, and
@@ -631,6 +756,12 @@ def build(parent_collection=None, seed=1, top_centre=(2.6, 2.805, 3.49),
     c = Vector(top_centre)
     half = Vector((top_size[0] / 2, top_size[1] / 2, 0.0))
     helpers = []
+    for old in list(collection.objects):
+        if old.get("claude_scene") == TAG and old.name in {name + suffix for suffix in ("_ayak", "_yorgan", "_suruklenme")}:
+            mesh = old.data
+            bpy.data.objects.remove(old)
+            if not mesh.users:
+                bpy.data.meshes.remove(mesh)
 
     table = _box("_table", (c.x, c.y, (c.z + floor_z) / 2), (top_size[0], top_size[1],
                                                                 c.z - floor_z), collection)
@@ -643,7 +774,7 @@ def build(parent_collection=None, seed=1, top_centre=(2.6, 2.805, 3.49),
         hi = Vector([max(p[a] for p in box) for a in range(3)])
         boxes.append((lo, hi))
         helpers.append(_box(f"_obstacle{i}", (lo + hi) / 2, hi - lo, collection))
-    faces, bodies = [], []
+    faces, bodies, supports = [], [], []
     # The quilt lies drawn towards those who pulled it up: its reach beyond each side.
     reach = {(a, sign): min(quilt_size / 2 - half[a], c.z - floor_z + 0.30)
              for a in range(2) for sign in (-1, 1)}
@@ -657,8 +788,9 @@ def build(parent_collection=None, seed=1, top_centre=(2.6, 2.805, 3.49),
             gap = min((lo[a] - edge[a]) * n[a], (hi[a] - edge[a]) * n[a])
             if lo[b] - 0.2 < edge[b] < hi[b] + 0.2 and gap > 0.0:
                 room = max(0.22, min(room, gap - 0.17))
-        body, nose, middle = _sitter(collection, Vector((edge.x, edge.y, floor_z)) + n * room, -n, rng, k,
-                                     watched if k == watcher else None)
+        seat = Vector((edge.x, edge.y, floor_z)) + n * room
+        body, nose, middle, anchors = _sitter(collection, seat, -n, rng, k, watched if k == watcher else None)
+        supports.extend(anchors)
         helpers += [body, _stand_in(collection, body)]
         bodies.append(body)
         faces.append((nose, middle))
@@ -671,7 +803,7 @@ def build(parent_collection=None, seed=1, top_centre=(2.6, 2.805, 3.49),
     ankle = Vector((edge.x, edge.y, floor_z + 0.075)) + n * foot_out + along * off
     aside = along * (1.0 if off >= 0 else -1.0)
     out = n * math.cos(leg_turn) + aside * math.sin(leg_turn)
-    the_leg = leg(collection, ankle, out, twist=twist, side=1.0 if off >= 0 else -1.0,
+    the_leg = leg(collection, ankle, out, twist=twist, flex=flex, side=1.0 if off >= 0 else -1.0,
                   name=name + "_ayak")
     for h in [*(h for h in helpers if h not in bodies), the_leg]:
         h.modifiers.new("Collision", "COLLISION")
@@ -698,12 +830,20 @@ def build(parent_collection=None, seed=1, top_centre=(2.6, 2.805, 3.49),
                 lo[a], turn = max(lo[a], b_hi[a] - over), turn * 0.2
                 walls.append((a, -1, c[a] - half[a], b_hi[a] + 0.08))
     size = (hi[0] - lo[0], hi[1] - lo[1])
-    quilt = sheet(collection, lo, hi, start, turn, name + "_yorgan", walls)
-    crowns = [max((v.co for v in b.data.vertices), key=lambda q: q.z)[:] for b in bodies]
-    drape(quilt, frames, crowns)
-    dress(quilt, floor_z, faces, size, seed, bodies, (c - half - UP * (c.z - floor_z), c + half))
+    quilt = sheet(collection, lo, hi, start, turn, name + "_yorgan", walls, cell=0.030)
+    drape(quilt, frames, supports)
+    _turn_back(quilt, ankle, out)
+    dress(quilt, floor_z, faces, size, seed, bodies, (c - half - UP * (c.z - floor_z), c + half),
+          watcher if watched is not None else None)
 
     for h in ([] if keep_helpers else helpers):
+        mesh = h.data
         bpy.data.objects.remove(h)
+        if not mesh.users:
+            bpy.data.meshes.remove(mesh)
     the_leg.modifiers.remove(the_leg.modifiers["Collision"])
+    boards = [o for o in bpy.context.scene.objects if o.name.startswith(("D5_K4_8_Board_", "D5_K4_3_FallenBoard"))
+              and o.visible_get() and abs((o.matrix_world @ Vector(o.bound_box[6])).z - floor_z) < 0.25]
+    if boards:
+        _drag(collection, ankle, out, boards, name + "_suruklenme")
     return [quilt, the_leg]

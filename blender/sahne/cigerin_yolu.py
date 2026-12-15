@@ -49,7 +49,7 @@ from sahne.tarama import (
 
 TAG = "K5_cigerin_yolu"
 UP = Vector((0.0, 0.0, 1.0))
-LIVER = 0.29  # an adult's, along its length
+LIVER = 0.321  # an adult's, along its length
 FINGERS = (0.30, 0.10, 0.76, 0.94)  # the hand scan's three long fingers: drawn out, a drag mark
 
 
@@ -71,9 +71,9 @@ def _liver(name, collection, tree, rest, yaw, seed):
         cleft = math.exp(-((q.x - 0.22 + 0.122 * q.y + 0.053 * q.y**2) / 0.079) ** 2)
         torn = 0.18 * noise.noise(q * 13.0 + Vector((seed, seed, 0))) * smooth(0.38, 0.94, q.y)
         x = q.x * LIVER / 2
-        y = (q.y + torn) * 0.114 * (1.0 - 0.59 * left ** 2) * (1.0 - cleft * (0.14 + 0.38 * front ** 2))
+        y = (q.y + torn) * 0.134 * (1.0 - 0.59 * left ** 2) * (1.0 - cleft * (0.14 + 0.38 * front ** 2))
         y += 0.032 * left**3 - 0.013 * (1 - q.x**2)
-        tall = 0.103 * (1.0 - 0.79 * left ** 1.7) * (1.0 - 0.39 * cleft) * (1.0 - 0.62 * front ** 2)
+        tall = 0.118 * (1.0 - 0.73 * left ** 1.7) * (1.0 - 0.39 * cleft) * (1.0 - 0.55 * front ** 2)
         z = max(q.z * tall, -0.004 - 0.03 * tall)  # slumped flat where it lies
         v.co = Vector((x * (1 + (lump - 1) * (1 - q.x**2)), y * lump, z * lump))
         flat[v] = (q.x, q.y, q.z)
@@ -93,8 +93,8 @@ def _liver(name, collection, tree, rest, yaw, seed):
     skin = next(n for n in flesh.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     tone = skin.inputs["Base Color"].links[0].from_node
     tone.inputs["B"].default_value = (0.62, 0.16, 0.34, 1)
-    skin.inputs["Coat Weight"].default_value = 0.78
-    skin.inputs["Coat Roughness"].default_value = 0.17
+    skin.inputs["Coat Weight"].default_value = 0.91
+    skin.inputs["Coat Roughness"].default_value = 0.126
     bend = next(n for n in flesh.node_tree.nodes if n.type == "NORMAL_MAP")
     bend.inputs["Strength"].default_value = 0.43
     obj = finish(name, bm, collection, flesh, TAG)
@@ -256,9 +256,13 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
 
         # A fresh leak follows the old streaks only where the organ came to rest.
         (cx, cy), turn = at(liver_at)
-        c.stamp(SMEAR, (cx, cy), (0.72, 0.17), turn, age=0.18, strength=1.4)
+        c.stamp(SMEAR, (cx + 0.21, cy), (0.82, 0.20), turn, age=0.18, strength=1.4)
+        slide = [at(t)[0] for t in np.linspace(liver_at * 0.34, liver_at, 10)]
+        for lane, span in ((-0.049, 0.084), (0.046, 0.035)):
+            c.drag(HAND, slide, 0, length * liver_at * 0.66, span, lane, crop=FINGERS,
+                   age=0.12, strength=1.32, dry=0.13)
         y, x = np.ogrid[:c.h, :c.w]
-        wet = np.exp(-(((x * c.texel - cx) / 0.31) ** 2 + ((y * c.texel - cy) / 0.125) ** 2))
+        wet = np.exp(-(((x * c.texel - cx - 0.16) / 0.47) ** 2 + ((y * c.texel - cy) / 0.125) ** 2))
         wet *= c.opacity
         c.rough *= 1.0 - 0.93 * wet
         c.colour *= (1.14, 0.92, 1.18)

@@ -16,7 +16,7 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -51,8 +51,8 @@ POSE = {"pelvis": (0, 0.12, 1), "spine_01": (0.02, 0.0, 1), "spine_02": (0.06, -
         "thigh_r": (0.16, -0.74, -0.66), "calf_r": (0.10, 0.50, -0.86), "foot_r": (0.16, -0.25, -0.95),
         "clavicle_l": (0.8, -0.5, 0.2), "upperarm_l": (0.22, -0.96, 0.10), "lowerarm_l": (-0.05, -0.45, 0.89),
         "hand_l": (-0.1, 0.1, 1),
-        "clavicle_r": (-0.80, -0.58, 0.16), "upperarm_r": (-0.04, -0.62, 0.78), "lowerarm_r": (0.50, 0.62, 0.60),
-        "hand_r": (0.62, 0.62, 0.45)}
+        "clavicle_r": (-0.80, -0.58, 0.16), "upperarm_r": (0.09, -0.31, 0.95), "lowerarm_r": (0.78, 0.29, 0.55),
+        "hand_r": (0.97, 0.28, 0.10)}
 WOUND = (0.20, 0.50)  # where her side is open: along the body from the hip joint, and how far towards her back
 LONG, WIDE = 0.116, 0.058  # half its length (along the ribs) and half its width, metres
 
@@ -292,7 +292,7 @@ def wax_skin(images):
 
 
 def bone_material():
-    """Dry membrane over a sliver of bone at the tip."""
+    """Wet membrane clinging to the ribs where they enter the wound."""
     mat = bpy.data.materials.get("Sahne_Kaburga") or bpy.data.materials.new("Sahne_Kaburga")
     nt, make = _nodes(mat)
     out = make("OutputMaterial")
@@ -301,12 +301,12 @@ def bone_material():
     stain = _ramp(make, make("RGBToBW", {"Color": _scans(nt, make, DUST, at, ("BaseColor",))[0]}).outputs["Val"], 0.02, 0.45)
     _boxed(nt)
     bare = make("Attribute", attribute_name="uc").outputs["Fac"]
-    exposed = _math(make, "MULTIPLY", bare, _ramp(make, stain, 0.08, 0.65, 0.24, 1.0))
+    exposed = _math(make, "MULTIPLY", bare, _ramp(make, stain, 0.08, 0.65, 0.62, 1.0))
     uv = make("UVMap", uv_map="UVMap").outputs["UV"]
     scaled = make("VectorMath", {0: uv, 1: (2.0, 4.0, 1.0)}, operation="MULTIPLY").outputs[0]
     patch = make("VectorMath", {0: scaled, 1: (0.48, 0.41, 0.0)}, operation="ADD").outputs[0]
     sinew, _, normal = _scans(nt, make, MEAT, patch)
-    colour = _mix(make, exposed, _tone(make, sinew, (0.25, 0.038, 0.11)), _tone(make, lime[0], (0.17, 0.11, 0.078)))
+    colour = _mix(make, exposed, _tone(make, sinew, (0.25, 0.038, 0.11)), _tone(make, lime[0], (0.49, 0.34, 0.24)))
     bend = make("NormalMap", {"Color": normal, "Strength": 0.62}, uv_map="UVMap")
     bsdf = make("BsdfPrincipled", {"Base Color": colour, "Roughness": _ramp(make, stain, 0.1, 0.85, 0.23, 0.54), "Specular IOR Level": 0.32,
                                    "Normal": bend.outputs["Normal"]})
@@ -329,7 +329,8 @@ def _lying():
                 turns[f"{finger}_{joint}_{side}"] = (knuckles, (curl if side == "r" else -curl) * (0.8, 1.0, 1.1, 1.25)[k])
     p = figure.pose(POSE, turns)
     body = np.stack([p[:, 2], p[:, 1], -p[:, 0]], axis=1)
-    body[:, 2] -= np.percentile(body[:, 2], 0.3)
+    supported = figure.part(["pelvis", "spine_01", "thigh_l", "thigh_r"])
+    body[:, 2] -= np.percentile(body[supported, 2], 0.3)
     return body, figure
 
 
@@ -352,32 +353,34 @@ def _open(co, quads, seed):
     inside = (1.0 - smooth_step(0.57, 1.12, r)) * facing
     lumps = fbm(a / 0.018, b / 0.018, seed + 1, 4)
     lip = np.exp(-((r - 1.12) / 0.16) ** 2) * facing  # the edge swollen and turned out
-    floor = 0.087 + 0.034 * (lumps - 0.5)
+    floor = 0.064 + 0.045 * (lumps - 0.5)
     # A shallow pocket of liquid lies level across the low side of the hollow.
     basin = smooth_step(0.81, 0.46, r) * facing
-    floor += basin * (deep + b * across[2] / out[2] + a * along[2] / out[2] + 0.080 - floor)
+    floor += basin * (deep + b * across[2] / out[2] + a * along[2] / out[2] + 0.061 - floor)
     co = co - out * (inside * floor)[:, None] + normal * (lip * (0.002 + 0.017 * lumps))[:, None]
     co = co + (np.sign(b) * lip * (0.003 + 0.012 * rag))[:, None] * across
     return co, inside, (middle, along, across, out)
 
 
 def _ribs(collection, frame, name):
-    """Short, uneven stumps recessed under the rim. Only the broken ends show bone."""
+    """Unequal arcs, some broken before they cross the hollow."""
     middle, along, across, out = frame
     made = []
     up = across if across[0] > 0 else -across  # towards the head
     membrane = bone_material()
     for k, (off, sink, first, last) in enumerate((
-            (-0.034, 0.053, -0.92, -0.41), (-0.012, 0.049, -0.94, -0.31),
-            (0.009, 0.059, 0.96, 0.46), (0.032, 0.047, -0.91, -0.23))):
+            (-0.036, 0.023, -0.95, 0.21), (-0.012, 0.013, -0.94, 0.92),
+            (0.013, 0.018, 0.97, -0.48), (0.034, 0.026, -0.91, -0.07))):
         t = np.linspace(first, last, 40)
-        bow = 0.046 * np.abs(t) ** 2.2 + 0.004 * np.sin(13 * t + 3 * k)
+        bow = 0.05 * (t - 0.05 * (k - 1)) ** 2 + 0.002 * np.sin(8 * t + 3 * k)
+        bow += 0.059 * smooth_step(0.62, 0.94, np.abs(t))
         way = middle + along * (t * 0.095)[:, None] - out * (sink + bow)[:, None]
-        way = way + up * (off + 0.009 * t * t + 0.003 * np.sin(6 * t))[:, None]
+        way = way + up * (off + 0.012 * t * t + (0.012 - 0.008 * k) * t)[:, None]
         angle = np.linspace(0.0, math.tau, 14, endpoint=False)
         rough = 1.0 + 0.5 * (fbm(t[:, None] / 0.12, np.cos(angle)[None, :] * 1.5 + k, 5 + k, 3) - 0.5)
         end = smooth_step(0.0, 0.019, 0.019 - np.abs(last - t) * 0.095)[:, None]
-        rough *= 0.83 - 0.32 * end
+        rough *= 1.24 - 0.29 * end
+        bare = smooth_step(0.78, 0.29, np.abs(t[:, None] + 0.1 * np.cos(angle + k))) * rough
         ring = way[:, None] + up * (np.cos(angle)[None, :] * 0.0058 * rough)[..., None] + out * (
             np.sin(angle)[None, :] * 0.0031 * rough)[..., None]
         ring += along * (end * 0.005 * np.sin(5 * angle + k))[..., None]
@@ -388,7 +391,7 @@ def _ribs(collection, frame, name):
             quads, caps = quads[:, ::-1], caps[:, ::-1]
         uv = np.stack(np.broadcast_arrays(t[:, None] * 0.095, angle * 0.005), axis=-1)
         made.append(_object(f"{name}_kaburga{k}", collection, ring.reshape(-1, 3), np.vstack((quads, caps)),
-                            uv.reshape(-1, 2), {"uc": np.broadcast_to(end, ids.shape).ravel()}, membrane))
+                            uv.reshape(-1, 2), {"uc": np.clip(bare + end * 0.4, 0, 1).ravel()}, membrane))
     return made
 
 
@@ -454,7 +457,7 @@ def _pillow(middle, size, turn, head, seed):
 
 # --- Hair ------------------------------------------------------------------------------------
 
-def _hair(collection, co, quads, head, beds, seed, name, locks=640):
+def _hair(collection, co, quads, head, beds, seed, name, edge, locks=640):
     """Her long hair: from the scalp round the skull, over the face and the pillow, and down over the
     mattress's edge to the room. head: which vertices are the head; beds: (vertices, quads) it lies on."""
     rng = np.random.default_rng(seed)
@@ -486,6 +489,10 @@ def _hair(collection, co, quads, head, beds, seed, name, locks=640):
         goal[0] += rng.normal(0, 0.026) - 0.65 * rel[0]
         goal = goal / np.linalg.norm(goal)
         length = rng.uniform(0.32, 0.49) if over else rng.uniform(0.36, 0.68)
+        if not over and k % 5 < 4:
+            goal = np.array((1.0, (0.21, 0.46, 0.63, 0.69)[k % 5] + rng.normal(0, 0.053)))
+            goal /= np.linalg.norm(goal)
+            length = rng.uniform(0.58, 0.87)
         here, way = root.copy(), np.array((*goal * 0.8, -0.2))
         path, gone = [root.copy()], 0.0
         sway = (k % 6) * 4 + rng.normal(0, 0.055)
@@ -496,6 +503,8 @@ def _hair(collection, co, quads, head, beds, seed, name, locks=640):
             way = 0.72 * way + 0.28 * np.array((*aim * 0.55, -1.15))
             way /= np.linalg.norm(way)
             new = here + way * 0.012
+            if here[0] > edge + 0.026:
+                new = here + (0.0007 * math.sin(19 * gone + sway), 0.0011 * math.sin(14 * gone + sway), -0.012)
             near, face, _, far = skull.find_nearest(Vector(new), 0.10)
             if near is not None:  # it lies on the skull, not in it
                 height = (Vector(new) - near).dot(face)
@@ -553,6 +562,8 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     rng = seeded(seed)
     origin = np.array((*hip, floor_z))
     lo, hi = np.array(bed[0]) - origin[:2], np.array(bed[1]) - origin[:2]
+    # Simulate head first towards +x, then turn the entire bed to face the window.
+    lo[0], hi[0] = -hi[0], -lo[0]
     rest, figure = _lying()
     rest[:, 2] += high - 0.055  # she has sunk into the wool
     head = figure.part(["head", "neck_01"], 0.6)
@@ -601,13 +612,13 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     pooled.interpolation_type = "SMOOTHSTEP"
     pooled.inputs["From Min"].default_value = 0.22
     pooled.inputs["To Min"].default_value = 0.84
-    pooled.inputs["To Max"].default_value = 0.065
+    pooled.inputs["To Max"].default_value = 0.24
     nt.links.new(depth.outputs["Fac"], pooled.inputs["Value"])
     shade = nt.nodes.new("ShaderNodeVectorMath")
     shade.operation = "SCALE"
     tint = nt.nodes.new("ShaderNodeVectorMath")
     tint.operation = "MULTIPLY"
-    tint.inputs[1].default_value = (0.70, 0.20, 0.51)
+    tint.inputs[1].default_value = (0.93, 0.24, 0.46)
     nt.links.new(shader.inputs["Base Color"].links[0].from_socket, tint.inputs[0])
     nt.links.new(tint.outputs[0], shade.inputs[0])
     nt.links.new(pooled.outputs["Result"], shade.inputs["Scale"])
@@ -671,9 +682,9 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     canvas.stamp(SPRAY, hips + (WOUND[0], 0.20), (0.62, 0.50), 1.1, crop=(0.22, 0.25, 0.78, 0.75), age=0.82,
                  strength=1.6, pool=True)
     canvas.stamp(SPRAY, hips + (-0.55, 0.0), (0.70, 0.46), 0.1, crop=(0.2, 0.25, 0.8, 0.75), age=0.92, strength=1.5, pool=True)
-    # The liver was dragged off over the bed's foot: the floor's trail goes on from here.
+    # The stain reaches the boards beside the hanging hand.
     way = [tuple(np.array(p) - (x[0, 0], y[0, 0])) for p in (
-        (0.12, 0.16), (-0.25, 0.02), (-0.55, -0.08), (-0.71, -0.12), (-1.25, -0.16))]
+        (0.12, 0.16), (0.25, 0.02), (0.55, -0.08), (0.71, -0.12), (1.25, -0.16))]
     for across, wide_, much in ((0.0, 0.34, 1.6), (0.05, 0.22, 1.8), (-0.07, 0.16, 1.5)):
         canvas.drag(SMEAR, way, 0.0, 1.40, wide_, across, flip=across > 0, age=0.92, strength=much)
     # The soaked sheet wicks out from under the quilt and over the near fold.
@@ -794,6 +805,12 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     _thicken(quilt, 0.022)
 
     beds = ((pillow, pillow_quads), (fallen, sheet_quads), (g, g_quads), ground)
-    hair = _hair(collection, co, quads, is_skull > 0.5, beds, seed + 20, name + "_sac")
-    hair.location = origin
-    return [*made, gown, quilt, sheet, cushion, *slabs, hair]
+    hair = _hair(collection, co, quads, is_skull > 0.5, beds, seed + 20, name + "_sac", hi[0])
+    hair.data.transform(Matrix.Translation(origin))
+    pieces = [*made, gown, quilt, sheet, cushion, *slabs, hair]
+    reflect = Matrix.Translation((2 * origin[0], 0, 0)) @ Matrix.Diagonal((-1, 1, 1, 1))
+    for obj in [*pieces, *made[0].children]:
+        obj.data.transform(reflect)
+        obj.data.flip_normals()
+        obj.data.update()
+    return pieces

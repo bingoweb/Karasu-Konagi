@@ -112,6 +112,15 @@ def leg(collection, location, out, twist=1.75, flex=1.1, side=1.0, name="Kursu_a
     points = points - ankle
     keep = figure.part(["thigh_l", "calf_l", "foot_l", "ball_l"], 0.6) & (points[:, 2] < 0.75)
     mesh = figure.mesh(name, points, keep)
+    # Mark the nail beds on the unbent foot. Subdivision carries the mask round the twist.
+    used = np.unique(figure.quads[keep[figure.quads].all(axis=1)])
+    x, y, z = (figure.rest[used] - figure.start[figure.bones.index("foot_l")]).T * 1000
+    nails = np.zeros(len(used))
+    for cx, cy, w, h in ((-24, -191, 9, 8), (-4, -191, 5, 7), (13, -183, 5, 6),
+                         (28, -169, 4, 5), (42, -158, 4, 5)):
+        plate = np.hypot((x - cx) / w, (y - cy) / h)
+        nails = np.maximum(nails, smooth_step(1.34, 0.85, plate) * smooth_step(-57, -53, z))
+    mesh.attributes.new("tirnak", "FLOAT", "POINT").data.foreach_set("value", nails.astype(np.float32))
     obj = bpy.data.objects.new(name, mesh)
     collection.objects.link(obj)
     sub = obj.modifiers.new("Subsurf", "SUBSURF")
@@ -130,6 +139,7 @@ def leg(collection, location, out, twist=1.75, flex=1.1, side=1.0, name="Kursu_a
     wrung = bm.verts.layers.float.new("burkulma")
     bile = bm.verts.layers.float.new("safra")
     crease = bm.verts.layers.float.new("oyuk")
+    marbling = bm.verts.layers.float.new("benek")
     for v in bm.verts:
         v[black] = _smooth(front + 0.055, front + 0.015, v.co.y)
     # Bend the foot down at the ankle, wring the skin, turn the foot round the leg's axis.
@@ -173,8 +183,10 @@ def leg(collection, location, out, twist=1.75, flex=1.1, side=1.0, name="Kursu_a
             v.co.z = floor + 0.001 + max(0.0, v.co.z - floor - 0.001) * 0.35
     bm.normal_update()
     for v in bm.verts:
-        h = v.co.z - floor + 0.012 * noise.noise(v.co * 22.0)
-        v[bruise] = _smooth(0.068, 0.03, h)  # the blood settled to the floor side
+        patch = noise.noise(v.co * 33) + 0.44 * noise.noise(v.co * 87)
+        h = v.co.z - floor + 0.028 * patch
+        v[bruise] = _smooth(0.093, 0.036, h)
+        v[marbling] = _smooth(-0.10, 0.49, patch)
         if v.link_edges:  # how deep the vertex lies in a fold: silt gathers there
             mean = sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)
             size = sum(e.calc_length() for e in v.link_edges) / len(v.link_edges)
@@ -210,19 +222,20 @@ def _tone(make, colour, by):
 
 def dead_skin():
     """An old man's photographed skin, dead: drained of its blood, dark where it settled, wrung
-    blue-grey at the ankle, the toes mottled, the flood's mud (a scan) in its creases and
+    livid at the ankle, the toes mottled, the flood's mud (a scan) in its creases and
     on what faces up."""
     mat = bpy.data.materials.get("Sahne_Olu_Deri") or bpy.data.materials.new("Sahne_Olu_Deri")
     nt, make = _nodes(mat)
     out = make("OutputMaterial")
     uv = make("UVMap", uv_map="UVMap").outputs["UV"]
     photo = make("TexImage", {"Vector": uv}, image=bpy.data.images.load(str(SKIN), check_existing=True)).outputs["Color"]
-    drained = make("HueSaturation", {"Saturation": 0.36, "Value": 0.42, "Color": photo}).outputs["Color"]
-    skin = _tone(make, drained, (0.89, 1.12, 1.26))
-    for name, lo, hi, most, stain in (("morluk", 0.0, 1.0, 0.50, (0.42, 0.41, 0.47)),
-                                      ("safra", 0.15, 0.94, 0.76, (0.43, 0.57, 0.32)),
-                                      ("burkulma", 0.08, 0.81, 0.91, (0.14, 0.23, 0.34)),
-                                      ("kararma", 0.1, 0.8, 0.71, (0.42, 0.33, 0.36))):
+    drained = make("HueSaturation", {"Saturation": 0.24, "Value": 0.76, "Color": photo}).outputs["Color"]
+    skin = _tone(make, drained, (1.0, 1.13, 1.32))
+    for name, lo, hi, most, stain in (("benek", 0.05, 0.97, 0.71, (0.59, 0.32, 0.52)),
+                                      ("morluk", 0.0, 1.0, 0.96, (0.48, 0.105, 0.54)),
+                                      ("safra", 0.15, 0.94, 0.58, (0.58, 0.68, 0.31)),
+                                      ("burkulma", 0.08, 0.81, 0.89, (0.48, 0.17, 0.46)),
+                                      ("kararma", 0.1, 0.8, 0.58, (0.56, 0.38, 0.39))):
         amount = _ramp(make, make("Attribute", attribute_name=name).outputs["Fac"], lo, hi, 0.0, most)
         skin = _mix(make, amount, skin, _tone(make, skin, stain))
     mud, _, _ = _scans(nt, make, DUST, make("VectorMath", {0: make("TexCoord").outputs["Object"], 1: (4.5, 4.5, 4.5)},
@@ -232,6 +245,10 @@ def dead_skin():
     settled = _math(make, "MULTIPLY", _ramp(make, up, 0.2, 0.95, 0.08, 0.44), _ramp(make, light, 0.10, 0.22))
     silt = _math(make, "MAXIMUM", settled, _ramp(make, make("Attribute", attribute_name="oyuk").outputs["Fac"], 0.25, 0.7, 0.0, 0.85))
     skin = _mix(make, silt, skin, _tone(make, mud, (0.22, 0.19, 0.16)))
+    plate = make("Attribute", attribute_name="tirnak").outputs["Fac"]
+    dirt = _mix(make, _ramp(make, plate, 0.34, 0.79), _tone(make, mud, (0.13, 0.08, 0.05)),
+                _tone(make, drained, (0.72, 0.58, 0.34)))
+    skin = _mix(make, _ramp(make, plate, 0.08, 0.29), skin, dirt)
     grain = make("Bump", {"Strength": 0.5, "Distance": 0.0012, "Height": make("RGBToBW", {"Color": photo}).outputs["Val"]})
     bsdf = make("BsdfPrincipled", {"Base Color": skin, "Roughness": _ramp(make, silt, 0.0, 0.6, 0.80, 0.96),
                                    "Normal": grain.outputs["Normal"], "Subsurface Weight": 0.028,
@@ -306,7 +323,8 @@ def quilt_material(size, blood):
     images = [make("TexImage", {"Vector": flat}, image=image).outputs["Color"] for image in blood]
     split = make("SeparateColor", {"Color": images[1]}).outputs
     soaked = _tone(make, colour, (0.34, 0.048, 0.021))
-    colour = _mix(make, mask("emilme"), colour, soaked)
+    wick = mask("emilme")
+    colour = _mix(make, wick, colour, soaked)
     bleed = mask("sizma")
     halo = _math(make, "MULTIPLY", split["Blue"], bleed)
     colour = _mix(make, halo, colour, soaked)
@@ -318,6 +336,8 @@ def quilt_material(size, blood):
     rough = _mix(make, wet, rough, _math(make, "MULTIPLY_ADD", split["Green"], 0.35, 0.40))
     bend = _mix(make, _math(make, "MULTIPLY", wet, 0.15), bend, images[2])
     rough = _mix(make, cling, rough, _rgb((0.59, 0.59, 0.59)))
+    colour = _mix(make, wick, colour, _tone(make, cloth, (0.23, 0.016, 0.022)))
+    rough = _mix(make, wick, rough, _rgb((0.26, 0.26, 0.26)))
     bsdf = make("BsdfPrincipled", {"Base Color": colour, "Roughness": rough, "Specular IOR Level": 0.2,
                                    "Normal": make("NormalMap", {"Color": bend, "Strength": 1.2}, uv_map="UVMap").outputs["Normal"]})
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
@@ -616,30 +636,35 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None, watcher=None
             reach = smooth_step(-0.114, -0.05, delta @ np.array(ahead))
             radius = np.hypot(x / 0.11, (z + 0.005) / 0.16)
             cling = reach * smooth_step(1.38, 0.62, radius + 0.30 * (fbm(x * 26, z * 24, seed, 3) - 0.5))
-            pull = np.zeros(count)
+            # Batting bridges small hollows but catches at the brow and nose bridge.
+            local = region & (front > 0.005)
+            co = spread(co, local, 0.63 * cling, 6)
+            bridge = np.exp(-((x + 0.002) / 0.015)**2 - ((z - 0.019) / 0.039)**2)
+            brow = np.exp(-((z - 0.058 + 3.9 * (abs(x) - 0.028)**2) / 0.012)**2 - (x / 0.065)**4)
+            pull = -0.014 * bridge - 0.013 * brow
             bleed -= reach * smooth_step(-0.028, 0.012, z + 0.009 * np.sin(95 * x))
             for sign, depth in ((-1, 0.020), (1, 0.013)):
                 pit = np.hypot((x - sign * 0.034) / 0.038, (z - 0.034 - 0.11 * x) / 0.023)
                 pull += depth * smooth_step(1.34, 0.05, pit)     # a socket, its rim drawn in
-            jaw = np.hypot((x + 0.13 * z) / np.clip(0.030 + 0.13 * z, 0.020, 0.034), (z + 0.063) / 0.048)
-            pull += 0.040 * smooth_step(1.12, 0.10, jaw) - 0.004 * np.exp(-((jaw - 1.13) / 0.25) ** 2)
-            pull += 0.004 * np.sin(11 * np.arctan2(z + 0.064, x) + 42 * x) * np.exp(-((jaw - 1.2) / 0.6) ** 2)
+            jaw = np.hypot((x + 0.055 * z) / 0.032, (z + 0.059) / 0.042)
+            pull += 0.048 * smooth_step(1.02, 0.27, jaw) - 0.009 * np.exp(-((jaw - 1.08) / 0.28) ** 2)
+            pull += 0.002 * np.sin(9 * np.arctan2(z + 0.059, x) + 42 * x) * np.exp(-((jaw - 1.2) / 0.6) ** 2)
             pull -= 0.006 * np.exp(-((x / 0.014) ** 2 + (z / 0.023) ** 2))
-            co -= (pull * reach)[:, None] * np.array(ahead)
+            co -= (pull * reach * region)[:, None] * np.array(ahead)
             # Capillary spread follows the two grain directions. The runs fork below the chin.
             grain = fbm(x * 125, z * 29, seed + 11, 3) + fbm(x * 21, z * 162, seed + 12, 3) - 1
-            stain = smooth_step(1.95, 0.82, jaw + 0.9 * grain)
+            stain = smooth_step(1.92, 0.97, jaw + 0.72 * grain + 3.5 * x)
             for sx, length, width, slope in ((-0.014, 0.35, 0.012, -0.06), (0.018, 0.24, 0.009, 0.07),
                                              (0.031, 0.30, 0.005, 0.11), (-0.031, 0.19, 0.006, -0.08),
                                              (0.006, 0.46, 0.004, 0.03), (-0.022, 0.28, 0.007, -0.04),
                                              (0.042, 0.15, 0.004, 0.14)):
                 path = x - sx + slope * z + 0.006 * np.sin(48 * z + sx * 134) + 0.009 * grain
                 streak = smooth_step(1.8, 0.24, abs(path) / width) * smooth_step(-length, -length + 0.035, z)
-                stain = np.maximum(stain, streak * smooth_step(0, -0.016, z))
+                stain = np.maximum(stain, streak * smooth_step(-0.062, -0.103, z))
             for sx in (-0.011, 0.011):
                 nose = np.hypot((x - sx) / 0.009, (z - 0.014) / 0.006)
                 stain = np.maximum(stain, 0.85 * smooth_step(1.3, 0.25, nose))
-            wicked = stain * smooth_step(0.10, 0.20, front + 0.155) * smooth_step(0.42, 0.21, front)
+            wicked = stain * smooth_step(-0.035, 0.026, front) * smooth_step(0.42, 0.21, front)
     mesh.vertices.foreach_set("co", co.ravel())
     mesh.update()
     normal = np.empty(count * 3, np.float32)
@@ -717,7 +742,7 @@ def dress(quilt, floor_z, faces, size, seed, bodies=(), table=None, watcher=None
                          flip=aside > 0, age=0.55, strength=1.4)
     lining = 1.0 - smooth_step(0.15, 0.156, rim)
     # Cloth on a cheek is wet, but it is not buried under river mud.
-    stained = np.maximum.reduce((drowned, 0.64 * smooth_step(0.055, 0.0, high - line), 0.51 * near))
+    stained = np.maximum.reduce((drowned, 0.64 * smooth_step(0.055, 0.0, high - line), 0.51 * near - 0.29 * cling))
     for name, values in (("silt", silt), ("dikis", stitched), ("camur", mud), ("islak", np.clip(stained, 0.0, 1.0)),
                          ("astar", lining), ("yuz", cling), ("sizma", bleed), ("emilme", wicked),
                          ("tortu", np.clip(smooth_step(0.045, 0.004, abs(high - line)) * 1.25, 0.0, 1.0))):

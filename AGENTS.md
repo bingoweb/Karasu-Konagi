@@ -1,5 +1,7 @@
 # AGENTS.md — Karasu Konağı constitution
 
+> **2026-12-16, user decision:** the user has no ChatGPT or Codex account any more; Claude does all of the work, Blender included, itself. No agent takes cards from this repository now; the rules below on design, materials, geometry, live Blender and horror still bind Claude's own Blender work. Where this file gives the agent a share, read it as historical.
+
 This file is **binding for every AI agent and every developer** in this repository. If a rule here conflicts with a request, follow the rule and tell the user about the conflict. Only Claude's cards and decisions in `docs/codex/` and the user's answers recorded in `docs/codex/STATUS.md` change these rules; Claude maintains this text.
 
 ---

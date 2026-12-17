@@ -253,14 +253,14 @@ def dry_grass_protos():
         rnd = random.Random(f"kuru_ot_{var}")
         me = bpy.data.meshes.new(f"kuru_ot_{var}")
         verts, faces, uvs, mats = [], [], [], []
-        for k in range(22):
-            stem = rnd.random() < 0.35
+        for k in range(48):
+            stem = rnd.random() < 0.3
             h = rnd.uniform(0.55, 1.05) if stem else rnd.uniform(0.35, 0.75)
             w = h * (0.22 if stem else 0.2)
-            r, a = rnd.uniform(0, 0.28), rnd.uniform(0, 6.283)
+            r, a = abs(rnd.gauss(0, 0.16)), rnd.uniform(0, 6.283)
             cx, cy = math.cos(a) * r, math.sin(a) * r
             face = rnd.uniform(0, 6.283)
-            lean = rnd.uniform(-0.35, 0.35)
+            lean = rnd.uniform(-0.35, 0.35) if rnd.random() < 0.7 else rnd.uniform(0.7, 1.4)  # lodged, flattened blades
             dx, dy = math.cos(face) * w / 2, math.sin(face) * w / 2
             tx, ty = math.cos(a) * lean * h, math.sin(a) * lean * h
             b = len(verts)
@@ -289,6 +289,28 @@ def dry_grass_protos():
     return out
 
 
+def wither(objs):
+    """Late season: the green of the scanned weeds is drained towards dead brown."""
+    for o in objs:
+        for m in o.data.materials:
+            if not m or m.get("solduruldu"):
+                continue
+            nt = m.node_tree
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            link = next((l for l in nt.links if bsdf and l.to_socket == bsdf.inputs["Base Color"]), None)
+            if not link:
+                continue
+            hsv = nt.nodes.new("ShaderNodeHueSaturation")
+            hsv.inputs["Hue"].default_value = 0.44
+            hsv.inputs["Saturation"].default_value = 0.45
+            hsv.inputs["Value"].default_value = 0.7
+            src = link.from_socket
+            nt.links.remove(link)
+            nt.links.new(src, hsv.inputs["Color"])
+            nt.links.new(hsv.outputs[0], bsdf.inputs["Base Color"])
+            m["solduruldu"] = True
+
+
 def sector_undergrowth(name, box, col):
     """Ferns, shrubs and the rest across the sector, thickest where the visitor walks."""
     kinds = [("fern_02", 0.20), ("shrub_01", 0.07), ("shrub_02", 0.06), ("shrub_03", 0.06), ("shrub_04", 0.06),
@@ -297,6 +319,7 @@ def sector_undergrowth(name, box, col):
     scale = {"rock_07": (1.0, 3.0), "rock_09": (1.0, 3.0), "boulder_01": (0.6, 1.4), "fern_02": (1.0, 1.8),
              "nettle_plant": (1.2, 2.2), "grass_medium_01": (1.0, 2.0), "grass_medium_02": (1.0, 2.0)}
     protos = {k: gltf_objects(k) for k, _ in kinds}
+    wither([o for k in ("fern_02", "nettle_plant", "shrub_01", "shrub_02", "shrub_03", "shrub_04", "grass_medium_01", "grass_medium_02") for o in protos[k]])
     dead = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")
     straw = dry_grass_protos()
     weights = [w for _, w in kinds]
@@ -398,7 +421,7 @@ def layered_ground(name):
     dark = nt.nodes.new("ShaderNodeMixRGB")
     dark.blend_type = "MULTIPLY"
     dark.inputs[0].default_value = 1.0
-    dark.inputs[2].default_value = (0.32, 0.33, 0.3, 1)
+    dark.inputs[2].default_value = (0.2, 0.18, 0.15, 1)  # wetter, no grey speckle
     nt.links.new(mix(a["diff"], b["diff"], "c"), dark.inputs[1])
     nt.links.new(dark.outputs[0], bsdf.inputs["Base Color"])
     nt.links.new(mix(a["rough"], b["rough"], "r"), bsdf.inputs["Roughness"])
@@ -446,7 +469,7 @@ def ground_fog(col):
     low.inputs["To Max"].default_value = 0.0
     nt.links.new(sep.outputs["Z"], low.inputs["Value"])
     wisp = nt.nodes.new("ShaderNodeTexNoise")
-    wisp.inputs["Scale"].default_value = 0.08
+    wisp.inputs["Scale"].default_value = 0.045
     wisp.inputs["Detail"].default_value = 4.0
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     nt.links.new(geo.outputs["Position"], wisp.inputs["Vector"])
@@ -460,8 +483,8 @@ def ground_fog(col):
     nt.links.new(shape.outputs[0], m1.inputs[1])
     m2 = nt.nodes.new("ShaderNodeMath")
     m2.operation = "MULTIPLY_ADD"  # an even thin veil everywhere, thicker wisps in the hollows
-    m2.inputs[1].default_value = 0.05
-    m2.inputs[2].default_value = 0.018
+    m2.inputs[1].default_value = 0.09
+    m2.inputs[2].default_value = 0.012
     nt.links.new(m1.outputs[0], m2.inputs[0])
     nt.links.new(m2.outputs[0], vol.inputs["Density"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -493,7 +516,7 @@ def ground_and_sky(sc):
     clamp = next((n for n in nt.nodes if n.label == "yildiz_sondur"), None) or nt.nodes.new("ShaderNodeVectorMath")
     clamp.label = "yildiz_sondur"
     clamp.operation = "MINIMUM"
-    clamp.inputs[1].default_value = (0.6, 0.6, 0.65)  # measured: 0.09 flattened the clouds too
+    clamp.inputs[1].default_value = (0.3, 0.3, 0.33)  # measured: 0.09 flattened the clouds, 0.6 left the stars
     nt.links.new(env.outputs["Color"], clamp.inputs[0])
     # the moon behind the cloud: a faint wide glow, high in the south-west
     tc = next((n for n in nt.nodes if n.type == "TEX_COORD"), None) or nt.nodes.new("ShaderNodeTexCoord")
@@ -526,14 +549,14 @@ def puddles(name, box, col):
     m.use_nodes = True
     bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Base Color"].default_value = (0.01, 0.012, 0.012, 1)
-    bsdf.inputs["Roughness"].default_value = 0.04
+    bsdf.inputs["Roughness"].default_value = 0.02
     rnd = random.Random(f"{SEED}-{name}-su")
     made = 0
-    for k in range(40):
+    for k in range(90):
         c = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
         if dist_to_paths(c) < 2.5 or (TERRACE[0] - 2 < c.x < TERRACE[1] + 2 and TERRACE[2] - 2 < c.y < TERRACE[3] + 2):
             continue
-        r = rnd.uniform(0.4, 1.3)
+        r = rnd.uniform(0.5, 1.6)
         pts = []
         for i in range(14):
             a = 6.283 * i / 14

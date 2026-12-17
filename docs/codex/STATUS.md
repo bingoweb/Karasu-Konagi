@@ -31,7 +31,7 @@
 
 ## In progress
 
-D5 — Step 2/4: rebuild via blender/d5_kur.py modes facade-debris, ground-contact, shore-contact, shore-refine, waterline, hall-silt, hall-post. Fourth audit: checkpoint first; next grey geometry of frames 3–6, then frames 1–2. Preserve measured plan and +1.600 m trace. No surface/light work before all-six grey gate; round counters restart at 0.
+Reset of 2026-12-17 (user): new story `docs/HIKAYE.md`, new house `docs/KONAK.md` after the user's stone house picture, forest with the lake further off, motion everywhere `docs/ODALAR.md`. The whole game is built rough first (`blender/kaba/kur.py` into `var/kaba/kaba.blend`), fine detail room by room only at the end. D5's six-frame polish and the old konak plan (K5, K8–K11) are paused; the figures in `blender/sahne/` are kept and moved to their new rooms. Next: rough walkable plan for the site from the new house, then motion stand-ins. Independent eye on the rough build (2026-12-17): first sight 4/10 (house reads low and wide against a dark sky; wants a camera looking up, a stepped broken roofline, a taller visible element, sky separation); stand-ins that do not read yet: car, mirrors, washing-house figure, başoda sitters, chapel ruin, tunnel stone; kitchen has no benches.
 
 ## Agent queue
 

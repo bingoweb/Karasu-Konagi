@@ -1,60 +1,52 @@
-# Karasu Konağı — Konağın tarifi
+# Karasu Konağı — Evin tarifi
 
-> **Sabit.** Kullanıcı kararı, 5 Aralık 2026: konak bu projede en baştan tasarlanır; eski denemenin (`orman-evi-chatgpt`) evi, görseli ve ölçüleri örnek alınmaz. Dış görünüş, kütle ve yerleşimde bu belge `DESIGN.md` §2'den, kartlardan ve `kaynak/referans/` içindeki her dosyadan önce gelir. Burada yazmayan her ayrıntıyı ajan tasarlar. Kullanıcı görünüşü G0'da onaylar.
+> Kullanıcı kararları, 17 Aralık 2026: ev, kullanıcının verdiği taş köy evi resminin **üslubuyla** yeniden tasarlanır (moloz taş, kırmızı kiremit, ahşap sundurma ve balkon, ayrı küçük taş yapı, kuru taş bahçe duvarı, kayalı toprak seki); ama küçük değildir: büyük, ürkütücü, acayip, odaları, dehlizleri ve gizli geçitleri olan, ilk görüşte ürperten bir yapıdır. Eski L biçimli konak, şahnişin, cihannüma ve evin dibindeki göl bırakıldı (git geçmişinde durur). Hikâye `docs/HIKAYE.md`, mekânlar ve hareket `docs/ODALAR.md`. Önce bütün oyun kaba kurulur (`blender/kaba/kur.py`); ince ayrıntı projenin sonunda oda oda yapılır.
 
 ## 1. Tek bakışta
 
-Yamaçta, gölün hemen üstünde, uzun ve ağır bir ev. Altı neredeyse penceresiz taş, üstü yorgun kireç sıva. Ortasından suya doğru düz yüzlü, geniş bir şahnişin çıkar; kapı onun gölgesindedir. Doğu kanadının köşesi göle doğru çökmüştür. Çatının üstünden tek bir alçak oda, cihannüma, suya bakar. Alt katı kör, üst katının pencerelerinin çoğu göle açılır.
+Karanlık, sık bir ormanın ortasındaki bir açıklığın arkasında, yükseltilmiş kayalı bir toprak sekinin üstünde, üç kuşak ölü yıkayıcının elinde büyüyüp yayılmış bir taş yığını. Ortada üç katlı, kırma kiremit çatılı, dört bacalı ana gövde ve ön yüzünü baştan sona saran ahşap balkon. Önünde, batıda, alnı öne bakan yüksek beşik çatılı kanat ve uzun ahşap sundurması. Doğuya doğru alçak ve uzun bir kanat: sekiz küçük penceresi aynı aralıkla dizilmiş ölü odaları. Arkada, kuzeybatıda, ana gövdeye üstü kapalı ahşap bir köprüyle bağlanan dört katlı, piramit çatılı eski güvercinlik kulesi. Önde, sağda, ayrı küçük taş yıkama evi; evde yanan tek ışık onun penceresindedir. Göl evden görünmez: ormanın içinden, yaklaşık iki yüz metre aşağıda, kara bir parıltıdır.
 
-## 2. Arazi ve geliş
+İlk görüş: ziyaretçi ormandan açıklığa çıkınca evi aşağıdan, bütün genişliğiyle görür. Balkonda, kapıya dönük, kımıldamadan duran biri vardır.
 
-- Yamaç güneye, göle iner. Ev avlunun kuzeyinde durur, yüzü güneye bakar. Güneş batıdan, cepheyi yalayarak batar.
-- Eski köy yolu avlunun batı duvarı boyunca iner, güneybatı köşesinde doğuya kıvrılır ve avlunun önünde gölün içine girip kaybolur.
-- Avlu kapısı batı duvarında, üst sekinin güney ucuna yakın, ev cephesinin yaklaşık dokuz metre önündedir (K5b: buradan cihannüma saçağın üstünden görünür): çift kanatlı, dövme çivili, kemersiz, kalın ahşap lentolu. Ziyaretçi eşikte doğuya, hafif güneye bakar: solunda ana cepheyi çaprazdan, karşısında harem kanadını, sağında yıkık alçak güney duvarının üstünden gölü ve suya giren yolu görür.
-- Avlu taş döşelidir ve iki sekiyle suya iner. Alt sekide su kıyısında **çamaşır taşı** durur; uzaktan gelen tokaç sesinin yeri burasıdır. Üst sekide kuyu ve yarısı kurumuş, yaşlı tek bir dut ağacı vardır.
-- Ahır, samanlık ve tandır evi avlunun güneybatı köşesinde, alt sekide yan yana durur; ahır batı duvarına, üçü de üst sekinin istinat duvarına yaslanır. Düz toprak damları üst sekiden biraz yüksektir, üstlerine çıkılır ve kapıdan bakışı kapatmaz. Damların birinde loğ taşı kalmıştır.
+## 2. Arazi
+
+- Orman: kara çam, meşe ve ölü kavaklar; gövdeler sık, aralarında kaya, devrik ağaç, çalı. Bazı dallarda çaput, kurdele, küçük haç.
+- Açıklık: sekinin önünde, eski yoldan gelen patikanın açtığı, yalnız birkaç kuru ağacın kaldığı alan.
+- Göl (Karasu): güneybatıda, patikanın sonunda; kıyısında ziyaretçinin arabası yarı batık, ve su yolu dehlizinin taş ağzı.
+- Yıkık şapel ve mezarlığı: kuzeydoğuda, ormanın içinde, yaklaşık yetmiş metre ötede; altında kemiklik.
+- Seki: yaklaşık 68 × 52 m, çevresinden iki metre kadar yüksek, eğimli toprak yamaçları ve yuvarlak iri kayalarla. Üstünde alçak kuru taş duvar, ön ortada tahta kapı ve sekiye çıkan taş basamaklar. Köşelerde kırmızı başlı kazıklar ve aralarında kırmızı ip: Hatun'un tuz ve kurdele sınırı.
 
 ## 3. Kütle
 
 | Parça | Tarif |
 |---|---|
-| Ana gövde | Tek, uzun dikdörtgen kütle, iki kat. Yaklaşık 20 m geniş, 12 m derin. 1890'ların evi. |
-| Harem kanadı | Ana gövdenin doğu ucundan güneye, göle doğru uzanan dar kanat; yaklaşık 7 × 11 m. İki katlıdır, üst katı sofayla aynı düzeydedir; tavanı ve damı ana gövdeden alçaktır. Ana gövdeyle birlikte avluyu iki yandan saran bir L yapar. Ana gövdeden birkaç yıl sonra, yine 1890'larda eklendiği taş örgüsünden ve pencere boyundan anlaşılır; 1898 fotoğrafında vardır. Göle bakan köşesi gözle görülür biçimde oturmuş, sıvası o köşeden çatlamıştır. |
-| Şahnişin | Ana cephenin ortasında, üst katta, sofanın ucu. **Düz yüzlü, dikdörtgen**; yaklaşık 4,5 m geniş, 1,1 m çıkıntılı. Ağır ahşap payandalara oturur, ana çatının saçağı altında kalır; kendi çatısı yoktur. |
-| Giriş | Şahnişinin tam altında, duvara gömülü, basık kemerli, çift kanatlı kapı. Önünde yalnız aşınmış iki taş basamak. Sundurma ve sütun yoktur. |
-| Cihannüma | Ana çatının üstünde, ortadan doğuya kaymış tek oda. Alçak ve enine geniştir, kule gibi yükselmez. Göl tarafı baştan sona küçük camlıdır. Avludan her zaman görünür. |
-| Arka | Kuzey yüzü yamaca gömülüdür; üst katta yamaca açılan, ahşap direkli yazlık eyvan vardır. |
+| Ana gövde | 22 × 14 m, üç kat (zemin, birinci, ikinci) ve tavan arası; kırma kiremit çatı, dört taş baca. İkinci katın ön yüzünü baştan sona saran, payandalı, direkli, kendi saçaklı ahşap balkon; korkuluğun çubuklarından bazıları eksik. |
+| Batı kanadı | 11 × 11 m, iki kat; alnı öne bakan dik beşik çatı. Altta başoda, üstte taziye yatakhanesi. Doğu yüzü boyunca uzun ahşap sundurma, önden üç taş basamak; evin asıl kapısı sundurmadadır. Başodadan mutfağa bir kapı açılır. |
+| Ölü odaları | Doğuda, 20 × 8 m, tek kat, alçak beşik çatı. Kuzeyde koridor, güneyde sekiz hücre; her hücrede bir teskere ve yüksek, dar bir pencere. Tavanla çatı arasında hücrelerin üstünden geçen sürünme boşluğu. |
+| Kule | Kuzeybatıda, 6 × 6 m, dört kat, piramit kiremit çatı; üst katı dört yana açık güvercinlik. Zemin kapısı kilitlidir; kuleye yalnız lohusa odasından çıkan üstü kapalı ahşap köprüden girilir. |
+| Yıkama evi | Önde, doğuda, 6 × 6 m, tek kat, kendi beşik çatısı ve bacası; tek kapı, tek pencere. Yerinde, su yoluna inen bir ızgara. |
 
-Ölçüler başlangıç tahminidir. K3'ün kaynaklı ölçüleri farklıysa K3 kazanır; oran ve yerleşim korunur.
+Ölçüler kaba kurulumun ölçüleridir; oran ve yerleşim korunur, ayrıntıda değişebilir.
 
-## 4. Yüzey
+## 4. Yeraltı ve gizli yollar
 
-- **Alt kat:** yöre taşından düzensiz moloz örgü, köşelerde kesme taş, aralarda yatay ahşap hatıl. Avluya yalnız kapı ve birkaç küçük, demir parmaklıklı mazgal pencere açılır.
-- **Üst kat:** kerpiç ve ahşap karkas üstüne kireç sıva. Sıva dökülen yerde kerpiç ve hatıl görünür; dökülmenin nedeni bellidir (saçak suyu, oturan köşe, kırık oluk).
-- **Pencereler:** dar, yüksek, eşit aralıklı, ahşap kepenkli. Kepenklerin çoğu açık ya da sarkıktır. **Tek bir pencere sıkıca kapalıdır:** harem kanadının göl ucundaki lohusa odasının avluya, batıya bakan penceresi; içeriden çivilenmiştir. Ziyaretçi bunu dışarıdan görür, anlamını içeride öğrenir.
-- **Çatı (kullanıcı kararı, 5 Aralık 2026):** ev 1890'larda yöredeki bütün evler gibi düz toprak damla yapıldı. Aile 1930'larda, zenginliği görünsün diye, ana gövdenin üstüne az eğimli, tek parça, derin ahşap saçaklı bir kiremit çatı ve içinden yükselen cihannümayı ekledi. Eski toprak dam yerinde durur; bugün tavan arasının zeminidir. Harem kanadı ve ek yapılar düz toprak damlı kaldı. 1898 fotoğrafında ev düz damlıdır.
-- **Su izi:** avlu duvarını, dutu ve evin taşını tek bir su düzeyinde, terazi gibi kesen ince kireç çizgisi. Bu düzeyin altında kalan çamaşır taşı bütünüyle kireç tutmuştur. Çizgi alt kattadır; üst katta ancak su hikâyede oraya yükseldikten sonra iz olur. Bütün görüntüyü bağlayan imza budur.
-- **Işık:** pencerelerde ışık yoktur; ev terk edilmiştir. İlk görüntüde güneş bakanın arkasında ve sağındadır (kasım: yaklaşık 240° batı-güneybatı, ufkun 2-4° üstünde). Son kızıllık üst katı yalar; avlu duvarının, kapının ve ziyaretçinin gölgesi avluya ve alt kata düşer. Göl sağda, güneydedir; karşıdaki gök doğudadır. İkisi de soğuktur, orada gün batımı kızıllığı olmaz.
+- **Mahzen:** ana gövdenin doğu yarısının altında, ahırdan taş merdivenle inilir. Kışın toprak donunca gömülemeyen ölüler burada, tuz küplerinde beklerdi.
+- **Yıkama dehlizi:** mahzenden doğuya, ölü odalarının altından geçip yıkama evinin ızgarasının altına çıkar.
+- **Su yolu:** yıkama evinin altından ormanın altına, göle kadar inen uzun, alçak dehliz. Yetmiş yıl boyunca ölülerin yıkama suyu buradan göle aktı. Ağzı göl kıyısındadır; ziyaretçi oyunu oradan da girerek açabilir.
+- **Kemiklik dehlizi:** mahzenden kuzeydoğuya, şapelin altındaki kemikliğe; kemiklikten şapelin içine dar bir merdiven çıkar.
+- **Sürünme dehlizi:** başodadaki kürsünün altındaki kapaktan, mutfağın altından mahzenin batı duvarına; diz üstü geçilir.
+- **Duvar içi geçit:** birinci katta Hatun'un odası ile lohusa odası arasında çift duvar; Hatun'un dolabının arka tahtasından girilir, lohusa odasındaki bir panodan çıkılır. Duvardaki delikten yatak görünür.
+- **Yük kuyusu:** mutfağın köşesinden tavan arasına kadar çıkan dar bir kuyu; ipi ve kovası vardır, bir insan sığar.
+- **Ölü odalarının çatı boşluğu:** son hücrenin tavanındaki kapaktan girilir; hücrelerin üstünden geçerken tahta aralıklarından aşağısı görülür.
 
-## 5. İçeride yürüyüş
+## 5. Yüzey ve eskime
 
-Avlu → taşlık (evin ortasında, soğuk, yarı karanlık) → arka duvar boyunca tek kollu ahşap merdiven → sofa, ucu şahnişinle göle açılır.
+- **Duvarlar:** moloz taş, köşelerde iri taşlar; derzler oyulmuş, dipte yosun. Ana gövde ormana doğru hafifçe yatmıştır; çatlak balkondan çatıya çıkar.
+- **Ahşap:** direkler, korkuluklar, köprü ve kepenkler grileşmiş, çürümüş; bir kepenk tek menteşeden sarkar.
+- **Çatılar:** kiremitlerin bir kısmı kayıp, mahyalar yer yer çökük; kulenin çatısında kuş pisliği ve delikler.
+- **Işık:** evde yanan tek ışık yıkama evinin penceresindedir; oyun boyunca karanlık pencerelerde mum ışıkları belirip söner (`docs/ODALAR.md`).
+- Eskimenin her izinin görünür bir nedeni vardır: kök, yağmur, oturma, kırk yıl.
 
-- **Sofanın batısı, selamlık:** başoda güneybatı köşesindedir; güneye ve batıya penceresi vardır, günün son ışığını o alır. Yanında kahve ocağı ve misafir odası bulunur.
-- **Sofanın doğusu, harem:** gelin odası, Hatun Nine'nin odası, dokuma odası; kanadın en ucunda, suyun üstünde lohusa odası.
-- **Alt kat:** taşlığın iki yanında kiler, hizmetkâr odası, çamaşırlık. Su önce buraya girer.
-- **Yukarı:** sofadan dar bir merdiven tavan arasına ve cihannümaya çıkar. Hikâye orada biter.
+## 6. İçeride yürüyüş
 
-Yazılmayan mekânları ajan K4 ve K5'te bu düzene yerleştirir.
-
-## 6. Eski denemeden gelmeyecekler
-
-Beş yüzlü köşe cumbası ve ayrı çatısı, cephenin sağındaki oymalı sütunlu sundurma, farklı yükseklikte kesişen çok parçalı kiremit çatılar, taş baca dizisi, ormanlık kayalık yamaç, içeriden aydınlanan pencereler, sis içinde yönsüz alacakaranlık. O evin planı, ölçüleri, `.blend` dosyaları ve görselleri ne örnek ne girdi ne karşılaştırma ölçüsüdür.
-
-Denemeden yalnız indirilmiş malzemeler, modeller ve genel araçlar alınır; her biri bu konağa uyarsa kullanılır.
-
-## 7. Doğru tasarlandığı nasıl anlaşılır
-
-1. Kapıdan bakılan ilk karede altı şey birlikte okunur: uzun taş gövde, ortadaki düz şahnişin, gölgedeki kapı, çökmüş doğu kanadı, cihannüma, suya giren yol.
-2. Siyah siluetinde tek parça alçak çatı, ortada düz şahnişin, düz damlı kanat ve alçak cihannüma okunur; köşe cumbası ve kesişen çatılar yoktur.
-3. Yöre evini bilen biri her parçanın `MIMARI.md` içinde dayanağını bulur. Dayanağı bulunamayan parça burada yazdığı gibi kalır ve orada "tahmin" diye durur. Yalnız gerçek bir kaynak bir parçayla açıkça çelişirse `PROPOSALS.md` dosyasına yazılır.
+Bahçe kapısı → taş yol → sundurma → **başoda** (batı kanadı) → **mutfak** → **taşlık** (ana merdiven) → **ahır** → **mahzen** ve dehlizler. Taşlıktan birinci kata: **sofa** → **Hatun'un odası**, **lohusa odası** (ve kule köprüsü), **misafir odası**, **beşik odası**. İkinci kata: **aynalar odası**, **fotoğraf odası**, **ev mescidi**, **balkon**. Tavan arasına dar merdivenle. Taşlığın doğusundan **ölü odaları** koridoruna. Sundurmadan ya da su yolundan **yıkama evine**. Oyun yıkama evinde biter.

@@ -1,5 +1,7 @@
 # Karasu Konağı — Tasarım belgesi
 
+> **17 Aralık 2026 sıfırlaması:** ev, hikâye ve çevre değişti (`docs/KONAK.md`, `docs/HIKAYE.md`, `docs/ODALAR.md`). Bu belgedeki eski konağa, göl kıyısına, altı kareye ve "Batı gotiği yok" kuralına dayanan bölümler geçersizdir; yerine yazılana dek ışık, malzeme ve eskime ilkeleri yalnız yeni eve uyduğu ölçüde geçerlidir. Anadolu ve Batı korku geleneği harmanlanır, dini simgeler dâhil.
+
 > Bu belge Claude'un tasarımıdır (ADR 0004); ajan değiştirmez, her görünen kart ona uyar. **Sabit** bölümler yalnız kullanıcının kararıyla değişir; §1–§2, kullanıcının 5 Aralık 2026 kararıyla `docs/KONAK.md`'ye uyduruldu. Dış görünüş, kütle ve yerleşimde KONAK bu belgeden önce gelir; korku `docs/HIKAYE.md` §4 ve §7'ye uyar.
 
 ## 1. Yön (Sabit)

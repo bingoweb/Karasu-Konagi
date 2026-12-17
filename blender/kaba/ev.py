@@ -232,6 +232,38 @@ def cloth(name, col, pts, material=None, hareket=None, tetik=None):
     return tag(ob, hareket, tetik)
 
 
+def tv_film():
+    """The TV screen plays a real public-domain film clip (docs/KAYNAKLAR.md); falls back to plain glow."""
+    clip = HERE.parents[1] / "public" / "varlik" / "tv" / "olulerin-gecesi-1968.mp4"
+    if not clip.exists():
+        return M["glow"]
+    mat = bpy.data.materials.get("tv_film") or bpy.data.materials.new("tv_film")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    co = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    com = nt.nodes.new("ShaderNodeCombineXYZ")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    img = bpy.data.images.load(str(clip), check_existing=True)
+    img.source = "MOVIE"
+    tex.image = img
+    tex.image_user.frame_duration = 3000
+    tex.image_user.frame_offset = 1200
+    tex.image_user.use_auto_refresh = True
+    tex.image_user.use_cyclic = True
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 2.2
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(co.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs[0], com.inputs[0])
+    nt.links.new(sep.outputs[2], com.inputs[1])
+    nt.links.new(com.outputs[0], tex.inputs[0])
+    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return mat
+
+
 def candle(name, col, x, y, z, energy=4.0, hareket="alev titrer; bazıları kendiliğinden yanar ya da söner"):
     cyl(f"{name}_mum", col, x, y, z, 0.18, 0.025, n=6, material=M["cloth"])
     L = bpy.data.lights.new(name, "POINT")
@@ -273,6 +305,7 @@ def main_house(col):
     wall("ARA_1_hatun", w, "x", 5.0, x0 + T, -2.0, F1, F2, P, holes=[door(-8.6, F1, 0.8, 1.9)])  # behind the wardrobe
     wall("ARA_1_lohusa", w, "x", 5.6, x0 + T, -2.0, F1, F2, P, holes=[door(-3.2, F1, 0.7, 1.9)])  # behind the panel
     wall("ARA_1_dogu", w, "x", 5.0, 4.18, x1 - T, F1, F2, P)
+    wall("ARA_G_yikanma", w, "x", 8.0, x0 + T, -2.0, G, F1, P, holes=[door(-4.0, G, 0.9, 2.1)])  # kitchen | bathing place
     wall("ARA_2_dogu", w, "x", 5.0, 4.18, x1 - T, F2, EAVE, P)
     # floors and stairs: taşlık to first, first to second, second to the attic, ahır to the cellar
     floor("ANA_G_zemin", w, x0 + T, x1 - T, y0 + T, y1 - T, G + 0.02, holes=[(10.6, 11.6, 7.4, 11.4)], material=M["stone_dark"])
@@ -460,14 +493,29 @@ def rooms(col, mids, levels, crypt_z):
     box("Z2_ocak_davlumbaz", z2, -9.4, -8.5, 3.8, 6.8, G + 2.0, F1 - 0.2, S)
     tag(cyl("Z2_kazan", z2, -8.8, 5.6, G + 0.9, 0.5, 0.35, 0.4, n=12, material=M["iron"]), "hafifçe kaynar, buharı tüter")
     tag(cyl("Z2_helva_tava", z2, -8.8, 4.6, G + 0.9, 0.08, 0.22, n=12, material=M["iron"]), "tahta kaşık kendi kendine karıştırır")
-    box("Z2_sofra", z2, -6.6, -4.8, -0.6, 10.6, G + 0.72, G + 0.78, M["wood"])
+    box("Z2_sofra", z2, -6.6, -4.8, -0.9, 7.2, G + 0.72, G + 0.78, M["wood"])
+    for s, x in (("b", -7.2), ("d", -4.5)):
+        box(f"Z2_peyke_{s}", z2, x, x + 0.3, -0.9, 7.2, G + 0.42, G + 0.48, M["wood"])
     for k in range(40):
-        y = -0.35 + (k // 2) * 0.55
+        y = -0.7 + (k // 2) * 0.39
         tag(cyl(f"Z2_tabak_{k}", z2, -6.35 if k % 2 == 0 else -5.05, y, G + 0.78, 0.02, 0.12, n=10, material=M["cloth"]),
-            "dokununca bütün tabaklar aynı anda ziyaretçiye döner")
+            "az önce yenmiş, artıkları ılık; dokununca bütün tabaklar aynı anda ziyaretçiye döner")
+    for k in range(6):
+        tag(cyl(f"Z2_cay_bardagi_{k}", z2, -5.7 + (k % 2) * 0.25, 1.0 + k * 0.9, G + 0.78, 0.1, 0.03, 0.035, n=8, material=M["glow"]),
+            "buğusu tüter; yarısı içilmiş")
+    tag(cyl("Z2_kulluk", z2, -5.4, 3.5, G + 0.78, 0.03, 0.07, n=10, material=M["iron"]), "kenarındaki sigara hâlâ yanar, dumanı yükselir")
+    tag(box("Z2_radyo", z2, -9.35, -9.1, 1.0, 1.5, G + 1.1, G + 1.4, M["wood"]), "kısık sesle bir türkü çalar; ziyaretçi yaklaşınca istasyon kendi kendine kayar")
+
+    # the bathing place north of the kitchen: someone has just washed here
+    yb = sub(r, "Z2_yikanma_yeri")
+    tag(box("YB_kurna", yb, -9.3, -8.5, 10.4, 11.2, G, G + 0.6, S), "kurnaya su damlar", "suyu sıcak; içinde saçlar yüzer")
+    obj("YB_islak_tas", yb, [(-9.3, 8.3, G + 0.03), (-2.4, 8.3, G + 0.03), (-2.4, 11.3, G + 0.03), (-9.3, 11.3, G + 0.03)], [(0, 1, 2, 3)], M["water"])
+    cloth("YB_havlu", yb, [(-3.0, 11.33, G + 1.7), (-2.4, 11.33, G + 1.7), (-2.4, 11.35, G + 1.0), (-3.0, 11.35, G + 1.0)], hareket="ıslak; askıda sallanır")
+    tag(box("YB_bugulu_ayna", yb, -6.0, -5.2, 11.33, 11.37, G + 1.3, G + 2.1, M["cloth"]), "buğulu; içeriden bir parmak ziyaretçinin adını yazar")
+    tag(empty("YB_bugu", yb, (-6.0, 9.8, G + 1.5)), "havada buğu asılı; kapı açılınca dışarı süzülür")
     tag(cyl("Z2_ruhun_tasi", z2, -5.0, -1.3, G + 1.1, 0.07, 0.12, 0.15, n=12, material=M["iron"]), "görünmez biri içiyormuş gibi halkalar düşer, su azalır")
     for k in range(5):
-        tag(cyl(f"Z2_et_cengeli_{k}", z2, -7.8 + k * 0.5, 9.0, F1 - 0.8, 0.6, 0.01, n=4, material=M["iron"]), "birbirine sürtünerek sallanır")
+        tag(cyl(f"Z2_et_cengeli_{k}", z2, -7.8 + k * 0.5, 6.4, F1 - 0.8, 0.6, 0.01, n=4, material=M["iron"]), "birbirine sürtünerek sallanır")
 
     # Z3 ahır (x 4..12) and the cellar under it: salt vats where the winter dead were kept
     z3 = sub(r, "Z3_ahir_mahzen")
@@ -517,6 +565,26 @@ def rooms(col, mids, levels, crypt_z):
     cloth("U1_perde", u1, [(0.4, -1.35, F1 + 2.3), (1.6, -1.35, F1 + 2.3), (1.65, -1.1, F1 + 0.2), (0.35, -1.1, F1 + 0.2)],
           hareket="rüzgârla uzun uzun dalgalanır")
     tag(cyl("U1_lamba", u1, 1.0, 4.0, F2 - 1.0, 0.9, 0.01, n=4, material=M["iron"]), "zincirle sallanır, gölgeler döner")
+    # the television corner: somebody was watching a moment ago
+    box("U1_tv_sehpa", u1, -1.6, -0.6, 9.4, 10.0, F1, F1 + 0.6, M["wood"])
+    box("U1_tv", u1, -1.5, -0.7, 9.5, 10.0, F1 + 0.6, F1 + 1.25, M["hole"])
+    tag(box("U1_tv_ekran", u1, -1.42, -0.78, 9.46, 9.5, F1 + 0.68, F1 + 1.18, tv_film()),
+        "açık: gece yarısı sinemasında 'Ölülerin Gecesi' (1968) oynar, mezarlıkta kardeşini kaybeden kız arabaya kaçar; "
+        "film cızırtıyla kesilir, gece haberleri göle gömülmüş arabayı ve ziyaretçinin plakasını gösterir, tarih yarındır")
+    L = bpy.data.lights.new("U1_tv_isigi", "AREA")
+    L.energy = 18
+    L.color = (0.55, 0.7, 1.0)
+    L.size = 0.6
+    lo = bpy.data.objects.new("U1_tv_isigi", L)
+    lo.location = (-1.1, 9.3, F1 + 0.95)
+    lo.rotation_euler = (math.radians(90), 0, math.radians(180))
+    u1.objects.link(lo)
+    tag(lo, "televizyonun mavi titreşimi; dışarıdan pencerede görünür")
+    box("U1_minder", u1, -1.7, -0.3, 6.6, 7.3, F1, F1 + 0.15, M["red"])
+    tag(cyl("U1_soba", u1, 0.3, 10.6, F1, 0.8, 0.3, n=12, material=M["iron"]), "içinde ateş yanar, kapağı tıkırdar")
+    candle("U1_soba_ates", u1, 0.3, 10.6, F1 + 0.3, energy=15.0, hareket="soba ateşi titrer")
+    for k, x in enumerate((-1.2, -0.9)):
+        tag(box(f"U1_terlik_{k}", u1, x, x + 0.12, 6.3, 6.58, F1, F1 + 0.05, M["wood"]), "ılık; biri az önce ayağından çıkarmış")
     tag(box("CRIT_U1_suruklenme", u1, 0.2, 0.7, 0.0, 11.0, F1 + 0.005, F1 + 0.01, M["red"]),
         "basınca ıslanır; döşemenin altından sürüklenme sesi", "blender/sahne/suruklenme.py")
 

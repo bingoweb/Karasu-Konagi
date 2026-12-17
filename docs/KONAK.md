@@ -44,9 +44,9 @@ Karanlık, sık bir ormanın ortasındaki bir açıklığın arkasında, yüksel
 - **Duvarlar:** moloz taş, köşelerde iri taşlar; derzler oyulmuş, dipte yosun. Ana gövde ormana doğru hafifçe yatmıştır; çatlak balkondan çatıya çıkar.
 - **Ahşap:** direkler, korkuluklar, köprü ve kepenkler grileşmiş, çürümüş; bir kepenk tek menteşeden sarkar.
 - **Çatılar:** kiremitlerin bir kısmı kayıp, mahyalar yer yer çökük; kulenin çatısında kuş pisliği ve delikler.
-- **Işık:** evde yanan tek ışık yıkama evinin penceresindedir; oyun boyunca karanlık pencerelerde mum ışıkları belirip söner (`docs/ODALAR.md`).
+- **Işık:** ev yaşar: yıkama evinin penceresinde mum, birinci kattaki sofanın penceresinde televizyonun mavi titreşimi, mutfak bacasında ince bir duman; oyun boyunca öteki pencerelerde mum ışıkları belirip söner (`docs/ODALAR.md`).
 - Eskimenin her izinin görünür bir nedeni vardır: kök, yağmur, oturma, kırk yıl.
 
 ## 6. İçeride yürüyüş
 
-Bahçe kapısı → taş yol → sundurma → **başoda** (batı kanadı) → **mutfak** → **taşlık** (ana merdiven) → **ahır** → **mahzen** ve dehlizler. Taşlıktan birinci kata: **sofa** → **Hatun'un odası**, **lohusa odası** (ve kule köprüsü), **misafir odası**, **beşik odası**. İkinci kata: **aynalar odası**, **fotoğraf odası**, **ev mescidi**, **balkon**. Tavan arasına dar merdivenle. Taşlığın doğusundan **ölü odaları** koridoruna. Sundurmadan ya da su yolundan **yıkama evine**. Oyun yıkama evinde biter.
+Bahçe kapısı → taş yol → sundurma → **başoda** (batı kanadı) → **mutfak** ve kuzeyindeki **yıkanma yeri** → **taşlık** (ana merdiven) → **ahır** → **mahzen** ve dehlizler. Taşlıktan birinci kata: **sofa** → **Hatun'un odası**, **lohusa odası** (ve kule köprüsü), **misafir odası**, **beşik odası**. İkinci kata: **aynalar odası**, **fotoğraf odası**, **ev mescidi**, **balkon**. Tavan arasına dar merdivenle. Taşlığın doğusundan **ölü odaları** koridoruna. Sundurmadan ya da su yolundan **yıkama evine**. Oyun yıkama evinde biter.

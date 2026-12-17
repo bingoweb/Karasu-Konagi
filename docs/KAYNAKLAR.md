@@ -24,6 +24,7 @@
 
 | Ad | Tür | Bağlantı | Yapımcı | Lisans | Tarih | Nerede kullanıldı |
 |---|---|---|---|---|---|---|
+| Night of the Living Dead (1968) | Film, 2 dakikalık kesit | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Night_of_the_Living_Dead_(1968).webm), Commons'ın 480p VP9 dönüşümünden; Commons'a [Internet Archive](https://archive.org/details/night-of-the-living-dead-1968_202401) kopyasından yüklenmiş | George A. Romero, Image Ten | Kamu malı (ABD'de 1968'de telif bildirimsiz yayımlandı) | 17 Aralık 2026 | `public/varlik/tv/olulerin-gecesi-1968.mp4`: 5:55–7:55 arası, mezarlık saldırısı ve arabaya kaçış; 480×360 H.264, tek kanal AAC, 6.395.457 bayt, SHA-256 `4367f5ac25feb095aad8e61f9d3a7a258b0ac7f2a1961e3da93a723b647ef294`. Ü1 sofadaki televizyonun ekranı (`blender/kaba/ev.py`, `tv_film`) |
 
 ## D5 — Hasar defteri için yeni taramalar (5 Aralık 2026)
 

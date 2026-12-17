@@ -346,7 +346,7 @@ def sector_undergrowth(name, box, col):
         if roll < 0.04:
             src, s = rnd.choice(dead), rnd.uniform(0.8, 1.2)
         elif roll < 0.44:  # knee-high dead grass, the clearing's main cover
-            src, s = rnd.choice(straw), rnd.uniform(0.8, 1.3)
+            src, s = rnd.choice(straw), rnd.choice((rnd.uniform(0.45, 0.8), rnd.uniform(0.8, 1.2), rnd.uniform(1.2, 1.7)))  # trampled, knee and waist high
         else:
             k = rnd.choices(range(len(kinds)), weights)[0]
             src = rnd.choice(protos[kinds[k][0]])
@@ -424,7 +424,12 @@ def layered_ground(name):
     dark.inputs[2].default_value = (0.2, 0.18, 0.15, 1)  # wetter, no grey speckle
     nt.links.new(mix(a["diff"], b["diff"], "c"), dark.inputs[1])
     nt.links.new(dark.outputs[0], bsdf.inputs["Base Color"])
-    nt.links.new(mix(a["rough"], b["rough"], "r"), bsdf.inputs["Roughness"])
+    floor = nt.nodes.new("ShaderNodeMath")  # wet mud is dull: the leaf scan's glints read as frost at grazing angles
+    floor.operation = "MAXIMUM"
+    floor.inputs[1].default_value = 0.82
+    nt.links.new(mix(a["rough"], b["rough"], "r"), floor.inputs[0])
+    nt.links.new(floor.outputs[0], bsdf.inputs["Roughness"])
+    bsdf.inputs["Specular IOR Level"].default_value = 0.25
     nm = nt.nodes.new("ShaderNodeNormalMap")
     nt.links.new(mix(a["nor_gl"], b["nor_gl"], "n"), nm.inputs["Color"])
     # soft hummocks and hollows on top of the scanned relief
@@ -484,7 +489,7 @@ def ground_fog(col):
     m2 = nt.nodes.new("ShaderNodeMath")
     m2.operation = "MULTIPLY_ADD"  # an even thin veil everywhere, thicker wisps in the hollows
     m2.inputs[1].default_value = 0.09
-    m2.inputs[2].default_value = 0.012
+    m2.inputs[2].default_value = 0.02
     nt.links.new(m1.outputs[0], m2.inputs[0])
     nt.links.new(m2.outputs[0], vol.inputs["Density"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -516,7 +521,7 @@ def ground_and_sky(sc):
     clamp = next((n for n in nt.nodes if n.label == "yildiz_sondur"), None) or nt.nodes.new("ShaderNodeVectorMath")
     clamp.label = "yildiz_sondur"
     clamp.operation = "MINIMUM"
-    clamp.inputs[1].default_value = (0.3, 0.3, 0.33)  # measured: 0.09 flattened the clouds, 0.6 left the stars
+    clamp.inputs[1].default_value = (0.3, 0.3, 0.33)  # 0.2 erased the cloud shapes too  # measured: 0.09 flattened the clouds, 0.6 left the stars
     nt.links.new(env.outputs["Color"], clamp.inputs[0])
     # the moon behind the cloud: a faint wide glow, high in the south-west
     tc = next((n for n in nt.nodes if n.type == "TEX_COORD"), None) or nt.nodes.new("ShaderNodeTexCoord")

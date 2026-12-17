@@ -204,6 +204,91 @@ def sector_trees(name, box):
     return counts
 
 
+def card_material(name, folder, stem, tint):
+    """A grass-card atlas (ambientCG, CC0) with its cut-out mask, tinted to dead straw."""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    m.surface_render_method = "DITHERED"
+    m.use_backface_culling = False
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    d = LIB / "materials" / folder
+
+    def tex(kind, non_color):
+        tx = nt.nodes.new("ShaderNodeTexImage")
+        tx.image = bpy.data.images.load(str(d / f"{stem}_2K-JPG_{kind}.jpg"), check_existing=True)
+        if non_color:
+            tx.image.colorspace_settings.name = "Non-Color"
+        return tx
+
+    hsv = nt.nodes.new("ShaderNodeHueSaturation")
+    hsv.inputs["Saturation"].default_value = 0.35
+    hsv.inputs["Value"].default_value = 1.3  # measured: 0.6 read as burnt black stalks
+    nt.links.new(tex("Color", False).outputs[0], hsv.inputs["Color"])
+    mul = nt.nodes.new("ShaderNodeMixRGB")
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
+    mul.inputs[2].default_value = tint
+    nt.links.new(hsv.outputs[0], mul.inputs[1])
+    nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
+    nt.links.new(tex("Opacity", True).outputs[0], bsdf.inputs["Alpha"])
+    nt.links.new(tex("Roughness", True).outputs[0], bsdf.inputs["Roughness"])
+    return m
+
+
+def dry_grass_protos():
+    """Knee-high clumps of dead grass: crossed cards cut from two real atlases.
+    Foliage002 holds four seed-head stems side by side, Foliage006 eight blades in 4 x 2 cells."""
+    lib = bpy.data.collections.get("ORMAN_kutuphane") or bpy.data.collections.new("ORMAN_kutuphane")
+    have = [o for o in lib.objects if o.get("kuru_ot")]
+    if have:
+        return have
+    stems = card_material("kuru_ot_basak", "foliage_002", "Foliage002", (0.75, 0.62, 0.45, 1))
+    blades = card_material("kuru_ot_yaprak", "foliage_006", "Foliage006", (0.9, 0.75, 0.5, 1))
+    out = []
+    for var in range(4):
+        rnd = random.Random(f"kuru_ot_{var}")
+        me = bpy.data.meshes.new(f"kuru_ot_{var}")
+        verts, faces, uvs, mats = [], [], [], []
+        for k in range(22):
+            stem = rnd.random() < 0.35
+            h = rnd.uniform(0.55, 1.05) if stem else rnd.uniform(0.35, 0.75)
+            w = h * (0.22 if stem else 0.2)
+            r, a = rnd.uniform(0, 0.28), rnd.uniform(0, 6.283)
+            cx, cy = math.cos(a) * r, math.sin(a) * r
+            face = rnd.uniform(0, 6.283)
+            lean = rnd.uniform(-0.35, 0.35)
+            dx, dy = math.cos(face) * w / 2, math.sin(face) * w / 2
+            tx, ty = math.cos(a) * lean * h, math.sin(a) * lean * h
+            b = len(verts)
+            verts += [(cx - dx, cy - dy, 0), (cx + dx, cy + dy, 0), (cx + dx + tx, cy + dy + ty, h), (cx - dx + tx, cy - dy + ty, h)]
+            faces.append((b, b + 1, b + 2, b + 3))
+            if stem:
+                c = rnd.randrange(4)
+                uvs.append([(c / 4, 0), ((c + 1) / 4, 0), ((c + 1) / 4, 1), (c / 4, 1)])
+                mats.append(0)
+            else:
+                c, row = rnd.randrange(4), rnd.randrange(2)
+                uvs.append([(c / 4, row / 2), ((c + 1) / 4, row / 2), ((c + 1) / 4, (row + 1) / 2), (c / 4, (row + 1) / 2)])
+                mats.append(1)
+        me.from_pydata(verts, [], faces)
+        uv = me.uv_layers.new()
+        for poly, quad, mi in zip(me.polygons, uvs, mats):
+            poly.material_index = mi
+            for li, co in zip(poly.loop_indices, quad):
+                uv.data[li].uv = co
+        me.materials.append(stems)
+        me.materials.append(blades)
+        o = bpy.data.objects.new(f"kuru_ot_{var}", me)
+        o["kuru_ot"] = var
+        lib.objects.link(o)
+        out.append(o)
+    return out
+
+
 def sector_undergrowth(name, box, col):
     """Ferns, shrubs and the rest across the sector, thickest where the visitor walks."""
     kinds = [("fern_02", 0.20), ("shrub_01", 0.07), ("shrub_02", 0.06), ("shrub_03", 0.06), ("shrub_04", 0.06),
@@ -213,6 +298,7 @@ def sector_undergrowth(name, box, col):
              "nettle_plant": (1.2, 2.2), "grass_medium_01": (1.0, 2.0), "grass_medium_02": (1.0, 2.0)}
     protos = {k: gltf_objects(k) for k, _ in kinds}
     dead = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")
+    straw = dry_grass_protos()
     weights = [w for _, w in kinds]
     rnd = random.Random(f"{SEED}-{name}-alt")
     area = (box[1] - box[0]) * (box[3] - box[2])
@@ -233,8 +319,11 @@ def sector_undergrowth(name, box, col):
             continue
         if dist_to_paths(p) > 30 and rnd.random() < 0.5:
             continue
-        if rnd.random() < 0.04:
+        roll = rnd.random()
+        if roll < 0.04:
             src, s = rnd.choice(dead), rnd.uniform(0.8, 1.2)
+        elif roll < 0.44:  # knee-high dead grass, the clearing's main cover
+            src, s = rnd.choice(straw), rnd.uniform(0.8, 1.3)
         else:
             k = rnd.choices(range(len(kinds)), weights)[0]
             src = rnd.choice(protos[kinds[k][0]])
@@ -246,6 +335,16 @@ def sector_undergrowth(name, box, col):
         ob.scale = (s, s, s)
         col.objects.link(ob)
         n += 1
+        if src.get("ph") in ("boulder_01", "rock_07", "rock_09", "tree_stump_02", "pine_roots"):
+            for j in range(rnd.randint(3, 6)):  # fallen twigs and litter heaped at the foot
+                a = rnd.uniform(0, 6.283)
+                q = p + Vector((math.cos(a), math.sin(a))) * rnd.uniform(0.3, 1.1) * max(s, 1.0)
+                lit = bpy.data.objects.new(f"alt_{name}_{n:05d}_c{j}", rnd.choice(dead + straw).data)
+                lit.location = (q.x, q.y, ground_height(q.x, q.y) - 0.02)
+                lit.rotation_euler = (0, 0, rnd.uniform(0, 6.28))
+                k = rnd.uniform(0.7, 1.2)
+                lit.scale = (k, k, k)
+                col.objects.link(lit)
     return n
 
 
@@ -421,6 +520,31 @@ def ground_and_sky(sc):
     bg.inputs["Strength"].default_value = 0.1
 
 
+def puddles(name, box, col):
+    """Black standing water in the hollows of the clearing: it shows the sky, never the bottom."""
+    m = bpy.data.materials.get("orman_birikinti") or bpy.data.materials.new("orman_birikinti")
+    m.use_nodes = True
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (0.01, 0.012, 0.012, 1)
+    bsdf.inputs["Roughness"].default_value = 0.04
+    rnd = random.Random(f"{SEED}-{name}-su")
+    made = 0
+    for k in range(40):
+        c = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
+        if dist_to_paths(c) < 2.5 or (TERRACE[0] - 2 < c.x < TERRACE[1] + 2 and TERRACE[2] - 2 < c.y < TERRACE[3] + 2):
+            continue
+        r = rnd.uniform(0.4, 1.3)
+        pts = []
+        for i in range(14):
+            a = 6.283 * i / 14
+            rr = r * rnd.uniform(0.55, 1.0)
+            x, y = c.x + math.cos(a) * rr * 1.4, c.y + math.sin(a) * rr
+            pts.append((x, y, ground_height(x, y) + 0.01))  # hugs the ground: no slab
+        obj(f"su_{name}_{k:02d}", col, pts, [tuple(range(14))], m)
+        made += 1
+    return made
+
+
 def build_sector(name):
     box = SECTORS[name]
     parent = bpy.data.collections.get("ORMAN_BOLGELER") or sub(bpy.data.collections["KABA_DIS"], "ORMAN_BOLGELER")
@@ -429,6 +553,7 @@ def build_sector(name):
         bpy.data.objects.remove(o)
     counts = sector_trees(name, box)
     n = sector_undergrowth(name, box, col)
+    n += puddles(name, box, col)
     print(f"ORMAN {name}:", counts, "alt bitki", n)
 
 

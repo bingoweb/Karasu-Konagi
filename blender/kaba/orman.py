@@ -1,0 +1,381 @@
+"""Bölge 1, orman: the rough forest of dis.py dressed with real CC0 scans (docs/VARLIK-PLANI.md).
+
+Run after dis.py in the same namespace (kur.py does it). The real assets live in the library
+<main checkout>/kaynak (git-ignored); their meshes are kept with a fake user, so a rebuild
+does not load the 1.2 GB tree files again.
+
+Built piece by piece at full detail (user, 2026-12-18): the forest is split into sectors
+(SECTORS), built one at a time; a sector not yet built keeps the rough cones of dis.py.
+- Trees: Poly Haven pine_tree_01 and fir_tree_01 (three variants each) at LOD0, the scan's full
+  detail; dead trees are the Megascans scans dead_tree_qletl and dead_tree_rlthg (Fab licence,
+  baked into the scene only).
+- Undergrowth near the paths: ferns, shrubs, nettles, grass, saplings, stumps, roots, rocks.
+- Ground: forest floor, needles and mud as real PBR maps; the road gets muddy tracks.
+- Sky: kloppenheim_07_puresky, overcast, the moon behind cloud (user choice 2026-12-18).
+"""
+import bpy, math, random
+from pathlib import Path
+from mathutils import Matrix, Vector
+
+LIB = Path(globals().get("KAYNAK_KOK") or r"C:\Users\tayla\Repos\Karasu-Konagi\kaynak")
+# sectors in the order the visitor walks them; boxes (x0, x1, y0, y1) in metres
+SECTORS = {
+    "1_acilik": (-45.0, 40.0, -62.0, -2.0),     # the clearing before the house: the first sight
+    "2_yol": (-112.0, -30.0, -125.0, -8.0),     # the old village road up from the lake
+    "3_ev_cevresi": (-60.0, 60.0, -2.0, 75.0),  # the sides and back of the house
+    "4_sapel": (40.0, 90.0, 20.0, 85.0),        # the path to the chapel and the graves
+    "5_gol": (-200.0, -80.0, -200.0, -80.0),    # the lake shore
+}
+HOUSE = Vector((2.0, 6.0))
+
+
+def lib_meshes(family, lod):
+    """The three variants of a Poly Haven tree at one LOD, appended once and kept."""
+    names = [f"{family}_{v}_{lod}" for v in "abc"]
+    if not all(n in bpy.data.meshes for n in names):
+        with bpy.data.libraries.load(str(LIB / "models" / family / f"{family}_2k.blend"), link=False) as (src, dst):
+            want = [n for n in src.objects if n in names]
+            dst.objects = list(want)
+        for n, o in zip(want, dst.objects):
+            old = bpy.data.meshes.get(n)
+            if old is not None and old is not o.data:
+                bpy.data.meshes.remove(old)
+            o.data.name = n
+            o.data.use_fake_user = True
+            bpy.data.objects.remove(o)
+    out = []
+    for n in names:
+        me = bpy.data.meshes[n]
+        me.use_fake_user = True
+        out.append(me)
+    return out
+
+
+def gltf_objects(name):
+    """A small Poly Haven glTF model, imported once into a hidden library collection."""
+    lib = bpy.data.collections.get("ORMAN_kutuphane") or bpy.data.collections.new("ORMAN_kutuphane")
+    lib.use_fake_user = True
+    have = [o for o in lib.objects if o.get("ph") == name]
+    if have:
+        return have
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(LIB / "models" / name / f"{name}_2k.gltf"))
+    new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+    for o in bpy.data.objects:
+        if o not in before:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+    for o in new:
+        o.parent = None
+        o["ph"] = name
+        lib.objects.link(o)
+    return new
+
+
+def pbr(name, folder, size_m, tint=1.0):
+    """Real maps on world XY (ground) at the scan's real size."""
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    d = LIB / "materials" / folder
+    files = {k: next(iter(sorted(d.glob(f"*_{k}_2k.*"))), None) for k in ("diff", "nor_gl", "rough")}
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sc = nt.nodes.new("ShaderNodeVectorMath")
+    sc.operation = "SCALE"
+    sc.inputs["Scale"].default_value = 1.0 / size_m
+    nt.links.new(geo.outputs["Position"], sc.inputs[0])
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(bsdf.outputs[0], out.inputs[0])
+
+    def tex(path, non_color):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(str(path), check_existing=True)
+        if non_color:
+            t.image.colorspace_settings.name = "Non-Color"
+        nt.links.new(sc.outputs[0], t.inputs[0])
+        return t
+
+    c = tex(files["diff"], False)
+    mul = nt.nodes.new("ShaderNodeMixRGB")
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
+    mul.inputs[2].default_value = (tint, tint, tint, 1)
+    nt.links.new(c.outputs[0], mul.inputs[1])
+    nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
+    nt.links.new(tex(files["rough"], True).outputs[0], bsdf.inputs["Roughness"])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(tex(files["nor_gl"], True).outputs[0], nm.inputs["Color"])
+    nt.links.new(nm.outputs[0], bsdf.inputs["Normal"])
+    return m
+
+
+def dist_to_paths(p):
+    best = (p - HOUSE).length
+    pts = [Vector(r) for r in ROAD]
+    for a, b in zip(pts, pts[1:]):
+        ab = b - a
+        t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+        best = min(best, (a + ab * t - p).length)
+    return min(best, (p - CHAPEL).length)
+
+
+def fab_model(folder, stem):
+    """A Megascans FBX scan with its 4K maps, imported once into the hidden library."""
+    lib = bpy.data.collections.get("ORMAN_kutuphane") or bpy.data.collections.new("ORMAN_kutuphane")
+    lib.use_fake_user = True
+    have = [o for o in lib.objects if o.get("fab") == folder]
+    if have:
+        return have
+    d = LIB / "models" / folder
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=str(d / f"{stem}_High.fbx"))
+    new = [o for o in bpy.data.objects if o not in before]
+    m = bpy.data.materials.new(f"fab_{folder}")
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+
+    def tex(kind, non_color):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(str(d / f"{stem}_High_4K_{kind}.jpg"), check_existing=True)
+        if non_color:
+            t.image.colorspace_settings.name = "Non-Color"
+        return t
+
+    dim = nt.nodes.new("ShaderNodeMixRGB")  # bleached scans read as birch under the moon: darken
+    dim.blend_type = "MULTIPLY"
+    dim.inputs[0].default_value = 1.0
+    dim.inputs[2].default_value = (0.4, 0.38, 0.36, 1)
+    nt.links.new(tex("BaseColor", False).outputs[0], dim.inputs[1])
+    nt.links.new(dim.outputs[0], bsdf.inputs["Base Color"])
+    nt.links.new(tex("Roughness", True).outputs[0], bsdf.inputs["Roughness"])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(tex("Normal", True).outputs[0], nm.inputs["Color"])
+    nt.links.new(nm.outputs[0], bsdf.inputs["Normal"])
+    out = []
+    for o in new:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+            continue
+        o.parent = None
+        # FBX scans come in centimetres and Y-up: bake that into the mesh, so shared data is in metres, Z-up
+        mw = o.matrix_world.copy()
+        o.data.transform(mw)
+        o.matrix_world = Matrix.Identity(4)
+        o.data.materials.clear()
+        o.data.materials.append(m)
+        o["fab"] = folder
+        lib.objects.link(o)
+        out.append(o)
+    return out
+
+
+def in_box(p, box):
+    return box[0] <= p.x <= box[1] and box[2] <= p.y <= box[3]
+
+
+def sector_trees(name, box):
+    """Every tree of dis.py inside the sector becomes a real scan at full detail."""
+    pine = lib_meshes("pine_tree_01", "LOD0")
+    fir = lib_meshes("fir_tree_01", "LOD0")
+    dead = [o.data for o in fab_model("dead_tree_qletl", "Dead_Tree_qlEtl") + fab_model("dead_tree_rlthg", "Dead_Tree_rlthg")]
+    rnd = random.Random(f"{SEED}-{name}")
+    counts = {"cam": 0, "kokner": 0, "kuru": 0}
+    for ob in bpy.data.collections["ORMAN"].objects:
+        p = Vector(ob.location[:2])
+        if not in_box(p, box) or ob.get("bolge"):
+            continue
+        ob["bolge"] = name
+        if ob.data.name.startswith("PROTO_olu"):
+            ob.data = rnd.choice(dead)
+            s = rnd.uniform(1.4, 2.0)  # the scans stand 6 to 9 m
+            counts["kuru"] += 1
+        else:
+            fam, key = (pine, "cam") if rnd.random() < 0.5 else (fir, "kokner")
+            ob.data = rnd.choice(fam)
+            s = rnd.uniform(0.85, 1.25)
+            counts[key] += 1
+        ob.scale = (s, s, s)
+        ob.location.z = ground_height(p.x, p.y) - 0.15
+    return counts
+
+
+def sector_undergrowth(name, box, col):
+    """Ferns, shrubs and the rest across the sector, thickest where the visitor walks."""
+    kinds = [("fern_02", 0.20), ("shrub_01", 0.07), ("shrub_02", 0.06), ("shrub_03", 0.06), ("shrub_04", 0.06),
+             ("nettle_plant", 0.12), ("grass_medium_01", 0.15), ("grass_medium_02", 0.12), ("fir_sapling", 0.06), ("tree_stump_02", 0.03),
+             ("pine_roots", 0.03), ("boulder_01", 0.015), ("rock_07", 0.02), ("rock_09", 0.02)]
+    scale = {"rock_07": (1.0, 3.0), "rock_09": (1.0, 3.0), "boulder_01": (0.6, 1.4), "fern_02": (1.0, 1.8),
+             "nettle_plant": (1.2, 2.2), "grass_medium_01": (1.0, 2.0), "grass_medium_02": (1.0, 2.0)}
+    protos = {k: gltf_objects(k) for k, _ in kinds}
+    dead = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")
+    weights = [w for _, w in kinds]
+    rnd = random.Random(f"{SEED}-{name}-alt")
+    area = (box[1] - box[0]) * (box[3] - box[2])
+    want = int(area / 3.0)  # about one plant every 3 m2: an overgrown, untended clearing
+    n = tries = 0
+    centre = Vector((box[0], box[2]))
+    while n < want and tries < want * 20:
+        tries += 1
+        if n % 9 == 0:  # plants grow in clumps: a new clump centre every nine plants
+            centre = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
+        p = centre + Vector((rnd.gauss(0, 1.6), rnd.gauss(0, 1.6)))
+        if dist_to_paths(p) < 1.6 or (p - LAKE).length < LAKE_R + 2:
+            continue
+        if TERRACE[0] - 1 < p.x < TERRACE[1] + 1 and TERRACE[2] - 1 < p.y < TERRACE[3] + 1:
+            continue
+        if dist_to_paths(p) > 30 and rnd.random() < 0.5:
+            continue
+        if rnd.random() < 0.04:
+            src, s = rnd.choice(dead), rnd.uniform(0.8, 1.2)
+        else:
+            k = rnd.choices(range(len(kinds)), weights)[0]
+            src = rnd.choice(protos[kinds[k][0]])
+            s0, s1 = scale.get(kinds[k][0], (0.8, 1.3))
+            s = rnd.uniform(s0, s1)
+        ob = bpy.data.objects.new(f"alt_{name}_{n:05d}", src.data)
+        ob.location = (p.x, p.y, ground_height(p.x, p.y) - 0.03)
+        ob.rotation_euler = (src.rotation_euler.x, src.rotation_euler.y, rnd.uniform(0, 6.28))
+        ob.scale = (s, s, s)
+        col.objects.link(ob)
+        n += 1
+    return n
+
+
+def layered_ground(name):
+    """Needles and dry grass, broken by dark mud patches on a large noise, with soft bumps:
+    no single texture repeats across the clearing."""
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(bsdf.outputs[0], out.inputs[0])
+
+    def layer(folder, size):
+        sc = nt.nodes.new("ShaderNodeVectorMath")
+        sc.operation = "SCALE"
+        sc.inputs["Scale"].default_value = 1.0 / size
+        nt.links.new(geo.outputs["Position"], sc.inputs[0])
+        d = LIB / "materials" / folder
+        maps = {}
+        for k, nc in (("diff", False), ("rough", True), ("nor_gl", True)):
+            tx = nt.nodes.new("ShaderNodeTexImage")
+            tx.image = bpy.data.images.load(str(next(iter(sorted(d.glob(f"*_{k}*_2k.*"))))), check_existing=True)
+            if nc:
+                tx.image.colorspace_settings.name = "Non-Color"
+            nt.links.new(sc.outputs[0], tx.inputs[0])
+            maps[k] = tx.outputs[0]
+        return maps
+
+    a = layer("forest_leaves_04", 4.0)
+    b = layer("mud_forest", 3.0)
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 0.06
+    noise.inputs["Detail"].default_value = 6.0
+    nt.links.new(geo.outputs["Position"], noise.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.42
+    ramp.color_ramp.elements[1].position = 0.6
+    nt.links.new(noise.outputs["Fac"], ramp.inputs[0])
+
+    def mix(x, y, kind):
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        nt.links.new(ramp.outputs[0], mx.inputs["Factor"])
+        nt.links.new(x, mx.inputs[6])
+        nt.links.new(y, mx.inputs[7])
+        return mx.outputs[2]
+
+    dark = nt.nodes.new("ShaderNodeMixRGB")
+    dark.blend_type = "MULTIPLY"
+    dark.inputs[0].default_value = 1.0
+    dark.inputs[2].default_value = (0.32, 0.33, 0.3, 1)
+    nt.links.new(mix(a["diff"], b["diff"], "c"), dark.inputs[1])
+    nt.links.new(dark.outputs[0], bsdf.inputs["Base Color"])
+    nt.links.new(mix(a["rough"], b["rough"], "r"), bsdf.inputs["Roughness"])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(mix(a["nor_gl"], b["nor_gl"], "n"), nm.inputs["Color"])
+    # soft hummocks and hollows on top of the scanned relief
+    hump = nt.nodes.new("ShaderNodeTexNoise")
+    hump.inputs["Scale"].default_value = 0.35
+    nt.links.new(geo.outputs["Position"], hump.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.35
+    nt.links.new(hump.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(nm.outputs[0], bump.inputs["Normal"])
+    nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
+    return m
+
+
+def ground_fog(col):
+    """Low mist as a bounded volume (a world volume blacks out this machine's EEVEE frame)."""
+    ob = bpy.data.objects.get("ORMAN_sis")
+    if ob is None:
+        me = bpy.data.meshes.new("ORMAN_sis")
+        import bmesh
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bm.to_mesh(me)
+        ob = bpy.data.objects.new("ORMAN_sis", me)
+        col.objects.link(ob)
+    ob.location = (0.0, 0.0, -2.0)
+    ob.scale = (600.0, 600.0, 9.0)
+    m = bpy.data.materials.get("orman_sis") or bpy.data.materials.new("orman_sis")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
+    vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
+    vol.inputs["Density"].default_value = 0.025
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(vol.outputs[0], out.inputs["Volume"])
+    ob.data.materials.clear()
+    ob.data.materials.append(m)
+    return ob
+
+
+def ground_and_sky(sc):
+    floor = layered_ground("gercek_orman_zemini")
+    for name in ("ZEMIN_orman", "SEKI_govde"):
+        ob = bpy.data.objects.get(name)
+        if ob:
+            ob.data.materials.clear()
+            ob.data.materials.append(floor)
+    road = pbr("gercek_camurlu_yol", "muddy_tracks", 4.0, 0.6)
+    for name in ("YOL_eski_koy", "YOL_kapiya"):
+        ob = bpy.data.objects.get(name)
+        if ob:
+            ob.data.materials.clear()
+            ob.data.materials.append(road)
+    w = sc.world
+    nt = w.node_tree
+    bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
+    env = next((n for n in nt.nodes if n.type == "TEX_ENVIRONMENT"), None) or nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(str(LIB / "materials" / "kloppenheim_07_puresky" / "kloppenheim_07_puresky_4k.hdr"), check_existing=True)
+    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.1
+
+
+def build_sector(name):
+    box = SECTORS[name]
+    parent = bpy.data.collections.get("ORMAN_BOLGELER") or sub(bpy.data.collections["KABA_DIS"], "ORMAN_BOLGELER")
+    col = bpy.data.collections.get(f"ORMAN_{name}") or sub(parent, f"ORMAN_{name}")
+    for o in list(col.objects):
+        bpy.data.objects.remove(o)
+    counts = sector_trees(name, box)
+    n = sector_undergrowth(name, box, col)
+    print(f"ORMAN {name}:", counts, "alt bitki", n)
+
+
+def build_forest():
+    ground_and_sky(bpy.context.scene)
+    ground_fog(bpy.data.collections["KABA_DIS"])
+    for name in globals().get("ORMAN_BITEN", ("1_acilik",)):
+        build_sector(name)

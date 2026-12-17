@@ -1,5 +1,5 @@
 """The whole rough build of the 2026-12-17 reset: the outside (dis.py), then the house group with
-its rooms and story stand-ins (ev.py), into the scene "Kaba" of the open Blender.
+its rooms and story stand-ins (ev.py); orman.py dresses the forest with real scans, into the scene "Kaba" of the open Blender.
 
     exec(open(r"<repo>/blender/kaba/kur.py", encoding="utf-8").read())
 
@@ -14,6 +14,8 @@ for c in list(__import__("bpy").data.collections):
 KABA_TEK = False
 exec((HERE / "dis.py").read_text(encoding="utf-8"))
 build()
+exec((HERE / "orman.py").read_text(encoding="utf-8"))
+build_forest()
 exec((HERE / "ev.py").read_text(encoding="utf-8"))
 build_house()
 __import__("bpy").data.orphans_purge(do_recursive=True)

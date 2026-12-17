@@ -1,0 +1,31 @@
+# Karasu Konağı — Gerçek doku ve nesne planı
+
+> 17 Aralık 2026. Kaba ev (`blender/kaba/`) bölge bölge gerçek taramalarla giydirilir. Her bölge bitince Blender'da kurulur, render alınır, bağımsız Opus gözünden geçer, sonra sıradakine geçilir. Kaynaklar yalnız CC0 (Poly Haven, ambientCG) ve gerekirse CC BY; her indirilen dosya `docs/KAYNAKLAR.md`'ye yazılır. İndirilenler ana klasördeki `kaynak/` kütüphanesine gider.
+
+**Çözünürlük:** yerden ve duvardan uzak yüzeyler 2K, oyuncunun burnunu dayadığı yüzeyler (kan, ten, sofra, kurna) 4K. 4K bir doku 60–120 MB, 2K'sı 15–30 MB tutar; bu kural kütüphanenin yeniden şişmesini önler.
+
+## Sıra
+
+| # | Bölge | Doku (yeni indirilecek) | Nesne (yeni indirilecek) | Elde olan, korunan |
+|---|---|---|---|---|
+| 1 | **Orman ve yol** | forest_floor, forest_leaves_02/04, leaves_forest_ground, pine_bark, knotted_pine_bark, mud_forest, muddy_tracks, stony_dirt_path, mossy_rock | pine_tree_01, fir_tree_01, fir_sapling, pine_sapling_medium, pine_roots, fern_02, shrub_01–04, nettle_plant, grass_medium_01/02, boulder_01, rock_07/09, tree_stump_02; gece gökyüzü: rogland_moonlit_night, narrow_moonlit_road | dead_tree_* (4), dead_branches, dead_shrubs, root_cluster_01/02, single_root, tree_stump_01, moss_01, rock_moss_set_01/02, forest_ground, decay_leaves, bark, moss_wood, crow |
+| 2 | **Göl ve kıyı** (batan araba dahil) | damp_beach_sand, dry_riverbed_rock, large_pebbles, brown_mud_rocks_01 | coast_rocks_01/02, modular_wooden_pier (çürük iskele), covered_car (araba için biçim kaynağı) | river_small_rocks, mud, damp_sand, mud_cracked_dry_riverbed_002, rotting_wooden_post |
+| 3 | **Teras, taş duvarlar, avlu, dilek ağacı** | stacked_stone_wall, rock_wall_08, mossy_cobblestone, gravel_road | namaqualand_boulder_02/03, stone_fire_pit | mossy_stone, mossy_cobbles, old_stone_wall/02, rustic_stone_wall_02, namaqualand_boulder_05, stone_01, lichen_rock |
+| 4 | **Küçük ev: yıkama evi** | plastered_stone_wall, stone_tiles_02, wood_planks_grey | wooden_bucket_02, metal_jug, jug_01, wooden_bowl_01 | wooden_bucket_01, historic_medieval_farm_cauldron_iron_03, brass_pot_01/02, kan ve ten taramaları |
+| 5 | **Ana evin dışı** (taş gövde, kırmızı kiremit, balkon, bacalar) | castle_wall_varriation, red_slate_roof_tiles_01, weathered_planks, rough_pine_door | large_castle_door (kapı biçimi), Lantern_01, wooden_lantern_01 | clay_roof_tiles/02/03, red_roof_tiles, mossy_roof_tiles, ceramic_roof_01, wood_shutter, rusted_shutter, painted_wooden_door, rotted_wood |
+| 6 | **Kule, şapel, kemikhane, mezarlık** | castle_brick_broken_06, rubble, mossy_stone_wall | — (haç, çan, mezar taşları kodla, taş doku ile) | tas_sarayova_*, tas_tuzi_* (mezar taşları), roof_rubble_pile_debris, broken_spruce_beam |
+| 7 | **Ana evin içi** (oda oda: giriş, mutfak, yıkanma yeri, başoda, sofa, lohusa odası, ölü odaları, aynalar, fotoğraf odası, yatakhane, mescit) | plastered_wall_03/05, worn_planks, plank_flooring_04, terracotta_floor_tiles, white_plaster_rough_02 | Television_01, vintage_radio_transceiver, tea_set_01, WoodenTable_02, wooden_stool_01, GothicBed_01, GothicCabinet_01, ornate_mirror_01, mantel_clock_01, vintage_grandfather_clock_01, wooden_candlestick, brass_candleholders, old_bed_frame, vintage_oil_lamp, scandinavian_masonry_heater, wicker_basket_01, wooden_bookshelf_worn, Camera_01 (fotoğraf odası) | geçmişten gelen mobilyalar (dolap, şifonyer, masa, sandalye, piyano, sandık, kitaplar, çerçeveler, soba, ütü, dikiş makinesi, telefon, bavul, kanepe, yatak), bütün kan taramaları, duvar kâğıtları, sıvalar, döşemeler |
+| 8 | **Yeraltı** (mahzen, yıkama dehlizi, su yolu, kemik dehlizi, sürünme dehlizi) | rock_wall_13, wet mud: brown_mud_03, excavated_soil_wall | wooden_barrels_01, old_military_crate (tuz fıçıları, sandıklar) | excavated_soil_wall, leakage, leaking_012a, rust_*, metal_047b |
+
+İnsan bedenleri (ölüler, yaşayanlar, parçalanmış cesetler) bu indirme listesinde değil: mevcut figürler korunur, yenileri kendi taramalarımızdan ve MPFB ile yapılır.
+
+## Silinecek dosyalar (onay bekliyor)
+
+| Grup | Yer | Boyut | Neden | Risk |
+|---|---|---|---|---|
+| A | `Kalem\projeler\orman-evi-chatgpt\kaynak` | 8,7 GB | İçindeki 32 doku, 43 model ve 2 arşivin hepsi Karasu'nun `kaynak/` klasöründe aynı adla duruyor; tamamen kopya | Yok; asıl kopya Karasu'da kalır |
+| B | `Karasu-Konagi\kaynak\archives` (fab, ambientcg, sketchfab) | 2,1 GB | İndirilen zip'ler; hepsi `materials/` ve `models/` altında açılmış durumda | Düşük; yeniden indirilebilir (Fab için hesapla) |
+| C | `Kalem\kaynak-ortak\korku-evi` | 4,5 GB | 59 Fab, 10 Sketchfab zip'i; Karasu'nun hiçbir betiği kullanmıyor | Orta; ortak klasör, başka bir Kalem işi kullanabilir; Fab olanlar yalnız hesapla geri gelir |
+| D | `Karasu-Konagi\kaynak` içinde eski kerpiç Ağın evine ait 24 öğe (kerpiç duvar, çatlak kırmızı toprak, kuru tarla çamuru, gündüz gökyüzleri, fabrika ve siper molozu, çarşı kumaşı, gecekondu kanepesi vb.) | 1,25 GB | Yeni taş ev ve gece ormanına uymuyor; korunan figürlerin betikleri bunları kullanmıyor | Düşük |
+
+Toplam: A+B+D 12 GB, C ile 16,5 GB. `uretim/D5` (ChatGPT'den kalan iş) ve korunan figürlerin kullandığı 47 öğe silinmez.

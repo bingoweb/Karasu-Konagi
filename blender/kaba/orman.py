@@ -207,7 +207,7 @@ def sector_trees(name, box):
 def sector_undergrowth(name, box, col):
     """Ferns, shrubs and the rest across the sector, thickest where the visitor walks."""
     kinds = [("fern_02", 0.20), ("shrub_01", 0.07), ("shrub_02", 0.06), ("shrub_03", 0.06), ("shrub_04", 0.06),
-             ("nettle_plant", 0.12), ("grass_medium_01", 0.15), ("grass_medium_02", 0.12), ("fir_sapling", 0.06), ("tree_stump_02", 0.03),
+             ("nettle_plant", 0.14), ("grass_medium_01", 0.24), ("grass_medium_02", 0.2), ("fir_sapling", 0.06), ("tree_stump_02", 0.03),
              ("pine_roots", 0.03), ("boulder_01", 0.015), ("rock_07", 0.02), ("rock_09", 0.02)]
     scale = {"rock_07": (1.0, 3.0), "rock_09": (1.0, 3.0), "boulder_01": (0.6, 1.4), "fern_02": (1.0, 1.8),
              "nettle_plant": (1.2, 2.2), "grass_medium_01": (1.0, 2.0), "grass_medium_02": (1.0, 2.0)}
@@ -216,13 +216,16 @@ def sector_undergrowth(name, box, col):
     weights = [w for _, w in kinds]
     rnd = random.Random(f"{SEED}-{name}-alt")
     area = (box[1] - box[0]) * (box[3] - box[2])
-    want = int(area / 3.0)  # about one plant every 3 m2: an overgrown, untended clearing
+    want = int(area / 1.4)  # about one plant every 1.4 m2: an overgrown, untended clearing
     n = tries = 0
     centre = Vector((box[0], box[2]))
     while n < want and tries < want * 20:
         tries += 1
         if n % 9 == 0:  # plants grow in clumps: a new clump centre every nine plants
-            centre = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
+            if rnd.random() < 0.4:  # piled against the foot of the terrace, where nothing is cut
+                centre = Vector((rnd.uniform(TERRACE[0], TERRACE[1]), TERRACE[2] - rnd.uniform(1.2, 3.5)))
+            else:
+                centre = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
         p = centre + Vector((rnd.gauss(0, 1.6), rnd.gauss(0, 1.6)))
         if dist_to_paths(p) < 1.6 or (p - LAKE).length < LAKE_R + 2:
             continue
@@ -277,12 +280,12 @@ def layered_ground(name):
     a = layer("forest_leaves_04", 4.0)
     b = layer("mud_forest", 3.0)
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 0.06
+    noise.inputs["Scale"].default_value = 0.11
     noise.inputs["Detail"].default_value = 6.0
     nt.links.new(geo.outputs["Position"], noise.inputs["Vector"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.42
-    ramp.color_ramp.elements[1].position = 0.6
+    ramp.color_ramp.elements[0].position = 0.45
+    ramp.color_ramp.elements[1].position = 0.52
     nt.links.new(noise.outputs["Fac"], ramp.inputs[0])
 
     def mix(x, y, kind):
@@ -304,10 +307,10 @@ def layered_ground(name):
     nt.links.new(mix(a["nor_gl"], b["nor_gl"], "n"), nm.inputs["Color"])
     # soft hummocks and hollows on top of the scanned relief
     hump = nt.nodes.new("ShaderNodeTexNoise")
-    hump.inputs["Scale"].default_value = 0.35
+    hump.inputs["Scale"].default_value = 0.6
     nt.links.new(geo.outputs["Position"], hump.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.35
+    bump.inputs["Strength"].default_value = 0.8
     nt.links.new(hump.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(nm.outputs[0], bump.inputs["Normal"])
     nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
@@ -333,7 +336,35 @@ def ground_fog(col):
     nt.nodes.clear()
     vol = nt.nodes.new("ShaderNodeVolumePrincipled")
     vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
-    vol.inputs["Density"].default_value = 0.025
+    # thick in the hollows, thin on the rises, torn into wisps by a noise
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    low = nt.nodes.new("ShaderNodeMapRange")  # object z runs -0.5..0.5 over 9 m: densest near the ground
+    low.inputs["From Min"].default_value = -0.3
+    low.inputs["From Max"].default_value = 0.15
+    low.inputs["To Min"].default_value = 1.0
+    low.inputs["To Max"].default_value = 0.0
+    nt.links.new(sep.outputs["Z"], low.inputs["Value"])
+    wisp = nt.nodes.new("ShaderNodeTexNoise")
+    wisp.inputs["Scale"].default_value = 0.08
+    wisp.inputs["Detail"].default_value = 4.0
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    nt.links.new(geo.outputs["Position"], wisp.inputs["Vector"])
+    shape = nt.nodes.new("ShaderNodeMapRange")
+    shape.inputs["From Min"].default_value = 0.3
+    shape.inputs["From Max"].default_value = 0.6
+    nt.links.new(wisp.outputs["Fac"], shape.inputs["Value"])
+    m1 = nt.nodes.new("ShaderNodeMath")
+    m1.operation = "MULTIPLY"
+    nt.links.new(low.outputs[0], m1.inputs[0])
+    nt.links.new(shape.outputs[0], m1.inputs[1])
+    m2 = nt.nodes.new("ShaderNodeMath")
+    m2.operation = "MULTIPLY_ADD"  # an even thin veil everywhere, thicker wisps in the hollows
+    m2.inputs[1].default_value = 0.05
+    m2.inputs[2].default_value = 0.018
+    nt.links.new(m1.outputs[0], m2.inputs[0])
+    nt.links.new(m2.outputs[0], vol.inputs["Density"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(vol.outputs[0], out.inputs["Volume"])
     ob.data.materials.clear()
@@ -359,7 +390,34 @@ def ground_and_sky(sc):
     bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
     env = next((n for n in nt.nodes if n.type == "TEX_ENVIRONMENT"), None) or nt.nodes.new("ShaderNodeTexEnvironment")
     env.image = bpy.data.images.load(str(LIB / "materials" / "kloppenheim_07_puresky" / "kloppenheim_07_puresky_4k.hdr"), check_existing=True)
-    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    # overcast: stars are bright points, clouds are soft; clamp the points away
+    clamp = next((n for n in nt.nodes if n.label == "yildiz_sondur"), None) or nt.nodes.new("ShaderNodeVectorMath")
+    clamp.label = "yildiz_sondur"
+    clamp.operation = "MINIMUM"
+    clamp.inputs[1].default_value = (0.6, 0.6, 0.65)  # measured: 0.09 flattened the clouds too
+    nt.links.new(env.outputs["Color"], clamp.inputs[0])
+    # the moon behind the cloud: a faint wide glow, high in the south-west
+    tc = next((n for n in nt.nodes if n.type == "TEX_COORD"), None) or nt.nodes.new("ShaderNodeTexCoord")
+    dot = next((n for n in nt.nodes if n.label == "ay_yonu"), None) or nt.nodes.new("ShaderNodeVectorMath")
+    dot.label = "ay_yonu"
+    dot.operation = "DOT_PRODUCT"
+    moon_dir = Vector((-0.45, -0.55, 0.7)).normalized()
+    dot.inputs[1].default_value = moon_dir
+    nt.links.new(tc.outputs["Generated"], dot.inputs[0])
+    pw = next((n for n in nt.nodes if n.label == "ay_hale"), None) or nt.nodes.new("ShaderNodeMath")
+    pw.label = "ay_hale"
+    pw.operation = "POWER"
+    pw.use_clamp = True
+    pw.inputs[1].default_value = 18.0
+    nt.links.new(dot.outputs["Value"], pw.inputs[0])
+    glow = next((n for n in nt.nodes if n.label == "ay_isik"), None) or nt.nodes.new("ShaderNodeMix")
+    glow.label = "ay_isik"
+    glow.data_type = "RGBA"
+    glow.blend_type = "ADD"
+    glow.inputs[7].default_value = (0.25, 0.27, 0.3, 1)
+    nt.links.new(pw.outputs[0], glow.inputs["Factor"])
+    nt.links.new(clamp.outputs[0], glow.inputs[6])
+    nt.links.new(glow.outputs[2], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = 0.1
 
 
@@ -374,8 +432,34 @@ def build_sector(name):
     print(f"ORMAN {name}:", counts, "alt bitki", n)
 
 
+def far_hill(col):
+    """The dark wooded ridge beyond the forest (user, 2026-12-18: "arkadaki tepe çok güzel ve gizemli"):
+    a real ridge in the scene now that the overcast sky has no land in it."""
+    ob = bpy.data.objects.get("UZAK_tepe")
+    if ob is not None:
+        bpy.data.objects.remove(ob)
+    rnd = random.Random(SEED + 21)
+    v, f = [], []
+    n, rows = 120, 6
+    for j in range(rows + 1):
+        for i in range(n + 1):
+            a = math.radians(-35 + 125 * i / n)  # an arc from the east round to the north
+            r = 470 + 60 * j
+            h = (95 + 60 * math.sin(i * 0.11 + 0.6) + 30 * math.sin(i * 0.37) + rnd.uniform(-5, 5)) * (j / rows) ** 0.6
+            v.append((math.cos(a) * r, math.sin(a) * r, h - 6))
+    for j in range(rows):
+        for i in range(n):
+            k = j * (n + 1) + i
+            f.append((k, k + 1, k + n + 2, k + n + 1))
+    ob = obj("UZAK_tepe", col, v, f, pbr("uzak_tepe_kaya", "mossy_rock", 12.0, 0.5))
+    for pl in ob.data.polygons:
+        pl.use_smooth = True
+    return ob
+
+
 def build_forest():
     ground_and_sky(bpy.context.scene)
     ground_fog(bpy.data.collections["KABA_DIS"])
+    far_hill(bpy.data.collections["KABA_DIS"])
     for name in globals().get("ORMAN_BITEN", ("1_acilik",)):
         build_sector(name)

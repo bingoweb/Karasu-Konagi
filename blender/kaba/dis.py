@@ -556,7 +556,7 @@ def light_and_cameras(sc, col):
     ):
         cam = bpy.data.cameras.new(name)
         cam.lens = lens
-        cam.clip_end = 900
+        cam.clip_end = 1500  # the far ridge stands 470-830 m out
         ob = bpy.data.objects.new(name, cam)
         ob.location = loc
         d = Vector(target) - Vector(loc)

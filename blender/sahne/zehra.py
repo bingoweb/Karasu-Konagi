@@ -230,11 +230,17 @@ def cloth_material(name, scan, tile, tint, images, soaked=False):
         core = _math(make, "MULTIPLY", _ramp(make, split["Red"], 0.045, 0.76), worn)
         rim = _ramp(make, _math(make, "MULTIPLY", split["Red"], _math(make, "SUBTRACT", 1.0, split["Red"])), 0.05, 0.22)
         pigment = make("TexImage", {"Vector": over}, image=images[0], extension="CLIP").outputs["Color"]
-        dark = _mix(make, 0.16, _tone(make, old, (0.048, 0.009, 0.033)), _tone(make, pigment, (0.31, 0.15, 0.32)))
-        dried = _mix(make, rim, dark, _tone(make, old, (0.24, 0.052, 0.084)))
-        halo = _mix(make, split["Blue"], old, _tone(make, old, (0.42, 0.14, 0.17)))
+        # In layers: a crimson-maroon soak that deepens to near black where it is thickest,
+        # a darker tide line at its drying front, a thin pink serum beyond it.
+        deep = _ramp(make, split["Red"], 0.30, 0.90)
+        maroon = _mix(make, 0.16, _tone(make, old, (0.20, 0.028, 0.036)), _tone(make, pigment, (0.31, 0.15, 0.32)))
+        dark = _mix(make, deep, maroon, _tone(make, old, (0.040, 0.006, 0.014)))
+        dried = _mix(make, rim, dark, _tone(make, old, (0.11, 0.022, 0.026)))
+        halo = _mix(make, split["Blue"], old, _tone(make, old, (0.50, 0.20, 0.20)))
         colour = _mix(make, core, halo, dried)
         rough = _mix(make, core, rough, (0.93, 0.93, 0.93, 1.0))
+        # Still damp where it is deepest: only a little less matte, never a gloss.
+        rough = _mix(make, _ramp(make, split["Red"], 0.85, 1.0, 0.0, 0.5), rough, (0.70, 0.70, 0.70, 1.0))
     else:
         colour, rough = _blooded(make, old, rough, images, over, 0.58)
     bend = make("NormalMap", {"Color": weave[2], "Strength": 1.0}, uv_map="UVMap")
@@ -716,7 +722,13 @@ def build(parent_collection=None, seed=1, bed=((16.0, -9.0), (17.6, -7.2)), floo
     load = 0.71 * absorbed + 0.21 * thread + 0.08 * canvas.opacity
     crust = smooth_step(0.12, 0.15, load)
     wick = smooth_step(0.004, 0.076, load)
-    canvas.opacity = np.maximum(canvas.opacity * 0.62, 0.35 * wick + 0.65 * crust)
+    # Thickest where it lay longest, far from the drying front: the soak deepens inward, so the
+    # core reads near black and a drying band runs just inside its edge, not one flat fill.
+    depth = np.clip(blur(crust, 0.07 / canvas.texel) * 1.6 - 0.45, 0.0, 1.0) ** 1.4
+    lumps = blur((np.random.default_rng(seed + 61).random(crust.shape) > 0.9985).astype(np.float32), 0.012 / canvas.texel)
+    lumps = np.clip(lumps / max(float(lumps.max()), 1e-6) * 1.6, 0.0, 1.0) * depth  # clots where it pooled
+    canvas.opacity = np.maximum(canvas.opacity * 0.62,
+                                0.32 * wick + 0.30 * crust + 0.30 * crust * depth + 0.08 * lumps)
     for k in range(7):  # it ran over the bed's edge to the room and to the window
         run = rng.uniform(0.28, 0.46)
         side = (hips[0] + rng.uniform(-0.35, 0.35), hi[1] - y[0, 0] - 0.02)

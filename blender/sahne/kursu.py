@@ -229,15 +229,19 @@ def dead_skin():
     out = make("OutputMaterial")
     uv = make("UVMap", uv_map="UVMap").outputs["UV"]
     photo = make("TexImage", {"Vector": uv}, image=bpy.data.images.load(str(SKIN), check_existing=True)).outputs["Color"]
-    drained = make("HueSaturation", {"Saturation": 0.24, "Value": 0.76, "Color": photo}).outputs["Color"]
-    skin = _tone(make, drained, (1.0, 1.13, 1.32))
+    drained = make("HueSaturation", {"Saturation": 0.42, "Value": 0.56, "Color": photo}).outputs["Color"]
+    # Waxy yellow-grey, not the blue of a shop dummy.
+    skin = _tone(make, drained, (1.04, 0.98, 0.82))
     for name, lo, hi, most, stain in (("benek", 0.05, 0.97, 0.71, (0.59, 0.32, 0.52)),
                                       ("morluk", 0.0, 1.0, 0.96, (0.48, 0.105, 0.54)),
                                       ("safra", 0.15, 0.94, 0.58, (0.58, 0.68, 0.31)),
-                                      ("burkulma", 0.08, 0.81, 0.89, (0.48, 0.17, 0.46)),
+                                      ("burkulma", 0.08, 0.81, 0.42, (0.46, 0.26, 0.30)),
                                       ("kararma", 0.1, 0.8, 0.58, (0.56, 0.38, 0.39))):
         amount = _ramp(make, make("Attribute", attribute_name=name).outputs["Fac"], lo, hi, 0.0, most)
         skin = _mix(make, amount, skin, _tone(make, skin, stain))
+    # Livor: the blood settled into what lies lowest, a dull purple-red under the leg and the sole.
+    down = make("SeparateXYZ", {"Vector": make("NewGeometry").outputs["Normal"]}).outputs["Z"]
+    skin = _mix(make, _ramp(make, down, -0.9, 0.45, 0.88, 0.0), skin, _tone(make, skin, (0.50, 0.17, 0.22)))
     mud, _, _ = _scans(nt, make, DUST, make("VectorMath", {0: make("TexCoord").outputs["Object"], 1: (4.5, 4.5, 4.5)},
                                                     operation="MULTIPLY").outputs[0])
     up = make("SeparateXYZ", {"Vector": make("NewGeometry").outputs["Normal"]}).outputs["Z"]
@@ -302,7 +306,7 @@ def quilt_material(size, blood):
 
     top, lining = _scans(nt, make, CLOTH, laid(1.25)), _scans(nt, make, LINING, laid(0.8))
     dust, mud = _scans(nt, make, DUST, laid(0.7)), _scans(nt, make, MUD, laid(0.75))
-    old = _tone(make, make("HueSaturation", {"Saturation": 0.67, "Value": 0.21, "Color": top[0]}).outputs["Color"], (1.0, 0.90, 0.74))
+    old = _tone(make, make("HueSaturation", {"Saturation": 0.67, "Value": 0.21, "Color": top[0]}).outputs["Color"], (0.55, 0.48, 0.40))
     white = _tone(make, lining[0], (0.27, 0.225, 0.16))
     edge = mask("astar", 0.45, 0.55)
     cloth = _mix(make, edge, old, white)
@@ -317,7 +321,7 @@ def quilt_material(size, blood):
     colour = _mix(make, mask("tortu"), colour, _tone(make, colour, (0.082, 0.06, 0.04)))
     # The same uninterrupted print, saturated through the batting.
     cling = mask("yuz")
-    colour = _mix(make, cling, colour, _tone(make, colour, (0.81, 0.75, 0.67)))
+    colour = _mix(make, cling, colour, _tone(make, colour, (1.45, 1.40, 1.32)))
     rough = _mix(make, shell, _mix(make, edge, top[1], lining[1]), mud[1])
     bend = _mix(make, shell, _mix(make, edge, top[2], lining[2]), mud[2])
     images = [make("TexImage", {"Vector": flat}, image=image).outputs["Color"] for image in blood]

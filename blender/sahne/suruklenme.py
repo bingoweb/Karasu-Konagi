@@ -26,7 +26,7 @@ from parca.ortak import material, new_object, replaces, scan, seeded, tube
 from sahne.ortak import UP, blur, drop, fbm, surface
 from sahne.sac import Strips, _lock, _resample
 from sahne.sac import material as hair_material
-from sahne.tarama import DRIP, DROPS, HAND, RUN, SMEAR, SPRAY, gouge, sheet, source
+from sahne.tarama import DROPS, HAND, RUN, SMEAR, SPRAY, gouge, sheet, source
 
 TAG = "K3_suruklenme"
 STEEP = 0.3  # a path segment steeper than this is stair, not floor
@@ -178,13 +178,16 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
             for k in range(math.ceil(run / 0.37)):
                 c.drag(HAND, line, 0.37 * k - 0.06, rng.uniform(0.24, 0.51), width * rng.uniform(0.21, 0.46),
                        rng.uniform(-0.16, 0.16), crop=FINGERS, flip=k % 2 == 0, age=0.92, strength=0.91, dry=0.35)
+            # The same streaks cross several boards before the weight shifts.
+            for k, offset in enumerate((-0.14, -0.087, -0.04, 0.025, 0.048, 0.105)):
+                c.drag(HAND, line, run - 2.3 + 0.22 * k, 2.61 - 0.19 * k, 0.078 + 0.022 * (k % 3),
+                       offset, crop=FINGERS, flip=k % 2 == 0, age=0.89, strength=0.97, dry=0.37)
+            c.drag(SMEAR, line, run - 1.25, 1.56, 0.38, 0.01, age=0.89, strength=0.59, dry=0.48)
             for distance, tracks in runs:
                 for x, size in tracks:
-                    c.stamp(DRIP, (x, distance - 0.042), (size, 0.14), math.pi, age=0.87)
-                    c.stamp(DROPS, (x, distance - 0.071), (0.33, 0.25), age=0.75, strength=1.48)
-                    c.stamp(SPRAY, (x, distance - 0.015), (size * 1.65, 0.144), x * 15,
-                            crop=(0.13, 0.14, 0.87, 0.86), age=0.76, strength=1.15, pool=True)
-            c.drag(HAND, line, run - 0.63, 0.83, 0.265, -0.014, crop=FINGERS, age=0.86, strength=1.25)
+                    c.stamp(DROPS, (x, distance - 0.055), (0.21, 0.18), age=0.89)
+                    c.stamp(SPRAY, (x, distance - 0.012), (size * 1.21, 0.074), x - 0.45,
+                            crop=CORE, age=0.82, strength=1.15, pool=True)
             c.colour *= (1.44, 0.89, 0.94)
 
         # eu x ev must look up: the sheet's y runs down the stair, so its x runs to the drag's left.
@@ -272,7 +275,6 @@ def build(parent_collection=None, seed=1, path=None, targets=None, width=0.42, m
         timber.modifiers.remove(previous)
     if timber and any(o.name == "Merdiven_basamak" for o in treads):
         _stair_details(collection, tree, name, seed)
-        _rag(collection, surface(treads), treads[0], name)
     return made
 
 
@@ -351,7 +353,7 @@ def _drops(collection, tree, lips, runs, across, down, name, rng):
             if edge is None:
                 continue
             w = size * rng.uniform(0.034, 0.057)
-            z = rng.uniform(0.038, 0.078)
+            z = rng.uniform(0.018, 0.063) if x < 0.45 else rng.uniform(0.023, 0.038)
             path = [edge - down * 0.023, edge - down * 0.009 + UP * 0.001, edge + down * 0.001,
                     edge + down * 0.002 - UP * 0.012, edge - UP * (z - w * 2), edge - UP * (z - w), edge - UP * z]
             tube(bm, path, [w * 1.4, w, w, w * 0.74, w * 0.46, w * 0.91, 0], 8, rng)
@@ -387,62 +389,6 @@ def _drops(collection, tree, lips, runs, across, down, name, rng):
         make("OutputMaterial", {"Surface": shader.outputs["BSDF"]})
 
     _solid(bm, name + "_damla", collection, material("Sahne_Basamak_Kan", wet))
-
-
-def _rag(collection, tree, obj, name):
-    """A torn, blood-soaked length of linen caught at the top nosing."""
-    from sahne.kursu import LINING
-    from sahne.tarama import Canvas
-    from sahne.zehra import cloth_material
-
-    pts = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
-    x = 0.5 * (min(p.x for p in pts) + max(p.x for p in pts)) - 0.052
-    y = max(p.y for p in pts) - 0.12
-    high = max(p.z for p in pts) + 0.12
-    hit = drop(tree, Vector((x, y, 0)), high)
-    if not hit:
-        return
-    top = hit[0].z
-    # The tail slides over successive treads and hangs into the stairwell.
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new("UVMap")
-    attr = bm.verts.layers.float.new("islak")
-    rows = []
-    for j in range(136):
-        t = j / 135
-        row = []
-        for i in range(33):
-            u = i / 32
-            phase = 23 * u + 1.8 * math.sin(6 * t + 3 * u)
-            fold = math.sin(phase) + 0.38 * math.cos(2.4 * phase)
-            along = 1.58 * t + t**9 * (0.062 * math.sin(19 * u) + 0.029 * math.cos(52 * u)
-                                       + 0.23 * math.exp(-((u - 0.34) / 0.29)**2))
-            cuff = max(0, min(1, (t - 0.57) / 0.31))
-            px = x + (u - 0.5) * (0.39 + 0.062 * cuff) + 0.055 * math.sin(4 * t) - 0.052 * cuff
-            py = y + 0.07 - along * 0.774 + 0.017 * fold
-            support = drop(tree, Vector((px, py, 0)), high)
-            z = top - max(0, along - 0.22) * 0.642 + 0.012 * fold
-            if support:
-                z = max(z, support[0].z + 0.009 + 0.005 * fold)
-            z += 0.084 * cuff * math.exp(-((u - 0.36) / 0.3)**2)
-            v = bm.verts.new((px, py, z))
-            v[attr] = 0.55 + 0.19 * fold
-            row.append(v)
-        if rows:
-            for i in range(1, len(row)):
-                face = bm.faces.new((rows[-1][i-1], row[i-1], row[i], rows[-1][i]))
-                for loop, coord in zip(face.loops, ((i-1,j-1),(i-1,j),(i,j),(i,j-1)), strict=True):
-                    loop[uv].uv = (coord[0] / 32, coord[1] / 135)
-        rows.append(row)
-    rag = new_object(name + "_bez", bm, collection)
-    rag["claude_scene"] = TAG
-    rag.data.uv_layers.new(name="kan", do_init=True)
-    canvas = Canvas((0.39, 1.58), 0.001)
-    canvas.stamp(SPRAY, (0.20, 0.76), (0.55, 1.22), 0.03, crop=CORE, age=0.92, pool=True)
-    canvas.stamp(RUN, (0.21, 1.27), (0.41, 0.61), math.pi, age=0.86)
-    rag.data.materials.append(cloth_material("Sahne_Bez", LINING, 1.4, (0.51, 0.45, 0.36),
-                                             canvas.images(name + "_bez"), soaked=True))
-    rag.modifiers.new("Hem", "SOLIDIFY").thickness = 0.0028
 
 
 def _incise(collection, timber, tree, cuts, name, rng):
@@ -496,11 +442,26 @@ def _over_edge(collection, string, name):
 
     figure = Figure("adam")
     pose = {bone: (-1, 0, 0) for bone in ("upperarm_r", "lowerarm_r", "hand_r")}
-    figure.pose(pose)
+    rest = figure.pose(pose)
     across = figure.at("index_01_r") - figure.at("pinky_01_r")
+    # Locate nail beds and creases on the extended fingers before flexing the joints.
+    normal = np.cross(figure.at("middle_01_r") - figure.at("hand_r"), across)
+    normal /= np.linalg.norm(normal)
+    marks = np.zeros(len(rest))
+    for digit in ("index", "middle", "ring", "pinky"):
+        joints = [figure.at(f"{digit}_0{i}_r") for i in range(1, 4)]
+        axis = joints[2] - joints[1]
+        axis /= np.linalg.norm(axis)
+        tip = rest - joints[2]
+        nail = ((tip @ axis - 0.012) / 0.008)**2 + (tip @ np.cross(axis, normal) / 0.0055)**2
+        marks = np.maximum(marks, np.clip(2.3 - nail, 0, 1) * (tip @ normal > 0.001) * (tip @ normal < 0.012))
+        for joint in joints:
+            delta = rest - joint
+            crease = np.exp(-((delta @ axis) / 0.0038)**2) * (np.linalg.norm(delta, axis=1) < 0.012)
+            marks = np.maximum(marks, 0.8 * crease)
     curls = {f"{digit}_0{i}_r": (across, bend * weight)
-             for digit, weight in zip(("index", "middle", "ring", "pinky"), (0.37, 0.75, 1, 1.44), strict=True)
-             for i, bend in enumerate((0.19, 0.36, 0.21), 1)}
+             for digit, weight in zip(("index", "middle", "ring", "pinky"), (0.56, 0.89, 1.18, 1.26), strict=True)
+             for i, bend in enumerate((0.22, 0.53, 0.31), 1)}
     points = figure.pose(pose, curls) - figure.at("hand_r")
     bones = [b for b in figure.bones if b.endswith("_r") and b.split("_")[0] in
              {"lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky"}]
@@ -510,20 +471,24 @@ def _over_edge(collection, string, name):
     back = np.cross(forward, across)
     back /= np.linalg.norm(back)
     along, lateral, depth = (points @ np.array((forward, np.cross(back, forward), back)).T).T
-    edge = string.matrix_world.translation + Vector((-0.35, 2.56, 0))
+    edge = string.matrix_world.translation + Vector((-0.35, 2.68, 0))
     support, _ = drop(surface([string]), edge, edge.z + 4)
     # Turn the palm down over a rounded wrist, keeping the fingers at full length.
     angle = np.clip((along + 0.018) / 0.054, 0, 1) * 1.43
     tail = np.maximum(0, along - 0.036)
     arm = np.minimum(0, along + 0.018)
-    x = support.x - 0.028 - arm - 0.038 * np.sin(angle) - tail * 0.14 - depth * np.sin(angle)
-    y = support.y - lateral - 1.25 * arm - 0.21 * tail
+    # Roll the wrist outward so the back of the hand catches the lamp from below.
+    across_palm = lateral * (1 - 0.19 * np.clip(tail / 0.11, 0, 1))
+    reach = 0.038 * np.sin(angle) + tail * 0.14 + depth * np.sin(angle)
+    x = support.x - 0.087 - arm - 0.93 * reach + 0.37 * across_palm
+    y = support.y - 0.93 * across_palm - 1.14 * arm - 0.37 * reach - 0.21 * tail
     z = support.z + 0.024 - 0.58 * arm - 0.038 * (1 - np.cos(angle)) - tail + depth * np.cos(angle)
     mesh = figure.mesh(name, np.column_stack((x, y, z)), keep)
-    # Blood wicked up from the cloth, leaving only the fingers pale.
+    used = np.unique(figure.quads[keep[figure.quads].all(axis=1)])
+    # Blood collects at the wrist and in the hollows of the knuckles.
     soaked = mesh.attributes.new("soaked", "FLOAT", "POINT")
     for v in mesh.vertices:
-        soaked.data[v.index].value = max(0, min(1, (v.co.x - support.x + 0.032) / 0.107))
+        soaked.data[v.index].value = max(marks[used[v.index]], min(1, (v.co.x - support.x + 0.077) / 0.19))
     obj = bpy.data.objects.new(name, mesh)
     collection.objects.link(obj)
     obj["claude_scene"] = TAG
@@ -531,15 +496,16 @@ def _over_edge(collection, string, name):
 
     def skin(make):
         photo = make("TexImage", image=scan(SKIN)).outputs["Color"]
-        pale = make("HueSaturation", {"Color": photo, "Saturation": 0.26, "Value": 1.28})
+        grey = make("HueSaturation", {"Color": photo, "Saturation": 0.14}).outputs["Color"]
+        pale = make("VectorMath", {0: grey, 1: (1.17, 1.17, 0.89)}, operation="MULTIPLY")
         stain = make("TexImage", image=scan(next((source() / "materials" / RUN).glob("*_BaseColor.jpg"))))
         dark = make("VectorMath", {0: stain.outputs["Color"], 1: (0.31, 0.11, 0.087)}, operation="MULTIPLY")
         amount = make("Attribute", attribute_name="soaked").outputs["Fac"]
-        colour = make("Mix", {"Factor": amount, "A": pale.outputs["Color"], "B": dark.outputs[0]}, data_type="RGBA")
+        colour = make("Mix", {"Factor": amount, "A": pale.outputs[0], "B": dark.outputs[0]}, data_type="RGBA")
         shader = make("BsdfPrincipled", {"Base Color": colour.outputs["Result"], "Roughness": 0.53})
         make("OutputMaterial", {"Surface": shader.outputs["BSDF"]})
 
-    mesh.materials.append(material("Sahne_Sofa_Kanli_El", skin))
+    mesh.materials.append(material("Sahne_Sofa_Sarkik_El", skin))
 
 
 def _stair_details(collection, floor, name, seed):
@@ -554,12 +520,12 @@ def _stair_details(collection, floor, name, seed):
     side = outward.cross(rising)
 
     def grip(c):
-        c.drag(HAND, [(0.67, 0.08), (0.03, 0.081)], 0.04, 0.59, 0.092,
+        c.drag(HAND, [(0.67, 0.083), (0.03, 0.081)], 0.04, 0.59, 0.092,
                crop=FINGERS, age=0.71, strength=1.25, dry=0.32)
-        c.stamp(HAND, (0.62, 0.063), (0.149, 0.183), 0.16, age=0.66, strength=1.75)
-        c.colour *= (2.1, 0.76, 0.74)
+        c.stamp(HAND, (0.59, 0.081), (0.123, 0.207), 1.36, age=0.66, strength=1.75)
+        c.colour *= (2.55, 0.52, 0.43)
 
-    sheet(name + "_kupeste", collection, rail.matrix_world.translation + Vector((-0.43, 0.18, 1.15)) - side * 0.08,
+    sheet(name + "_kupeste", collection, rail.matrix_world.translation + Vector((-0.43, 0.55, 1.49)) - side * 0.08,
           rising, side, outward, (0.81, 0.16), surface([rail]), grip, step=0.002, texel=0.001, tag=TAG,
           soaked=0.26, dull=0.07)
     pos = string.matrix_world.translation + Vector((-0.64, 0.98, 0.81))

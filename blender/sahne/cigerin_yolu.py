@@ -66,14 +66,13 @@ def _liver(name, collection, tree, rest, yaw, seed):
         q = v.co.copy()
         left = 0.5 + 0.5 * q.x  # 0 at the right lobe's end, 1 at the left lobe's tip
         front = 0.5 - 0.5 * q.y  # 1 at the sharp lower edge
-        lump = 1.0 + 0.07 * noise.noise(q * 2.2 + Vector((seed, 0, 0))) \
-            + 0.03 * noise.noise(q * 6.0 + Vector((0, seed, 0))) + 0.012 * noise.noise(q * 17.0)
+        lump = 1.0 + 0.028 * noise.noise(q * 2.2 + Vector((seed, 0, 0)))
         cleft = math.exp(-((q.x - 0.22 + 0.122 * q.y + 0.053 * q.y**2) / 0.079) ** 2)
-        torn = 0.18 * noise.noise(q * 13.0 + Vector((seed, seed, 0))) * smooth(0.38, 0.94, q.y)
+        torn = 0.035 * noise.noise(q * 6.0 + Vector((seed, seed, 0))) * smooth(0.38, 0.94, q.y)
         x = q.x * LIVER / 2
         y = (q.y + torn) * 0.134 * (1.0 - 0.59 * left ** 2) * (1.0 - cleft * (0.14 + 0.38 * front ** 2))
         y += 0.032 * left**3 - 0.013 * (1 - q.x**2)
-        tall = 0.118 * (1.0 - 0.73 * left ** 1.7) * (1.0 - 0.39 * cleft) * (1.0 - 0.55 * front ** 2)
+        tall = 0.074 * (1.0 - 0.82 * left ** 1.7) * (1.0 - 0.39 * cleft) * (1.0 - 0.81 * front ** 2)
         z = max(q.z * tall, -0.004 - 0.03 * tall)  # slumped flat where it lies
         v.co = Vector((x * (1 + (lump - 1) * (1 - q.x**2)), y * lump, z * lump))
         flat[v] = (q.x, q.y, q.z)
@@ -83,20 +82,25 @@ def _liver(name, collection, tree, rest, yaw, seed):
             # Laid flat from above, inside the scan's dark muscle (its edge is bare padding).
             loop[uv].uv = (0.42 + 0.20 * qx, 0.46 + 0.12 * qy)
     turn = Matrix.Rotation(yaw, 4, "Z")
-    for k, (at, long, thick) in enumerate(((0.16, 0.052, 0.0125), (0.34, 0.046, 0.0090), (0.02, 0.049, 0.0070))):
-        _stump(bm, uv, Vector((at * LIVER / 2, 0.046, 0.026)), long, thick, seed + k)
+    # The short vessel folds under the heavy lobe.
+    _stump(bm, uv, Vector((0.025, 0.026, 0.012)), 0.045, 0.006, seed)
     for v in bm.verts:
         p = turn @ v.co + rest
         under = drop(tree, p, rest.z + 0.3) if tree else (rest, UP)
-        v.co = p + UP * ((under[0].z if under else rest.z) - rest.z + 0.0065)
+        v.co = p + UP * ((under[0].z if under else rest.z) - rest.z + 0.0052)
     flesh = flesh_material("Sahne_Ciger", dark=0.23)
     skin = next(n for n in flesh.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     tone = skin.inputs["Base Color"].links[0].from_node
-    tone.inputs["B"].default_value = (0.62, 0.16, 0.34, 1)
-    skin.inputs["Coat Weight"].default_value = 0.91
-    skin.inputs["Coat Roughness"].default_value = 0.126
+    tone.inputs["B"].default_value = (0.42, 0.17, 0.26, 1)
+    skin.inputs["Coat Weight"].default_value = 0.045
+    skin.inputs["Coat Roughness"].default_value = 0.42
+    skin.inputs["Specular IOR Level"].default_value = 0.21
+    wet = skin.inputs["Roughness"].links[0].from_node
+    wet.operation = "MULTIPLY_ADD"
+    wet.inputs[1].default_value = 0.32
+    wet.inputs[2].default_value = 0.41
     bend = next(n for n in flesh.node_tree.nodes if n.type == "NORMAL_MAP")
-    bend.inputs["Strength"].default_value = 0.43
+    bend.inputs["Strength"].default_value = 0.09
     obj = finish(name, bm, collection, flesh, TAG)
     return obj
 
@@ -256,7 +260,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
 
         # A fresh leak follows the old streaks only where the organ came to rest.
         (cx, cy), turn = at(liver_at)
-        c.stamp(SMEAR, (cx + 0.21, cy), (0.82, 0.20), turn, age=0.18, strength=1.4)
+        c.stamp(SMEAR, (cx + 0.21, cy), (0.94, 0.24), turn, age=0.53, strength=1.4)
         slide = [at(t)[0] for t in np.linspace(liver_at * 0.34, liver_at, 10)]
         for lane, span in ((-0.049, 0.084), (0.046, 0.035)):
             c.drag(HAND, slide, 0, length * liver_at * 0.66, span, lane, crop=FINGERS,
@@ -266,7 +270,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
         wet *= c.opacity
         c.rough *= 1.0 - 0.93 * wet
         c.colour *= (1.14, 0.92, 1.18)
-        c.colour[..., 0] *= 1.0 + 0.75 * wet
+        c.colour[..., 0] *= 1.0 + 0.33 * wet
 
     made.append(lay(name, collection, origin, east, north, UP, size, tree, lay_floor,
                     bridge=True, step=0.005, dull=0.11, soaked=0.48, tint=(0.35, 0.115, 0.063)))
@@ -346,7 +350,7 @@ def build(parent_collection=None, seed=1, start=(16.05, -8.25), end=(13.42, -8.4
     skin = surface([liver])
     spots = []
     for k in range(flies):
-        if k % 3 != 2:
+        if k % 8 == 0:
             hit = drop(skin, rest + east * rng.uniform(-0.096, 0.088) + north * rng.uniform(-0.038, 0.049), rest.z + 0.3)
             dead = False
         else:

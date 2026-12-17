@@ -19,7 +19,11 @@
 
 İnsan bedenleri (ölüler, yaşayanlar, parçalanmış cesetler) bu indirme listesinde değil: mevcut figürler korunur, yenileri kendi taramalarımızdan ve MPFB ile yapılır.
 
-## Silinecek dosyalar (onay bekliyor)
+## Kütüphane temizliği
+
+17 Aralık 2026: kullanıcının onayıyla A, B ve D silindi (yaklaşık 12 GB); C (`korku-evi`) kaldı. Varlıklar yalnız Poly Haven'dan değil, oyunda kullanıma izin veren her kaynaktan alınır (ambientCG, ücretsiz Fab/Megascans, Sketchfab CC0 ve CC BY, Poly Pizza, Kenney, OpenGameArt); lisans ve yapımcı `docs/KAYNAKLAR.md`'ye yazılır.
+
+### Silinenler
 
 | Grup | Yer | Boyut | Neden | Risk |
 |---|---|---|---|---|

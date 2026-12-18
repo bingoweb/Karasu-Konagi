@@ -31,7 +31,6 @@
    - Ortada ve kenarlarda ot: kuruldu.
    - Ölüyü taşıyanların çıplak ayak izleri: gerçek taramadan, çamura basılı; ziyaretçi fenerini yakınca görünür (`KAM_yol_fener`). Göz denetimi: izler 6,5/10, yolun geneli 6/10.
    - Kalanlar: izlerin derinliği ve kenar çamuru birbirinden farklı olsun, fenerin ışığı en iyi ize düşsün; tekerlek izlerinde göğü yansıtan su, ay ışığında turuncu kalan çamur, sisin içine giden bir sürükleme izi.
-   - Cenaze taşıyan köylülerin çıplak ayak izleri.
    - Ağaçlar, dilek ağacı, sırtı dönük ölüler: her biri ayrı kartla sorulur.
 3. Evin çevresi, 4. şapel yolu, 5. göl kıyısı.
 

@@ -205,16 +205,13 @@ def sector_trees(name, box):
 
 
 def card_material(name, folder, stem, tint):
-    """A grass-card atlas (ambientCG, CC0) with its cut-out mask, tinted to dead straw."""
-    m = bpy.data.materials.get(name)
-    if m:
-        return m
-    m = bpy.data.materials.new(name)
+    """A grass atlas (ambientCG, CC0) with its cut-out mask, dead straw, letting moonlight through."""
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     m.surface_render_method = "DITHERED"
     m.use_backface_culling = False
     nt = m.node_tree
-    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    nt.nodes.clear()
     d = LIB / "materials" / folder
 
     def tex(kind, non_color):
@@ -222,71 +219,149 @@ def card_material(name, folder, stem, tint):
         tx.image = bpy.data.images.load(str(d / f"{stem}_2K-JPG_{kind}.jpg"), check_existing=True)
         if non_color:
             tx.image.colorspace_settings.name = "Non-Color"
-        return tx
+        return tx.outputs[0]
 
     hsv = nt.nodes.new("ShaderNodeHueSaturation")
-    hsv.inputs["Saturation"].default_value = 0.35
-    hsv.inputs["Value"].default_value = 1.3  # measured: 0.6 read as burnt black stalks
-    nt.links.new(tex("Color", False).outputs[0], hsv.inputs["Color"])
+    hsv.inputs["Saturation"].default_value = 0.1  # the scan is summer green; the straw colour comes from the ramp
+    hsv.inputs["Value"].default_value = 1.6
+    nt.links.new(tex("Color", False), hsv.inputs["Color"])
+    # no two clumps the same straw: grey, yellow or rotten brown by object
+    info = nt.nodes.new("ShaderNodeObjectInfo")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    e = ramp.color_ramp.elements
+    e[0].color, e[1].color = (0.42, 0.33, 0.22, 1), (0.85, 0.8, 0.68, 1)
+    mid = e.new(0.5)
+    mid.color = tint
+    nt.links.new(info.outputs["Random"], ramp.inputs[0])
     mul = nt.nodes.new("ShaderNodeMixRGB")
     mul.blend_type = "MULTIPLY"
     mul.inputs[0].default_value = 1.0
-    mul.inputs[2].default_value = tint
     nt.links.new(hsv.outputs[0], mul.inputs[1])
-    nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
-    nt.links.new(tex("Opacity", True).outputs[0], bsdf.inputs["Alpha"])
-    nt.links.new(tex("Roughness", True).outputs[0], bsdf.inputs["Roughness"])
+    nt.links.new(ramp.outputs[0], mul.inputs[2])
+    body = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    thin = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    for s in (body, thin):
+        nt.links.new(mul.outputs[0], s.inputs["Color"])
+    leaf = nt.nodes.new("ShaderNodeMixShader")
+    leaf.inputs[0].default_value = 0.4
+    nt.links.new(body.outputs[0], leaf.inputs[1])
+    nt.links.new(thin.outputs[0], leaf.inputs[2])
+    cut = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(tex("Opacity", True), cut.inputs[0])
+    nt.links.new(nt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], cut.inputs[1])
+    nt.links.new(leaf.outputs[0], cut.inputs[2])
+    nt.links.new(cut.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     return m
 
 
-def dry_grass_protos():
-    """Knee-high clumps of dead grass: crossed cards cut from two real atlases.
-    Foliage002 holds four seed-head stems side by side, Foliage006 eight blades in 4 x 2 cells."""
-    lib = bpy.data.collections.get("ORMAN_kutuphane") or bpy.data.collections.new("ORMAN_kutuphane")
-    have = [o for o in lib.objects if o.get("kuru_ot")]
-    if have:
-        return have
-    stems = card_material("kuru_ot_basak", "foliage_002", "Foliage002", (0.75, 0.62, 0.45, 1))
-    blades = card_material("kuru_ot_yaprak", "foliage_006", "Foliage006", (0.9, 0.75, 0.5, 1))
-    out = []
-    for var in range(4):
-        rnd = random.Random(f"kuru_ot_{var}")
-        me = bpy.data.meshes.new(f"kuru_ot_{var}")
-        verts, faces, uvs, mats = [], [], [], []
-        for k in range(48):
-            stem = rnd.random() < 0.3
-            h = rnd.uniform(0.55, 1.05) if stem else rnd.uniform(0.35, 0.75)
-            w = h * (0.22 if stem else 0.2)
-            r, a = abs(rnd.gauss(0, 0.16)), rnd.uniform(0, 6.283)
-            cx, cy = math.cos(a) * r, math.sin(a) * r
-            face = rnd.uniform(0, 6.283)
-            lean = rnd.uniform(-0.35, 0.35) if rnd.random() < 0.7 else rnd.uniform(0.7, 1.4)  # lodged, flattened blades
-            dx, dy = math.cos(face) * w / 2, math.sin(face) * w / 2
-            tx, ty = math.cos(a) * lean * h, math.sin(a) * lean * h
+# where each scanned blade and stem lies in its atlas: u0, v0, u1, v1 (measured from the masks)
+BLADES = ((0.074, 0.042, 0.115, 0.946), (0.206, 0.568, 0.246, 0.993), (0.218, 0.007, 0.263, 0.514),
+          (0.378, 0.552, 0.416, 0.979), (0.380, 0.025, 0.419, 0.494), (0.526, 0.540, 0.556, 0.985))
+SPRIGS = ((0.605, 0.044, 0.962, 0.501), (0.626, 0.545, 0.892, 0.960))
+STEMS = ((0.083, 0.030, 0.212, 0.852), (0.365, 0.037, 0.452, 0.899), (0.583, 0.056, 0.722, 0.875),
+         (0.824, 0.049, 0.896, 0.920))
+
+
+def bent_grass(name, seed, plan, spread):
+    """One clump of scanned blades, each a strip that rises and arches over like a real one.
+    plan: (count, atlas cells, material index, height range, first tilt range, curl range)."""
+    rnd = random.Random(seed)
+    verts, faces, uvs, mats = [], [], [], []
+    comb = rnd.uniform(0, 6.283)  # wind and snow have laid the clump over one way
+    for count, cells, mi, hs, tilts, curls in plan:
+        for _ in range(count):
+            u0, v0, u1, v1 = rnd.choice(cells)
+            if rnd.random() < 0.5:
+                u0, u1 = u1, u0
+            h = rnd.uniform(*hs)
+            w = h * abs(u1 - u0) / (v1 - v0) * rnd.uniform(0.9, 1.3)
+            r, a = abs(rnd.gauss(0, spread)), rnd.uniform(0, 6.283)
+            x, y, z = math.cos(a) * r, math.sin(a) * r, -0.02
+            way = a + rnd.gauss(0, 0.6) if rnd.random() < 0.55 else comb + rnd.gauss(0, 0.5)
+            sx, sy = -math.sin(way), math.cos(way)
+            twist = rnd.uniform(-0.9, 0.9)
+            ang, curl = rnd.uniform(*tilts), rnd.uniform(*curls)
+            segs = 6
             b = len(verts)
-            verts += [(cx - dx, cy - dy, 0), (cx + dx, cy + dy, 0), (cx + dx + tx, cy + dy + ty, h), (cx - dx + tx, cy - dy + ty, h)]
-            faces.append((b, b + 1, b + 2, b + 3))
-            if stem:
-                c = rnd.randrange(4)
-                uvs.append([(c / 4, 0), ((c + 1) / 4, 0), ((c + 1) / 4, 1), (c / 4, 1)])
-                mats.append(0)
-            else:
-                c, row = rnd.randrange(4), rnd.randrange(2)
-                uvs.append([(c / 4, row / 2), ((c + 1) / 4, row / 2), ((c + 1) / 4, (row + 1) / 2), (c / 4, (row + 1) / 2)])
-                mats.append(1)
-        me.from_pydata(verts, [], faces)
-        uv = me.uv_layers.new()
-        for poly, quad, mi in zip(me.polygons, uvs, mats):
-            poly.material_index = mi
-            for li, co in zip(poly.loop_indices, quad):
-                uv.data[li].uv = co
-        me.materials.append(stems)
-        me.materials.append(blades)
-        o = bpy.data.objects.new(f"kuru_ot_{var}", me)
-        o["kuru_ot"] = var
+            for s in range(segs + 1):
+                q = way + math.pi / 2 + twist * s / segs
+                cx, cy = math.cos(q) * w / 2, math.sin(q) * w / 2
+                verts += [(x - cx, y - cy, z), (x + cx, y + cy, z)]
+                step = h / segs
+                x += math.cos(way) * math.sin(ang) * step
+                y += math.sin(way) * math.sin(ang) * step
+                z = max(z + math.cos(ang) * step, 0.015 + 0.02 * rnd.random())  # a fallen tip lies on the soil
+                ang += curl / segs * (0.5 + s / segs)  # the tip bends more than the root
+            for s in range(segs):
+                i = b + 2 * s
+                faces.append((i, i + 1, i + 3, i + 2))
+                va, vb = v0 + (v1 - v0) * s / segs, v0 + (v1 - v0) * (s + 1) / segs
+                uvs.append(((u0, va), (u1, va), (u1, vb), (u0, vb)))
+                mats.append(mi)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    uv = me.uv_layers.new()
+    for poly, quad, mi in zip(me.polygons, uvs, mats):
+        poly.material_index = mi
+        poly.use_smooth = True
+        for li, co in zip(poly.loop_indices, quad):
+            uv.data[li].uv = co
+    return me
+
+
+def dry_grass_protos():
+    """Dead grass from two scanned atlases: five arching tussocks, and four flat mats of fallen thatch."""
+    lib = bpy.data.collections.get("ORMAN_kutuphane") or bpy.data.collections.new("ORMAN_kutuphane")
+    for o in [o for o in lib.objects if "kuru_ot" in o]:
+        me = o.data
+        bpy.data.objects.remove(o)
+        if not me.users:
+            bpy.data.meshes.remove(me)
+    mats = (card_material("kuru_ot_basak", "foliage_002", "Foliage002", (0.75, 0.62, 0.45, 1)),
+            card_material("kuru_ot_yaprak", "foliage_006", "Foliage006", (0.9, 0.75, 0.5, 1)))
+    out = {"obek": [], "hasir": []}
+    for kind, k in [("obek", i) for i in range(5)] + [("hasir", i) for i in range(4)]:
+        if kind == "obek":
+            plan = [(120, BLADES, 1, (0.25, 0.7), (0.0, 0.5), (0.6, 2.4)),
+                    (14, SPRIGS, 1, (0.25, 0.45), (0.1, 0.5), (0.3, 1.0)),
+                    (2 + 2 * k, STEMS, 0, (0.6, 0.95), (0.0, 0.35), (0.2, 0.9))]
+            me = bent_grass(f"kuru_ot_{kind}_{k}", f"{kind}{k}", plan, 0.13)
+        else:
+            plan = [(150, BLADES, 1, (0.15, 0.45), (0.7, 1.4), (0.2, 0.9)),
+                    (45, BLADES, 1, (0.08, 0.22), (0.0, 0.7), (0.4, 1.8)),
+                    (10, SPRIGS, 1, (0.15, 0.3), (0.8, 1.3), (0.1, 0.5))]
+            me = bent_grass(f"kuru_ot_{kind}_{k}", f"{kind}{k}", plan, 0.42)
+        for m in mats:
+            me.materials.append(m)
+        o = bpy.data.objects.new(me.name, me)
+        o["kuru_ot"] = kind
         lib.objects.link(o)
-        out.append(o)
+        out[kind].append(o)
     return out
+
+
+def thatch(name, box, col):
+    """The soil between the plants: last year's grass, matted down, with bare mud only where water stands."""
+    mats = [o for o in bpy.data.collections["ORMAN_kutuphane"].objects if o.get("kuru_ot") == "hasir"]
+    rnd = random.Random(f"{SEED}-{name}-hasir")
+    n, step = 0, 0.85
+    for i in range(int((box[1] - box[0]) / step)):
+        for j in range(int((box[3] - box[2]) / step)):
+            p = Vector((box[0] + (i + rnd.random()) * step, box[2] + (j + rnd.random()) * step))
+            gap = math.sin(p.x * 0.31 + 1.3) * math.sin(p.y * 0.27 + 0.4) + 0.5 * math.sin(p.x * 0.83 + p.y * 0.71)
+            if gap < -0.55 or dist_to_paths(p) < 1.3:
+                continue
+            if TERRACE[0] - 0.3 < p.x < TERRACE[1] + 0.3 and TERRACE[2] - 0.3 < p.y < TERRACE[3] + 0.3:
+                continue
+            ob = bpy.data.objects.new(f"hasir_{name}_{n:05d}", rnd.choice(mats).data)
+            ob.location = (p.x, p.y, ground_height(p.x, p.y))
+            s = rnd.uniform(0.8, 1.5)
+            ob.scale = (s, s, s * rnd.uniform(0.7, 1.3))
+            ob.rotation_euler = (0, 0, rnd.uniform(0, 6.283))
+            ob.visible_shadow = False  # it lies on the soil: its shadow cannot be seen, only paid for
+            col.objects.link(ob)
+            n += 1
+    return n
 
 
 def wither(objs):
@@ -304,6 +379,11 @@ def wither(objs):
             hsv.inputs["Hue"].default_value = 0.44
             hsv.inputs["Saturation"].default_value = 0.45
             hsv.inputs["Value"].default_value = 0.7
+            # wet leaves threw white sparks at grazing moonlight: dead ones are dull
+            for l in [l for l in nt.links if l.to_socket == bsdf.inputs["Roughness"]]:
+                nt.links.remove(l)
+            bsdf.inputs["Roughness"].default_value = 0.85
+            bsdf.inputs["Specular IOR Level"].default_value = 0.15
             src = link.from_socket
             nt.links.remove(link)
             nt.links.new(src, hsv.inputs["Color"])
@@ -321,7 +401,7 @@ def sector_undergrowth(name, box, col):
     protos = {k: gltf_objects(k) for k, _ in kinds}
     wither([o for k in ("fern_02", "nettle_plant", "shrub_01", "shrub_02", "shrub_03", "shrub_04", "grass_medium_01", "grass_medium_02") for o in protos[k]])
     dead = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")
-    straw = dry_grass_protos()
+    straw = dry_grass_protos()["obek"]
     weights = [w for _, w in kinds]
     rnd = random.Random(f"{SEED}-{name}-alt")
     area = (box[1] - box[0]) * (box[3] - box[2])
@@ -463,35 +543,47 @@ def ground_fog(col):
     nt.nodes.clear()
     vol = nt.nodes.new("ShaderNodeVolumePrincipled")
     vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
-    # thick in the hollows, thin on the rises, torn into wisps by a noise
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(tc.outputs["Object"], sep.inputs[0])
-    low = nt.nodes.new("ShaderNodeMapRange")  # object z runs -0.5..0.5 over 9 m: densest near the ground
-    low.inputs["From Min"].default_value = -0.3
-    low.inputs["From Max"].default_value = 0.15
-    low.inputs["To Min"].default_value = 1.0
-    low.inputs["To Max"].default_value = 0.0
-    nt.links.new(sep.outputs["Z"], low.inputs["Value"])
-    wisp = nt.nodes.new("ShaderNodeTexNoise")
-    wisp.inputs["Scale"].default_value = 0.045
-    wisp.inputs["Detail"].default_value = 4.0
+    # separate banks with clear air between them, each with a ragged top, torn inside by stretched wisps
     geo = nt.nodes.new("ShaderNodeNewGeometry")
-    nt.links.new(geo.outputs["Position"], wisp.inputs["Vector"])
-    shape = nt.nodes.new("ShaderNodeMapRange")
-    shape.inputs["From Min"].default_value = 0.3
-    shape.inputs["From Max"].default_value = 0.6
-    nt.links.new(wisp.outputs["Fac"], shape.inputs["Value"])
-    m1 = nt.nodes.new("ShaderNodeMath")
-    m1.operation = "MULTIPLY"
-    nt.links.new(low.outputs[0], m1.inputs[0])
-    nt.links.new(shape.outputs[0], m1.inputs[1])
-    m2 = nt.nodes.new("ShaderNodeMath")
-    m2.operation = "MULTIPLY_ADD"  # an even thin veil everywhere, thicker wisps in the hollows
-    m2.inputs[1].default_value = 0.09
-    m2.inputs[2].default_value = 0.02
-    nt.links.new(m1.outputs[0], m2.inputs[0])
-    nt.links.new(m2.outputs[0], vol.inputs["Density"])
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Position"], sep.inputs[0])
+
+    def noise(scale, detail, squash=1.0):
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1.0, 1.0, squash)
+        nt.links.new(geo.outputs["Position"], mp.inputs[0])
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        nt.links.new(mp.outputs[0], n.inputs["Vector"])
+        return n.outputs["Fac"]
+
+    def span(src, lo, hi, a=0.0, b=1.0):
+        r = nt.nodes.new("ShaderNodeMapRange")
+        r.interpolation_type = "SMOOTHSTEP"
+        for k, v in (("From Min", lo), ("From Max", hi), ("To Min", a), ("To Max", b)):
+            r.inputs[k].default_value = v
+        nt.links.new(src, r.inputs["Value"])
+        return r.outputs[0]
+
+    def calc(op, x, y, z=None):
+        m_ = nt.nodes.new("ShaderNodeMath")
+        m_.operation = op
+        for i, v in enumerate((x, y, z)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                m_.inputs[i].default_value = v
+            else:
+                nt.links.new(v, m_.inputs[i])
+        return m_.outputs[0]
+
+    bank = span(noise(0.05, 2.0), 0.46, 0.64)
+    wisp = span(noise(0.32, 4.0, 2.5), 0.36, 0.66, 0.15, 1.0)
+    top = calc("MULTIPLY_ADD", noise(0.11, 3.0), -5.0, sep.outputs["Z"])  # the top of a bank rises and falls by metres
+    low = span(top, -2.6, 0.4, 1.0, 0.0)
+    thick = calc("MULTIPLY", calc("MULTIPLY", bank, wisp), low)
+    nt.links.new(calc("MULTIPLY_ADD", thick, 0.13, 0.005), vol.inputs["Density"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(vol.outputs[0], out.inputs["Volume"])
     ob.data.materials.clear()
@@ -512,65 +604,136 @@ def ground_and_sky(sc):
         if ob:
             ob.data.materials.clear()
             ob.data.materials.append(road)
-    w = sc.world
-    nt = w.node_tree
-    bg = next(n for n in nt.nodes if n.type == "BACKGROUND")
-    env = next((n for n in nt.nodes if n.type == "TEX_ENVIRONMENT"), None) or nt.nodes.new("ShaderNodeTexEnvironment")
-    env.image = bpy.data.images.load(str(LIB / "materials" / "kloppenheim_07_puresky" / "kloppenheim_07_puresky_4k.hdr"), check_existing=True)
-    # overcast: stars are bright points, clouds are soft; clamp the points away
-    clamp = next((n for n in nt.nodes if n.label == "yildiz_sondur"), None) or nt.nodes.new("ShaderNodeVectorMath")
-    clamp.label = "yildiz_sondur"
-    clamp.operation = "MINIMUM"
-    clamp.inputs[1].default_value = (0.3, 0.3, 0.33)  # 0.2 erased the cloud shapes too  # measured: 0.09 flattened the clouds, 0.6 left the stars
-    nt.links.new(env.outputs["Color"], clamp.inputs[0])
-    # the moon behind the cloud: a faint wide glow, high in the south-west
-    tc = next((n for n in nt.nodes if n.type == "TEX_COORD"), None) or nt.nodes.new("ShaderNodeTexCoord")
-    dot = next((n for n in nt.nodes if n.label == "ay_yonu"), None) or nt.nodes.new("ShaderNodeVectorMath")
-    dot.label = "ay_yonu"
-    dot.operation = "DOT_PRODUCT"
-    moon_dir = Vector((-0.45, -0.55, 0.7)).normalized()
-    dot.inputs[1].default_value = moon_dir
-    nt.links.new(tc.outputs["Generated"], dot.inputs[0])
-    pw = next((n for n in nt.nodes if n.label == "ay_hale"), None) or nt.nodes.new("ShaderNodeMath")
-    pw.label = "ay_hale"
-    pw.operation = "POWER"
-    pw.use_clamp = True
-    pw.inputs[1].default_value = 18.0
-    nt.links.new(dot.outputs["Value"], pw.inputs[0])
-    glow = next((n for n in nt.nodes if n.label == "ay_isik"), None) or nt.nodes.new("ShaderNodeMix")
-    glow.label = "ay_isik"
-    glow.data_type = "RGBA"
-    glow.blend_type = "ADD"
-    glow.inputs[7].default_value = (0.25, 0.27, 0.3, 1)
-    nt.links.new(pw.outputs[0], glow.inputs["Factor"])
-    nt.links.new(clamp.outputs[0], glow.inputs[6])
-    nt.links.new(glow.outputs[2], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.1
+    night_sky(sc)
+
+
+MOON_AZ, MOON_EL = 85.0, 23.5  # degrees: just right of the house as the visitor comes up, low in a break of the cloud
+
+
+def night_sky(sc):
+    """A real overcast sky (Poly Haven kloofendal_overcast, 8K) taken down to night. A day photograph has
+    no stars to hide; its brightest break in the cloud becomes the moon behind it."""
+    nt = sc.world.node_tree
+    nt.nodes.clear()
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    turn = nt.nodes.new("ShaderNodeMapping")
+    turn.inputs["Rotation"].default_value = (0, 0, math.radians(-29.5 - MOON_AZ))  # the break sits at u 0.582
+    nt.links.new(tc.outputs["Generated"], turn.inputs[0])
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(
+        str(LIB / "materials" / "kloofendal_overcast_puresky" / "kloofendal_overcast_puresky_8k.hdr"), check_existing=True)
+    nt.links.new(turn.outputs[0], env.inputs[0])
+    grey = nt.nodes.new("ShaderNodeRGBToBW")
+    nt.links.new(env.outputs[0], grey.inputs[0])
+    deep = nt.nodes.new("ShaderNodeMath")  # day cloud is flat (0.8 to 3): the power digs black between the lit edges
+    deep.operation = "POWER"
+    deep.inputs[1].default_value = 2.6
+    cap = nt.nodes.new("ShaderNodeMath")  # the sun's own pixels, raised to a power, whited out the whole frame
+    cap.operation = "MINIMUM"
+    cap.inputs[1].default_value = 6.5
+    nt.links.new(grey.outputs[0], cap.inputs[0])
+    nt.links.new(cap.outputs[0], deep.inputs[0])
+    tint = nt.nodes.new("ShaderNodeMixRGB")
+    tint.blend_type = "MULTIPLY"
+    tint.inputs[0].default_value = 1.0
+    tint.inputs[2].default_value = (0.62, 0.78, 1.0, 1)
+    nt.links.new(deep.outputs[0], tint.inputs[1])
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = 0.012
+    nt.links.new(tint.outputs[0], bg.inputs[0])
+    nt.links.new(bg.outputs[0], nt.nodes.new("ShaderNodeOutputWorld").inputs[0])
+    moon = bpy.data.objects.get("AY")
+    if moon:  # the light comes from where the sky is bright
+        el, az = math.radians(MOON_EL + 5), math.radians(MOON_AZ)
+        d = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
+        moon.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+        moon.data.energy = 1.6
+        moon.data.angle = math.radians(4)  # seen through cloud: soft edges
 
 
 def puddles(name, box, col):
-    """Black standing water in the hollows of the clearing: it shows the sky, never the bottom."""
+    """Black standing water in the hollows of the clearing: it shows the sky, never the bottom.
+    The edge is not the polygon's: the water thins out over the mud along a noise."""
     m = bpy.data.materials.get("orman_birikinti") or bpy.data.materials.new("orman_birikinti")
     m.use_nodes = True
-    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    bsdf.inputs["Base Color"].default_value = (0.01, 0.012, 0.012, 1)
-    bsdf.inputs["Roughness"].default_value = 0.02
+    m.surface_render_method = "DITHERED"
+    nt = m.node_tree
+    nt.nodes.clear()
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (0.006, 0.007, 0.006, 1)
+    bsdf.inputs["Roughness"].default_value = 0.08
+    bsdf.inputs["Specular IOR Level"].default_value = 0.3
+    att = nt.nodes.new("ShaderNodeAttribute")
+    att.attribute_name = "kiyi"
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    ns = nt.nodes.new("ShaderNodeTexNoise")
+    ns.inputs["Scale"].default_value = 1.8
+    ns.inputs["Detail"].default_value = 5.0
+    nt.links.new(geo.outputs["Position"], ns.inputs["Vector"])
+    add = nt.nodes.new("ShaderNodeMath")
+    add.operation = "ADD"
+    nt.links.new(att.outputs["Fac"], add.inputs[0])
+    nt.links.new(ns.outputs["Fac"], add.inputs[1])
+    edge = nt.nodes.new("ShaderNodeMapRange")
+    edge.interpolation_type = "SMOOTHSTEP"
+    edge.inputs["From Min"].default_value = 0.85
+    edge.inputs["From Max"].default_value = 1.0
+    nt.links.new(add.outputs[0], edge.inputs["Value"])
+    nt.links.new(edge.outputs[0], bsdf.inputs["Alpha"])
+    nt.links.new(bsdf.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     rnd = random.Random(f"{SEED}-{name}-su")
     made = 0
     for k in range(90):
         c = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
         if dist_to_paths(c) < 2.5 or (TERRACE[0] - 2 < c.x < TERRACE[1] + 2 and TERRACE[2] - 2 < c.y < TERRACE[3] + 2):
             continue
-        r = rnd.uniform(0.5, 1.6)
-        pts = []
-        for i in range(14):
-            a = 6.283 * i / 14
-            rr = r * rnd.uniform(0.55, 1.0)
-            x, y = c.x + math.cos(a) * rr * 1.4, c.y + math.sin(a) * rr
-            pts.append((x, y, ground_height(x, y) + 0.01))  # hugs the ground: no slab
-        obj(f"su_{name}_{k:02d}", col, pts, [tuple(range(14))], m)
+        r, turn, long = rnd.uniform(0.6, 1.9), rnd.uniform(0, 6.283), rnd.uniform(1.1, 1.9)
+        pts, shore, faces, spokes, rings = [(c.x, c.y, ground_height(c.x, c.y) + 0.012)], [1.0], [], 28, 6
+        for j in range(1, rings + 1):
+            for i in range(spokes):
+                a = 6.283 * i / spokes
+                u, v = math.cos(a) * r * long * j / rings, math.sin(a) * r * j / rings
+                x = c.x + u * math.cos(turn) - v * math.sin(turn)
+                y = c.y + u * math.sin(turn) + v * math.cos(turn)
+                pts.append((x, y, ground_height(x, y) + 0.012))
+                shore.append(1.0 - j / rings)
+        for i in range(spokes):
+            faces.append((0, 1 + i, 1 + (i + 1) % spokes))
+            for j in range(rings - 1):
+                q, w = 1 + j * spokes, 1 + (j + 1) * spokes
+                faces.append((q + i, w + i, w + (i + 1) % spokes, q + (i + 1) % spokes))
+        ob = obj(f"su_{name}_{k:02d}", col, pts, faces, m)
+        ob.data.attributes.new("kiyi", "FLOAT", "POINT").data.foreach_set("value", shore)
+        for pl in ob.data.polygons:
+            pl.use_smooth = True
         made += 1
     return made
+
+
+FAR = 14.0  # metres from the visitor's paths
+
+
+def lighten_far(ob):
+    """Full scans within reach of the paths; beyond FAR a plant of 150 000 polygons covers a few dozen
+    pixels, so it gets a copy thinned to what can still be seen."""
+    me = ob.data
+    if len(me.polygons) < 15000 or dist_to_paths(Vector(ob.location[:2])) < FAR:
+        return 0
+    for family in ("pine_tree_01", "fir_tree_01"):  # these scans bring their own lighter version
+        if me.name.startswith(family):
+            ob.data = lib_meshes(family, "LOD1")["abc".index(me.name[len(family) + 1])]
+            return 1
+    far = bpy.data.meshes.get(me.name + "_uzak")
+    if far is None:
+        tmp = bpy.data.objects.new("gecici_uzak", me)
+        bpy.context.scene.collection.objects.link(tmp)
+        mod = tmp.modifiers.new("seyrelt", "DECIMATE")
+        mod.ratio = max(12000 / len(me.polygons), 0.1)
+        far = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        far.name = me.name + "_uzak"
+        bpy.data.objects.remove(tmp)
+    ob.data = far
+    return 1
 
 
 def build_sector(name):
@@ -580,9 +743,15 @@ def build_sector(name):
     for o in list(col.objects):
         bpy.data.objects.remove(o)
     counts = sector_trees(name, box)
+    spared = 0
     n = sector_undergrowth(name, box, col)
+    n += thatch(name, box, col)  # after the undergrowth: that call makes fresh grass prototypes
     n += puddles(name, box, col)
-    print(f"ORMAN {name}:", counts, "alt bitki", n)
+    for o in list(col.objects) + [o for o in bpy.data.collections["ORMAN"].objects if o.get("bolge") == name]:
+        spared += lighten_far(o)
+        if len(o.data.polygons) > 1000:
+            o.display_type = "BOUNDS"  # 65 M polygons froze the live viewport (2026-12-18); renders still draw them
+    print(f"ORMAN {name}:", counts, "alt bitki", n, "uzakta hafifleyen", spared)
 
 
 def far_hill(col):
@@ -593,21 +762,22 @@ def far_hill(col):
         bpy.data.objects.remove(ob)
     rnd = random.Random(SEED + 21)
     v, f = [], []
-    n, rows = 120, 6
+    n, rows, k = 1400, 24, 120 / 1400  # fine enough for the crowns of the wood on it to break the skyline
     for j in range(rows + 1):
         for i in range(n + 1):
             a = math.radians(-35 + 125 * i / n)  # an arc from the east round to the north
-            r = 470 + 60 * j
-            h = (95 + 60 * math.sin(i * 0.11 + 0.6) + 30 * math.sin(i * 0.37) + rnd.uniform(-5, 5)) * (j / rows) ** 0.6
+            r = 470 + 360 * j / rows
+            h = (95 + 60 * math.sin(i * k * 0.11 + 0.6) + 30 * math.sin(i * k * 0.37) + 7 * math.sin(i * k * 1.9)) * (j / rows) ** 0.6
+            h += rnd.uniform(0, 11) if i % 2 else rnd.uniform(0, 3)  # treetops
             v.append((math.cos(a) * r, math.sin(a) * r, h - 6))
     for j in range(rows):
         for i in range(n):
-            k = j * (n + 1) + i
-            f.append((k, k + 1, k + n + 2, k + n + 1))
-    ob = obj("UZAK_tepe", col, v, f, pbr("uzak_tepe_kaya", "mossy_rock", 12.0, 0.5))
-    for pl in ob.data.polygons:
-        pl.use_smooth = True
-    return ob
+            q = j * (n + 1) + i
+            f.append((q, q + 1, q + n + 2, q + n + 1))
+    m = pbr("uzak_tepe_kaya", "mossy_rock", 12.0, 0.1)
+    bsdf = next(nd for nd in m.node_tree.nodes if nd.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Specular IOR Level"].default_value = 0.0  # the low moon glazed the slopes like snow
+    return obj("UZAK_tepe", col, v, f, m)
 
 
 def build_forest():

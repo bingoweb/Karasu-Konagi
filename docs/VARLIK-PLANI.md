@@ -19,6 +19,16 @@
 
 İnsan bedenleri (ölüler, yaşayanlar, parçalanmış cesetler) bu indirme listesinde değil: mevcut figürler korunur, yenileri kendi taramalarımızdan ve MPFB ile yapılır.
 
+## Bölge 1, orman: parçalar
+
+1. **Açıklık** (18 Aralık 2026): kuruldu, bağımsız göz denetimi 6,5/10. Kullanıcı yola geçmeyi seçti; ev ve arkadaki ağaçlar gerçeğiyle değişince açıklığa dönülür ve şu dört kusur kapatılır:
+   - Su birikintisinin sol ve alt kenarındaki ince parlak çizgi; kıyıya çamur payı ve üstüne sarkan ot.
+   - Birbirine benzeyen ot kümeleri; başka ot türleri, yatık alanlar ve yoldan kapıya giden izin seçilmesi.
+   - Toprak yığını gibi duran kayalar; gri, yosunlu, toprağa gömülü yeni taramalar.
+   - Teras duvarının üstünde düz bir şerit gibi kesilen sis.
+2. **Gölden eve çıkan yol:** sırada.
+3. Evin çevresi, 4. şapel yolu, 5. göl kıyısı.
+
 ## Kütüphane temizliği
 
 17 Aralık 2026: kullanıcının onayıyla A, B ve D silindi (yaklaşık 12 GB); C (`korku-evi`) kaldı. Varlıklar yalnız Poly Haven'dan değil, oyunda kullanıma izin veren her kaynaktan alınır (ambientCG, ücretsiz Fab/Megascans, Sketchfab CC0 ve CC BY, Poly Pizza, Kenney, OpenGameArt); lisans ve yapımcı `docs/KAYNAKLAR.md`'ye yazılır.

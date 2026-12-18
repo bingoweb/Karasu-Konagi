@@ -15,6 +15,7 @@ Built piece by piece at full detail (user, 2026-12-18): the forest is split into
 """
 import bpy, math, random
 from pathlib import Path
+from mathutils import noise as mnoise
 from mathutils import Matrix, Vector
 
 LIB = Path(globals().get("KAYNAK_KOK") or r"C:\Users\tayla\Repos\Karasu-Konagi\kaynak")
@@ -111,14 +112,28 @@ def pbr(name, folder, size_m, tint=1.0):
     return m
 
 
-def dist_to_paths(p):
-    best = (p - HOUSE).length
-    pts = [Vector(r) for r in ROAD]
+GATE_PATH = [(-43.0, TERRACE[2] - 3.4), (GATE_X, TERRACE[2] - 3.4), (GATE_X, TERRACE[2])]
+# a trodden line through the long grass: someone still cuts the corner from the road to the gate
+TRAIL = [(-56.0, -58.0), (-44.0, -59.5), (-32.0, -57.0), (-22.0, -48.5), (-15.0, -42.0), (-5.0, -34.5), (GATE_X, TERRACE[2] - 3.4)]
+
+
+def dist_line(p, line):
+    best = 1e9
+    pts = [Vector(r) for r in line]
     for a, b in zip(pts, pts[1:]):
         ab = b - a
-        t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
-        best = min(best, (a + ab * t - p).length)
-    return min(best, (p - CHAPEL).length)
+        s = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+        best = min(best, (a + ab * s - p).length)
+    return best
+
+
+def dist_to_paths(p):
+    """How far the visitor ever stands from p: decides what keeps its full scan."""
+    return min((p - HOUSE).length, (p - CHAPEL).length, *(dist_line(p, w) for w in (ROAD, GATE_PATH, TRAIL)))
+
+
+def on_path(p, slack=0.0):
+    return dist_line(p, ROAD) < 1.9 + slack or dist_line(p, GATE_PATH) < 1.1 + slack or dist_line(p, TRAIL) < 0.45 + slack
 
 
 def fab_model(folder, stem):
@@ -178,6 +193,21 @@ def in_box(p, box):
     return box[0] <= p.x <= box[1] and box[2] <= p.y <= box[3]
 
 
+SOIL = {}
+
+
+def soil(x, y):
+    """The height of the ground that is really drawn. ground_height() is the smooth formula; the mesh
+    between its points cuts corners by a hand's breadth, enough to leave a puddle hanging in the air."""
+    if "bvh" not in SOIL:
+        from mathutils.bvhtree import BVHTree
+        ob = bpy.data.objects["ZEMIN_orman"]
+        mw = ob.matrix_world
+        SOIL["bvh"] = BVHTree.FromPolygons([mw @ v.co for v in ob.data.vertices], [tuple(q.vertices) for q in ob.data.polygons])
+    hit = SOIL["bvh"].ray_cast(Vector((x, y, 60.0)), Vector((0, 0, -1)))
+    return hit[0].z if hit[0] is not None else ground_height(x, y)
+
+
 def sector_trees(name, box):
     """Every tree of dis.py inside the sector becomes a real scan at full detail."""
     pine = lib_meshes("pine_tree_01", "LOD0")
@@ -200,7 +230,7 @@ def sector_trees(name, box):
             s = rnd.uniform(0.85, 1.25)
             counts[key] += 1
         ob.scale = (s, s, s)
-        ob.location.z = ground_height(p.x, p.y) - 0.15
+        ob.location.z = soil(p.x, p.y) - 0.15
     return counts
 
 
@@ -349,12 +379,12 @@ def thatch(name, box, col):
         for j in range(int((box[3] - box[2]) / step)):
             p = Vector((box[0] + (i + rnd.random()) * step, box[2] + (j + rnd.random()) * step))
             gap = math.sin(p.x * 0.31 + 1.3) * math.sin(p.y * 0.27 + 0.4) + 0.5 * math.sin(p.x * 0.83 + p.y * 0.71)
-            if gap < -0.55 or dist_to_paths(p) < 1.3:
+            if gap < -0.85 or on_path(p, -0.25) or in_puddle(p, name, box):
                 continue
             if TERRACE[0] - 0.3 < p.x < TERRACE[1] + 0.3 and TERRACE[2] - 0.3 < p.y < TERRACE[3] + 0.3:
                 continue
             ob = bpy.data.objects.new(f"hasir_{name}_{n:05d}", rnd.choice(mats).data)
-            ob.location = (p.x, p.y, ground_height(p.x, p.y))
+            ob.location = (p.x, p.y, soil(p.x, p.y))
             s = rnd.uniform(0.8, 1.5)
             ob.scale = (s, s, s * rnd.uniform(0.7, 1.3))
             ob.rotation_euler = (0, 0, rnd.uniform(0, 6.283))
@@ -379,11 +409,6 @@ def wither(objs):
             hsv.inputs["Hue"].default_value = 0.44
             hsv.inputs["Saturation"].default_value = 0.45
             hsv.inputs["Value"].default_value = 0.7
-            # wet leaves threw white sparks at grazing moonlight: dead ones are dull
-            for l in [l for l in nt.links if l.to_socket == bsdf.inputs["Roughness"]]:
-                nt.links.remove(l)
-            bsdf.inputs["Roughness"].default_value = 0.85
-            bsdf.inputs["Specular IOR Level"].default_value = 0.15
             src = link.from_socket
             nt.links.remove(link)
             nt.links.new(src, hsv.inputs["Color"])
@@ -391,15 +416,27 @@ def wither(objs):
             m["solduruldu"] = True
 
 
+def dull(objs):
+    """Glossy needles and leaves threw white sparks in the low moonlight."""
+    for m in {m for o in objs for m in o.data.materials if m}:
+        nt = m.node_tree
+        for bsdf in [n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"]:
+            for l in [l for l in nt.links if l.to_socket == bsdf.inputs["Roughness"]]:
+                nt.links.remove(l)
+            bsdf.inputs["Roughness"].default_value = 0.85
+            bsdf.inputs["Specular IOR Level"].default_value = 0.12
+
+
 def sector_undergrowth(name, box, col):
     """Ferns, shrubs and the rest across the sector, thickest where the visitor walks."""
     kinds = [("fern_02", 0.20), ("shrub_01", 0.07), ("shrub_02", 0.06), ("shrub_03", 0.06), ("shrub_04", 0.06),
              ("nettle_plant", 0.14), ("grass_medium_01", 0.24), ("grass_medium_02", 0.2), ("fir_sapling", 0.06), ("tree_stump_02", 0.03),
-             ("pine_roots", 0.03), ("boulder_01", 0.015), ("rock_07", 0.02), ("rock_09", 0.02)]
-    scale = {"rock_07": (1.0, 3.0), "rock_09": (1.0, 3.0), "boulder_01": (0.6, 1.4), "fern_02": (1.0, 1.8),
+             ("pine_roots", 0.03), ("boulder_01", 0.015), ("rock_07", 0.035), ("rock_09", 0.035)]
+    scale = {"rock_07": (1.0, 3.0), "rock_09": (1.0, 3.0), "boulder_01": (0.6, 1.4), "fern_02": (0.7, 1.3),
              "nettle_plant": (1.2, 2.2), "grass_medium_01": (1.0, 2.0), "grass_medium_02": (1.0, 2.0)}
     protos = {k: gltf_objects(k) for k, _ in kinds}
     wither([o for k in ("fern_02", "nettle_plant", "shrub_01", "shrub_02", "shrub_03", "shrub_04", "grass_medium_01", "grass_medium_02") for o in protos[k]])
+    dull([o for k, v in protos.items() if k not in ("rock_07", "rock_09", "boulder_01") for o in v])
     dead = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")
     straw = dry_grass_protos()["obek"]
     weights = [w for _, w in kinds]
@@ -416,7 +453,7 @@ def sector_undergrowth(name, box, col):
             else:
                 centre = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
         p = centre + Vector((rnd.gauss(0, 1.6), rnd.gauss(0, 1.6)))
-        if dist_to_paths(p) < 1.6 or (p - LAKE).length < LAKE_R + 2:
+        if on_path(p) or in_puddle(p, name, box) or (p - LAKE).length < LAKE_R + 2:
             continue
         if TERRACE[0] - 1 < p.x < TERRACE[1] + 1 and TERRACE[2] - 1 < p.y < TERRACE[3] + 1:
             continue
@@ -426,14 +463,17 @@ def sector_undergrowth(name, box, col):
         if roll < 0.04:
             src, s = rnd.choice(dead), rnd.uniform(0.8, 1.2)
         elif roll < 0.44:  # knee-high dead grass, the clearing's main cover
-            src, s = rnd.choice(straw), rnd.choice((rnd.uniform(0.45, 0.8), rnd.uniform(0.8, 1.2), rnd.uniform(1.2, 1.7)))  # trampled, knee and waist high
+            # height comes in drifts, not plant by plant: low here, to the waist over there, beaten down by the trail
+            drift = 0.5 + 0.5 * mnoise.noise(Vector((p.x * 0.16, p.y * 0.16, 3.1))) / 0.6
+            src, s = rnd.choice(straw), (0.45 + 1.25 * max(0.0, min(1.0, drift))) * rnd.uniform(0.75, 1.25)
+            s *= 0.55 if dist_line(p, TRAIL) < 1.3 else 1.0
         else:
             k = rnd.choices(range(len(kinds)), weights)[0]
             src = rnd.choice(protos[kinds[k][0]])
             s0, s1 = scale.get(kinds[k][0], (0.8, 1.3))
             s = rnd.uniform(s0, s1)
         ob = bpy.data.objects.new(f"alt_{name}_{n:05d}", src.data)
-        ob.location = (p.x, p.y, ground_height(p.x, p.y) - 0.03)
+        ob.location = (p.x, p.y, soil(p.x, p.y) - 0.03)
         ob.rotation_euler = (src.rotation_euler.x, src.rotation_euler.y, rnd.uniform(0, 6.28))
         ob.scale = (s, s, s)
         col.objects.link(ob)
@@ -443,7 +483,7 @@ def sector_undergrowth(name, box, col):
                 a = rnd.uniform(0, 6.283)
                 q = p + Vector((math.cos(a), math.sin(a))) * rnd.uniform(0.3, 1.1) * max(s, 1.0)
                 lit = bpy.data.objects.new(f"alt_{name}_{n:05d}_c{j}", rnd.choice(dead + straw).data)
-                lit.location = (q.x, q.y, ground_height(q.x, q.y) - 0.02)
+                lit.location = (q.x, q.y, soil(q.x, q.y) - 0.02)
                 lit.rotation_euler = (0, 0, rnd.uniform(0, 6.28))
                 k = rnd.uniform(0.7, 1.2)
                 lit.scale = (k, k, k)
@@ -583,7 +623,7 @@ def ground_fog(col):
     top = calc("MULTIPLY_ADD", noise(0.11, 3.0), -5.0, sep.outputs["Z"])  # the top of a bank rises and falls by metres
     low = span(top, -2.6, 0.4, 1.0, 0.0)
     thick = calc("MULTIPLY", calc("MULTIPLY", bank, wisp), low)
-    nt.links.new(calc("MULTIPLY_ADD", thick, 0.13, 0.005), vol.inputs["Density"])
+    nt.links.new(calc("MULTIPLY_ADD", thick, 0.13, 0.009), vol.inputs["Density"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(vol.outputs[0], out.inputs["Volume"])
     ob.data.materials.clear()
@@ -651,6 +691,68 @@ def night_sky(sc):
         moon.data.angle = math.radians(4)  # seen through cloud: soft edges
 
 
+def wall_foot(name, box, col):
+    """Where the terrace wall meets the soil: nettles, tall grass nobody reaches, and stones fallen from it."""
+    lib = bpy.data.collections["ORMAN_kutuphane"].objects
+    weeds = [o for k in ("nettle_plant", "shrub_03", "shrub_04") for o in gltf_objects(k)]
+    stones = [o for k in ("rock_07", "rock_09") for o in gltf_objects(k)]
+    straw = [o for o in lib if o.get("kuru_ot") == "obek"]
+    mats = [o for o in lib if o.get("kuru_ot") == "hasir"]
+    rnd = random.Random(f"{SEED}-{name}-duvar")
+    n, x = 0, TERRACE[0]
+    while x < TERRACE[1]:
+        x += rnd.uniform(0.12, 0.34)
+        if abs(x - GATE_X) < 1.5:
+            continue
+        roll, off = rnd.random(), abs(rnd.gauss(0, 0.45)) + 0.12
+        if roll < 0.45:
+            src, s = rnd.choice(straw), rnd.uniform(0.8, 1.7)
+        elif roll < 0.65:
+            src, s = rnd.choice(weeds), rnd.uniform(0.8, 1.6)
+        elif roll < 0.85:
+            src, s = rnd.choice(stones), rnd.uniform(0.25, 0.8)
+        else:
+            src, s = rnd.choice(mats), rnd.uniform(0.7, 1.1)
+        y = TERRACE[2] - off
+        if not in_box(Vector((x, y)), box):
+            continue
+        ob = bpy.data.objects.new(f"duvar_{name}_{n:04d}", src.data)
+        ob.location = (x, y, soil(x, y) - 0.03)
+        ob.rotation_euler = (src.rotation_euler.x, src.rotation_euler.y, rnd.uniform(0, 6.283))
+        ob.scale = (s, s, s)
+        col.objects.link(ob)
+        n += 1
+    return n
+
+
+def puddle_spots(name, box):
+    """Centre, radius, turn and length of every puddle: known before anything is planted."""
+    key = (name, box)
+    if key in PUDDLES:
+        return PUDDLES[key]
+    rnd = random.Random(f"{SEED}-{name}-su")
+    out = []
+    for _ in range(60):
+        c = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
+        if on_path(c, 1.2) or (TERRACE[0] - 3 < c.x < TERRACE[1] + 3 and TERRACE[2] - 3 < c.y < TERRACE[3] + 3):
+            continue
+        out.append((c, rnd.uniform(0.7, 2.0), rnd.uniform(0, 6.283), rnd.uniform(1.1, 1.9)))
+    PUDDLES[key] = out
+    return out
+
+
+PUDDLES = {}
+
+
+def in_puddle(p, name, box):
+    for c, r, turn, long in puddle_spots(name, box):
+        d = p - c
+        u, v = d.x * math.cos(turn) + d.y * math.sin(turn), -d.x * math.sin(turn) + d.y * math.cos(turn)
+        if (u / (r * long)) ** 2 + (v / r) ** 2 < 0.75:
+            return True
+    return False
+
+
 def puddles(name, box, col):
     """Black standing water in the hollows of the clearing: it shows the sky, never the bottom.
     The edge is not the polygon's: the water thins out over the mud along a noise."""
@@ -667,8 +769,8 @@ def puddles(name, box, col):
     att.attribute_name = "kiyi"
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     ns = nt.nodes.new("ShaderNodeTexNoise")
-    ns.inputs["Scale"].default_value = 1.8
-    ns.inputs["Detail"].default_value = 5.0
+    ns.inputs["Scale"].default_value = 0.9
+    ns.inputs["Detail"].default_value = 2.0
     nt.links.new(geo.outputs["Position"], ns.inputs["Vector"])
     add = nt.nodes.new("ShaderNodeMath")
     add.operation = "ADD"
@@ -681,21 +783,16 @@ def puddles(name, box, col):
     nt.links.new(add.outputs[0], edge.inputs["Value"])
     nt.links.new(edge.outputs[0], bsdf.inputs["Alpha"])
     nt.links.new(bsdf.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
-    rnd = random.Random(f"{SEED}-{name}-su")
     made = 0
-    for k in range(90):
-        c = Vector((rnd.uniform(box[0], box[1]), rnd.uniform(box[2], box[3])))
-        if dist_to_paths(c) < 2.5 or (TERRACE[0] - 2 < c.x < TERRACE[1] + 2 and TERRACE[2] - 2 < c.y < TERRACE[3] + 2):
-            continue
-        r, turn, long = rnd.uniform(0.6, 1.9), rnd.uniform(0, 6.283), rnd.uniform(1.1, 1.9)
-        pts, shore, faces, spokes, rings = [(c.x, c.y, ground_height(c.x, c.y) + 0.012)], [1.0], [], 28, 6
+    for k, (c, r, turn, long) in enumerate(puddle_spots(name, box)):
+        pts, shore, faces, spokes, rings = [(c.x, c.y, soil(c.x, c.y) + 0.012)], [1.0], [], 28, 6
         for j in range(1, rings + 1):
             for i in range(spokes):
                 a = 6.283 * i / spokes
                 u, v = math.cos(a) * r * long * j / rings, math.sin(a) * r * j / rings
                 x = c.x + u * math.cos(turn) - v * math.sin(turn)
                 y = c.y + u * math.sin(turn) + v * math.cos(turn)
-                pts.append((x, y, ground_height(x, y) + 0.012))
+                pts.append((x, y, soil(x, y) + 0.012))
                 shore.append(1.0 - j / rings)
         for i in range(spokes):
             faces.append((0, 1 + i, 1 + (i + 1) % spokes))
@@ -747,6 +844,8 @@ def build_sector(name):
     n = sector_undergrowth(name, box, col)
     n += thatch(name, box, col)  # after the undergrowth: that call makes fresh grass prototypes
     n += puddles(name, box, col)
+    if name == "1_acilik":
+        n += wall_foot(name, box, col)
     for o in list(col.objects) + [o for o in bpy.data.collections["ORMAN"].objects if o.get("bolge") == name]:
         spared += lighten_far(o)
         if len(o.data.polygons) > 1000:

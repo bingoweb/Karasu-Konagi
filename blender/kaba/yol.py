@@ -6,7 +6,7 @@ geometry laid on the drawn soil, so the water finds its own shore in the ruts.
 """
 import bpy, math, random
 from mathutils import noise as mnoise
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 GAUGE = 0.66     # half the distance between the two ruts: that of the scanned pair of tracks
 SCAN, SCAN_V = 8.0, 0.715  # aerial_mud_1 is 8 m wide; the middle of its best pair of treaded tracks
@@ -174,7 +174,7 @@ def road_material():
     nt.links.new(attr("kenar"), bsdf.inputs["Alpha"])  # the shoulder dissolves into the forest floor
     nm = nt.nodes.new("ShaderNodeNormalMap")
     nm.uv_map = "yol"
-    nm.inputs["Strength"].default_value = 0.6  # rain has washed the fine relief soft
+    nm.inputs["Strength"].default_value = 0.3  # at eye level the scan's fine relief combs into streaks
     nt.links.new(stack("nor_gl"), nm.inputs["Color"])
     nt.links.new(nm.outputs[0], bsdf.inputs["Normal"])
     nt.links.new(bsdf.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
@@ -311,4 +311,145 @@ def build_road():
         if w.data.polygons[0].normal.z < 0:
             w.data.flip_normals()
         made += 1
-    print("YOL kuruldu:", round(curve[-1][2]), "m,", len(f), "yuz,", made, "su")
+    plants = road_plants(curve, v, n)
+    print("YOL kuruldu:", round(curve[-1][2]), "m,", len(f), "yuz,", made, "su,", plants, "bitki")
+
+
+def blend_objects(name):
+    """A small Poly Haven model that comes as a .blend, appended once into the hidden library."""
+    lib = bpy.data.collections.get("ORMAN_kutuphane") or bpy.data.collections.new("ORMAN_kutuphane")
+    lib.use_fake_user = True
+    have = [o for o in lib.objects if o.get("ph") == name]
+    if have:
+        return have
+    with bpy.data.libraries.load(str(next((LIB / "models" / name).glob("*.blend"))), link=False) as (src, dst):
+        dst.objects = list(src.objects)
+    out = []
+    for o in [o for o in dst.objects if o]:
+        if o.type != "MESH" or "LOD1" in o.name or "LOD2" in o.name or "LOD3" in o.name:
+            bpy.data.objects.remove(o)
+            continue
+        o.parent = None
+        o["ph"] = name
+        lib.objects.link(o)
+        out.append(o)
+    return out
+
+
+def sod(name, pieces, count, radius, size, seed):
+    """The scans are single sprouts; a turf is a few hundred of them, dense in the middle and ragged outside."""
+    import bmesh
+    lib = bpy.data.collections["ORMAN_kutuphane"]
+    old = lib.objects.get(name)
+    if old:
+        me = old.data
+        bpy.data.objects.remove(old)
+        if not me.users:
+            bpy.data.meshes.remove(me)
+    rnd = random.Random(seed)
+    stretch, turn = rnd.uniform(0.6, 0.95), rnd.uniform(0, 3.14)
+    bm = bmesh.new()
+    for _ in range(count):
+        src = rnd.choice(pieces)
+        a, r = rnd.uniform(0, 6.283), radius * min(1.4, abs(rnd.gauss(0, 0.5)))
+        x, y = math.cos(a) * r, math.sin(a) * r * stretch
+        k = rnd.uniform(*size) * (1.15 - 0.5 * min(1.0, r / radius))
+        tmp = src.data.copy()
+        tmp.transform(Matrix.Translation((x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn), 0))
+                      @ Matrix.Rotation(rnd.uniform(0, 6.283), 4, "Z") @ Matrix.Rotation(rnd.gauss(0, 0.25), 4, "X") @ Matrix.Scale(k, 4))
+        bm.from_mesh(tmp)
+        bpy.data.meshes.remove(tmp)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for m in pieces[0].data.materials:
+        me.materials.append(m)
+    ob = bpy.data.objects.new(name, me)
+    lib.objects.link(ob)
+    return ob
+
+
+def road_plants(curve, v, n):
+    """The forest taking the road back: short matted grass and moss on the crown, long dead grass, nettles
+    and fallen twigs leaning in from the sides. Nothing grows where the wheels and the water run."""
+    col = bpy.data.collections.get("YOL_otlar") or sub(bpy.data.collections["KABA_DIS"], "YOL_otlar")
+    for o in list(col.objects):
+        bpy.data.objects.remove(o)
+    lib = bpy.data.collections["ORMAN_kutuphane"].objects
+    straw = [o for o in lib if o.get("kuru_ot") == "obek"]
+    mats = [o for o in lib if o.get("kuru_ot") == "hasir"]
+    if not straw:
+        pr = dry_grass_protos()
+        straw, mats = pr["obek"], pr["hasir"]
+    kind = {k: gltf_objects(k) for k in ("grass_bermuda_01", "dandelion_01", "nettle_plant", "fern_02", "grass_medium_02")}
+    kind.update({k: blend_objects(k) for k in ("moss_01", "dry_branches_medium_01", "bark_debris_01")})
+    wither([o for k in ("grass_bermuda_01", "moss_01", "dandelion_01", "nettle_plant", "fern_02", "grass_medium_02") for o in kind[k]])
+    dull([o for k, v_ in kind.items() for o in v_])
+    for m in {m for k in ("grass_bermuda_01", "moss_01") for o in kind[k] for m in o.data.materials if m}:
+        for hsv in [nd for nd in m.node_tree.nodes if nd.type == "HUE_SAT"]:  # frost-bitten turf: in shadow the green went black
+            hsv.inputs["Saturation"].default_value, hsv.inputs["Value"].default_value = 0.4, 1.9
+    twigs = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd") + kind["dry_branches_medium_01"]
+    grass = [o for o in kind["grass_bermuda_01"] if "single" not in o.name]
+    moss = [o for o in kind["moss_01"] if len(o.data.polygons) < 100]
+    kind["grass_bermuda_01"] = [sod(f"cim_{k}", grass, 170, 0.24, (0.7, 1.3), f"cim{k}") for k in range(6)]
+    kind["moss_01"] = [sod(f"yosun_{k}", moss, 900, 0.17, (0.9, 1.6), f"yosun{k}") for k in range(4)]
+    rnd = random.Random(f"{SEED}-yol-ot")
+    made = 0
+
+    def put(src, s, u, size, sink=0.02, lean=0.0):
+        nonlocal made
+        j, i = min(len(curve) - 1, round(s / STEP)), round((u + HALF) / DU)
+        c, d, _ = curve[j]
+        q = c + Vector((-d.y, d.x)) * u
+        z = v[j * n + i][2] if 0 <= i < n and abs(u) < 2.4 else soil(q.x, q.y)
+        ob = bpy.data.objects.new(f"yolot_{made:05d}", src.data)
+        ob.location = (q.x, q.y, z - sink)
+        # lean: the long grass bows in over the road
+        ax = Vector((d.x, d.y, 0)) * (1 if u > 0 else -1)
+        ob.rotation_euler = (Matrix.Rotation(-lean, 3, ax) @ Matrix.Rotation(rnd.uniform(0, 6.283), 3, "Z") @ src.rotation_euler.to_matrix()).to_euler()
+        ob.scale = (size, size, size * rnd.uniform(0.8, 1.2))
+        ob.display_type = "BOUNDS"  # thousands of clumps stall the live viewport (2026-12-18); renders still draw them
+        col.objects.link(ob)
+        made += 1
+
+    # only this sector; the stretch behind the house is dressed with its own piece
+    length = next((s_ for c, _, s_ in curve if c.y > SECTORS["2_yol"][3]), curve[-1][2])
+    s = 0.5
+    while s < length - 0.5:
+        ruts = [rut_centre(k, s) for k in (-1, 1)]
+        thick = 0.5 + 0.9 * mnoise.noise(Vector((s * 0.16, 0.0, 41.0)))  # bare here, choked there
+        for _ in range(3):
+            u = rnd.gauss(sum(ruts) / 2, 0.17)
+            if min(abs(u - r) for r in ruts) < 0.4 or rnd.random() > thick:
+                continue
+            roll = rnd.random()
+            if roll < 0.38:
+                put(rnd.choice(kind["grass_bermuda_01"]), s, u, rnd.uniform(0.6, 1.1))
+            elif roll < 0.58:
+                put(rnd.choice(mats), s, u, rnd.uniform(0.3, 0.5), sink=0.0)
+            elif roll < 0.74:
+                put(rnd.choice(kind["moss_01"]), s, u, rnd.uniform(0.6, 1.2))
+            elif roll < 0.90:
+                put(rnd.choice(straw), s, u, rnd.uniform(0.25, 0.5))
+            else:
+                put(rnd.choice(kind["dandelion_01"]), s, u, rnd.uniform(0.7, 1.2))
+        for side in (-1, 1):
+            edge = abs(ruts[0 if side < 0 else 1]) + 0.62
+            for _ in range(5):
+                off = abs(rnd.gauss(0, 0.75))
+                u = side * (edge + off)
+                roll = rnd.random()
+                if roll < 0.34:
+                    put(rnd.choice(straw), s, u, rnd.uniform(0.4, 0.7) + 0.7 * min(off, 1.2), lean=rnd.uniform(0.0, 0.4))
+                elif roll < 0.58:
+                    put(rnd.choice(mats), s, u, rnd.uniform(0.7, 1.2), sink=0.0)
+                elif roll < 0.74:
+                    put(rnd.choice(kind["grass_bermuda_01"]), s, u, rnd.uniform(0.8, 1.6))
+                elif roll < 0.86:
+                    put(rnd.choice(kind["grass_medium_02"]), s, u, rnd.uniform(0.9, 1.6))
+                elif roll < 0.92 and off > 0.5:
+                    put(rnd.choice(kind["nettle_plant"] + kind["fern_02"]), s, u, rnd.uniform(0.8, 1.6), lean=rnd.uniform(0, 0.3))
+                elif roll > 0.96:
+                    put(rnd.choice(twigs + kind["bark_debris_01"]), s, u, rnd.uniform(0.6, 1.0), sink=0.01)
+        s += rnd.uniform(0.16, 0.3)
+    return made

@@ -28,7 +28,7 @@
    - Teras duvarının üstünde düz bir şerit gibi kesilen sis.
 2. **Gölden eve çıkan yol** (`blender/kaba/yol.py`): otların yuttuğu eski araba yolu (kullanıcı seçimi, 18 Aralık 2026). Sırası:
    - Çamurlu iki teker izi ve izlerden göle sızan kara su: kuruldu; gerçek teker izi taraması `aerial_mud_1`.
-   - Ortada ve kenarlarda ot.
+   - Ortada ve kenarlarda ot: kuruldu, göz denetimi 6,5/10. Kalanlar: su daha koyu ve kıyısı çamurlu, izlerin arası araba genişliğinde, sırt boyunca ot, izlerin üstünde ince sis.
    - Cenaze taşıyan köylülerin çıplak ayak izleri.
    - Ağaçlar, dilek ağacı, sırtı dönük ölüler: her biri ayrı kartla sorulur.
 3. Evin çevresi, 4. şapel yolu, 5. göl kıyısı.

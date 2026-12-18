@@ -46,6 +46,30 @@ VARIANTS["koylu"] = (*VARIANTS["adam_yasli"], *SWOLLEN, (FACE + "mouth-open", 1.
 VARIANTS["koylu_kadin"] = (*VARIANTS["kadin_yasli"], *SWOLLEN, (FACE + "mouth-open", 0.45), (FACE + "mouth-depression", 0.8),
                            (FACE + "eye-left-opened-up", 0.7), (FACE + "eye-right-opened-up", 0.4))
 
+# The unburied of the last years, in the forest: old, starved to the bone, hollow in the cheeks.
+WASTED = tuple((f"../arms/{s}-{part}-decr", 0.7) for s in "lr" for part in ("upperarm-fat", "lowerarm-fat", "upperarm-muscle", "upperarm-shoulder-muscle")) + (
+    ("../cheek/l-cheek-volume-decr", 1.0), ("../cheek/r-cheek-volume-decr", 1.0), ("../cheek/l-cheek-bones-incr", 0.7),
+    ("../cheek/r-cheek-bones-incr", 0.7), ("../torso/torso-muscle-pectoral-decr", 0.8), ("../torso/torso-muscle-dorsi-decr", 0.8),
+    ("../eyes/l-eye-push2-in", 0.8), ("../eyes/r-eye-push2-in", 0.8), (FACE + "mouth-open", 0.8), (FACE + "mouth-depression", 0.8),
+    (FACE + "eye-left-opened-up", 0.5), (FACE + "eye-right-opened-up", 0.2))
+
+
+def in_proportion(upper, fore, thigh, shin, head, trunk, shoulder, hip):
+    """Shares that bring the raw body to measured human proportions of its height (Drillis and Contini): head 0.13,
+    upper arm 0.17, forearm 0.146, thigh and shin 0.24, shoulder joints 0.215, hips 0.11. The aged bodies come with
+    a large head, short arms and a thigh shorter than the shin. Solved by least squares over the joints."""
+    return (("../arms/measure-upperarm-length-incr", upper), ("../arms/measure-lowerarm-length-incr", fore),
+            ("../legs/upperlegs-height-incr", thigh), ("../legs/lowerlegs-height-decr", shin), ("../head/head-scale-vert-decr", head),
+            ("../head/head-scale-horiz-decr", head), ("../head/head-scale-depth-decr", head), ("../torso/torso-scale-vert-incr", trunk),
+            ("../torso/torso-scale-horiz-incr", shoulder), ("../hip/hip-scale-horiz-decr", hip))
+
+
+VARIANTS["orman_adam"] = (*VARIANTS["adam"], *in_proportion(0.67, 0.0, 0.0, 0.11, 0.0, 0.28, 0.0, 0.5))
+VARIANTS["orman_koylu"] = (*VARIANTS["koylu"], *in_proportion(0.87, 0.41, 0.27, 0.29, 0.64, 0.43, 0.20, 0.7))
+VARIANTS["orman_kadin"] = (*VARIANTS["koylu_kadin"], *in_proportion(0.71, 0.18, 0.11, 0.0, 0.34, 0.0, 0.45, 0.5))
+VARIANTS["orman_kuru"] = (*in_proportion(0.84, 0.39, 0.24, 0.31, 0.29, 0.30, 0.17, 0.7), ("caucasian-male-old", 1.0), ("universal-male-old-minmuscle-minweight", 1.0), *WASTED)
+VARIANTS["orman_kadin_kuru"] = (*in_proportion(0.69, 0.15, 0.07, 0.01, 0.45, 0.0, 0.39, 0.9), ("caucasian-female-old", 1.0), ("universal-female-old-minmuscle-minweight", 1.0), *WASTED)
+
 
 def upright(points):
     return np.stack([points[:, 0], -points[:, 2], points[:, 1]], axis=1) * 0.1
@@ -118,7 +142,7 @@ def main(data, user):
         balls = [(*(b.min(axis=0) + b.max(axis=0)) / 2, np.ptp(b, axis=0).max() / 2) for b in balls]
         out[f"{name}_goz"] = np.array(balls, np.float32)
         out[f"{name}_v"] = points[:BODY].astype(np.float32)
-        if name.startswith("koylu"):  # the only ones whose mouths are seen into
+        if name.startswith(("koylu", "orman")):  # the only ones whose mouths are seen into
             out[f"{name}_agiz"] = points[inner].astype(np.float32)
         out[f"{name}_bas"] = np.array([end(points, rig[n]["head"]) for n in names], np.float32)
         out[f"{name}_uc"] = np.array([end(points, rig[n]["tail"]) for n in names], np.float32)

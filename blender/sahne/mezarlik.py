@@ -276,11 +276,11 @@ def _stone(collection, name, kind, foot, heading, lean, aside, seed, sunk=0.09):
 
 # --- The one in the shroud -------------------------------------------------------------------
 
-def shroud_material():
+def shroud_material(name="Sahne_Kefen", grey=(0.31, 0.305, 0.29), wet_rough=0.74):
     """Plain white cotton that lay fifty years under the lake: gone grey, soaked, the yard's mud (a
     scan) on all that touched the ground and drawn up into the weave above it (emme); where it lies
     wet on the skin (ten) the skin shows through, as it does through any soaked cotton."""
-    mat = bpy.data.materials.get("Sahne_Kefen") or bpy.data.materials.new("Sahne_Kefen")
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     nt, make = _nodes(mat)
     out = make("OutputMaterial")
     uv = make("UVMap", uv_map="UVMap").outputs["UV"]
@@ -292,7 +292,7 @@ def shroud_material():
         return _ramp(make, make("Attribute", attribute_name=name).outputs["Fac"], lo, hi, 0.0, to)
 
     cotton, mud, dust = _scans(nt, make, LINING, laid(0.35)), _scans(nt, make, WET, laid(0.9)), _scans(nt, make, DUST, laid(0.8))
-    old = _tone(make, cotton[0], (0.31, 0.305, 0.29))
+    old = _tone(make, cotton[0], grey)
     old = _mix(make, _ramp(make, make("RGBToBW", {"Color": dust[0]}).outputs["Val"], 0.05, 0.30, 0.0, 0.55), old,
                _tone(make, old, (0.62, 0.58, 0.52)))
     # The mud's water climbed the weave: the cloth takes the scan's own brown, with the scan's own blotches.
@@ -304,7 +304,7 @@ def shroud_material():
     much = make("Attribute", attribute_name="camur").outputs["Fac"]
     cling = _ramp(make, _math(make, "ADD", much, _math(make, "MULTIPLY", light, 1.4)), 0.60, 0.95)
     colour = _mix(make, cling, damp, _tone(make, mud[0], (0.62, 0.56, 0.50)))
-    rough = _mix(make, cling, _mix(make, mask("islak"), cotton[1], (0.74, 0.74, 0.74, 1.0)), mud[1])
+    rough = _mix(make, cling, _mix(make, mask("islak"), cotton[1], (wet_rough, wet_rough, wet_rough, 1.0)), mud[1])
     bend = make("NormalMap", {"Color": _mix(make, cling, cotton[2], mud[2]), "Strength": 1.6}, uv_map="UVMap")
     bsdf = make("BsdfPrincipled", {"Base Color": colour, "Roughness": rough, "Normal": bend.outputs["Normal"],
                                    "Specular IOR Level": 0.25})
@@ -316,10 +316,10 @@ def shroud_material():
     return mat
 
 
-def drowned_skin():
+def drowned_skin(name="Sahne_Bogulmus_Deri", livid_tone=(0.52, 0.45, 0.62)):
     """The body's photographed skin after fifty years in the lake: bloodless and grey-blue, livid
     where it lies on the ground (morluk), the yard's mud (a scan) on what clawed through it (camur)."""
-    mat = bpy.data.materials.get("Sahne_Bogulmus_Deri") or bpy.data.materials.new("Sahne_Bogulmus_Deri")
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     nt, make = _nodes(mat)
     out = make("OutputMaterial")
     photo = make("TexImage", {"Vector": make("UVMap", uv_map="UVMap").outputs["UV"]},
@@ -327,7 +327,7 @@ def drowned_skin():
     pale = make("HueSaturation", {"Saturation": 0.40, "Value": 1.0, "Color": photo}).outputs["Color"]
     skin = _tone(make, pale, (0.80, 0.90, 1.0))
     livid = _ramp(make, make("Attribute", attribute_name="morluk").outputs["Fac"], 0.0, 1.0, 0.0, 0.8)
-    skin = _mix(make, livid, skin, _tone(make, skin, (0.52, 0.45, 0.62)))
+    skin = _mix(make, livid, skin, _tone(make, skin, livid_tone))
     place = make("UVMap", uv_map="UVMap").outputs["UV"]  # the body's own unwrapping: nothing smears down its sides
     film = _scans(nt, make, DUST, make("VectorMath", {0: place, 1: (7.0, 7.0, 7.0)}, operation="MULTIPLY").outputs[0])[0]
     settled = _ramp(make, make("RGBToBW", {"Color": film}).outputs["Val"], 0.08, 0.24, 0.0, 0.3)  # the lake's silt, dried on

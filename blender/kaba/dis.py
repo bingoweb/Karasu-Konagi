@@ -71,7 +71,7 @@ M = {}
 def materials():
     M["stone"] = mat("kaba_tas", (0.30, 0.27, 0.23))
     M["stone_dark"] = mat("kaba_tas_koyu", (0.16, 0.15, 0.13))
-    M["tile"] = mat("kaba_kiremit", (0.36, 0.12, 0.07), 0.8)
+    M["tile"] = mat("kaba_kiremit", (0.11, 0.05, 0.04), 0.9)
     M["wood"] = mat("kaba_ahsap", (0.20, 0.16, 0.12))
     M["hole"] = mat("kaba_bosluk", (0.01, 0.01, 0.012), 1.0)
     M["ground"] = mat("kaba_toprak", (0.07, 0.075, 0.05), 1.0)

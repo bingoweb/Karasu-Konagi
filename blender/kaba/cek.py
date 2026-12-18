@@ -11,6 +11,8 @@ import bpy
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
+# How far ahead on the road the pale fog stands and how bright, where 50 m puts it behind the bend.
+FOG_GLOW = {"KAM_yol_orta": (40, 1.25)}
 
 
 def share_textures():
@@ -38,7 +40,7 @@ def share_textures():
 
 def build(out):
     g = {"HERE": HERE, "KABA_KOK": str(HERE), "KABA_TEK": False, "__name__": "kaba"}
-    for name, call in (("dis", "build"), ("orman", "build_forest"), ("yol", "build_road"), ("ev", "build_house")):
+    for name, call in (("dis", "build"), ("orman", "build_forest"), ("yol", "build_road"), ("oluler", "build_dead"), ("ev", "build_house")):
         t = time.time()
         exec(compile((HERE / f"{name}.py").read_text(encoding="utf-8"), name, "exec"), g)
         g[call]()
@@ -63,13 +65,33 @@ def cull(cam, far):
     for o in bpy.context.scene.objects:
         if o.type == "LIGHT" and o.data.type == "POINT" and o.name not in ("FENER_ziyaretci", "SIS_aydinligi"):
             o.hide_render = (o.matrix_world.translation - at).length > 60
+    road = globals().setdefault("ROAD_S", [])
+    if not road:  # how far along the road this view stands: only those are there whom the visitor has met by then
+        g = {"KABA_KOK": str(HERE), "KABA_TEK": False, "__name__": "kaba"}
+        for f in ("dis", "orman", "yol"):
+            exec(compile((HERE / f"{f}.py").read_text(encoding="utf-8"), f, "exec"), g)
+        road += g["road_curve"]()
+    walked = min(road, key=lambda c: (c[0].x - at.x) ** 2 + (c[0].y - at.y) ** 2)[2]
+    glow = bpy.data.objects.get("SIS_aydinligi")
+    if glow:  # the pale place in the fog is always ahead of the visitor, never reached
+        away, strong = FOG_GLOW.get(cam.name, (50, 1.0))
+        c = min(road, key=lambda q: abs(q[2] - walked - away))[0]
+        glow.data.energy *= strong
+        glow.location = (c.x, c.y, at.z + 2.5)
+    here = 0
+    for o in bpy.data.collections["D2_olular"].objects:
+        root = o.parent or o
+        to = root.location - at
+        o.hide_render = root.get("belirme", 0) > walked or to.length > 80 or to.dot(ahead) < -3 or to.length < 2.2  # nobody cut off by the edge
+        here += 0 if o.hide_render or o.type != "MESH" else 1
+    print("CEKILDI yolda", round(walked), "m,", here, "olu", flush=True)
     print("CEKILDI gorunen", round(drawn / 1e6, 1), "M yuz", flush=True)
 
 
 def render(folder, views, hidden):
     far = {n.removeprefix("ORMAN_") for n in hidden if n.startswith("ORMAN_")}
     sc = bpy.context.scene
-    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1280, 720, 100
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1536, 640, 100  # the wide screen
     sc.eevee.taa_render_samples = 32
     for n in hidden:
         bpy.data.collections[n].hide_render = True
@@ -77,8 +99,16 @@ def render(folder, views, hidden):
     for cam, name in views:
         t = time.time()
         if lamp:
+            own = bpy.data.objects[cam].get("fener")
+            if own:
+                lamp.location, lamp.data.color = own[:3], (1.0, 0.76, 0.54)
+                lamp.data.volume_factor = 0.15  # it lights the dead, not the fog between
+                lamp.data.energy *= own[3]
             lamp.hide_render = not cam.endswith("_fener")  # the visitor's lantern burns only in its own view
         sc.camera = bpy.data.objects[cam]
+        rim = bpy.data.objects.get("AY_kenar")
+        if rim:  # the moon behind the dead one the lantern finds
+            rim.hide_render = not sc.camera.get("fener")
         cull(sc.camera, far)
         sc.render.filepath = str(Path(folder) / f"{name}.png")
         bpy.ops.render.render(write_still=True)

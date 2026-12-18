@@ -75,4 +75,5 @@ Hepsi kurgudur; gerçek aile adı, yüz ya da fotoğraf kullanılmaz. Konuşan h
 | `beden_izi.py` — duvardaki çamura gömülü beden | Taşlıkta, ana merdivenin dibindeki duvar: Salih |
 | `mezarlik.py` — eve yürüyen mezar taşları | Şapelin mezarlığından eve doğru, ormanda |
 | `sac.py` — kırık pencereden içeri akan saç | Tavan arasının çatı penceresi: göl yönünden gelen saç |
+| `orman_oluleri.py` — sırtı dönük dört ölü: kefeni başının üstünden bağlı; kefeni beline düşmüş, sırtında onu aile fotoğrafı için ayakta tutan demir; ıslak saçlı kadın; iki büklüm yaşlı adam | Orman yolu, ağaçların arası; önce biri, yolun sonunda kalabalık |
 | `figur.py`, `yuz.py`, `sac.py`, `tarama.py` | Hatun, Selim, köylüler, jandarma, hücrelerdeki ve küplerdeki ölüler aynı araçlarla, gerçek anatomi ve gerçek taramalarla yapılır |

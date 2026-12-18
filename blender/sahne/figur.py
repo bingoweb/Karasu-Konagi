@@ -47,11 +47,12 @@ class Figure:
         self.bones = [str(b) for b in data["bones"]]
         self.parents, self.weights = data["parents"], data["weights"].astype(np.float64)
 
-    def pose(self, points=None, turns=None):
+    def pose(self, points=None, turns=None, spins=None, firm=0.0):
         """points: {bone: the direction it points in}; turns: {bone: (axis, radians)}, on top of
-        that. A bone not named follows its parent. Returns the vertices; self.at(bone) then
+        that; spins: {bone: how it is turned in the world}, before both. A bone not named follows its
+        parent. firm: 0 to 1, how far the joints keep their volume (dual quaternions). Returns the vertices; self.at(bone) then
         gives where that bone starts."""
-        points, turns = points or {}, turns or {}
+        points, turns, spins = points or {}, turns or {}, spins or {}
         unknown = (set(points) | set(turns)) - set(self.bones)
         if unknown:
             raise KeyError(f"no such bone: {sorted(unknown)}")
@@ -60,6 +61,8 @@ class Figure:
             p = self.parents[k]
             r = rot[p] if p >= 0 else np.eye(3)
             here = rot[p] @ self.start[k] + place[p] if p >= 0 else self.start[k]
+            if name in spins:
+                r = spins[name]
             if name in points:
                 r = aim(r @ (self.end[k] - self.start[k]), points[name]) @ r
             if name in turns:
@@ -67,9 +70,30 @@ class Figure:
             rot.append(r)
             place.append(here - r @ self.start[k])
         rot, place = np.array(rot), np.array(place)
+        self.rot = rot
         self.now = np.einsum("kij,kj->ki", rot, self.start) + place
         blend = np.einsum("vk,kij->vij", self.weights, rot)
-        return np.einsum("vij,vj->vi", blend, self.rest) + self.weights @ place
+        plain = np.einsum("vij,vj->vi", blend, self.rest) + self.weights @ place
+        return plain if firm <= 0 else (1 - firm) * plain + firm * self._whole(rot, place)
+
+    def _whole(self, rot, place):
+        """Dual quaternion skinning: a lowered arm does not crush the shoulder, a bent elbow does not go flat."""
+        from mathutils import Matrix
+        q = np.array([Matrix(r.tolist()).to_quaternion()[:] for r in rot])
+
+        def times(a, b):
+            return np.concatenate([a[..., :1] * b[..., :1] - (a[..., 1:] * b[..., 1:]).sum(axis=-1, keepdims=True),
+                                   a[..., :1] * b[..., 1:] + b[..., :1] * a[..., 1:] + np.cross(a[..., 1:], b[..., 1:])], axis=-1)
+
+        dual = 0.5 * times(np.hstack([np.zeros((len(q), 1)), place]), q)
+        lead = q[self.weights.argmax(axis=1)]
+        w = self.weights * np.where(lead @ q.T < 0, -1.0, 1.0)
+        a, b = w @ q, w @ dual
+        size = np.linalg.norm(a, axis=1, keepdims=True)
+        a, b = a / size, b / size
+        shift = 2 * times(b, a * (1, -1, -1, -1))[:, 1:]
+        c = np.cross(a[:, 1:], self.rest) + a[:, :1] * self.rest
+        return self.rest + 2 * np.cross(a[:, 1:], c) + shift
 
     def at(self, bone):
         return self.now[self.bones.index(bone)]

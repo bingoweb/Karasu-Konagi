@@ -171,9 +171,9 @@ def road_material():
     nt.links.new(shade, mul.inputs[2])
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
-    nt.links.new(mix(wet, (0.85, 0.85, 0.85, 1), (0.36, 0.36, 0.36, 1)).outputs[2], bsdf.inputs["Roughness"])
+    nt.links.new(mix(wet, (0.85, 0.85, 0.85, 1), (0.56, 0.56, 0.56, 1)).outputs[2], bsdf.inputs["Roughness"])
     # the low moon turned whole wet banks into tin: only the soaked band by the water shines
-    nt.links.new(mix(wet, (0.1, 0.1, 0.1, 1), (0.28, 0.28, 0.28, 1)).outputs[2], bsdf.inputs["Specular IOR Level"])
+    nt.links.new(mix(wet, (0.1, 0.1, 0.1, 1), (0.07, 0.07, 0.07, 1)).outputs[2], bsdf.inputs["Specular IOR Level"])
     m.surface_render_method = "DITHERED"
     nt.links.new(attr("kenar"), bsdf.inputs["Alpha"])  # the shoulder dissolves into the forest floor
     nm = nt.nodes.new("ShaderNodeNormalMap")
@@ -192,8 +192,8 @@ def water_material():
     nt.nodes.clear()
     b = nt.nodes.new("ShaderNodeBsdfPrincipled")
     b.inputs["Base Color"].default_value = (0.005, 0.006, 0.005, 1)
-    b.inputs["Roughness"].default_value = 0.05
-    b.inputs["Specular IOR Level"].default_value = 0.22  # peat water: the pale fog must not turn it into paint
+    b.inputs["Roughness"].default_value = 0.10
+    b.inputs["Specular IOR Level"].default_value = 0.09  # peat water: the pale fog must not turn it into paint
     deep = nt.nodes.new("ShaderNodeAttribute")
     deep.attribute_name = "derinlik"
     shore = nt.nodes.new("ShaderNodeMapRange")  # it thins out over the mud instead of ending in a cut edge
@@ -206,7 +206,7 @@ def water_material():
     ns.inputs["Scale"].default_value = 9.0
     nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"], ns.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.25
+    bump.inputs["Strength"].default_value = 0.12
     bump.inputs["Distance"].default_value = 0.02
     nt.links.new(ns.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs[0], b.inputs["Normal"])
@@ -455,6 +455,7 @@ def build_road():
     road_mist(curve, col)
     lantern_view(curve, steps, col)
     plants = road_plants(curve, v, n, steps)
+    plants += trunk_feet(curve)
     print("YOL kuruldu:", round(curve[-1][2]), "m,", len(f), "yuz,", made, "su,", plants, "bitki,", len(steps), "ayak izi")
 
 
@@ -510,6 +511,51 @@ def sod(name, pieces, count, radius, size, seed):
     ob = bpy.data.objects.new(name, me)
     lib.objects.link(ob)
     return ob
+
+
+def trunk_feet(curve):
+    """Where a trunk meets the ground: its roots breaking out of the soil, moss and bark in the crook, dead grass,
+    fern and bramble round it. Without them the trunks stood in the floor like posts (inspection 2026-12-18)."""
+    col = bpy.data.collections["YOL_otlar"]
+    roots = gltf_objects("pine_roots")
+    brush = [o for k in ("shrub_01", "shrub_02", "shrub_03", "shrub_04", "fern_02") for o in gltf_objects(k)]
+    wither(brush)
+    dull(brush)
+    lib = bpy.data.collections["ORMAN_kutuphane"].objects
+    straw = [o for o in lib if o.get("kuru_ot") == "obek"]
+    moss = [o for o in lib if o.name.startswith("yosun_")] or blend_objects("moss_01")
+    bark = blend_objects("bark_debris_01")
+    made = 0
+
+    def put(src, x, y, size, sink, turn):
+        nonlocal made
+        ob = bpy.data.objects.new(f"dip_{made:04d}", src.data)
+        ob.location = (x, y, soil(x, y) - sink)
+        ob.rotation_euler = (src.rotation_euler.x, src.rotation_euler.y, turn)
+        ob.scale = (size, size, size)
+        ob.display_type = "BOUNDS"
+        col.objects.link(ob)
+        made += 1
+
+    for t in bpy.data.collections["ORMAN"].objects:
+        if t.get("bolge") != "2_yol":
+            continue
+        p = Vector(t.location[:2])
+        off = min((c - p).length for c, _, _ in curve[::6])
+        if off > 24:
+            continue
+        rnd = random.Random(f"{SEED}-dip-{t.name}")
+        for k in range(2):
+            a = rnd.uniform(0, 6.283)
+            put(rnd.choice(roots), p.x + 0.12 * math.cos(a), p.y + 0.12 * math.sin(a), rnd.uniform(0.7, 1.15), 0.06, a)
+        for src, n, near, far, lo, hi in ((moss, 4, 0.2, 0.6, 0.8, 1.5), (bark, 3, 0.3, 1.1, 0.8, 1.4), (straw, 9, 0.35, 1.7, 0.3, 0.75),
+                                          (brush, 3 if off < 12 else 2, 0.7, 2.2, 0.6, 1.1)):
+            for _ in range(n):
+                a, r = rnd.uniform(0, 6.283), rnd.uniform(near, far)
+                x, y = p.x + r * math.cos(a), p.y + r * math.sin(a)
+                if min((c - Vector((x, y))).length for c, _, _ in curve[::6]) > 1.5:
+                    put(rnd.choice(src), x, y, rnd.uniform(lo, hi), 0.03, rnd.uniform(0, 6.283))
+    return made
 
 
 def road_plants(curve, v, n, steps):

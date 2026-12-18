@@ -203,7 +203,8 @@ def soil(x, y):
         from mathutils.bvhtree import BVHTree
         ob = bpy.data.objects["ZEMIN_orman"]
         mw = ob.matrix_world
-        SOIL["bvh"] = BVHTree.FromPolygons([mw @ v.co for v in ob.data.vertices], [tuple(q.vertices) for q in ob.data.polygons])
+        me = bpy.data.meshes["ZEMIN_ham"] if ob.data.get("yol_oyuk") else ob.data  # yol.py sinks the soil under the road
+        SOIL["bvh"] = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [tuple(q.vertices) for q in me.polygons])
     hit = SOIL["bvh"].ray_cast(Vector((x, y, 60.0)), Vector((0, 0, -1)))
     return hit[0].z if hit[0] is not None else ground_height(x, y)
 
@@ -689,6 +690,7 @@ def night_sky(sc):
         d = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
         moon.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
         moon.data.energy = 1.6
+        moon.data.specular_factor = 0.15  # a clouded moon has no hard glint: it drew white lines along every wet edge
         moon.data.angle = math.radians(4)  # seen through cloud: soft edges
 
 

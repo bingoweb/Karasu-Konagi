@@ -549,6 +549,7 @@ def light_and_cameras(sc, col):
     for name, loc, target, lens in (
         ("KAM_yaklasma", (9.0, -36.0, ground_height(9, -36) + 1.62), (-1.0, 4.0, 10.0), 18),
         ("KAM_acilik", (-32.0, -58.0, ground_height(-32, -58) + 1.62), (4.0, -8.0, 4.0), 20),
+        ("KAM_yol", (-84.0, -97.0, ground_height(-84, -97) + 1.62), (-64.0, -71.0, ground_height(-64, -71) + 1.9), 22),
         ("KAM_kapidan", (GATE_X, TERRACE[2] + 1.2, TOP + 1.62), (GATE_X - 1.0, 4.0, 7.0), 18),
         ("KAM_kus_bakisi", (60.0, -70.0, 55.0), (2.0, 2.0, 2.0), 26),
         ("KAM_gol_kiyisi", (-84.0, -113.0, ground_height(-84, -113) + 1.62), (-100.0, -111.0, WATER_Z + 0.3), 24),

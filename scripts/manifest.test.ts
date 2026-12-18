@@ -82,9 +82,18 @@ describe('actual files', () => {
     put('kanit/D1/large.bin', Buffer.alloc(400_001));
     expect(() => verifyRepositoryFileSizes(root, ['kanit/D1/large.bin'])).toThrow(/400 KB.*large\.bin/i);
   });
-  test('accepts both exact byte limits', () => {
+  test('rejects a scanned figure mesh of 3,000,001 bytes', () => {
+    put('blender/sahne/varlik/large.npz', Buffer.alloc(3_000_001));
+    expect(() => verifyRepositoryFileSizes(root, ['blender/sahne/varlik/large.npz'])).toThrow(/3 MB.*large\.npz/i);
+  });
+  test('keeps the 1 MB limit for other files beside the figure meshes', () => {
+    put('blender/sahne/varlik/large.jpg', Buffer.alloc(1_000_001));
+    expect(() => verifyRepositoryFileSizes(root, ['blender/sahne/varlik/large.jpg'])).toThrow(/1 MB.*large\.jpg/i);
+  });
+  test('accepts the exact byte limits', () => {
     put('docs/limit.bin', Buffer.alloc(1_000_000));
     put('kanit/D1/limit.bin', Buffer.alloc(400_000));
-    expect(() => verifyRepositoryFileSizes(root, ['docs/limit.bin', 'kanit/D1/limit.bin'])).not.toThrow();
+    put('blender/sahne/varlik/limit.npz', Buffer.alloc(3_000_000));
+    expect(() => verifyRepositoryFileSizes(root, ['docs/limit.bin', 'kanit/D1/limit.bin', 'blender/sahne/varlik/limit.npz'])).not.toThrow();
   });
 });

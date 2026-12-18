@@ -85,10 +85,12 @@ export function verifyAssetFiles(root: string, entries: readonly AssetEntry[]): 
 export function verifyRepositoryFileSizes(root: string, paths: Iterable<string>): void {
   for (const path of paths) {
     const filename = resolve(root, path);
-    const evidence = path.startsWith('kanit/');
-    const limit = evidence ? 400_000 : 1_000_000;
+    // Figure builders load the scanned meshes in blender/sahne/varlik/ from git, so .npz files there may be larger.
+    const [limit, label] = path.startsWith('kanit/') ? [400_000, '400 KB']
+      : path.startsWith('blender/sahne/varlik/') && path.endsWith('.npz') ? [3_000_000, '3 MB']
+      : [1_000_000, '1 MB'];
     if (existsSync(filename) && statSync(filename).size > limit) {
-      throw new Error(`Repository file exceeds ${evidence ? '400 KB' : '1 MB'}: ${path}`);
+      throw new Error(`Repository file exceeds ${label}: ${path}`);
     }
   }
 }

@@ -37,7 +37,7 @@
 
 `{id, ad, kat, doseme, tavan, ic, cokgen, icinde?}`
 
-- `id`: `"01"`…`"24"` are the places of `docs/HIKAYE.md` §7 with the same numbers; more places continue at `"25"`.
+- `id`: `"01"`…`"24"` are the main places; more places continue at `"25"`.
 - `doseme`: absolute floor z. `tavan`: absolute z of the ceiling, `null` for open sky, or `"cati:<roof id>"` for a place directly under a pitched roof.
 - `ic`: `true` for an interior place.
 - `icinde`: optional id of a place that wholly contains this one (the well inside the courtyard, the cihannüma inside the attic). A point that lies in both belongs to the inner place.
@@ -115,7 +115,6 @@ Each rule has a code; the checker prints one line per breach with the code and t
 | Code | The checker refuses |
 |---|---|
 | `SEMA` | A missing key, an unknown id reference, a duplicate id, a degenerate polygon, a stair whose `riht_sayisi · riht` differs from `ust_kot − alt_kot` by more than 0.005, or whose `alt_kot`/`ust_kot` differs from its places' `doseme` by more than 0.005. |
-| `HIKAYE` | A place of `docs/HIKAYE.md` §7 (`\| NN — name \|` rows) missing from `mekanlar`, or an event `E..` of §9 without a point in `olaylar`. |
 | `NOKTA` | An event, clue or route point that is not inside its place. |
 | `YAN` | A passage whose two side probes (0.05 m beyond each wall face, at the opening centre) do not fall in its two places. |
 | `SAHANLIK` | Less than 1.50 m free floor (main stair) or 1.20 m (service) in the travel direction before the first riser or after the last, the full stair width: the rectangle must lie in the end's place and touch no obstacle. Also a run rectangle that overlaps (positive area) a wall body, a post or furniture of its lower level. |

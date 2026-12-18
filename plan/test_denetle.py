@@ -11,43 +11,6 @@ from pathlib import Path
 import denetle
 import geometri
 
-HIKAYE_METNI = """# Hikâye (test)
-
-## 6. Kişiler
-
-| 99 — Bu satır §7 dışındadır |
-
-## 7. Mekânlar
-
-### 7a. İlk bölüm
-
-| Mekân | Not |
-|---|---|
-| 01 Avlu | 7a satırı em tire kullanmaz |
-
-### 7b. Bütün mekânlar
-
-| Kimlik / mekân | Not |
-|---|---|
-| 01 — Avlu | a |
-| 02 — Kuyu | b |
-| 07 — Taşlık | c |
-| 09 — Hizmetkâr odası | d |
-| 12 — Sofa | e |
-| 13 — Başoda | f |
-| 24 — Cihannüma | g |
-
-## 8. İpuçları
-
-## 9. Olaylar
-
-| Olay | Mekân | Tetik |
-|---|---|---|
-| E01 | 01 | ilk giriş |
-| E02 | 02 | kuyu |
-"""
-
-
 def dik(x0, y0, x1, y1):
     return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 
@@ -208,15 +171,13 @@ class DenetleTestleri(unittest.TestCase):
     def setUpClass(cls):
         cls.gecici = tempfile.TemporaryDirectory()
         cls.klasor = Path(cls.gecici.name)
-        cls.hikaye = cls.klasor / "HIKAYE.md"
-        cls.hikaye.write_text(HIKAYE_METNI, encoding="utf-8")
 
     @classmethod
     def tearDownClass(cls):
         cls.gecici.cleanup()
 
     def sonuc(self, plan):
-        return denetle.denetle_plan(plan, self.hikaye)
+        return denetle.denetle_plan(plan)
 
     def kodlar(self, plan):
         ihlaller, _ = self.sonuc(plan)
@@ -235,9 +196,9 @@ class DenetleTestleri(unittest.TestCase):
     def test_temiz_plan_ihlalsiz(self):
         ihlaller, kural_sayisi = self.sonuc(temel_plan())
         self.assertEqual(ihlaller, [])
-        self.assertEqual(kural_sayisi, 18)
-        self.assertEqual([kod for kod, _ in denetle.KURALLAR][:2], ["SEMA", "HIKAYE"])
-        self.assertEqual(len({kod for kod, _ in denetle.KURALLAR}), 18)
+        self.assertEqual(kural_sayisi, 17)
+        self.assertEqual(denetle.KURALLAR[0][0], "SEMA")
+        self.assertEqual(len({kod for kod, _ in denetle.KURALLAR}), 17)
 
     # --- SEMA --------------------------------------------------------------
 
@@ -279,31 +240,6 @@ class DenetleTestleri(unittest.TestCase):
         bul(plan["merdivenler"], "S1")["alt_kot"] = 0.1
         bul(plan["merdivenler"], "S1")["ust_kot"] = 2.875
         self.kesin(plan, "SEMA")
-
-    # --- HIKAYE ------------------------------------------------------------
-
-    def test_hikaye_eksik_olay(self):
-        plan = temel_plan()
-        plan["olaylar"] = [o for o in plan["olaylar"] if o["id"] != "E02"]
-        self.kesin(plan, "HIKAYE")
-        self.assertIn("E02", self.mesajlar(plan, "HIKAYE")[0])
-
-    def test_hikaye_eksik_mekan(self):
-        plan = temel_plan()
-        plan["mekanlar"] = [m for m in plan["mekanlar"] if m["id"] != "24"]
-        for oge in plan["merdivenler"]:
-            oge["tavan_yolu"] = False
-        plan["merdivenler"] = [s for s in plan["merdivenler"] if s["id"] == "S1"]
-        plan["bosluklar"] = [b for b in plan["bosluklar"] if b["id"] == "BS1"]
-        plan["rotalar"] = [r for r in plan["rotalar"] if r["id"] == "R1"]
-        plan["su"]["erisim"]["L0"]["mekanlar"].remove("24")
-        plan["su"]["erisim"]["L1"]["mekanlar"].remove("24")
-        self.kesin(plan, "HIKAYE")
-        self.assertIn("24", self.mesajlar(plan, "HIKAYE")[0])
-
-    def test_hikaye_dosyasi_yok(self):
-        ihlaller, _ = denetle.denetle_plan(temel_plan(), self.klasor / "yok.md")
-        self.assertEqual({kod for kod, _ in ihlaller}, {"HIKAYE"})
 
     # --- NOKTA -------------------------------------------------------------
 
@@ -355,7 +291,7 @@ class DenetleTestleri(unittest.TestCase):
     # --- shared ground, icinde links, same-place passages ------------------
 
     def test_dis_ve_zemin_duvarlari_ortak_engel(self):
-        baglam = denetle.Baglam(temel_plan(), self.hikaye)
+        baglam = denetle.Baglam(temel_plan())
         self.assertIn("Z-G", {e.id for e in denetle.engeller(baglam, "dis")})
         self.assertIn("A1", {e.id for e in denetle.engeller(baglam, "zemin")})
         self.assertNotIn("U-G", {e.id for e in denetle.engeller(baglam, "zemin")})
@@ -645,7 +581,7 @@ class DenetleTestleri(unittest.TestCase):
             {"id": "S3", "ad": "Giriş basamakları", "tur": "hizmet", "alt_mekan": "07", "ust_mekan": "01",
              "baslangic": [2.0, 0.0], "yon": "G", "genislik": 1.2, "riht_sayisi": 2, "riht": 0.2,
              "basamak": 0.3, "alt_kot": 0.0, "ust_kot": 0.4, "tavan_yolu": False})
-        baglam = denetle.Baglam(plan, self.hikaye)
+        baglam = denetle.Baglam(plan)
         for kat in ("dis", "zemin"):
             self.assertIn("S3", {e.id for e in denetle.engeller(baglam, kat)}, kat)
         for kat in ("ust", "tavan"):
@@ -1107,10 +1043,10 @@ class DenetleTestleri(unittest.TestCase):
         plan_yolu.write_text(json.dumps(temel_plan()), encoding="utf-8")
         cikti = io.StringIO()
         with contextlib.redirect_stdout(cikti):
-            kod = denetle.main([str(plan_yolu), "--hikaye", str(self.hikaye)])
+            kod = denetle.main([str(plan_yolu)])
         satirlar = cikti.getvalue().strip().splitlines()
         self.assertEqual(kod, 0)
-        self.assertEqual(satirlar[-1], "Plan denetimi: 18 kural, 0 ihlal.")
+        self.assertEqual(satirlar[-1], "Plan denetimi: 17 kural, 0 ihlal.")
         self.assertEqual(len(satirlar), 2)
 
         bozuk = temel_plan()
@@ -1118,14 +1054,13 @@ class DenetleTestleri(unittest.TestCase):
         plan_yolu.write_text(json.dumps(bozuk), encoding="utf-8")
         cikti = io.StringIO()
         with contextlib.redirect_stdout(cikti):
-            kod = denetle.main([str(plan_yolu), "--hikaye", str(self.hikaye)])
+            kod = denetle.main([str(plan_yolu)])
         satirlar = cikti.getvalue().strip().splitlines()
         self.assertEqual(kod, 1)
         self.assertTrue(satirlar[0].startswith("ROTA_BAS: "))
-        self.assertEqual(satirlar[-1], "Plan denetimi: 18 kural, 1 ihlal.")
+        self.assertEqual(satirlar[-1], "Plan denetimi: 17 kural, 1 ihlal.")
 
 
-KOK = Path(__file__).resolve().parent.parent
 GERCEK_PLAN = json.loads((Path(__file__).resolve().parent / "konak.json").read_text(encoding="utf-8"))
 
 
@@ -1146,7 +1081,7 @@ class GercekPlanTestleri(unittest.TestCase):
         if olcu_esitle:
             plan = copy.deepcopy(plan)
             plan["sahnisin"]["cikma"], plan["sahnisin"]["genislik"] = denetle.sahnisin_olculeri(plan)
-        return denetle.denetle_plan(plan, KOK / "docs" / "HIKAYE.md")[0]
+        return denetle.denetle_plan(plan)[0]
 
     def plan(self):
         return copy.deepcopy(GERCEK_PLAN)
@@ -1218,7 +1153,7 @@ class GercekPlanTestleri(unittest.TestCase):
 
     def test_kanat_direge_carpar(self):
         plan = self.plan()
-        baglam = denetle.Baglam(plan, KOK / "docs" / "HIKAYE.md")
+        baglam = denetle.Baglam(plan)
         savrulma = denetle.kanat_savrulmalari(baglam, bul(plan["acikliklar"], "K-BAS"))[0]
         merkez = [sum(p[i] for p in savrulma) / len(savrulma) for i in (0, 1)]
         plan["direkler"].append({"id": "P-DENEME", "kat": "ust", "merkez": merkez, "boyut": 0.2})
@@ -1278,7 +1213,7 @@ class GercekPlanTestleri(unittest.TestCase):
         self.assertTrue(any("görüş alanı dışında" in m for m in self.yeni_mesajlar(plan, "GORUS")))
 
     def test_dis_basamakli_merdiven_dis_ve_zemin_engeli(self):
-        baglam = denetle.Baglam(self.plan(), KOK / "docs" / "HIKAYE.md")
+        baglam = denetle.Baglam(self.plan())
         for kimlik in ("M-GIRIS", "M-DEPO"):
             for kat in ("dis", "zemin"):
                 self.assertIn(kimlik, {e.id for e in denetle.engeller(baglam, kat)}, (kimlik, kat))

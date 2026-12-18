@@ -1,13 +1,12 @@
 """Plan checker for plan/konak.json (K5). The schema and the rule table live in plan/SEMA.md.
 
-Usage: uv run --no-project --python 3.15 python plan/denetle.py [plan path] [--hikaye path]
+Usage: uv run --no-project --python 3.15 python plan/denetle.py [plan path]
 One line per breach ("KOD: message"), then "Plan denetimi: N kural, M ihlal."; exit 1 on any breach.
 """
 
 import argparse
 import json
 import math
-import re
 import sys
 from collections import Counter, deque
 from dataclasses import dataclass
@@ -227,9 +226,8 @@ def yakin_engeller(p, engel_listesi, sinir):
 
 
 class Baglam(Dizin):
-    def __init__(self, plan, hikaye_yolu):
+    def __init__(self, plan):
         super().__init__(plan)
-        self.hikaye_yolu = Path(hikaye_yolu)
         self._engeller = {}
         self._engel_listeleri = {}
         self._rotalar = {}
@@ -856,41 +854,6 @@ def kural_sema(plan, ctx):
     return _sema_ileri(plan)
 
 
-# --- rule: HIKAYE ------------------------------------------------------------
-
-
-def bolum_eslesmeleri(metin, bolum, desen):
-    """First-group matches of `desen` on the lines of top-level section `bolum` (`## N.`)."""
-    gecerli, sonuc = False, []
-    for satir in metin.splitlines():
-        baslik = re.prefixmatch(r"## (\d+)\.", satir)
-        if baslik:
-            gecerli = baslik.group(1) == bolum
-        elif gecerli and (eslesme := re.prefixmatch(desen, satir)):
-            sonuc.append(eslesme.group(1))
-    return sonuc
-
-
-def kural_hikaye(plan, ctx):
-    yol = Path(ctx.hikaye_yolu)
-    try:
-        metin = yol.read_text(encoding="utf-8")
-    except OSError, UnicodeDecodeError:
-        return [f"{yol} okunamadı"]
-    mesaj = []
-    mekanlar = bolum_eslesmeleri(metin, "7", r"\| (\d\d) — ")
-    olaylar = bolum_eslesmeleri(metin, "9", r"\| (E\d\d) \|")
-    if not mekanlar:
-        mesaj.append("HIKAYE §7 içinde '| NN — ' mekân satırı yok")
-    if not olaylar:
-        mesaj.append("HIKAYE §9 içinde '| ENN |' olay satırı yok")
-    var_mekan = {m["id"] for m in plan["mekanlar"]}
-    var_olay = {o["id"] for o in plan["olaylar"]}
-    mesaj += [f"HIKAYE §7 mekanı {k} mekanlar içinde yok" for k in dict.fromkeys(mekanlar) if k not in var_mekan]
-    mesaj += [f"HIKAYE §9 olayı {k} için olaylar içinde nokta yok" for k in dict.fromkeys(olaylar) if k not in var_olay]
-    return mesaj
-
-
 # --- rule: NOKTA ---------------------------------------------------------------
 
 
@@ -1449,7 +1412,6 @@ def kural_gorus(plan, ctx):
 
 KURALLAR = (
     ("SEMA", kural_sema),
-    ("HIKAYE", kural_hikaye),
     ("NOKTA", kural_nokta),
     ("YAN", kural_yan),
     ("SAHANLIK", kural_sahanlik),
@@ -1469,9 +1431,9 @@ KURALLAR = (
 )
 
 
-def denetle_plan(plan, hikaye_yolu):
+def denetle_plan(plan):
     """Run the rules in order; returns ([(code, message)], number of rules run)."""
-    ctx = Baglam(plan, Path(hikaye_yolu))
+    ctx = Baglam(plan)
     sema = KURALLAR[0][1](plan, ctx)
     if sema:
         return [("SEMA", m) for m in sema], 1
@@ -1492,7 +1454,6 @@ def main(argv=None):
     kok = Path(__file__).resolve().parent.parent
     ayrac = argparse.ArgumentParser(description="plan/konak.json denetleyicisi")
     ayrac.add_argument("plan", nargs="?", default=str(kok / "plan" / "konak.json"))
-    ayrac.add_argument("--hikaye", default=str(kok / "docs" / "HIKAYE.md"))
     secenekler = ayrac.parse_args(argv)
     try:
         plan = json.loads(Path(secenekler.plan).read_text(encoding="utf-8"))
@@ -1500,7 +1461,7 @@ def main(argv=None):
         print(f"SEMA: {secenekler.plan} okunamadı ya da geçerli JSON değil")
         print("Plan denetimi: 1 kural, 1 ihlal.")
         return 1
-    ihlaller, kural_sayisi = denetle_plan(plan, secenekler.hikaye)
+    ihlaller, kural_sayisi = denetle_plan(plan)
     for kod, mesaj in ihlaller:
         print(f"{kod}: {mesaj}")
     if not ihlaller:

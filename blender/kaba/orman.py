@@ -846,6 +846,7 @@ def lighten_far(ob):
 def build_sector(name):
     box = SECTORS[name]
     parent = bpy.data.collections.get("ORMAN_BOLGELER") or sub(bpy.data.collections["KABA_DIS"], "ORMAN_BOLGELER")
+    parent.hide_viewport = True  # the live view froze Blender twice on 2026-12-18; renders draw it all
     col = bpy.data.collections.get(f"ORMAN_{name}") or sub(parent, f"ORMAN_{name}")
     for o in list(col.objects):
         bpy.data.objects.remove(o)

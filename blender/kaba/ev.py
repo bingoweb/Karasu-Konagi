@@ -449,7 +449,7 @@ def underground(col):
     tube("DEHLIZ_yikamaya", u, [(x1 - 0.3, 3.0, CELLAR), (21.0, 3.0, -2.6), (21.0, -10.3, -3.0)])
     # T2: the water road, where seventy years of washing water ran down to the lake
     pts = [(21.0, -11.6, -3.0)]
-    for x, y in ((21.0, -26.0), (8.0, -42.0), (-20.0, -60.0), (-50.0, -78.0), (-78.0, -95.0), (-90.0, -103.0)):
+    for x, y in ((21.0, -26.0), (8.0, -42.0), (-20.0, -60.0), (-48.0, -78.0), (-70.0, -104.0), (-82.0, -118.5), (-87.0, -125.0)):  # its own way to the shore, clear of the old road
         z = min(ground_height(x, y) - 3.2, pts[-1][2] - 0.05)
         pts.append((x, y, z))
     pts[-1] = (pts[-1][0], pts[-1][1], WATER_Z + 0.2)

@@ -8,7 +8,8 @@ import bpy, math, random
 from mathutils import noise as mnoise
 from mathutils import Matrix, Vector
 
-GAUGE = 0.66     # half the distance between the two ruts: that of the scanned pair of tracks
+GAUGE = 0.76     # half the distance between the two ruts: a car's track
+SCAN_GAUGE = 0.66  # the same in the scanned pair of tracks, which is stretched to fit
 SCAN, SCAN_V = 8.0, 0.715  # aerial_mud_1 is 8 m wide; the middle of its best pair of treaded tracks
 BANK = 0.03      # the road lies in the forest floor, it is not built on it
 HALF = 3.0       # the strip ends below the soil here
@@ -159,7 +160,7 @@ def road_material():
     def stack(k):
         return mix(iz, mix(bare, litter[k], mud[k]).outputs[2], track[k]).outputs[2]
 
-    shade = mix(wet, (0.2, 0.18, 0.15, 1), (0.07, 0.06, 0.05, 1)).outputs[2]
+    shade = mix(wet, (0.36, 0.32, 0.27, 1), (0.15, 0.132, 0.112, 1)).outputs[2]
     mul = nt.nodes.new("ShaderNodeMixRGB")
     mul.blend_type = "MULTIPLY"
     mul.inputs[0].default_value = 1.0
@@ -169,7 +170,7 @@ def road_material():
     nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])
     nt.links.new(mix(wet, (0.85, 0.85, 0.85, 1), (0.36, 0.36, 0.36, 1)).outputs[2], bsdf.inputs["Roughness"])
     # the low moon turned whole wet banks into tin: only the soaked band by the water shines
-    nt.links.new(mix(wet, (0.1, 0.1, 0.1, 1), (0.1, 0.1, 0.1, 1)).outputs[2], bsdf.inputs["Specular IOR Level"])
+    nt.links.new(mix(wet, (0.1, 0.1, 0.1, 1), (0.28, 0.28, 0.28, 1)).outputs[2], bsdf.inputs["Specular IOR Level"])
     m.surface_render_method = "DITHERED"
     nt.links.new(attr("kenar"), bsdf.inputs["Alpha"])  # the shoulder dissolves into the forest floor
     nm = nt.nodes.new("ShaderNodeNormalMap")
@@ -188,8 +189,16 @@ def water_material():
     nt.nodes.clear()
     b = nt.nodes.new("ShaderNodeBsdfPrincipled")
     b.inputs["Base Color"].default_value = (0.005, 0.006, 0.005, 1)
-    b.inputs["Roughness"].default_value = 0.04
-    b.inputs["Specular IOR Level"].default_value = 0.5
+    b.inputs["Roughness"].default_value = 0.05
+    b.inputs["Specular IOR Level"].default_value = 0.22  # peat water: the pale fog must not turn it into paint
+    deep = nt.nodes.new("ShaderNodeAttribute")
+    deep.attribute_name = "derinlik"
+    shore = nt.nodes.new("ShaderNodeMapRange")  # it thins out over the mud instead of ending in a cut edge
+    shore.interpolation_type = "SMOOTHSTEP"
+    shore.inputs["From Min"].default_value, shore.inputs["From Max"].default_value = -0.002, 0.02
+    nt.links.new(deep.outputs["Fac"], shore.inputs["Value"])
+    nt.links.new(shore.outputs[0], b.inputs["Alpha"])
+    m.surface_render_method = "DITHERED"
     ns = nt.nodes.new("ShaderNodeTexNoise")  # it creeps downhill: a skin of small ripples
     ns.inputs["Scale"].default_value = 9.0
     nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"], ns.inputs["Vector"])
@@ -237,11 +246,133 @@ def sink_soil(curve):
         bpy.data.meshes.remove(old)
 
 
+def press_feet(ob, curve, levels, v, n):
+    """The bearers' bare feet, a scanned human print pressed into the mud: two files, one beside each rut, all
+    going up to the house. None comes back. They sink deep because of what they carry."""
+    import bmesh
+    import numpy as np
+    foot = np.load(str(LIB / "models" / "human_track_hatala" / "iz.npy"))
+    rows, cols = foot.shape
+    rnd = random.Random(f"{SEED}-yol-ayak")
+    end = next((s_ for c, _, s_ in curve if c.y > SECTORS["2_yol"][3]), curve[-1][2])
+    prints = []
+    for file_, (side, off) in enumerate(((-1, -0.43), (1, 0.43), (-1, 0.3), (1, -0.3))):
+        s, left, size = rnd.uniform(0.5, 1.5), True, rnd.uniform(0.92, 1.04)
+        while s < end:
+            s += rnd.gauss(0.52, 0.04)  # short steps under a load
+            left = not left
+            if mnoise.noise(Vector((s * 0.12, file_ * 7.0, 51.0))) < -0.12:
+                continue  # trodden out, or they walked in the grass
+            u = rut_centre(side, s) + off + (0.07 if left else -0.07) + rnd.gauss(0, 0.025)
+            j, i = min(len(curve) - 1, round(s / STEP)), round((u + HALF) / DU)
+            if v[j * n + i][2] < levels[side][j] + 0.004:
+                continue  # under water
+            c, d, _ = curve[j]
+            q = c + Vector((-d.y, d.x)) * u
+            yaw = math.atan2(d.y, d.x) + (0.12 if left else -0.12) + rnd.gauss(0, 0.07)
+            prints.append((q.x, q.y, yaw, left, size, rnd.uniform(1.6, 2.6), file_ > 1))
+    from mathutils.kdtree import KDTree
+    tree = KDTree(max(1, len(prints)))
+    for k, q in enumerate(prints):
+        tree.insert((q[0], q[1], 0), k)
+    tree.balance()
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    soft = [w for w in bm.verts if tree.find((w.co.x, w.co.y, 0))[2] < 0.17]
+    for _ in range(5):  # a sole presses the clods flat before it sinks
+        bmesh.ops.smooth_vert(bm, verts=soft, factor=0.5, use_axis_x=False, use_axis_y=False, use_axis_z=True)
+    for reach, cuts in ((0.24, 2), (0.19, 2)):  # down to about 6 mm, only under the feet
+        near = {w for w in bm.verts if tree.find((w.co.x, w.co.y, 0))[2] < reach}
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.verts[0] in near and e.verts[1] in near], cuts=cuts, use_grid_fill=True)
+    wet = bm.verts.layers.float["islak"]
+    for w in bm.verts:
+        for _, k, _ in tree.find_range((w.co.x, w.co.y, 0), 0.2):
+            x, y, yaw, left, size, deep, _ = prints[k]
+            dx, dy = w.co.x - x, w.co.y - y
+            a = (dx * math.cos(yaw) + dy * math.sin(yaw)) / size * 1000 + cols / 2
+            b = (-dx * math.sin(yaw) + dy * math.cos(yaw)) / size * 1000 * (1 if left else -1) + rows / 2
+            if 0 <= a < cols - 1 and 0 <= b < rows - 1:
+                i, j = int(a), int(b)
+                fa, fb = a - i, b - j
+                z = float((foot[j, i] * (1 - fa) + foot[j, i + 1] * fa) * (1 - fb) + (foot[j + 1, i] * (1 - fa) + foot[j + 1, i + 1] * fa) * fb)
+                w.co.z += z * deep
+                w[wet] = max(w[wet], min(1.0, -z / 0.009))  # water has seeped into the sole
+    bm.to_mesh(ob.data)
+    bm.free()
+    return prints
+
+
+def lantern_view(curve, steps, col):
+    """D2: the visitor lights the lantern and only then sees whose feet went up before. The camera stands over
+    the thickest huddle of prints; the lantern is held low beyond them, so its light rakes back across them."""
+    def crowd(q):
+        return sum((q[0] - r[0]) ** 2 + (q[1] - r[1]) ** 2 < 0.8 for r in steps)
+
+    x, y = max((q for q in steps if q[-1] and q[1] < curve[round(45 / STEP)][0].y), key=crowd)[:2]
+    d = min(curve, key=lambda c: (c[0].x - x) ** 2 + (c[0].y - y) ** 2)[1]
+    side = Vector((-d.y, d.x))
+    z = soil(x, y)
+    at = Vector((x, y)) - d * 1.0
+    cam = bpy.data.objects.get("KAM_yol_fener")
+    if cam is None:
+        cam = bpy.data.objects.new("KAM_yol_fener", bpy.data.cameras.new("KAM_yol_fener"))
+        col.objects.link(cam)
+    cam.data.lens = 26
+    cam.location = (at.x, at.y, soil(at.x, at.y) + 1.35)
+    cam.rotation_euler = (Vector((x + d.x * 0.2, y + d.y * 0.2, z)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    lamp = bpy.data.objects.get("FENER_ziyaretci")
+    if lamp is None:
+        lamp = bpy.data.objects.new("FENER_ziyaretci", bpy.data.lights.new("FENER_ziyaretci", "POINT"))
+        col.objects.link(lamp)
+    lamp.data.energy, lamp.data.color, lamp.data.shadow_soft_size = 30.0, (1.0, 0.56, 0.24), 0.03
+    q = at - side * 0.58 + d * 1.85  # held out low, beyond the prints: their wet rims and toes shine back
+    lamp.location = (q.x, q.y, z + 0.38)
+    lamp.hide_render = True  # lit only in this view
+
+
+def road_mist(curve, col):
+    """A hand-high breath of fog lying in the ruts: the wide banks of ground_fog never come down this low."""
+    pts, quads = [], []
+    for c, d, _ in curve[::16]:
+        z = soil(c.x, c.y)
+        for u, h in ((-1.5, -0.15), (1.5, -0.15), (1.2, 0.3), (-1.2, 0.3)):
+            q = c + Vector((-d.y, d.x)) * u
+            pts.append((q.x, q.y, z + h))
+    m_ = len(pts) // 4
+    for j in range(m_ - 1):
+        for i in range(4):
+            a, b = j * 4 + i, j * 4 + (i + 1) % 4
+            quads.append((a, b, b + 4, a + 4))
+    quads += [(3, 2, 1, 0), tuple(range(m_ * 4 - 4, m_ * 4))]
+    m = bpy.data.materials.get("yol_sis") or bpy.data.materials.new("yol_sis")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    ns = nt.nodes.new("ShaderNodeTexNoise")
+    ns.inputs["Scale"].default_value = 0.8
+    ns.inputs["Detail"].default_value = 4.0
+    nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"], ns.inputs["Vector"])
+    r = nt.nodes.new("ShaderNodeMapRange")
+    r.interpolation_type = "SMOOTHSTEP"
+    for k, x in (("From Min", 0.45), ("From Max", 0.7), ("To Min", 0.0), ("To Max", 0.07)):
+        r.inputs[k].default_value = x
+    nt.links.new(ns.outputs["Fac"], r.inputs["Value"])
+    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
+    vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
+    nt.links.new(r.outputs[0], vol.inputs["Density"])
+    nt.links.new(vol.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
+    ob = obj("YOL_sis", col, pts, quads, m)
+    ob.display_type = "WIRE"
+
+
 def build_road():
     parent = bpy.data.collections["KABA_DIS"]
     col = bpy.data.collections.get("YOL_gercek") or sub(parent, "YOL_gercek")
     for o in list(col.objects):
+        me = o.data if o.type == "MESH" else None
         bpy.data.objects.remove(o)
+        if me and not me.users:
+            bpy.data.meshes.remove(me)  # two million faces each: left behind they slowed every later build
     old = bpy.data.objects.get("YOL_eski_koy")
     if old:
         bpy.data.objects.remove(old)
@@ -261,12 +392,12 @@ def build_road():
             across_scan = u - (ruts[0][0] + ruts[1][0]) / 2  # the scanned pair wanders with the ruts
             # the treads survive only in the bed, and there only in stretches the water has not washed out
             track = bed * smooth(-0.25, 0.15, mnoise.noise(Vector((s * 0.4, u, 15.0))))
-            h += 0.05 * track * float(scan[int((across_scan / SCAN + SCAN_V) * 1024) % 1024, int(s / SCAN * 1024) % 1024])
+            h += 0.05 * track * float(scan[int((across_scan * SCAN_GAUGE / GAUGE / SCAN + SCAN_V) * 1024) % 1024, int(s / SCAN * 1024) % 1024])
             lump = (1 - track) * (1 - smooth(1.3, 2.2, abs(u)))
             h += 0.03 * lump * float(clod[int(across_scan / 1.3 * 1024) % 1024, int(s / 1.3 * 1024) % 1024])
             v.append((q.x, q.y, soil(q.x, q.y) + h))
             iz.append(track)
-            uvs.append((s, across_scan))
+            uvs.append((s, across_scan * SCAN_GAUGE / GAUGE))
             fade.append(1 - smooth(1.9, 2.8, abs(u) + 0.5 * mnoise.noise(Vector((s * 0.8, u * 0.8, 21.0)))))
             # smooth mud a hand or two either side of each wheel, torn along a noise; litter on the crown and shoulders
             torn = 0.4 * mnoise.noise(Vector((s * 0.9, u * 1.2, 9.0))) + 0.15 * mnoise.noise(Vector((s * 4.0, u * 4.0, 9.0)))
@@ -294,25 +425,34 @@ def build_road():
     ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
     if ob.data.polygons[0].normal.z < 0:
         ob.data.flip_normals()
+    steps = press_feet(ob, curve, levels, v, n)
     made = 0
     water = water_material()
     for side in (-1, 1):
         level = levels[side]
-        pts, quads = [], []
-        for (c, d, s), z in zip(curve[::4], level[::4]):
-            u = rut_centre(side, s)
-            for e in (-0.36, 0.36):  # the rut's own banks and treads cut its shore
-                q = c + Vector((-d.y, d.x)) * (u + e)
-                pts.append((q.x, q.y, float(z)))
-        for i in range(len(pts) // 2 - 1):
-            quads.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+        pts, quads, deep = [], [], []
+        w_ = 18  # cells across, as fine as the road under it, so the depth can fade the shore
+        for j in range(0, len(curve), 2):
+            c, d, s = curve[j]
+            k0 = round((rut_centre(side, s) + HALF) / DU) - w_ // 2
+            for i in range(k0, k0 + w_ + 1):
+                q = c + Vector((-d.y, d.x)) * across[i]
+                pts.append((q.x, q.y, float(level[j])))
+                deep.append(float(level[j]) - v[j * n + i][2])
+        for j in range(len(pts) // (w_ + 1) - 1):
+            for i in range(w_):
+                a = j * (w_ + 1) + i
+                quads.append((a, a + 1, a + w_ + 2, a + w_ + 1))
         w = obj(f"YOL_su_{'sol' if side > 0 else 'sag'}", col, pts, quads, water)
         w.data.polygons.foreach_set("use_smooth", [True] * len(quads))
+        w.data.attributes.new("derinlik", "FLOAT", "POINT").data.foreach_set("value", deep)
         if w.data.polygons[0].normal.z < 0:
             w.data.flip_normals()
         made += 1
-    plants = road_plants(curve, v, n)
-    print("YOL kuruldu:", round(curve[-1][2]), "m,", len(f), "yuz,", made, "su,", plants, "bitki")
+    road_mist(curve, col)
+    lantern_view(curve, steps, col)
+    plants = road_plants(curve, v, n, steps)
+    print("YOL kuruldu:", round(curve[-1][2]), "m,", len(f), "yuz,", made, "su,", plants, "bitki,", len(steps), "ayak izi")
 
 
 def blend_objects(name):
@@ -369,10 +509,11 @@ def sod(name, pieces, count, radius, size, seed):
     return ob
 
 
-def road_plants(curve, v, n):
+def road_plants(curve, v, n, steps):
     """The forest taking the road back: short matted grass and moss on the crown, long dead grass, nettles
     and fallen twigs leaning in from the sides. Nothing grows where the wheels and the water run."""
     col = bpy.data.collections.get("YOL_otlar") or sub(bpy.data.collections["KABA_DIS"], "YOL_otlar")
+    col.hide_viewport = True  # the live view froze on them; renders draw them
     for o in list(col.objects):
         bpy.data.objects.remove(o)
     lib = bpy.data.collections["ORMAN_kutuphane"].objects
@@ -395,12 +536,19 @@ def road_plants(curve, v, n):
     kind["moss_01"] = [sod(f"yosun_{k}", moss, 900, 0.17, (0.9, 1.6), f"yosun{k}") for k in range(4)]
     rnd = random.Random(f"{SEED}-yol-ot")
     made = 0
+    from mathutils.kdtree import KDTree
+    trodden = KDTree(max(1, len(steps)))
+    for k, q in enumerate(steps):
+        trodden.insert((q[0], q[1], 0), k)
+    trodden.balance()
 
     def put(src, s, u, size, sink=0.02, lean=0.0):
         nonlocal made
         j, i = min(len(curve) - 1, round(s / STEP)), round((u + HALF) / DU)
         c, d, _ = curve[j]
         q = c + Vector((-d.y, d.x)) * u
+        if steps and trodden.find((q.x, q.y, 0))[2] < 0.2 + 0.3 * min(size, 1.5):
+            return  # bare feet keep this strip open
         z = v[j * n + i][2] if 0 <= i < n and abs(u) < 2.4 else soil(q.x, q.y)
         ob = bpy.data.objects.new(f"yolot_{made:05d}", src.data)
         ob.location = (q.x, q.y, z - sink)
@@ -417,17 +565,17 @@ def road_plants(curve, v, n):
     s = 0.5
     while s < length - 0.5:
         ruts = [rut_centre(k, s) for k in (-1, 1)]
-        thick = 0.5 + 0.9 * mnoise.noise(Vector((s * 0.16, 0.0, 41.0)))  # bare here, choked there
-        for _ in range(3):
-            u = rnd.gauss(sum(ruts) / 2, 0.17)
-            if min(abs(u - r) for r in ruts) < 0.4 or rnd.random() > thick:
+        thick = 0.75 + 0.9 * mnoise.noise(Vector((s * 0.16, 0.0, 41.0)))  # bare here, choked there
+        for _ in range(5):
+            u = rnd.gauss(sum(ruts) / 2, 0.22)
+            if min(abs(u - r) for r in ruts) < 0.42 or rnd.random() > thick:
                 continue
             roll = rnd.random()
-            if roll < 0.38:
+            if roll < 0.3:
                 put(rnd.choice(kind["grass_bermuda_01"]), s, u, rnd.uniform(0.6, 1.1))
-            elif roll < 0.58:
+            elif roll < 0.56:
                 put(rnd.choice(mats), s, u, rnd.uniform(0.3, 0.5), sink=0.0)
-            elif roll < 0.74:
+            elif roll < 0.66:
                 put(rnd.choice(kind["moss_01"]), s, u, rnd.uniform(0.6, 1.2))
             elif roll < 0.90:
                 put(rnd.choice(straw), s, u, rnd.uniform(0.25, 0.5))

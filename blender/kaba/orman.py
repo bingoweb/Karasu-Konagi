@@ -374,12 +374,12 @@ def thatch(name, box, col):
     """The soil between the plants: last year's grass, matted down, with bare mud only where water stands."""
     mats = [o for o in bpy.data.collections["ORMAN_kutuphane"].objects if o.get("kuru_ot") == "hasir"]
     rnd = random.Random(f"{SEED}-{name}-hasir")
-    n, step = 0, 0.85
+    n, step = 0, 0.75
     for i in range(int((box[1] - box[0]) / step)):
         for j in range(int((box[3] - box[2]) / step)):
             p = Vector((box[0] + (i + rnd.random()) * step, box[2] + (j + rnd.random()) * step))
             gap = math.sin(p.x * 0.31 + 1.3) * math.sin(p.y * 0.27 + 0.4) + 0.5 * math.sin(p.x * 0.83 + p.y * 0.71)
-            if gap < -0.85 or on_path(p, -0.25) or in_puddle(p, name, box):
+            if gap < -1.15 or on_path(p, -0.25) or in_puddle(p, name, box):
                 continue
             if TERRACE[0] - 0.3 < p.x < TERRACE[1] + 0.3 and TERRACE[2] - 0.3 < p.y < TERRACE[3] + 0.3:
                 continue
@@ -436,7 +436,7 @@ def sector_undergrowth(name, box, col):
              "nettle_plant": (1.2, 2.2), "grass_medium_01": (1.0, 2.0), "grass_medium_02": (1.0, 2.0)}
     protos = {k: gltf_objects(k) for k, _ in kinds}
     wither([o for k in ("fern_02", "nettle_plant", "shrub_01", "shrub_02", "shrub_03", "shrub_04", "grass_medium_01", "grass_medium_02") for o in protos[k]])
-    dull([o for k, v in protos.items() if k not in ("rock_07", "rock_09", "boulder_01") for o in v])
+    dull([o for v in protos.values() for o in v])
     dead = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")
     straw = dry_grass_protos()["obek"]
     weights = [w for _, w in kinds]
@@ -618,12 +618,12 @@ def ground_fog(col):
                 nt.links.new(v, m_.inputs[i])
         return m_.outputs[0]
 
-    bank = span(noise(0.05, 2.0), 0.46, 0.64)
+    bank = span(noise(0.05, 2.0), 0.46, 0.64, 0.22, 1.0)  # thin even between the banks, so it runs through the grass
     wisp = span(noise(0.32, 4.0, 2.5), 0.36, 0.66, 0.15, 1.0)
     top = calc("MULTIPLY_ADD", noise(0.11, 3.0), -5.0, sep.outputs["Z"])  # the top of a bank rises and falls by metres
     low = span(top, -2.6, 0.4, 1.0, 0.0)
     thick = calc("MULTIPLY", calc("MULTIPLY", bank, wisp), low)
-    nt.links.new(calc("MULTIPLY_ADD", thick, 0.13, 0.009), vol.inputs["Density"])
+    nt.links.new(calc("MULTIPLY_ADD", thick, 0.15, 0.006), vol.inputs["Density"])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(vol.outputs[0], out.inputs["Volume"])
     ob.data.materials.clear()
@@ -645,6 +645,7 @@ def ground_and_sky(sc):
             ob.data.materials.clear()
             ob.data.materials.append(road)
     night_sky(sc)
+    sc.eevee.use_raytracing = True  # the standing water mirrors the trees and the tower
 
 
 MOON_AZ, MOON_EL = 85.0, 23.5  # degrees: just right of the house as the visitor comes up, low in a break of the cloud
@@ -776,12 +777,19 @@ def puddles(name, box, col):
     add.operation = "ADD"
     nt.links.new(att.outputs["Fac"], add.inputs[0])
     nt.links.new(ns.outputs["Fac"], add.inputs[1])
-    edge = nt.nodes.new("ShaderNodeMapRange")
-    edge.interpolation_type = "SMOOTHSTEP"
-    edge.inputs["From Min"].default_value = 0.85
-    edge.inputs["From Max"].default_value = 1.0
-    nt.links.new(add.outputs[0], edge.inputs["Value"])
-    nt.links.new(edge.outputs[0], bsdf.inputs["Alpha"])
+
+    def band(lo, hi, a=0.0, b=1.0):
+        r_ = nt.nodes.new("ShaderNodeMapRange")
+        r_.interpolation_type = "SMOOTHSTEP"
+        for k_, v_ in (("From Min", lo), ("From Max", hi), ("To Min", a), ("To Max", b)):
+            r_.inputs[k_].default_value = v_
+        nt.links.new(add.outputs[0], r_.inputs["Value"])
+        return r_.outputs[0]
+
+    # outside in: dry soil, a dark rim of soaked mud, then the water
+    nt.links.new(band(0.58, 0.8), bsdf.inputs["Alpha"])
+    nt.links.new(band(0.86, 0.96, 1.0, 0.03), bsdf.inputs["Roughness"])
+    nt.links.new(band(0.86, 0.96, 0.0, 0.35), bsdf.inputs["Specular IOR Level"])
     nt.links.new(bsdf.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     made = 0
     for k, (c, r, turn, long) in enumerate(puddle_spots(name, box)):

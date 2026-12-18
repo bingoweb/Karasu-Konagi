@@ -31,7 +31,9 @@
    - Ortada ve kenarlarda ot: kuruldu.
    - Ölüyü taşıyanların çıplak ayak izleri: gerçek taramadan, çamura basılı; ziyaretçi fenerini yakınca görünür (`KAM_yol_fener`). Göz denetimi: izler 6,5/10, yolun geneli 6/10.
    - Kalanlar: izlerin derinliği ve kenar çamuru birbirinden farklı olsun, fenerin ışığı en iyi ize düşsün; tekerlek izlerinde göğü yansıtan su, ay ışığında turuncu kalan çamur, sisin içine giden bir sürükleme izi.
-   - Ağaçlar, dilek ağacı, sırtı dönük ölüler: her biri ayrı kartla sorulur.
+   - Yolun iki yanında seyrek ve derin orman (kullanıcı seçimi, 18 Aralık 2026): kuruldu, göz denetimi 7/10. Kalanlar: yakın gövdelerde kabuk ve ay ışığı kenarı, gövde diplerinde kök ve çalı, ucundaki sis ışığı daha geniş ve aya bağlı, en uzak gövdeler daha seçilir, tekerlek izlerinde daha keskin çamur.
+   - Dilek ağacı, sırtı dönük ölüler: her biri ayrı kartla sorulur.
+   - Kareler `blender/kaba/cek.py` ile, arka planda ayrı bir Blender'da çekilir; açık Blender'da çekim ekran kartının belleğini doldurup onu kapattı.
 3. Evin çevresi, 4. şapel yolu, 5. göl kıyısı.
 
 ## Kütüphane temizliği

@@ -164,7 +164,10 @@ def road_material():
     mul = nt.nodes.new("ShaderNodeMixRGB")
     mul.blend_type = "MULTIPLY"
     mul.inputs[0].default_value = 1.0
-    nt.links.new(stack("diff"), mul.inputs[1])
+    pale = nt.nodes.new("ShaderNodeHueSaturation")  # moonlight carries no orange: wet winter litter, not autumn
+    pale.inputs["Saturation"].default_value = 0.5
+    nt.links.new(stack("diff"), pale.inputs["Color"])
+    nt.links.new(pale.outputs[0], mul.inputs[1])
     nt.links.new(shade, mul.inputs[2])
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     nt.links.new(mul.outputs[0], bsdf.inputs["Base Color"])

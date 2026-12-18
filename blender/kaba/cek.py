@@ -1,0 +1,93 @@
+"""Builds or renders the rough scene in a Blender of its own, without a window, so a crash never takes the open one.
+
+blender -b <base>.blend -P blender/kaba/cek.py -- kur <out.blend>
+blender -b <out.blend> -P blender/kaba/cek.py -- cek <folder> KAM_yol=name [KAM_yol_fener=name ...] [--gizle=COLL,COLL]
+"""
+import sys
+import time
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+HERE = Path(__file__).resolve().parent
+
+
+def share_textures():
+    """Each LOD of a tree is appended with its own copy of the same files; together with 8K maps on twigs they
+    filled the graphics memory and took Blender down (2026-12-18). One copy of each file is enough."""
+    first, gone = {}, 0
+    for im in list(bpy.data.images):
+        if im.source != "FILE" or not im.filepath:
+            continue
+        key = (Path(bpy.path.abspath(im.filepath, library=im.library)).resolve(), im.colorspace_settings.name, im.alpha_mode)
+        if key in first:
+            im.user_remap(first[key])
+            bpy.data.images.remove(im)
+            gone += 1
+        else:
+            first[key] = im
+    small = 0
+    for im in first.values():
+        if max(im.size) > 4096 and "/models/" in Path(bpy.path.abspath(im.filepath)).as_posix():
+            im.scale(*(round(s * 4096 / max(im.size)) for s in im.size))  # a branch as thick as a finger
+            im.pack()
+            small += 1
+    print("DOKU ortak:", gone, "kopya silindi,", small, "kucultuldu", flush=True)
+
+
+def build(out):
+    g = {"HERE": HERE, "KABA_KOK": str(HERE), "KABA_TEK": False, "__name__": "kaba"}
+    for name, call in (("dis", "build"), ("orman", "build_forest"), ("yol", "build_road"), ("ev", "build_house")):
+        t = time.time()
+        exec(compile((HERE / f"{name}.py").read_text(encoding="utf-8"), name, "exec"), g)
+        g[call]()
+        print("KUR", name, round(time.time() - t), "s", flush=True)
+    share_textures()
+    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
+
+
+def cull(cam, far):
+    """Only what this camera can meet: the fog closes by a hundred metres, and shadows of things far behind it
+    never reach the frame. Without this the card hung on the shadows of 156 M corners under 24 lights."""
+    at, ahead = cam.matrix_world.translation, cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+    drawn = 0
+    for name, reach, behind in (("ORMAN", 110.0, 18.0), ("YOL_otlar", 45.0, 5.0)):
+        for o in bpy.data.collections[name].objects:
+            to = o.location - at  # matrix_world stays at the origin in a collection hidden from the viewport
+            flat = Vector((to.x, to.y))
+            side = flat.dot(Vector((ahead.x, ahead.y)).normalized())
+            seen = flat.length < behind or (flat.length < reach and side > 0.45 * flat.length)
+            o.hide_render = not seen or o.get("bolge") in far
+            drawn += 0 if o.hide_render else len(o.data.polygons)
+    for o in bpy.context.scene.objects:
+        if o.type == "LIGHT" and o.data.type == "POINT" and o.name not in ("FENER_ziyaretci", "SIS_aydinligi"):
+            o.hide_render = (o.matrix_world.translation - at).length > 60
+    print("CEKILDI gorunen", round(drawn / 1e6, 1), "M yuz", flush=True)
+
+
+def render(folder, views, hidden):
+    far = {n.removeprefix("ORMAN_") for n in hidden if n.startswith("ORMAN_")}
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1280, 720, 100
+    sc.eevee.taa_render_samples = 32
+    for n in hidden:
+        bpy.data.collections[n].hide_render = True
+    lamp = bpy.data.objects.get("FENER_ziyaretci")
+    for cam, name in views:
+        t = time.time()
+        if lamp:
+            lamp.hide_render = not cam.endswith("_fener")  # the visitor's lantern burns only in its own view
+        sc.camera = bpy.data.objects[cam]
+        cull(sc.camera, far)
+        sc.render.filepath = str(Path(folder) / f"{name}.png")
+        bpy.ops.render.render(write_still=True)
+        print("CEKILDI", name, round(time.time() - t), "s", flush=True)
+
+
+args = sys.argv[sys.argv.index("--") + 1:]
+if args[0] == "kur":
+    build(args[1])
+else:
+    hide = [n for a in args if a.startswith("--gizle=") for n in a.split("=", 1)[1].split(",")]
+    render(args[1], [a.split("=", 1) for a in args[2:] if not a.startswith("--")], hide)

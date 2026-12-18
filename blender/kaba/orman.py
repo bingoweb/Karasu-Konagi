@@ -864,6 +864,70 @@ def build_sector(name):
     print(f"ORMAN {name}:", counts, "alt bitki", n, "uzakta hafifleyen", spared)
 
 
+DEEP = 95.0  # how far from the road trunks still show through the fog
+
+
+def fog_glow(col, energy=25000.0):
+    """Where the road goes into the trees the cloud is thin and the moon soaks into the fog: it touches only the
+    mist, so the trunks, and whoever stands between them, turn into silhouettes."""
+    ob = bpy.data.objects.get("SIS_aydinligi")
+    if ob is None:
+        ob = bpy.data.objects.new("SIS_aydinligi", bpy.data.lights.new("SIS_aydinligi", "POINT"))
+        col.objects.link(ob)
+    L = ob.data
+    L.energy, L.color, L.shadow_soft_size, L.use_shadow = energy, (0.62, 0.74, 0.9), 6.0, False
+    L.diffuse_factor = L.specular_factor = L.transmission_factor = 0.0
+    L.volume_factor = 1.0
+    ob.location = (-51.0, -46.0, ground_height(-51, -46) + 4.0)
+
+
+def road_forest():
+    """The sparse, deep wood along the old road (user choice 2026-12-18): tall trunks bare to above a man's
+    head, air between them, rank behind rank into the fog, so that someone standing far off can be made out."""
+    line = [q for q in ROAD if q[1] < SECTORS["2_yol"][3] + 30]
+    # the crowns hang seven metres up in the dark: the trunk keeps its full scan at every LOD, only needles thin out
+    pine1, pine2 = (lib_meshes("pine_tree_01", k) for k in ("LOD1", "LOD2"))
+    fir0, fir1, fir2 = (lib_meshes("fir_tree_01", k) for k in ("LOD0", "LOD1", "LOD2"))
+    dead = [o.data for o in fab_model("dead_tree_qletl", "Dead_Tree_qlEtl") + fab_model("dead_tree_rlthg", "Dead_Tree_rlthg")]
+
+    def thin(me, want):
+        far = bpy.data.meshes.get(f"{me.name}_{want}")
+        if far is None:
+            tmp = bpy.data.objects.new("gecici_sis", me)
+            bpy.context.scene.collection.objects.link(tmp)
+            tmp.modifiers.new("seyrelt", "DECIMATE").ratio = min(1.0, want / len(me.polygons))
+            far = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+            far.name, far.use_fake_user = f"{me.name}_{want}", True
+            bpy.data.objects.remove(tmp)
+        return far
+
+    # the fir whose skirt is dead to six metres; the other two firs would wall the view off
+    near, mid = pine1 + [fir0[0]], [thin(me, 120000) for me in pine2] + [fir1[0]]
+    deep = [thin(me, 30000) for me in pine2] + [fir2[0]]
+    count = {"yakin": 0, "orta": 0, "derin": 0, "kuru": 0}
+    for ob in bpy.data.collections["ORMAN"].objects:
+        if ob.get("bolge") not in (None, "2_yol"):
+            continue
+        p = Vector(ob.location[:2])
+        d = dist_line(p, line)
+        if d > DEEP:
+            continue
+        rnd = random.Random(f"{SEED}-{ob.name}")
+        ob["bolge"] = "2_yol"
+        if rnd.random() < 0.16:
+            ob.data, s = rnd.choice(dead), rnd.uniform(1.4, 2.0)
+            count["kuru"] += 1
+        else:
+            key, kinds = ("yakin", near) if d < 9 else ("orta", mid) if d < 32 else ("derin", deep)
+            ob.data, s = rnd.choice(kinds), rnd.uniform(0.95, 1.35)
+            count[key] += 1
+        ob.scale = (s, s, s)
+        ob.location.z = soil(p.x, p.y) - 0.15
+        ob.display_type = "BOUNDS"
+    fog_glow(bpy.data.collections["ISIK_KAMERA"])
+    print("ORMAN yol agaclari:", count)
+
+
 def far_hill(col):
     """The dark wooded ridge beyond the forest (user, 2026-12-18: "arkadaki tepe çok güzel ve gizemli"):
     a real ridge in the scene now that the overcast sky has no land in it."""
@@ -896,3 +960,4 @@ def build_forest():
     far_hill(bpy.data.collections["KABA_DIS"])
     for name in globals().get("ORMAN_BITEN", ("1_acilik",)):
         build_sector(name)
+    road_forest()

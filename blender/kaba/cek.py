@@ -12,7 +12,7 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 # How far ahead on the road the pale fog stands and how bright, where 50 m puts it behind the bend.
-FOG_GLOW = {"KAM_yol_orta": (40, 1.25), "KAM_dilek": (38, 1.3)}
+FOG_GLOW = {"KAM_yol_orta": (40, 1.25), "KAM_dilek": (38, 1.3), "KAM_taban": (30, 1.1)}
 
 
 def share_textures():
@@ -40,7 +40,7 @@ def share_textures():
 
 def build(out):
     g = {"HERE": HERE, "KABA_KOK": str(HERE), "KABA_TEK": False, "__name__": "kaba"}
-    for name, call in (("dis", "build"), ("orman", "build_forest"), ("yol", "build_road"), ("oluler", "build_dead"), ("dilek", "build_wish"), ("ev", "build_house")):
+    for name, call in (("dis", "build"), ("orman", "build_forest"), ("yol", "build_road"), ("oluler", "build_dead"), ("dilek", "build_wish"), ("taban", "build_floor"), ("ev", "build_house")):
         t = time.time()
         exec(compile((HERE / f"{name}.py").read_text(encoding="utf-8"), name, "exec"), g)
         g[call]()
@@ -49,12 +49,13 @@ def build(out):
     bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
 
 
-def add_wish(out):
-    """Only the wishing tree, into a scene that is already built."""
+def add(step, call, out):
+    """Only one step, into a scene that is already built."""
     g = {"HERE": HERE, "KABA_KOK": str(HERE), "KABA_TEK": False, "__name__": "kaba"}
-    for name in ("dis", "orman", "yol", "oluler", "dilek"):
+    for name in ("dis", "orman", "yol", "oluler", "dilek", "taban"):
         exec(compile((HERE / f"{name}.py").read_text(encoding="utf-8"), name, "exec"), g)
-    g["build_wish"]()
+    g[call]()
+    print("KUR", step, flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
 
 
@@ -63,14 +64,18 @@ def cull(cam, far):
     never reach the frame. Without this the card hung on the shadows of 156 M corners under 24 lights."""
     at, ahead = cam.matrix_world.translation, cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
     drawn = 0
-    for name, reach, behind in (("ORMAN", 110.0, 18.0), ("YOL_otlar", 45.0, 5.0)):
+    dim = 0.45 if cam.name.endswith("_fener") else 1.0  # past the lantern is fog; with the fern added the card ran out of memory
+    for name, reach, behind in (("ORMAN", 110.0, 18.0), ("YOL_otlar", 45.0, 5.0), ("YOL_taban", 60.0, 5.0)):
+        if name not in bpy.data.collections:
+            continue
+        reach *= dim
         for o in bpy.data.collections[name].objects:
             to = o.location - at  # matrix_world stays at the origin in a collection hidden from the viewport
             flat = Vector((to.x, to.y))
             side = flat.dot(Vector((ahead.x, ahead.y)).normalized())
             seen = flat.length < behind or (flat.length < reach and side > 0.45 * flat.length)
             o.hide_render = not seen or o.get("bolge") in far
-            drawn += 0 if o.hide_render else len(o.data.polygons)
+            drawn += 0 if o.hide_render or o.type != "MESH" else len(o.data.polygons)
     for o in bpy.context.scene.objects:
         if o.type == "LIGHT" and o.data.type == "POINT" and o.name not in ("FENER_ziyaretci", "SIS_aydinligi"):
             o.hide_render = (o.matrix_world.translation - at).length > 60
@@ -91,7 +96,7 @@ def cull(cam, far):
     for o in bpy.data.collections["D2_olular"].objects:
         root = o.parent or o
         to = root.location - at
-        o.hide_render = root.get("belirme", 0) > walked or to.length > 80 or to.dot(ahead) < -3 or to.length < 2.2  # nobody cut off by the edge
+        o.hide_render = root.get("belirme", 0) > walked or to.length > (24 if dim < 1 else 80) or to.dot(ahead) < -3 or to.length < 2.2  # nobody cut off by the edge
         here += 0 if o.hide_render or o.type != "MESH" else 1
     print("CEKILDI yolda", round(walked), "m,", here, "olu", flush=True)
     print("CEKILDI gorunen", round(drawn / 1e6, 1), "M yuz", flush=True)
@@ -115,6 +120,8 @@ def render(folder, views, hidden):
                 lamp.data.energy *= own[3]
                 if len(own) > 4:
                     lamp.data.color, lamp.data.shadow_soft_size = own[4:7], 0.09
+                if len(own) > 7:  # a lantern held beside the eye whitens the fog in front of it
+                    lamp.data.volume_factor = own[7]
             lamp.hide_render = not cam.endswith("_fener")  # the visitor's lantern burns only in its own view
         sc.camera = bpy.data.objects[cam]
         rim = bpy.data.objects.get("AY_kenar")
@@ -129,8 +136,8 @@ def render(folder, views, hidden):
 args = sys.argv[sys.argv.index("--") + 1:]
 if args[0] == "kur":
     build(args[1])
-elif args[0] == "dilek":
-    add_wish(args[1])
+elif args[0] in ("dilek", "taban"):
+    add(args[0], {"dilek": "build_wish", "taban": "build_floor"}[args[0]], args[1])
 else:
     hide = [n for a in args if a.startswith("--gizle=") for n in a.split("=", 1)[1].split(",")]
     render(args[1], [a.split("=", 1) for a in args[2:] if not a.startswith("--")], hide)

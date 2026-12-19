@@ -14,7 +14,9 @@ Karanlık, sık bir ormanın ortasındaki bir açıklığın arkasında, yüksel
 - Açıklık: sekinin önünde, eski yoldan gelen patikanın açtığı, yalnız birkaç kuru ağacın kaldığı alan.
 - Göl (Karasu): güneybatıda, patikanın sonunda; kıyısında ziyaretçinin arabası yarı batık, ve su yolu dehlizinin taş ağzı.
 - Yıkık şapel ve mezarlığı: kuzeydoğuda, ormanın içinde, yaklaşık yetmiş metre ötede; altında kemiklik.
-- Seki: yaklaşık 68 × 52 m, çevresinden iki metre kadar yüksek, eğimli toprak yamaçları ve yuvarlak iri kayalarla. Üstünde alçak kuru taş duvar, ön ortada tahta kapı ve sekiye çıkan taş basamaklar. Köşelerde kırmızı başlı kazıklar ve aralarında kırmızı ip: Hatun'un tuz ve kurdele sınırı.
+- Seki: yaklaşık 68 × 52 m, çevresinden iki metre kadar yüksek, eğimli toprak yamaçları ve yuvarlak iri kayalarla. Üstünde alçak kuru taş duvar, ön ortada tahta kapı ve sekiye çıkan taş basamaklar. Köşelerde kırmızı başlı kazıklar ve aralarında kırmızı ip: Hatun'un tuz ve kurdele sınırı. Arkada duvar yoktur, orman sekinin dibine kadar gelir.
+- Kırk mezar: kuleye giden köprünün dibinden başlar, evin arkası ile doğusu boyunca dolanır, yıkama evinin doğusunda biter (`blender/kaba/arka.py`). Boyları ziyaretçinin kırk yaş gününün boylarıdır, hepsinin ayak ucu göle bakar.
+- Şapel yolu: evin arkasından, sekinin duvarsız kuzey kenarından ormana girer, altmış metre kadar sonra yıkık şapelin güney kapısına varır; kenarında yedi dinlenme taşı durur (`blender/kaba/sapel_yolu.py`).
 
 ## 3. Kütle
 

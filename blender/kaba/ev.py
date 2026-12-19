@@ -461,7 +461,8 @@ def underground(col):
     cx, cy = CHAPEL
     cz = ground_height(cx, cy)
     crypt_z = cz - 3.8
-    t3 = [(8.0, y1 - 0.3, CELLAR), (8.0, 30.0, (CELLAR + crypt_z) * 0.5), (40.0, 44.0, crypt_z + 0.3), (cx - 6.0, cy - 2.0, crypt_z)]
+    under = lambda x, y, z: (x, y, min(z, ground_height(x, y) - 3.0))  # its vault stood out of the bank behind the terrace
+    t3 = [(8.0, y1 - 0.3, CELLAR), (8.0, 16.0, -3.0), under(8.0, 30.0, -3.0), under(40.0, 44.0, crypt_z + 0.3), (cx - 6.0, cy - 2.0, crypt_z)]
     tube("DEHLIZ_kemiklige", u, t3)
     shell("KEMIKLIK", u, cx - 6.0, cx + 6.0, cy - 5.0, cy + 4.0, crypt_z, cz - 0.4, 0.5, {"W": [door(cy - 2.0, crypt_z, 1.6, 2.1)]})
     floor("KEMIKLIK_zemin", u, cx - 5.5, cx + 5.5, cy - 4.5, cy + 3.5, crypt_z, material=M["stone_dark"])

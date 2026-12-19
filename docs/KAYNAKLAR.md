@@ -19,6 +19,8 @@
 
 **18 Aralık 2026 — Bölge 1, eski araba yolu:** [Poly Haven](https://polyhaven.com/license), CC0, resmî API ile, boyut ve MD5 doğrulanarak: [aerial_mud_1](https://polyhaven.com/a/aerial_mud_1) (8K, 8 m genişlikte gerçek teker izleri) ve [brown_mud_03](https://polyhaven.com/a/brown_mud_03) (4K); ikisi de Rob Tuytel. Modeller, 2K: [grass_bermuda_01](https://polyhaven.com/a/grass_bermuda_01) (Rico Cilliers) ve [dandelion_01](https://polyhaven.com/a/dandelion_01) (Rob Tuytel, Rico Cilliers). Çıplak ayak izi: [Human sample track](https://zenodo.org/records/5013153) (Hatala, Demes, Richmond; CC0), `iz_haritasi.py` ile yükseklik haritasına çevrildi. Kayıt `kaynak/material-index.json`.
 
+**19 Aralık 2026 — Bölge 1, evin çevresi:** [Poly Haven](https://polyhaven.com/license), CC0, resmî API ile, boyut ve MD5 doğrulanarak. Dokular, 4K: [excavated_soil_wall](https://polyhaven.com/a/excavated_soil_wall) (Amal Kumar; mezarların içi), [broken_wall](https://polyhaven.com/a/broken_wall) (Rob Tuytel; evin moloz taş duvarları), [rock_wall_05](https://polyhaven.com/a/rock_wall_05) ve [stone_wall](https://polyhaven.com/a/stone_wall) (Dario Barresi, Charlotte Baglioni; bahçe duvarı, ikincisi yedek). Modeller, 2K: [rusted_spade_01](https://polyhaven.com/a/rusted_spade_01) (Blemonade), [Lantern_01](https://polyhaven.com/a/Lantern_01) (Rajil Jose Macatangay). Kayıt `kaynak/material-index.json`.
+
 | Yer | İçerik |
 |---|---|
 | `C:\Users\tayla\Kalem\kaynak-ortak\korku-evi` (`LISTE.md`) | 59 Fab ve 10 Sketchfab arşivi, 4,7 GB |

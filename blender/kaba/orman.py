@@ -576,8 +576,8 @@ def ground_fog(col):
         bm.to_mesh(me)
         ob = bpy.data.objects.new("ORMAN_sis", me)
         col.objects.link(ob)
-    ob.location = (0.0, 0.0, -2.0)
-    ob.scale = (600.0, 600.0, 9.0)
+    ob.location = (0.0, 0.0, 0.0)
+    ob.scale = (600.0, 600.0, 13.0)  # above the highest bank: from the terrace its lid cut the fog off like a table
     m = bpy.data.materials.get("orman_sis") or bpy.data.materials.new("orman_sis")
     m.use_nodes = True
     nt = m.node_tree
@@ -881,10 +881,9 @@ def fog_glow(col, energy=25000.0):
     ob.location = (-51.0, -46.0, ground_height(-51, -46) + 4.0)
 
 
-def road_forest():
-    """The sparse, deep wood along the old road (user choice 2026-12-18): tall trunks bare to above a man's
-    head, air between them, rank behind rank into the fog, so that someone standing far off can be made out."""
-    line = [q for q in ROAD if q[1] < SECTORS["2_yol"][3] + 30]
+def wood_along(line, tag, reach):
+    """Sparse, deep wood on both sides of a line: tall trunks bare to above a man's head, air between them, rank
+    behind rank into the fog, so that someone standing far off can be made out."""
     # the crowns hang seven metres up in the dark: the trunk keeps its full scan at every LOD, only needles thin out
     pine1, pine2 = (lib_meshes("pine_tree_01", k) for k in ("LOD1", "LOD2"))
     fir0, fir1, fir2 = (lib_meshes("fir_tree_01", k) for k in ("LOD0", "LOD1", "LOD2"))
@@ -906,14 +905,14 @@ def road_forest():
     deep = [thin(me, 30000) for me in pine2] + [fir2[0]]
     count = {"yakin": 0, "orta": 0, "derin": 0, "kuru": 0}
     for ob in bpy.data.collections["ORMAN"].objects:
-        if ob.get("bolge") not in (None, "2_yol"):
+        if ob.get("bolge") not in (None, tag):
             continue
         p = Vector(ob.location[:2])
         d = dist_line(p, line)
-        if d > DEEP:
+        if d > reach:
             continue
         rnd = random.Random(f"{SEED}-{ob.name}")
-        ob["bolge"] = "2_yol"
+        ob["bolge"] = tag
         if rnd.random() < 0.16:
             ob.data, s = rnd.choice(dead), rnd.uniform(1.4, 2.0)
             count["kuru"] += 1
@@ -924,6 +923,12 @@ def road_forest():
         ob.scale = (s, s, s)
         ob.location.z = soil(p.x, p.y) - 0.15
         ob.display_type = "BOUNDS"
+    return count
+
+
+def road_forest():
+    """The wood along the old road (user choice 2026-12-18)."""
+    count = wood_along([q for q in ROAD if q[1] < SECTORS["2_yol"][3] + 30], "2_yol", DEEP)
     fog_glow(bpy.data.collections["ISIK_KAMERA"])
     print("ORMAN yol agaclari:", count)
 

@@ -89,12 +89,12 @@ def cloth_material(name, folder, stem, size, rough, satin=False, worn=9.0, thin=
     L(geo.outputs["Position"], dirt.inputs["Vector"])
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.40, 0.66
     L(dirt.outputs[0], ramp.inputs[0])
-    col = mix("MULTIPLY", col, mix("MIX", (0.42, 0.37, 0.30, 1) if thin else (0.30, 0.25, 0.18, 1), (1, 1, 1, 1), ramp.outputs[0]), 0.85)
+    col = mix("MULTIPLY", col, mix("MIX", (0.60, 0.57, 0.50, 1) if thin else (0.30, 0.25, 0.18, 1), (1, 1, 1, 1), ramp.outputs[0]), 0.85)
     L(col, b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = rough
-    b.inputs["Specular IOR Level"].default_value = 0.45 if satin else 0.15
+    b.inputs["Specular IOR Level"].default_value = 0.45 if satin else 0.0 if thin else 0.15
     nm = N("ShaderNodeNormalMap")
-    nm.inputs["Strength"].default_value = 0.4 if satin else 1.0
+    nm.inputs["Strength"].default_value = 0.4 if satin else 2.2 if thin else 1.0
     L(scan("Normal", True), nm.inputs["Color"])
     L(nm.outputs[0], b.inputs["Normal"])
     if thin:  # worn so thin that a lantern shows through it
@@ -116,6 +116,15 @@ def plain(name, rgb, rough, spec=0.3):
     b.inputs["Roughness"].default_value = rough
     b.inputs["Specular IOR Level"].default_value = spec
     return m
+
+
+BEAD = []
+
+
+def bead():
+    """Pin, white, pupil, blue glass."""
+    return [plain("DILEK_igne", (0.16, 0.10, 0.06), 0.6), plain("DILEK_boncuk_ak", (0.62, 0.66, 0.68), 0.12, 0.6),
+            plain("DILEK_boncuk_bebek", (0.004, 0.004, 0.008), 0.08, 0.7), plain("DILEK_boncuk_mavi", (0.006, 0.030, 0.24), 0.08, 0.7)]
 
 
 # ---------------------------------------------------------------- the things that hang
@@ -168,19 +177,23 @@ def pleated(width, length, rng, tail, cell=0.009):
     return np.array(v), f, uv, nu + 1
 
 
-def fall(name, parts, mat, seed, stiff, frames=70):
+def fall(name, parts, mat, seed, stiff, frames=70, held=None):
     """Let the strips fall under their own weight in a restless air, then keep the shape."""
     v, f, uv, pinned, ends = [], [], [], [], []
     for pv, pf, puv, row in parts:
         n = len(v)
-        pinned += range(n, n + 2 * row)
-        ends.append((n + len(pv) - row, row))
+        if row:  # a strip: tied at its head, torn at its foot
+            pinned += range(n, n + 2 * row)
+            ends.append((n + len(pv) - row, row))
         v += [tuple(p) for p in pv]
         uv += puv
         f += [tuple(i + n for i in q) for q in pf]
     ob = bpy.data.objects.new("dusen", mesh(name + "_ham", v, f, mat, uv))
     bpy.context.scene.collection.objects.link(ob)
-    ob.vertex_groups.new(name="bag").add(pinned, 1.0, "REPLACE")
+    group = ob.vertex_groups.new(name="bag")
+    group.add(pinned, 1.0, "REPLACE")
+    for i, hold in (held or {}).items():
+        group.add([i], hold, "REPLACE")
     c = ob.modifiers.new("kumas", "CLOTH")
     c.settings.vertex_group_mass = "bag"
     c.settings.quality, c.settings.mass = 6, 0.12
@@ -201,19 +214,19 @@ def fall(name, parts, mat, seed, stiff, frames=70):
         bpy.data.objects.remove(o)
     rng = np.random.default_rng(seed)
     for start, row in ends:  # loose threads where it was torn off
-        for _ in range(row * 2):
+        for _ in range(row * (5 if held else 2)):
             i = start + rng.integers(0, row)
             if i not in used:
                 continue
             p, way = w[i].copy(), (w[i] - w[i - row]) / max(np.linalg.norm(w[i] - w[i - row]), 1e-6)
-            n, steps, long = len(w), 6, rng.uniform(0.008, 0.05)
+            n, steps, long = len(w), 6, rng.uniform(0.004, 0.022) if held else rng.uniform(0.008, 0.05)
             line = [p]
             for _ in range(steps):
-                way = way + rng.normal(0, 0.30, 3) + (0, 0, -0.12)
+                way = way + rng.normal(0, 0.16 if held else 0.30, 3) + (0, 0, -0.25 if held else -0.12)
                 way /= np.linalg.norm(way)
                 line.append(line[-1] + way * long / steps)
             line = np.array(line)
-            side = np.array((0.00035, 0.0002, 0))
+            side = np.array((0.00035, 0.0002, 0)) * (0.45 if held else 1)
             w = np.concatenate([w, line - side, line + side])
             uv += [uv[i]] * (2 * (steps + 1))
             f += [(n + k, n + k + 1, n + steps + 2 + k, n + steps + 1 + k) for k in range(steps)]
@@ -270,63 +283,98 @@ def braid(name, mat, seed, length):
 
 
 def bonnet(name, mat, seed, drop):
-    """An infant's bonnet hung by its crown, open to the front (-Y): nothing in it. Its ties hang below."""
+    """An infant's bonnet hung by its crown, open to the front (-Y): nothing in it.
+
+    Cut and sewn as a real one: one length of muslin as wide as it is, gathered on a thread behind the frill and
+    again at the nape, an eyelet frill twice as long as the edge it is sewn to. Every row is laid in folds that
+    keep its true length, then the cloth is let fall; one tie is torn off short."""
     rng = np.random.default_rng(seed)
-    na, nt = 320, 60
-    v, uv = [], []
-    for k in range(nt):
-        t = k / (nt - 1)  # 0 the edge of the frill, 1 the gathered back
+    folds, per = 34, 10
+    na = folds * per
+    lo, hi = math.radians(-42), math.radians(222)
+    wide = 0.46  # metres of muslin from ear to ear
+    rows = [("frill", k / 8) for k in range(8)] + [("crown", k / 44) for k in range(45)]
+    phase = np.interp(np.linspace(0, folds, na + 1), np.arange(folds + 1), np.arange(folds + 1) + rng.normal(0, 0.22, folds + 1))
+    v, uv, pin = [], [], {}
+    for k, (part, t) in enumerate(rows):
+        if part == "frill":
+            y, r, cloth, depth = -0.050 - 0.026 * (1 - t), 0.066 + 0.016 * (1 - t), wide * 1.7, 0.9
+        else:
+            puff = math.sin(min(1, t / 0.75) * math.pi) ** 0.6 if t < 0.75 else 0
+            back = np.clip((t - 0.50) / 0.50, 0, 1)
+            y = -0.050 + 0.112 * min(1, t / 0.72) + 0.010 * back
+            r, cloth, depth = (0.066 + 0.011 * puff) * math.sqrt(max(0, 1 - back ** 2)) + 0.012 * back, wide, 1.0
+        shut = math.radians(46) * (np.clip((t - 0.35) / 0.5, 0, 1) if part == "crown" else 0)  # it closes at the nape
+        f = min(0.98, r * (hi - lo + 2 * shut) / cloth)
+        tall = cloth / folds / 4 * math.sqrt(1 - f * f) * 2 * depth
         for i in range(na + 1):
-            a = math.radians(-24 + 228 * i / na)
-            limp = 0.45 + 0.55 * math.sin(a * 2.3 + seed) ** 2 + 0.25 * math.sin(a * 13 + seed)
-            ruck = a * 21 + 2.2 * math.sin(a * 4 + seed) + 1.1 * math.sin(a * 9 + 2 * seed)  # no two gathers alike
-            frill = np.clip((0.16 - t) / 0.16, 0, 1)
-            y = -0.055 + 0.118 * np.clip((t - 0.10) / 0.60, 0, 1) - 0.010 * frill
-            back = np.clip((t - 0.52) / 0.48, 0, 1)
-            r = math.sqrt(max(0.0, 1 - back ** 2.2)) * 0.97 + 0.03
-            r *= 1 - 0.08 * math.exp(-((t - 0.17) / 0.03) ** 2)  # the drawn thread behind the frill
-            r += frill * (0.20 + 0.05 * math.sin(a * 5 + seed)) + frill * 0.030 * limp * math.sin(ruck + 0.8) - frill * 0.10 * max(0.0, math.sin(a * 1.0 + 0.35 * seed)) ** 6
-            r += 0.022 * back * math.sin(a * 34) + 0.035 * math.sin(a * 3 + t * 5 + seed) * t + 0.014 * math.sin(a * 11 - t * 9) + 0.010 * math.sin(a * 7 + t * 23)
-            y += 0.0075 * limp * frill * math.sin(ruck) - 0.008 * frill * math.sin(a * 3 + seed) + 0.016 * back
-            sag = 0.006 * math.sin(a * 2 + seed) * t
-            q = Vector((0.060 * r * math.cos(a), y, 0.071 * r * math.sin(a) - 0.092 + sag - 0.027 * back ** 0.8))
-            body = np.clip((t - 0.15) / 0.1, 0, 1)
-            crease = 1 - abs(noise.noise(q * 34 + Vector((seed, 0, 0)))) * 2  # sharp where damp cloth has dried folded
-            out = Vector((math.cos(a), 0.5 * back, math.sin(a)))
-            q += out * float(body * (0.0034 * crease + 0.0016 * noise.noise(q * 95)) - 0.0011 * math.exp(-((t - 0.205) / 0.006) ** 2)
-                             - 0.0009 * math.exp(-((t - 0.03) / 0.006) ** 2) * (0.5 + 0.5 * math.sin(a * 260)))
-            q.z -= float(0.013 * np.clip(math.sin(a), 0, 1) ** 2 * math.exp(-((t - 0.55) / 0.22) ** 2))  # the crown has sunk in
-            v.append(tuple(q))
-            uv.append((a * 0.06, t * 0.15))
-    f = [(k * (na + 1) + i, k * (na + 1) + i + 1, (k + 1) * (na + 1) + i + 1, (k + 1) * (na + 1) + i) for k in range(nt - 1) for i in range(na)]
-    for end in (0, na):  # the two ties
-        at = np.array(v[13 * (na + 1) + end])
-        n, steps, long = len(v), 70, rng.uniform(0.13, 0.20)
-        turn, lean = rng.choice((-1, 1)) * rng.uniform(5, 9), rng.normal(0, 0.16, 2)
-        for s in range(steps + 1):
-            q = s / steps
-            ang = turn * q + 0.5 * math.sin(q * 7 + seed + end)
-            c = at + (lean[0] * long * q * q + 0.007 * math.sin(q * 8 + seed), lean[1] * long * q * q + 0.004 * math.sin(q * 13 + end), 0.006 - long * q)
-            for side in (-1, 1):
-                v.append(tuple(c + side * (0.0034 + 0.0005 * math.sin(q * 60 + end)) * (1 - 0.5 * max(0, 1 - q * 12)) * np.array((math.cos(ang), math.sin(ang), 0))))
-                uv.append((side * 0.005, q * long))
-        f += [(n + 2 * s, n + 2 * s + 1, n + 2 * s + 3, n + 2 * s + 2) for s in range(steps)]
-    v = [(p[0], p[1], p[2] - drop) for p in v]
-    for tip in [np.array(v[-1]), np.array(v[-1 - 2 * 71])]:  # and what is left of their hems
-        for _ in range(9):
-            n, go = len(v), rng.normal(0, 0.4, 3) + (0, 0, -1)
-            for s in range(5):
-                p = tip + go * 0.003 * s + (0.0012 * math.sin(s + n), 0, -0.0004 * s * s)
-                v += [(p[0] - 0.0002, p[1], p[2]), (p[0] + 0.0002, p[1], p[2])]
-                uv += [(0, 0)] * 2
-            f += [(n + 2 * s, n + 2 * s + 1, n + 2 * s + 3, n + 2 * s + 2) for s in range(4)]
-    n = len(v)  # the thread it hangs by
-    top = max(v, key=lambda p: p[2] - 8 * abs(p[0]))
-    for q in (Vector(top), Vector((0, 0, 0))):
-        v += [(q.x - 0.0009, q.y, q.z), (q.x + 0.0009, q.y, q.z)]
-        uv += [(0, 0)] * 2
-    f.append((n, n + 1, n + 3, n + 2))
-    return mesh(name, v, f, mat, uv)
+            a = lo - shut + (hi - lo + 2 * shut) * i / na
+            saw = (abs(((phase[i] + 0.25) % 1) - 0.5) * 2 - 0.5) * tall
+            rr = r + saw * (0.5 if part == "crown" and r < 0.05 else 1)
+            down = 0.030 * (1 if part == "frill" else 1 - 0.7 * t) * max(0, -math.sin(a))
+            v.append((0.92 * rr * math.cos(a), y + (0.35 * saw if part == "frill" else 0),
+                      1.12 * rr * math.sin(a) - 0.095 - down - (0.034 * np.clip((t - 0.5) / 0.5, 0, 1) if part == "crown" else 0)))
+            uv.append((i / na * cloth, k * 0.0035))
+            if part == "crown" and t < 0.01:
+                pin[len(v) - 1] = 0.75
+            elif part == "crown" and t > 0.97:
+                pin[len(v) - 1] = 0.6
+            elif part == "crown" and math.sin(a) > 0.93:
+                pin[len(v) - 1] = 0.12
+    f = []
+    worn = [(rng.uniform(16, 40), rng.uniform(0, na), rng.uniform(0.8, 2.2)) for _ in range(5)]
+    for k in range(len(rows) - 1):
+        for i in range(na):
+            eyelet = k == 2 and i % 5 in (1, 2) or k == 3 and i % 5 == 1 or k == 0 and i % 5 == 4
+            hole = any(((k - ck) / r) ** 2 + ((i - ci) / (r * 2.2)) ** 2 < rng.uniform(0.7, 1.2) for ck, ci, r in worn)
+            if not eyelet and not hole:
+                f.append((k * (na + 1) + i, k * (na + 1) + i + 1, (k + 1) * (na + 1) + i + 1, (k + 1) * (na + 1) + i))
+    last = (len(rows) - 1) * (na + 1)  # the gathers are drawn shut at the nape
+    v.append(tuple(np.mean(v[last:last + na + 1], 0)))
+    uv.append((0.1, 0.2))
+    pin[len(v) - 1] = 0.6
+    f += [(last + i, last + (i + 1) % (na + 1), len(v) - 1) for i in range(na + 1)]
+    parts = [(np.array(v), f, uv, None)]
+    for end, long in ((0, rng.uniform(0.11, 0.15)), (na, rng.uniform(0.04, 0.07))):
+        sv, sf, suv, row = pleated(0.0125, long, rng, 0, 0.0032)
+        parts.append((sv + np.array(v[9 * (na + 1) + end]) + (0, 0.002, 0.004), sf, suv, row))
+    me = fall(name, parts, mat, seed, 0.9, 45, pin)
+    charm = me.vertices[5 * (na + 1) + int(na * 0.70)].co.copy() + Vector((0, -0.004, 0))
+    top = max((q.co for q in me.vertices), key=lambda c: c.z - 3 * abs(c.x) - 2 * abs(c.y + 0.02)).copy()
+    bm = bmesh.new()  # the thread it hangs by
+    bm.from_mesh(me)
+    for q in bm.verts:
+        q.co.z -= drop
+    top.z -= drop
+    bm.faces.new([bm.verts.new(c) for c in (top + Vector((-0.0009, 0, -0.001)), top + Vector((0.0009, 0, -0.001)), (0.0009, 0, 0), (-0.0009, 0, 0))])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # the blue bead pinned on every newborn against the evil eye; it did not help
+    charm.z -= drop
+    at = charm + Vector((0, -0.004, -0.013))
+    rings, turns = [(0.0, 3), (0.0017, 3), (0.0032, 2), (0.0049, 4), (0.0072, 4)], 28
+    loops = [[bm.verts.new(at + Vector((q * math.cos(a), -0.0030 * math.sqrt(1 - (q / 0.0074) ** 2) * side, q * math.sin(a))))
+              for a in (2 * math.pi * k / turns for k in range(turns))] for side in (1, -1) for q, _ in rings[1:]]
+    for side in (0, 1):
+        own = loops[side * 4:side * 4 + 4]
+        bm.faces.new(own[0] if side else own[0][::-1]).material_index = rings[1][1]
+        for k in range(3):
+            for i in range(turns):
+                q = (own[k][i], own[k][(i + 1) % turns], own[k + 1][(i + 1) % turns], own[k + 1][i])
+                bm.faces.new(q if side else q[::-1]).material_index = rings[k + 2][1]
+    for i in range(turns):
+        bm.faces.new((loops[3][i], loops[3][(i + 1) % turns], loops[7][(i + 1) % turns], loops[7][i])).material_index = 4
+    for a, b in (((-0.006, 0.002, 0.001), (0.006, 0, 0.003)), ((-0.006, 0, -0.001), (0.006, 0, -0.002)), ((0, 0, -0.001), (0, -0.004, -0.0065))):
+        a, b = charm + Vector(a), charm + Vector(b)  # the pin, and the loop of thread
+        wide_ = (b - a).normalized().cross(Vector((0, 1, 0))) * 0.00045
+        face = bm.faces.new([bm.verts.new(c) for c in (a - wide_, b - wide_, b + wide_, a + wide_)])
+        face.material_index = 1
+    bm.to_mesh(me)
+    for m in BEAD:
+        me.materials.append(m)
+    bm.free()
+    for q in me.polygons:
+        q.use_smooth = True
+    return me
 
 
 # ---------------------------------------------------------------- the tree
@@ -416,8 +464,9 @@ def hang():
     cotton = cloth_material("DILEK_bez", "fabric_clothes_cotton_plain_weave_white_xfeced0qx", "Fabric_Clothes_Cotton_Plain_Weave_White_xfeced0qx_4K", 0.35, 0.95)
     print_ = cloth_material("DILEK_basma", "patterned_fabric_uculeewfw", "Patterned_Fabric_uculeewfw_4K", 0.5, 0.92)
     satin = cloth_material("DILEK_kurdele", "fabric_clothes_cotton_plain_weave_white_xfeced0qx", "Fabric_Clothes_Cotton_Plain_Weave_White_xfeced0qx_4K", 0.12, 0.42, True)
-    linen = cloth_material("DILEK_tulbent", "fabric_clothes_cotton_plain_weave_white_xfeced0qx", "Fabric_Clothes_Cotton_Plain_Weave_White_xfeced0qx_4K", 0.16, 0.95, worn=38.0, thin=0.38)
+    linen = cloth_material("DILEK_tulbent", "fabric_clothes_cotton_plain_weave_white_xfeced0qx", "Fabric_Clothes_Cotton_Plain_Weave_White_xfeced0qx_4K", 0.55, 1.0, worn=55.0, thin=0.5)
     hair = plain("DILEK_sac", (0.022, 0.015, 0.011), 0.45, 0.5)
+    BEAD.extend(bead())
     kinds = {"caput": [], "kurdele": [], "orgu": [], "baslik": []}
     for k in range(18):
         w, long = rng.uniform(0.035, 0.24), rng.uniform(0.22, 0.55) if k % 3 else rng.uniform(0.8, 1.5)
@@ -458,16 +507,16 @@ def hang():
     for n, (kind, (at, axis, r)) in enumerate(plan):
         o = link(bpy.data.objects.new(f"DILEK_{kind}_{n:03d}", kinds[kind][n] if kind == "baslik" else rnd.choice(kinds[kind])))
         o.location = at + Vector((0, 0, -r * 1.2))
-        turn = Matrix.Rotation(rnd.uniform(0, 6.283) if kind != "baslik" else rnd.gauss(0, 0.45) if n else 0.12, 4, "Z")  # the first looks at whoever comes
+        turn = Matrix.Rotation(rnd.uniform(0, 6.283) if kind != "baslik" else rnd.gauss(0, 0.6) if n else 0.62, 4, "Z")  # the first looks at whoever comes
         # against the wind: every one of them is drawn towards whoever comes
         lean = Matrix.Rotation(-rnd.gauss(0.17, 0.10), 4, "X") @ Matrix.Rotation(rnd.gauss(0, 0.11), 4, "Y")
         size = rnd.uniform(0.8, 1.25) if kind != "baslik" else rnd.uniform(0.95, 1.1)
         o.rotation_euler = (lean @ turn).to_euler()
         o.scale = (size,) * 3
         if kind == "baslik":
-            o.modifiers.new("kalinlik", "SOLIDIFY").thickness = 0.0011
+            o.modifiers.new("kalinlik", "SOLIDIFY").thickness = 0.0004
         o["asili"], o["faz"] = kind, round(rnd.uniform(0, 6.283), 3)
-        c = rnd.choice(OLD) if kind == "caput" else (0.115, 0.014, 0.012) if kind == "kurdele" else (0.66, 0.66, 0.64)
+        c = rnd.choice(OLD) if kind == "caput" else (0.115, 0.014, 0.012) if kind == "kurdele" else (0.82, 0.82, 0.79)
         o.color = (*(q * rnd.uniform(0.75, 1.1) for q in c), 1)
         k = link(bpy.data.objects.new(f"DILEK_dugum_{n:03d}", rnd.choice(knots)))
         z = axis if axis.z >= 0 else -axis

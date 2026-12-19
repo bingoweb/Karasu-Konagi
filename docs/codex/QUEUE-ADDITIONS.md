@@ -4,7 +4,13 @@
 
 ## Pending
 
+(none)
+
+## On hold (never apply; Claude decides)
+
 ### 2026-12-12 — D5: nine critical scenes are delivered (applies to D5 step 7f, no new queue line)
+
+**On hold (2026-12-19): do not apply it.** D5 waits for the new house; the builders below stay valid and get their new places from `docs/HIKAYE.md` §7.
 
 **Why:** the user's rule is that critical scenes use real scans only. Claude rebuilt them; each passed an independent image inspection. This entry wins over the builder lines of ROADMAP D5 step 7f.
 

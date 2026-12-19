@@ -1,6 +1,6 @@
 # AGENTS.md — Karasu Konağı constitution
 
-> **2026-12-16, user decision:** the user has no ChatGPT or Codex account any more; Claude does all of the work, Blender included, itself. No agent takes cards from this repository now; the rules below on design, materials, geometry, live Blender and horror still bind Claude's own Blender work. Where this file gives the agent a share, read it as historical.
+> **2026-12-19, user decision:** ChatGPT works again through Talvora and takes over the Blender building ("artık chatgpt talvora çalışıyor görevi oraya devredebilirsin"); this replaces the pause of 2026-12-16. Claude keeps the design, the story, every human body and critical scene, the site's code and the audit. The open work is the `EV<n>` cards: the forest and the house, region by region (`docs/VARLIK-PLANI.md`), in `blender/kaba/`. For these cards `docs/codex/BLENDER.md` §13 wins over every older line on live windows, scores and rounds in this file, in BLENDER §1–§4 and in the stored prompt.
 
 This file is **binding for every AI agent and every developer** in this repository. If a rule here conflicts with a request, follow the rule and tell the user about the conflict. Only Claude's cards and decisions in `docs/codex/` and the user's answers recorded in `docs/codex/STATUS.md` change these rules; Claude maintains this text.
 

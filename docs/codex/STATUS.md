@@ -9,8 +9,7 @@
 | | |
 |---|---|
 | Local folder | `C:\Users\tayla\Repos\Karasu-Konagi` |
-| Konak design | docs/KONAK.md (user, 2026-12-05) wins over DESIGN.md §2 and over "approved exterior" / "approved direction" in K2 and K5. The agent never edits it. K4 frame 1 = the konak from the courtyard gate (KONAK §7.1). In K5 and K8 "cumba" = the straight central şahnişin, "under the cumba" = the entrance, "fountain" = the well and the çamaşır taşı. The trial's house, picture and |
-|  | measures are never a reference or an image input. |
+| House, story, places | Reset of 2026-12-17 (user): `docs/KONAK.md` (the stone house), `docs/HIKAYE.md`, `docs/ODALAR.md` win over every older text on an Ağın konak, the flood, the needle and the six key frames. The agent never edits them. The whole game is built rough first, region by region (`docs/VARLIK-PLANI.md`, `blender/kaba/`); fine detail comes room by room at the end. |
 | Remotes | `origin` = local Gitea `ssh://git@127.0.0.1:2222/taylan/Karasu-Konagi.git` (primary) · `github` = `https://github.com/bingoweb/Karasu-Konagi.git` (**private**; still never commit secrets or personal data) |
 | Branch | `main` only. Do not create branches. |
 | Commit identity | `Taylan Soylu <6751394+bingoweb@users.noreply.github.com>` (do not change) |
@@ -20,25 +19,28 @@
 | Independent visual review model | User decision (2026-12-06, superseding Astra preference because of quota consumption): use GPT-6.2-Sol for all subsequent Codex independent eyes, explicitly `gpt-6.2-sol` (confirmed in local Codex model catalogue), high reasoning effort, read-only sandbox, no network. Never silently substitute Astra or another model. |
 | Gate | Full: `pnpm run kapi` · fast (inner loop): `pnpm run kapi:hizli` · success line: `Hepsi geçti.` Run as the signed-in user. K1 builds both. CI step name: `Tam kapı`. |
 | Versions | Node 26.13.1 · pnpm 12.26.0 · uv 0.13.10 · Blender 5.3.0 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) · Chrome `C:\Program Files\Google\Chrome\Application\chrome.exe` · npm newest on 2026-12-04: three and @types/three 0.187.0, vite 8.4.1, typescript 7.0.2, vitest 5.1.2, puppeteer-core 26.0.0, @gltf-transform/cli 4.5.1 |
-| Live Blender | this project's own visible window, MCP for Blender on `127.0.0.1:9877`. Port 9876 belongs to other work. |
+| Blender | EV cards: background Blender through `blender/kaba/tur.sh` (BLENDER §13). Everything else: this project's own visible window, MCP for Blender on `127.0.0.1:9877`. Port 9876 belongs to other work. |
 | Physical realism | User decision (2026-12-06): all scenes must obey real-world physics. Work in metres, physical mass/density, gravity, real load paths and contacts, plausible material/age/flood causality, cloth constraints, fluid behaviour and physically based lighting. Measure and document numerical tolerances and assumptions; do not claim a numerical simulation is an exact engineering |
 |  | reconstruction. Preserve all plan and route limits. |
-| Regional craftsmanship | User decisions (2026-12-06): fine workmanship of doors, ceilings, walls and floors is essential. Stay faithful to historic Ağın konaks; copy documented local forms, joinery, proportions, materials and ornament as closely as the source permits, preserving the approved plan. Do not label undocumented detail as an exact historic replica; neighbouring Harput examples |
-|  | are comparative references, not Ağın originals. |
+| Craftsmanship | The stone house is worn and real: local stone, rough timber, hand tools, documented joints (`docs/KONAK.md` §3–§5, `docs/codex/GEOMETRY.md`). |
 | Live work-area view | User correction (2026-12-06): the viewport must show the actual room or detail under construction, not remain at the previous camera. At each new work area use `LiveView.focus_camera` or `focus_detail` once, then allow user orbiting. The sofa view was switched successfully in the owned Blender (9877) using `blender/d5_show_sofa.py`. |
 | Release pipeline | None yet. Publishing is set up by Claude after G1, with the user's permission. |
 | Secrets | Never read, print, copy, move or commit keys, tokens, passwords or `.env` content. |
 
 ## In progress
 
-Reset of 2026-12-17 (user): new story `docs/HIKAYE.md`, new house `docs/KONAK.md` after the user's stone house picture, forest with the lake further off, motion everywhere `docs/ODALAR.md`. The whole game is built rough first (`blender/kaba/kur.py` into `var/kaba/kaba.blend`), fine detail room by room only at the end. D5's six-frame polish and the old konak plan (K5, K8–K11) are paused; the figures in `blender/sahne/` are kept and moved to their new rooms. Next: rough walkable plan for the site from the new house, then motion stand-ins. Independent eye on the rough build (2026-12-17): first sight 4/10 (house reads low and wide against a dark sky; wants a camera looking up, a stepped broken roofline, a taller visible element, sky separation); stand-ins that do not read yet: car, mirrors, washing-house figure, başoda sitters, chapel ruin, tunnel stone; kitchen has no benches.
+(none)
 
 ## Agent queue
 
 Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]` done but waiting for evidence (`(Claude)` or `(user)` names who; the agent's own `[~] live pending: <what>` and `[~] CI pending` it finishes first in the next message) · `[?]` blocked on an open question · `[-]` won't do · ⛔ phase gate: stop until the user says it is approved.
 
+> **2026-12-19:** the lines marked `[?]` from D5 to G1 were written for the old house and wait until Claude rewrites them for the new one; never start one. Work only on `EV<n>`. When no `EV` line is open, every remaining card is blocked: stop and ask the user to tell Claude "yeni EV kartı yaz".
+>
 > **Only open work lives here.** At every audit Claude removes finished queue lines, finished cards, answered findings and old Log entries; git keeps them.
 
+- [ ] EV1 — The forty graves: water that is water, and the last grave
+- [ ] EV2 — The path to the chapel: seven rests for seven coffins
 - [x] K1 — Foundation: web skeleton, gate and CI with `modern-tara`, tool wrappers
 - [x] K2 — Bring over the trial's sources, tools and approved exterior
 - [x] K3 — Architecture and folklore evidence from real sources
@@ -46,29 +48,29 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 - [x] D1 — The gate catches what it claims to catch
 - [x] D2 — Research and source list corrected before the plan
 - [x] [C] K5b — Plan: courtyard gate and outbuildings for the first frame, sight-line rule (Claude, P-1; 007750d)
-- [ ] D5 — Six key frames in Blender (P-1 decided; old and worn, DESIGN §5a)
-- [ ] G0 — ⛔ User gate: the user approves the direction (key frames and story)
-- [ ] D3 — One set of live Blender tools instead of five trials
-- [ ] D4 — Every real material of the first part, downloaded before modelling
+- [?] D5 — Six key frames in Blender (P-1 decided; old and worn, DESIGN §5a)
+- [?] G0 — ⛔ User gate: the user approves the direction (key frames and story)
+- [?] D3 — One set of live Blender tools instead of five trials
+- [?] D4 — Every real material of the first part, downloaded before modelling
 - [x] [C] K5 — Measured plan of the whole konak and its checker (Claude)
 - [x] [C] K6 — Walking engine on the grey plan, desktop and touch (Claude)
-- [ ] K7 — Blender pipeline: shell from the plan, live, packed for the site
-- [ ] K8 — Courtyard, façade, hillside and the lake
-- [ ] K9 — Taşlık, main stair and sofa
-- [ ] K10 — Başoda
-- [ ] K11 — Lohusa odası
-- [ ] K12 — Light from sunset to night, and the oil lamp
-- [ ] K13 — Living world: wind, water, birds, things to touch
-- [ ] K15 — The woman with the needle: one shot that holds up
-- [ ] K16 — First clues, the first rise of the water, the first great scare
-- [ ] [C] K7S — Site side of K7 to K11: loading and walking the packed places (Claude)
-- [ ] [C] K12S — Site side of K12: live light and frame rate (Claude)
-- [ ] [C] K13S — Site side of K13: wind, water, birds, touch, input (Claude)
-- [ ] [C] K14 — Sound of the first part (Claude)
-- [ ] [C] K15S — Site side of K15: the shot in the running site (Claude)
-- [ ] [C] K16S — Site side of K16: events, clues, reading view, timed map (Claude)
-- [ ] [C] K17 — First part as one piece: speed, phone, full walk, evidence (Claude)
-- [ ] G1 — ⛔ User gate: the user walks the first part and approves it
+- [?] K7 — Blender pipeline: shell from the plan, live, packed for the site
+- [?] K8 — Courtyard, façade, hillside and the lake
+- [?] K9 — Taşlık, main stair and sofa
+- [?] K10 — Başoda
+- [?] K11 — Lohusa odası
+- [?] K12 — Light from sunset to night, and the oil lamp
+- [?] K13 — Living world: wind, water, birds, things to touch
+- [?] K15 — The woman with the needle: one shot that holds up
+- [?] K16 — First clues, the first rise of the water, the first great scare
+- [?] [C] K7S — Site side of K7 to K11: loading and walking the packed places (Claude)
+- [?] [C] K12S — Site side of K12: live light and frame rate (Claude)
+- [?] [C] K13S — Site side of K13: wind, water, birds, touch, input (Claude)
+- [?] [C] K14 — Sound of the first part (Claude)
+- [?] [C] K15S — Site side of K15: the shot in the running site (Claude)
+- [?] [C] K16S — Site side of K16: events, clues, reading view, timed map (Claude)
+- [?] [C] K17 — First part as one piece: speed, phone, full walk, evidence (Claude)
+- [?] G1 — ⛔ User gate: the user walks the first part and approves it
 
 ## User queue
 
@@ -101,6 +103,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 
 ## Log
 
+- 2026-12-19 — Handover, Claude: ChatGPT via Talvora takes over the Blender building of the forest and the house. Behind the house the forty graves, the dry-stone wall and the rubble walls are built; inspection 6/4/6/5/4, the defects are EV1. Base scenes, libraries and the judged frames lie in `var/kaba/` (outside git).
 - 2026-12-11 — D5 fourth-audit checkpoint preparation, ChatGPT via Talvora: fixed the two-line In progress record that blocked Get-CodexContext.ps1; preserved the guard. Synced main to 8027cb2. Fast gate EXIT:0, 444 tests including duplicate worktree tests (222 main), 18 plan rules/0 violations.
   Context7 evidence refreshed for the current flood shader, object-space ray casts and Mesh.from_pydata/validate. Review 13 remains rejected. No scene, materials, or renders changed in this step. The next geometry work follows ROADMAP fourth audit; six-frame grey gate first, new counters.
   Modernised: removed redundant parentheses at debris.py:136 (UP034); modern scan EXIT:0, four low-confidence warnings left unchanged (SIM105, PERF401 twice, RUF005). Repeated fast gate EXIT:0 with 444 duplicated passes, 18 rules/0 violations.

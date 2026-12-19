@@ -212,6 +212,66 @@ On the computer with headphones and on the phone: does it look real, is it frigh
 
 ## Audit fixes
 
+### EV1 — The forty graves: water that is water, and the last grave
+
+**Why (independent inspection 2026-12-19):** the region behind the house stands, but none of its five views passed: `KAM_mezar_ust` 6, `KAM_mezar_bas` 4, `KAM_mezar_kose` 6, `KAM_mezar_son` 5, `KAM_mezar_dip_fener` 4 out of 10. Accepted is 7.
+
+**Read:** `docs/codex/BLENDER.md` §13; `docs/HIKAYE.md` §3 item 8; `docs/ODALAR.md` row D6; `blender/kaba/arka.py` (all of it, every function named below is there) and `cull()` in `blender/kaba/cek.py`.
+
+**Files:** `blender/kaba/arka.py`; `blender/kaba/cek.py` only where a step asks for it; `docs/VARLIK-PLANI.md` (the line "Göz denetimi" under item 3), `docs/KAYNAKLAR.md` and the `kaynak/` indexes for new downloads, STATUS.
+
+**Before step 1:** run the two cheap looks `bas` and `dip` unchanged (`--olcek=50 --ornek=8`) and compare them with `var/kaba/son_tur/mezar_6_*.png`, the five frames that were judged. They must show the same thing; then you know the chain works.
+
+**Build, in this order, worst first:**
+1. **Old graves' water** (`water()`, `pit()`): it reads as grey stone slabs level with the soil. Lower it so that 10–25 cm of dark wet wall and a slumped, broken rim stand above it, different in every grave; a thin wet dark band on the clay at the waterline; the surface itself almost black and smooth, with the pale fog, the trunks and the head board mirrored in it, and only here and there a ripple ring, a leaf or a twig. What makes it a slab today is the diffuse pale fog colour painted into the water (`FOG_IN_WATER`) and the even bump: the mirror has to come from the scene. EEVEE sees only what is on the screen; try one planar light probe (`bpy.data.lightprobes`, type `PLANE`) at the level of the nearest pools (not tried yet: first the cheap look of `bas`, then the next step), and keep the painted fog only for the far ones. See the change work in a cheap look before any full-size frame.
+2. **The graves as holes** in `bas` and `kose`: no two alike in angle, length and collapse; in `bas` the first three must show a wall and depth from standing height.
+3. **The body print in the last grave** (`lain_in()` presses the body, `bed_material()` is its clay): today a flat black cut-out like a pair of trousers. A person lay on the back in wet clay: round pressed heels, calves, seat, shoulder blades, back of the head, the fingers of both hands; the clay pushed up round the edges with a soft lip; the water lies only in the deepest parts and mirrors the lantern. Measure the body from the visitor's height in `TALL`. No body is shown.
+4. **The last grave's heap** (`son`): soft even lumps. Real spoil has sharp clods with flat spade-cut faces, loose crumbs, stones and torn roots, and it has rolled down one side. Use a scan of dug earth or a real rubble scan recoloured to this clay, not noise.
+5. **The spade** stands so deep that only a pole shows and it reads as a lamp post: pull it out until the upper third of the blade is seen, lean it, hang the lantern from the grip by its own wire.
+6. **The candle in the fourth cell window** is a flat tan square: a flame, its glow on the window's stone sides and a fall-off. Build the flame in `arka.py` next to its `candle(…)` call; `candle()` itself is in `ev.py` and serves the whole house, leave it.
+7. **Head boards:** different widths, leans, rot and broken tops; the notches cut deep enough to be seen in `bas`; a weak moon edge on them.
+8. **The red string:** spun wool of uneven thickness, sagging, wet and dark where it touches the ground; at its end a knotted slip loop for a wrist lying on the clay, no perfect circle, nothing floating.
+9. **Salt** (`thrown()`, `strew()`): the grains themselves were accepted. Break the same band on every edge: handfuls that missed, bare gaps, wet grey half-melted patches; angular translucent grains of mixed size in `dip`.
+10. **The house corner in `kose`** (x 1075–1350 of the frame) is a flat black mass: let the fog's light reach the stone.
+
+**Don't:** touch the number, order, place or size of the graves (`ROW`, `TALL`; the game reads them from `MEZAR_40`), the story, people, the house's windows and roof (they come with the house), the darkness of the whole frame.
+
+**Acceptance:** the five views at full size into `var/kaba/tam`, each opened on the user's screen; the independent eye gives at least 7 for each, or four rounds are done and the open defects stand as one Turkish line in `docs/VARLIK-PLANI.md`; `tur.sh` ends with `EXIT:0`; full gate `Hepsi geçti.`; CI green.
+
+**Context7:** Blender Python API, only for the light probe's property names; otherwise `noLookup`.
+
+### EV2 — The path to the chapel: seven rests for seven coffins
+
+**Why:** the next region of the rough game. The user chose "Tabut dinlenme taşları" on 2026-12-19: mossy stones with rotten coffin ropes and dead candles, and at every turning round a new coffin on one of them.
+
+**Read:** `docs/HIKAYE.md` §3 items 1 and 7 (the rests, the seven coffins), `docs/ODALAR.md` row D7, `docs/KONAK.md` §2, BLENDER §13. Code to follow: `blender/kaba/arka.py` (helpers and order of a region), `press_feet` in `blender/kaba/yol.py` (the real footprint scan and how it is pressed; it is written for the road's mesh, write your own for the path), `dist_line`, `soil` in `blender/kaba/orman.py`, `wood_behind` in `arka.py` (it already sets the trees and ferns this path goes through), `pit` for pressing things into the ground.
+
+**Files:** new `blender/kaba/sapel_yolu.py` with `build_chapel_path()`; `blender/kaba/cek.py` (`STEPS`: `"sapel_yolu": "build_chapel_path"` after `duvar`; a line in the list of `cull()` for its grass; the camera properties `tabutlar` and `gizle` below); `docs/VARLIK-PLANI.md` item 4; `docs/KAYNAKLAR.md`, `kaynak/` indexes; STATUS.
+
+**Decisions (fixed):**
+- In `sapel_yolu.py`: `CHAPEL_PATH = [(20.0, 20.0), (24.0, 27.0), (29.0, 33.0), (36.0, 36.0), (41.0, 41.0), (45.0, 48.0), (52.0, 51.5), (58.0, 50.5), (62.0, 52.6)]`, rounded like `ROW`; a footpath 0.8 m wide, trodden into the forest floor, wet, roots across it. It is 57 m long (measured), its first 9 m on the terrace; at y 28 it meets the terrace's bank, 1 m high and 47° steep: four worn, crooked stone steps sunk into the bank. After that the ground never rises more than 10°. Height: `yard_at()` on the terrace (the forest mesh is sunk there, so `soil()` is wrong), `soil()` outside. It ends at the south door of the rough chapel (`D3_sapel`, `CHAPEL` in `dis.py`). `build_chapel_path()` itself clears its line: trunks (collection `ORMAN`, the names `agac_*`) and rough gravestones (`D3_tas_*`) nearer than 1.2 m, ferns and grass nearer than 0.6 m; nothing in `orman.py` changes. The chapel itself stays rough: it is a later card.
+- **Seven rests**, 12, 18, 24, 30, 36, 42 and 48 m along the path, alternately left and right, 0.9 m from its middle: two rough uprights and one flat slab 2.05 × 0.62 m, 14–20 cm thick, top 55–75 cm above the ground; no two alike in lean, stone and moss; the fourth slab is cracked through and sags. The top is worn smooth where coffins slid. From real stone and moss scans. No rope or wax scan is in `kaynak/` yet: look for a real hemp rope and a real fibre scan first; wax is modelled, with a photographed roughness.
+- On and round each rest: three to six burnt-down candle stubs, the wax run over the edge and into the moss; two to four hemp ropes, rotten, knotted the way a coffin is carried, hanging over the edge or lying in the mud. Every loose rope end is its own object with its pivot at the knot.
+- **Seven coffins**, one for each rest, each its own object with the lid as a child: a plain village coffin of rough spruce planks, 2.0 m long, narrower at the foot, a low pitched lid nailed down, two carrying poles along the sides. Wet, dark, lake weed in the joints, black water dripping from the bottom. Different ages and repairs. No name on any of them (the named one is in the attic).
+- Beside each rest eight bare feet pressed into the mud (four bearers), fresh, pointing to the chapel; hidden until that coffin is there. Same scan and method as `press_feet`.
+- Names the game reads: `SAPEL_tas_1…7`, `SAPEL_tabut_1…7`, `SAPEL_kapak_1…7`, `SAPEL_ip_<rest>_<n>`, `SAPEL_iz_1…7`, and an Empty `SAPEL_YOLU` with the path's points and the rests' places as JSON, like `MEZAR_40` (its properties `yol` and `taslar`). `tag()` texts in Turkish, taken from row D7.
+- The shock is the same seventh coffin in a second place: one more set of objects, `SAPEL_havada_tabut`, `SAPEL_havada_kapak`, `SAPEL_havada_ip_1…4`, hidden in every view but `KAM_sapel_son`, where the seventh rest is empty.
+- A view says which coffins are there: a camera property `tabutlar` (list of numbers, 8 = the one in the air). Right at the start of `cull()`, before the early return for views with `sis`, set `hide_render` of every coffin, its lid and its footprints both ways; without the property none is there. A second property `gizle` (collection names) hides whole regions for that view and shows them again in the next: the forty graves (`D6_kirk_mezar`) cost about 20 million faces and are seen in none of these views except perhaps the first.
+- Fog: `MEZAR_sis` ends like a wall at y 42. The path gets its own mist in the manner of `yard_mist()`, reaching past the chapel, and hides `MEZAR_sis` in its views.
+- Views, `sis` set as in `arka.py`:
+  - `KAM_sapel_bas`: from the terrace edge down the path; three empty rests going into the fog.
+  - `KAM_sapel_tas_fener`: the third rest, empty, close by lantern light (camera property `fener` as in `KAM_mezar_dip_fener`); moss, wax, rope.
+  - `KAM_sapel_geri`: from 26 m back towards the house; the second rest, passed a moment ago, now carries a wet coffin, the footprints beside it.
+  - `KAM_sapel_son`: from the chapel's door back; the seventh coffin hangs over the middle of the path at shoulder height (underside 1.45 m), tilted as if the front bearers were shorter, its four ropes taut towards hands that are not there.
+
+**Pitfalls:** build with `ADIM="arka duvar sapel_yolu"`: `arka` sets the trees again, so a clearing made earlier is lost when `arka` runs alone. No trunk stands within two metres in front of a view. The hanging coffin must read as carried, not as a mistake: taut ropes, its shadow on the path, mud falling from the poles' ends.
+
+**Don't:** show a bearer, a hand or a dead body; put a light in the coffin; write on the stones; change the graves of EV1.
+
+**Acceptance:** the four views at full size, each opened on the user's screen; the independent eye gives at least 7 for each, or four rounds are done and the open defects stand as one Turkish line in `docs/VARLIK-PLANI.md` item 4; `tur.sh` `EXIT:0`; the whole scene builds once from `kaba.blend` with `cek.py -- kur <absolute path of var/kaba/sahne.blend>` (about seven minutes, detached, output into `var/kaba/sahne.log`, whose `KUR` lines must reach `KUR sapel_yolu`); full gate `Hepsi geçti.`; CI green.
+
+**Context7:** gerekmiyor.
+
 ### D1 — The gate catches what it claims to catch
 
 **Why (audit 2026-12-05, K1 and K2):** `oxlint` without `--deny-warnings` never fails, so an unused variable or `debugger` ends in `Hepsi geçti.`; the Python tests run in no gate; a file in `public/varlik/` without a manifest row ships unseen; the size and hash checks have never met an asset or a test; the frame tool hides page errors behind a timeout.

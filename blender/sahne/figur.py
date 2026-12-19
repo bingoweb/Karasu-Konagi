@@ -19,7 +19,9 @@ SKIN = ASSETS / "insan_deri.jpg"
 @lru_cache(maxsize=1)
 def _asset():
     with np.load(ASSETS / "insan.npz") as data:
-        return {k: data[k] for k in data.files}
+        own = {k: data[k] for k in data.files}
+    with np.load(ASSETS / "yontma.npz") as data:  # the same body drawn onto a sculptor's anatomy (yontma_yap.py)
+        return own | {k: data[k] for k in data.files}
 
 
 def turn(axis, angle):

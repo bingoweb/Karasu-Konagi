@@ -50,17 +50,17 @@ FOLD = {"upperarm_l": (0.16, 0.06, -1), "lowerarm_l": (-0.55, -0.62, -0.50), "ha
 DEAD = {
     "bagli": {"body": "orman_adam", "top": None, "ties": ("over", "neck", "waist", "knee"), "hair": None, "clip": "77_02",
               "pose": {**FOLD, "neck_01": (0.03, -0.40, 0.9), "head": (0.06, -0.55, 0.8)}},
-    "dusmus": {"body": "orman_koylu", "top": "hips", "ties": (), "lean": 0.5, "hair": (1100, 0.05, 0.12), "clip": "111_28", "arms": "137_15",
+    "dusmus": {"body": "yontma_adam", "top": "hips", "ties": (), "lean": 0.5, "hair": (1100, 0.05, 0.12), "clip": "111_28", "arms": "137_15",
                "pose": {"neck_01": (0.08, -0.55, 0.8), "head": (0.16, -0.75, 0.62)}},
-    "sacli": {"body": "orman_kadin", "top": "chest", "ties": ("waist",), "hair": (2300, 0.42, 0.88), "clip": "77_02",
+    "sacli": {"body": "yontma_kadin", "top": "chest", "ties": ("waist",), "hair": (2300, 0.42, 0.88), "clip": "77_02",
               "pose": {**FOLD, "neck_01": (-0.04, -0.35, 0.9), "head": (-0.14, -0.50, 0.85)}},
     "yasli": {"body": "orman_koylu", "top": "neck", "ties": ("neck", "waist"), "hair": None, "clip": "137_33",
               "pose": {**FOLD, "spine_02": (0.02, -0.16, 1), "spine_03": (0.02, -0.34, 1), "neck_01": (0.03, -0.75, 0.7),
                        "head": (0.05, -0.95, 0.45)}},
-    "kuru": {"body": "orman_kuru", "top": "hips", "ties": (), "lean": 1.0, "hair": (900, 0.03, 0.08), "clip": "137_15",
+    "kuru": {"body": "yontma_kuru", "top": "hips", "ties": (), "lean": 1.0, "hair": (900, 0.03, 0.08), "clip": "137_15",
              "pose": {"spine_03": (0.05, -0.22, 1), "neck_01": (0.12, -0.55, 0.8), "head": (0.26, -0.62, 0.75)}},
-    "kuru_kadin": {"body": "orman_kadin_kuru", "top": "chest", "ties": ("waist",), "lean": 0.9, "hair": (2000, 0.22, 0.46), "clip": "137_33",
-                   "arms_out": True, "pose": {"spine_03": (-0.04, -0.18, 1), "neck_01": (-0.08, -0.60, 0.8), "head": (-0.20, -0.75, 0.65)}},
+    "kuru_kadin": {"body": "yontma_kadin_kuru", "top": "chest", "ties": ("waist",), "lean": 0.9, "hair": (2000, 0.22, 0.46), "clip": "137_33",
+                   "arms_out": True, "narrow": 0.16, "pose": {"spine_03": (-0.04, -0.18, 1), "neck_01": (-0.08, -0.60, 0.8), "head": (-0.20, -0.75, 0.65)}},
 }
 
 
@@ -152,7 +152,7 @@ def _scalp(figure, body, crown):
     lo, hi = up[head].min(), up[head].max()
     front, rear = behind[head].min(), behind[head].max()
     up, behind = 2 * (up - lo) / (hi - lo) - 1, 2 * (behind - front) / (rear - front) - 1
-    return np.where(head, 0.6 * up + 1.0 * behind + 0.10, -1.0)
+    return np.where(head, 0.6 * up + 1.0 * behind + 0.30, -1.0)
 
 
 def _hang_hair(collection, figure, body, trees, count, short, long, seed, name, crown, eye=None):
@@ -293,7 +293,7 @@ def _strip(collection, ring, name, seed):
     path = _ease(np.array(path), 2)
     co, quads, uv = _pipe(path, 0.0045 + 0.0022 * (fbm(np.arange(len(path)) * 0.9, np.zeros(len(path)), seed, 3) - 0.3), 9)
     return _object(name, collection, co, quads, uv, {"islak": np.full(len(co), 0.9), "emme": np.full(len(co), 0.35)},
-                   shroud_material("Sahne_Orman_Kefeni", (0.86, 0.84, 0.77), 0.40))
+                   shroud_material("Sahne_Orman_Kefeni", (0.50, 0.54, 0.56), 0.40))
 
 
 def iron_material():
@@ -324,7 +324,7 @@ def _iron(collection, figure, body, tree, name):
     lines = [(float(np.mean(gap)), tilt, top) for tilt in np.linspace(-0.7, 0.7, 141)
              for top in [np.max(spine[:, 1] - tilt * spine[:, 2])] for gap in [top + tilt * spine[:, 2] - spine[:, 1]]]
     _, tilt, top = min(lines)  # iron is straight, the back is not: it leans where it touches him at two places
-    bar[:, 1] = top + tilt * bar[:, 2] + 0.007
+    bar[:, 1] = top + tilt * bar[:, 2] + 0.003
     bar = np.stack([np.interp(np.linspace(0, 1, 160), np.linspace(0, 1, 40), bar[:, k]) for k in range(3)], axis=1)
     worn = fbm(bar[:, 2] * 45, bar[:, 2] * 0, 7, 4)
     limbs = figure.part([b for b in figure.bones if b.startswith(("upperarm", "lowerarm", "hand"))], 0.4)
@@ -524,6 +524,9 @@ def one(collection, which, seed=1):
     at = _levels(figure, body)
     if "lean" in kind:  # before the cloth, so that it falls over what is left of the hips
         bones = lay(figure)
+        if "narrow" in kind:  # the sculptor's woman is young: her seat and her hips are not
+            hip = np.clip(1.4 * figure.weights[:, [figure.bones.index(b) for b in ("pelvis", "spine_01", "thigh_l", "thigh_r")]] @ (1, 0.4, 0.8, 0.8), 0, 1)
+            body[:, 0] -= kind["narrow"] * hip * (body[:, 0] - figure.at("pelvis")[0]) * smooth_step(0.35, 0.65, body[:, 2])
         body = body + _normals(body, figure.quads) * waste(body, _normals(body, figure.quads), figure.quads, figure, *bones, kind["lean"])[:, None]
     tree = BVHTree.FromPolygons(body.tolist(), figure.quads.tolist())
     parts, trees = [], [tree]
@@ -548,14 +551,17 @@ def one(collection, which, seed=1):
         uv = np.stack([ring / math.tau * girth, high], axis=1)[quads]
         seam = np.ptp(uv[..., 0], axis=1) > girth / 2
         uv[seam, :, 0] = np.where(uv[seam, :, 0] < girth / 2, uv[seam, :, 0] + girth, uv[seam, :, 0])
-        shroud = _object(f"_{which}_kefen", collection, cloth, quads, uv, masks, shroud_material("Sahne_Orman_Kefeni", (0.86, 0.84, 0.77), 0.40))
+        shroud = _object(f"_{which}_kefen", collection, cloth, quads, uv, masks, shroud_material("Sahne_Orman_Kefeni", (0.50, 0.54, 0.56), 0.40))
         _thicken(shroud, 0.0022)
         parts.append(shroud)
         trees.append(BVHTree.FromPolygons(cloth.tolist(), quads.tolist()))
 
     # The skin: livid on the back, where the blood sank while it lay on the slab, pale where the bones pressed.
-    v, q, skin_uv, (hairy, *deep) = _dense(body, figure.quads, figure.uv, (_scalp(figure, body, kind["pose"]["head"]), *figure.weights.T), 2 if "lean" in kind else 1)
+    v, q, skin_uv, (hairy, *deep) = _dense(body, figure.quads, figure.uv, (_scalp(figure, body, kind["pose"]["head"]), *figure.weights.T), 2 if f"{kind['body']}_ince" in _asset() else 1)
     n, figure.deep = _normals(v, q), np.stack(deep, axis=1)
+    if f"{kind['body']}_ince" in _asset():  # what the sculptor saw that our mesh is too coarse for
+        v = v + n * _asset()[f"{kind['body']}_ince"].astype(np.float64)[:, None]
+        n = _normals(v, q)
     if "lean" in kind:
         hands = [k for k, b in enumerate(figure.bones) if b.startswith(("upperarm", "lowerarm", "hand"))]
         drawn = draw_in(v, n, q, figure, *bones, kind["lean"])

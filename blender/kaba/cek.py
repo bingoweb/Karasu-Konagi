@@ -12,7 +12,7 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 # How far ahead on the road the pale fog stands and how bright, where 50 m puts it behind the bend.
-FOG_GLOW = {"KAM_yol_orta": (40, 1.25)}
+FOG_GLOW = {"KAM_yol_orta": (40, 1.25), "KAM_dilek": (38, 1.3)}
 
 
 def share_textures():
@@ -40,12 +40,21 @@ def share_textures():
 
 def build(out):
     g = {"HERE": HERE, "KABA_KOK": str(HERE), "KABA_TEK": False, "__name__": "kaba"}
-    for name, call in (("dis", "build"), ("orman", "build_forest"), ("yol", "build_road"), ("oluler", "build_dead"), ("ev", "build_house")):
+    for name, call in (("dis", "build"), ("orman", "build_forest"), ("yol", "build_road"), ("oluler", "build_dead"), ("dilek", "build_wish"), ("ev", "build_house")):
         t = time.time()
         exec(compile((HERE / f"{name}.py").read_text(encoding="utf-8"), name, "exec"), g)
         g[call]()
         print("KUR", name, round(time.time() - t), "s", flush=True)
     share_textures()
+    bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
+
+
+def add_wish(out):
+    """Only the wishing tree, into a scene that is already built."""
+    g = {"HERE": HERE, "KABA_KOK": str(HERE), "KABA_TEK": False, "__name__": "kaba"}
+    for name in ("dis", "orman", "yol", "oluler", "dilek"):
+        exec(compile((HERE / f"{name}.py").read_text(encoding="utf-8"), name, "exec"), g)
+    g["build_wish"]()
     bpy.ops.wm.save_as_mainfile(filepath=out, copy=True)
 
 
@@ -104,6 +113,8 @@ def render(folder, views, hidden):
                 lamp.location, lamp.data.color = own[:3], (1.0, 0.76, 0.54)
                 lamp.data.volume_factor = 0.15  # it lights the dead, not the fog between
                 lamp.data.energy *= own[3]
+                if len(own) > 4:
+                    lamp.data.color, lamp.data.shadow_soft_size = own[4:7], 0.09
             lamp.hide_render = not cam.endswith("_fener")  # the visitor's lantern burns only in its own view
         sc.camera = bpy.data.objects[cam]
         rim = bpy.data.objects.get("AY_kenar")
@@ -118,6 +129,8 @@ def render(folder, views, hidden):
 args = sys.argv[sys.argv.index("--") + 1:]
 if args[0] == "kur":
     build(args[1])
+elif args[0] == "dilek":
+    add_wish(args[1])
 else:
     hide = [n for a in args if a.startswith("--gizle=") for n in a.split("=", 1)[1].split(",")]
     render(args[1], [a.split("=", 1) for a in args[2:] if not a.startswith("--")], hide)

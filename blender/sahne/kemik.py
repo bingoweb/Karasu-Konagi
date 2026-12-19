@@ -109,22 +109,39 @@ def lay(figure):
     return posed, tris
 
 
+def _open(v, n, quads, rounds):
+    """1 on open skin, 0 in a fold where skin faces skin (the armpit): there nothing may be drawn in, it would tear."""
+    tree = BVHTree.FromPolygons(v.tolist(), quads.tolist())
+    shut = np.zeros(len(v))
+    for k in range(len(v)):
+        hit = tree.ray_cast(Vector(v[k] + n[k] * 0.002), Vector(n[k]), 0.07)
+        if hit[0] is not None:
+            shut[k] = 1.0 - hit[3] / 0.09
+    edges = np.concatenate([quads[:, (a, b)] for a, b in ((0, 1), (1, 2), (2, 3), (3, 0))])
+    edges = np.concatenate([edges, edges[:, ::-1]])
+    count = np.maximum(np.bincount(edges[:, 0], minlength=len(v)), 1)
+    for _ in range(rounds):
+        shut = np.maximum(shut * 0.97, np.bincount(edges[:, 0], shut[edges[:, 1]], len(v)) / count)
+    return np.clip(1 - 1.8 * shut, 0, 1)
+
+
 def waste(v, n, quads, figure, bones, tris, lean):
     """The flesh itself gone from the trunk, the hips and the limbs, before anything is laid over them: how far each
     point of the undivided skin sinks towards the nearest bone, eased out so that no joint is left as a knob."""
     tree = BVHTree.FromPolygons(bones.tolist(), tris.tolist())
     w = {b: figure.weights[:, figure.bones.index(b)] for b in figure.bones}
     may = sum(w[b] for b in SPINE[:4]) + 0.4 * w["neck_01"] + sum(w[f"{b}_{s}"] * k for b, k in
-              (("clavicle", 0.8), ("upperarm", 0.6), ("lowerarm", 0.35), ("thigh", 1.0), ("calf", 0.7)) for s in "lr")
+              (("clavicle", 0.8), ("upperarm", 1.0), ("lowerarm", 0.75), ("thigh", 1.0), ("calf", 0.7)) for s in "lr")
     flesh = np.array([tree.find_nearest(Vector(p))[3] if m > 0.02 else 0.0 for p, m in zip(v, may, strict=True)])
     seat = np.clip(w["pelvis"] + w["thigh_l"] + w["thigh_r"], 0, 1)  # the seat and the thighs go first
-    move = np.clip((0.62 + 0.24 * seat) * (flesh - 0.010), 0, 0.050 + 0.025 * seat) * np.clip(may, 0, 1)
+    arm = np.clip(sum(w[f"{b}_{s}"] for b in ("upperarm", "lowerarm") for s in "lr"), 0, 1) * smooth_step(0.6, 1.0, lean)
+    move = np.clip((0.62 + 0.24 * seat + 0.26 * arm) * (flesh - 0.010), 0, 0.050 + 0.025 * seat) * np.clip(may, 0, 1)
     edges = np.concatenate([quads[:, (a, b)] for a, b in ((0, 1), (1, 2), (2, 3), (3, 0))])
     edges = np.concatenate([edges, edges[:, ::-1]])
     count = np.maximum(np.bincount(edges[:, 0], minlength=len(v)), 1)
     for _ in range(8):
         move = 0.4 * move + 0.6 * np.bincount(edges[:, 0], move[edges[:, 1]], len(v)) / count
-    return -lean * move
+    return -lean * move * (0.25 + 0.75 * _open(v, n, quads, 4))
 
 
 def _knuckles():
@@ -167,7 +184,7 @@ def draw_in(v, n, quads, figure, bones, tris, lean):
     move = np.where(np.isnan(depth), top + 0.015, np.minimum(depth, top + 0.015)) - UNDER
     thick = smooth_step(0.050, 0.022, top)  # where flesh is deep the bone does not come through
     move = np.clip(np.where(top > 1, 0.0, move), -0.004, 0.030) * thick
-    for rounds, keep in ((2, 0.0), (1, 0.5)):
+    for rounds, keep in ((4, 0.0), (2, 0.35)):
         fine = move.copy()
         for _ in range(rounds):
             move = 0.4 * move + 0.6 * np.bincount(edges[:, 0], move[edges[:, 1]], len(v)) / np.maximum(count, 1)
@@ -177,4 +194,4 @@ def draw_in(v, n, quads, figure, bones, tris, lean):
     for tip in bones[_knuckles()]:  # the row of knots down the back
         off = v - tip
         rise = np.maximum(rise, np.exp(-(off[:, 0] ** 2 / 0.0095 ** 2 + off[:, 2] ** 2 / 0.0080 ** 2) / 2) * (np.linalg.norm(off, axis=1) < 0.05))
-    return -lean * may * move + lean * 0.0085 * rise * np.clip(trunk + parts["neck_01"], 0, 1) * (n[:, 1] > 0.2)
+    return -lean * may * move * _open(v, n, quads, 10) + lean * 0.0085 * rise * np.clip(trunk + parts["neck_01"], 0, 1) * (n[:, 1] > 0.2)

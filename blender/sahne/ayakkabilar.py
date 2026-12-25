@@ -2,9 +2,9 @@
 
 What the visitor sees first when he comes out of the lake: three straight rows of shoes on the mud, the way a
 congregation stands, every toe to the water and so to him. They are empty and full of black water. One headlight of his
-congregation stands, every toe to the water and so to him. They are empty and full of black water. One headlight of his
-car still burns just above the lake behind him, and in its light every pair throws the shadow of the one who stands in it,
-they go on into the wood, before him.
+car still burns just above the lake behind him, and in its light every pair throws the shadow of the one who stands in
+it, over the mud and up on the fog. In the front row one place is free: there stand only the prints of his own boots,
+and they go on into the wood, before him.
 
 The shoes are real scans (blender/kaba/ayakkabi_yap.py). This file sets them on a piece of shore of its own, to be
 judged alone; `stand()` is what the finished shore calls with its own ground.

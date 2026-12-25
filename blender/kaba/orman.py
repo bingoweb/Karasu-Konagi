@@ -14,11 +14,9 @@ Built piece by piece at full detail (user, 2026-12-18): the forest is split into
 - Sky: kloppenheim_07_puresky, overcast, the moon behind cloud (user choice 2026-12-18).
 """
 import bpy, math, random
-from pathlib import Path
 from mathutils import noise as mnoise
 from mathutils import Matrix, Vector
 
-LIB = Path(globals().get("KAYNAK_KOK") or r"C:\Users\tayla\Repos\Karasu-Konagi\kaynak")
 # sectors in the order the visitor walks them; boxes (x0, x1, y0, y1) in metres
 SECTORS = {
     "1_acilik": (-45.0, 40.0, -62.0, -2.0),     # the clearing before the house: the first sight
@@ -306,13 +304,15 @@ def bent_grass(name, seed, plan, spread):
                 u0, u1 = u1, u0
             h = rnd.uniform(*hs)
             w = h * abs(u1 - u0) / (v1 - v0) * rnd.uniform(0.9, 1.3)
+            if cells is BLADES:  # grass is three to seven millimetres wide however long it grows; the leaf fills two thirds of its cell
+                w = rnd.uniform(0.0045, 0.0105)
             r, a = abs(rnd.gauss(0, spread)), rnd.uniform(0, 6.283)
             x, y, z = math.cos(a) * r, math.sin(a) * r, -0.02
             way = a + rnd.gauss(0, 0.6) if rnd.random() < 0.55 else comb + rnd.gauss(0, 0.5)
             sx, sy = -math.sin(way), math.cos(way)
             twist = rnd.uniform(-0.9, 0.9)
             ang, curl = rnd.uniform(*tilts), rnd.uniform(*curls)
-            segs = 6
+            segs = 5
             b = len(verts)
             for s in range(segs + 1):
                 q = way + math.pi / 2 + twist * s / segs
@@ -341,31 +341,34 @@ def bent_grass(name, seed, plan, spread):
 
 
 def dry_grass_protos():
-    """Dead grass from two scanned atlases: five arching tussocks, and four flat mats of fallen thatch."""
+    """Dead grass from two scanned atlases: five arching tussocks, and four flat mats of fallen thatch. Clumps that stand
+    in the wood already change with them."""
     lib = bpy.data.collections.get("ORMAN_kutuphane") or bpy.data.collections.new("ORMAN_kutuphane")
     for o in [o for o in lib.objects if "kuru_ot" in o]:
-        me = o.data
         bpy.data.objects.remove(o)
-        if not me.users:
-            bpy.data.meshes.remove(me)
     mats = (card_material("kuru_ot_basak", "foliage_002", "Foliage002", (0.75, 0.62, 0.45, 1)),
             card_material("kuru_ot_yaprak", "foliage_006", "Foliage006", (0.9, 0.75, 0.5, 1)))
     out = {"obek": [], "hasir": []}
     for kind, k in [("obek", i) for i in range(5)] + [("hasir", i) for i in range(4)]:
         if kind == "obek":
-            plan = [(120, BLADES, 1, (0.25, 0.7), (0.0, 0.5), (0.6, 2.4)),
-                    (14, SPRIGS, 1, (0.25, 0.45), (0.1, 0.5), (0.3, 1.0)),
+            plan = [(330, BLADES, 1, (0.25, 0.7), (0.0, 0.5), (0.6, 2.4)),
+                    (12, SPRIGS, 1, (0.15, 0.30), (0.1, 0.5), (0.3, 1.0)),
                     (2 + 2 * k, STEMS, 0, (0.6, 0.95), (0.0, 0.35), (0.2, 0.9))]
             me = bent_grass(f"kuru_ot_{kind}_{k}", f"{kind}{k}", plan, 0.13)
         else:
-            plan = [(150, BLADES, 1, (0.15, 0.45), (0.7, 1.4), (0.2, 0.9)),
-                    (45, BLADES, 1, (0.08, 0.22), (0.0, 0.7), (0.4, 1.8)),
-                    (10, SPRIGS, 1, (0.15, 0.3), (0.8, 1.3), (0.1, 0.5))]
+            plan = [(430, BLADES, 1, (0.15, 0.45), (0.7, 1.4), (0.2, 0.9)),
+                    (130, BLADES, 1, (0.08, 0.22), (0.0, 0.7), (0.4, 1.8)),
+                    (8, SPRIGS, 1, (0.10, 0.22), (0.8, 1.3), (0.1, 0.5))]
             me = bent_grass(f"kuru_ot_{kind}_{k}", f"{kind}{k}", plan, 0.42)
         for m in mats:
             me.materials.append(m)
+        old = bpy.data.meshes.get(f"kuru_ot_{kind}_{k}")
+        if old and old != me:
+            old.user_remap(me)
+            bpy.data.meshes.remove(old)
+            me.name = f"kuru_ot_{kind}_{k}"
         o = bpy.data.objects.new(me.name, me)
-        o["kuru_ot"] = kind
+        o["kuru_ot"], o["ince"] = kind, True
         lib.objects.link(o)
         out[kind].append(o)
     return out
@@ -645,53 +648,7 @@ def ground_and_sky(sc):
         if ob:
             ob.data.materials.clear()
             ob.data.materials.append(road)
-    night_sky(sc)
     sc.eevee.use_raytracing = True  # the standing water mirrors the trees and the tower
-
-
-MOON_AZ, MOON_EL = 85.0, 23.5  # degrees: just right of the house as the visitor comes up, low in a break of the cloud
-
-
-def night_sky(sc):
-    """A real overcast sky (Poly Haven kloofendal_overcast, 8K) taken down to night. A day photograph has
-    no stars to hide; its brightest break in the cloud becomes the moon behind it."""
-    nt = sc.world.node_tree
-    nt.nodes.clear()
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    turn = nt.nodes.new("ShaderNodeMapping")
-    turn.inputs["Rotation"].default_value = (0, 0, math.radians(-29.5 - MOON_AZ))  # the break sits at u 0.582
-    nt.links.new(tc.outputs["Generated"], turn.inputs[0])
-    env = nt.nodes.new("ShaderNodeTexEnvironment")
-    env.image = bpy.data.images.load(
-        str(LIB / "materials" / "kloofendal_overcast_puresky" / "kloofendal_overcast_puresky_8k.hdr"), check_existing=True)
-    nt.links.new(turn.outputs[0], env.inputs[0])
-    grey = nt.nodes.new("ShaderNodeRGBToBW")
-    nt.links.new(env.outputs[0], grey.inputs[0])
-    deep = nt.nodes.new("ShaderNodeMath")  # day cloud is flat (0.8 to 3): the power digs black between the lit edges
-    deep.operation = "POWER"
-    deep.inputs[1].default_value = 2.6
-    cap = nt.nodes.new("ShaderNodeMath")  # the sun's own pixels, raised to a power, whited out the whole frame
-    cap.operation = "MINIMUM"
-    cap.inputs[1].default_value = 6.5
-    nt.links.new(grey.outputs[0], cap.inputs[0])
-    nt.links.new(cap.outputs[0], deep.inputs[0])
-    tint = nt.nodes.new("ShaderNodeMixRGB")
-    tint.blend_type = "MULTIPLY"
-    tint.inputs[0].default_value = 1.0
-    tint.inputs[2].default_value = (0.62, 0.78, 1.0, 1)
-    nt.links.new(deep.outputs[0], tint.inputs[1])
-    bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.012
-    nt.links.new(tint.outputs[0], bg.inputs[0])
-    nt.links.new(bg.outputs[0], nt.nodes.new("ShaderNodeOutputWorld").inputs[0])
-    moon = bpy.data.objects.get("AY")
-    if moon:  # the light comes from where the sky is bright
-        el, az = math.radians(MOON_EL + 5), math.radians(MOON_AZ)
-        d = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
-        moon.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
-        moon.data.energy = 1.6
-        moon.data.specular_factor = 0.15  # a clouded moon has no hard glint: it drew white lines along every wet edge
-        moon.data.angle = math.radians(4)  # seen through cloud: soft edges
 
 
 def wall_foot(name, box, col):
@@ -867,7 +824,7 @@ def build_sector(name):
 DEEP = 95.0  # how far from the road trunks still show through the fog
 
 
-def fog_glow(col, energy=25000.0):
+def fog_glow(col, energy=FOG_GLOW):
     """Where the road goes into the trees the cloud is thin and the moon soaks into the fog: it touches only the
     mist, so the trunks, and whoever stands between them, turn into silhouettes."""
     ob = bpy.data.objects.get("SIS_aydinligi")
@@ -881,9 +838,10 @@ def fog_glow(col, energy=25000.0):
     ob.location = (-51.0, -46.0, ground_height(-51, -46) + 4.0)
 
 
-def wood_along(line, tag, reach):
+def wood_along(line, tag, reach, rough=False):
     """Sparse, deep wood on both sides of a line: tall trunks bare to above a man's head, air between them, rank
-    behind rank into the fog, so that someone standing far off can be made out."""
+    behind rank into the fog, so that someone standing far off can be made out. With `rough` only the cones that are
+    still left from the rough build: against a readable night sky they stood behind the wood like paper cut-outs."""
     # the crowns hang seven metres up in the dark: the trunk keeps its full scan at every LOD, only needles thin out
     pine1, pine2 = (lib_meshes("pine_tree_01", k) for k in ("LOD1", "LOD2"))
     fir0, fir1, fir2 = (lib_meshes("fir_tree_01", k) for k in ("LOD0", "LOD1", "LOD2"))
@@ -905,7 +863,7 @@ def wood_along(line, tag, reach):
     deep = [thin(me, 30000) for me in pine2] + [fir2[0]]
     count = {"yakin": 0, "orta": 0, "derin": 0, "kuru": 0}
     for ob in bpy.data.collections["ORMAN"].objects:
-        if ob.get("bolge") not in (None, tag):
+        if ob.get("bolge") not in (None, tag) or rough and not ob.data.name.startswith("PROTO"):
             continue
         p = Vector(ob.location[:2])
         d = dist_line(p, line)

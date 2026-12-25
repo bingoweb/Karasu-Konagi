@@ -36,46 +36,6 @@ def wall_material():
     return m
 
 
-def cap_stones():
-    """Real scanned stones, thinned to what a fist-sized thing needs, darkened to the colour of the wall."""
-    lib = bpy.data.collections["ORMAN_kutuphane"]
-    have = [o for o in lib.objects if o.get("harpusta")]
-    if have:
-        return [o.data for o in have]
-    out = []
-    for src in gltf_objects("rock_07") + gltf_objects("boulder_01") + [o for k in ("stone_01", "namaqualand_boulder_05") for o in blend_objects(k)]:
-        me = lighter(src.data, 2400).copy()
-        co = np.empty(len(me.vertices) * 3, np.float32)
-        me.vertices.foreach_get("co", co)
-        co = co.reshape(-1, 3)
-        co -= (co.max(0) + co.min(0)) / 2
-        size = np.ptp(co, 0)
-        co = co[:, np.argsort(-size)] / size.max()  # longest along x, flattest side down
-        me.vertices.foreach_set("co", co.ravel())
-        me.name = f"HARPUSTA_{src.name}"
-        for i, m in enumerate(list(me.materials)):
-            if not m:
-                continue
-            dark = bpy.data.materials.get(f"{m.name}_duvar") or m.copy()
-            if not dark.get("koyu"):
-                dark.name, dark["koyu"] = f"{m.name}_duvar", True
-                nt = dark.node_tree
-                b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-                link = next((l for l in nt.links if l.to_socket == b.inputs["Base Color"]), None)
-                if link:
-                    s = link.from_socket
-                    nt.links.remove(link)
-                    nt.links.new(tinted(nt, s, (0.20, 0.24, 0.28)), b.inputs["Base Color"])
-                b.inputs["Specular IOR Level"].default_value = 0.2
-            me.materials[i] = dark
-        me.update()
-        o = bpy.data.objects.new(me.name, me)
-        o["harpusta"] = True
-        lib.objects.link(o)
-        out.append(me)
-    return out
-
-
 def build_wall():
     col = bpy.data.collections.get("D4_duvar") or sub(bpy.data.collections["KABA_DIS"], "D4_duvar")
     for o in list(col.objects):

@@ -15,6 +15,8 @@ for c in list(__import__("bpy").data.collections):
 KABA_TEK = False
 exec((HERE / "dis.py").read_text(encoding="utf-8"))
 build()
+exec((HERE / "gece.py").read_text(encoding="utf-8"))
+build_night()
 exec((HERE / "orman.py").read_text(encoding="utf-8"))
 build_forest()
 exec((HERE / "yol.py").read_text(encoding="utf-8"))

@@ -8,7 +8,8 @@
 
 - **Kavram:** Suyun geri istediği ev. Konak ağır, zengin ve bir zamanlar sıcak bir evdir; su, kireç ve sessizlik onu içten içe alır.
 - **Görüntü:** 35 mm filmle, var olan ışıkta çekilmiş gibi. Alacakaranlık soğuk ve geniş, lamba ışığı sıcak ve dardır. Karanlık siyah boşluk değildir; içinde biçim seçilir.
-- **Işık yayı:** gün batımı avluda başlar (batıdan gelen son kızıllık, gölün soğuk aydınlığı), içeride mavi saate, sonra ay ışığına ve gaz lambasına döner. Ziyaretçi ışığın değiştiğini fark etmez, yalnız bir an gecenin geldiğini anlar.
+- **Saat (kullanıcı, 19 Aralık 2026):** bütün oyun gece geçer; ne ay ışığıyla aydınlanmış ne zifiri karanlık, ikisinin ortasıdır. Ay bulutun ardında sönüktür, hiçbir zaman lamba gibi çalışmaz: yere parlak leke, sert gölge düşürmez. Gökten ve sisten gelen yumuşak, eşit gece ışığında gövdeler, yol, taşlar ve çatı biçim olarak her yerde seçilir. Ayrıntıyı ziyaretçinin gaz lambası, köylülerin fenerleri ve mumlar gösterir.
+- **Işık yayı:** dışarıda elde taşınan lambanın dar, sıcak çemberi ve uzakta tek tek yanan mumlar; içeride soba, televizyon ve lamba. Ziyaretçi ilerledikçe lamba kısılır, çember daralır.
 - **İmza görüntü:** avlu duvarını, dutu, taşı ve eşyayı tek bir düzeyde, terazi gibi kesen ince su ve kireç izi. İz önce yalnız dışarıda ve alt kattadır; su her yükselişte yeni kotunda yeni bir iz bırakır.
 - **İmza ses:** evin her yerinde, çok uzaktan, bir kadının tokaçla çamaşır dövmesi.
 
@@ -35,17 +36,16 @@ Kütle ve ölçüler `docs/KONAK.md` §3'tedir; K3'ün ölçü tablosu başlang�
 
 35 mm film görünümü: düşük doygunluk, ayrıntılı koyular, çok hafif doğal film tanesi, parlaklarda yumuşak omuz. Tek sıcak ve tek soğuk aydınlık karşılaşır; yapay renkli kenar ışığı, vinyet ve sürekli sis yok. Göz 1,62 m, genel bakış 25–35 mm eşdeğer, insanın ilk karşılaşması yaklaşık 35 mm; dikeyler doğal, balıkgözü yok. Konseptte renk yönetimi film tonuna yön verir; K12'de ölçülmüş render ve ekran ayarı ayrıdır.
 
-Aşağıdaki renkler **ön tasarım hedefidir.** Altı ana kare D5'te aynı üç boyutlu konaktan, görünür Blender penceresinde oluşturulur. Palet D5'in kabul edilen altı karesinden ölçülecek: on sRGB renk ve payları. K4'te görüntü üretilmez; önceki üretilmiş resimler iptal edilmiştir. Doğu göğünden gün batımı kızıllığı örneklenmez.
+Aşağıdaki renkler **ön tasarım hedefidir.** Altı ana kare D5'te aynı üç boyutlu konaktan, görünür Blender penceresinde oluşturulur. Palet D5'in kabul edilen altı karesinden ölçülecek: on sRGB renk ve payları. K4'te görüntü üretilmez; önceki üretilmiş resimler iptal edilmiştir. Gün batımı kızıllığı hiçbir karede yoktur.
 
 | Evre | Işık / sıcak | Yüzey / orta ton | Gölge / soğuk |
 |---|---|---|---|
-| Gün batımı | Sönük bal ve kil | Kül taşı, kirli bej sıva | Gölün kurşun mavisi, koyu taş |
-| Mavi saat | Batıda son sıcak iz | Gri kahve hatıl, solgun kireç | Düşük doygunluklu arduvaz mavisi |
-| Ay | Bulut arkasından soluk gümüş | Kül rengi ahşap, mat kumaş | Laciverte çalan gri, asla mor değil |
+| Gece, açıklık | Bulut arkasından sönük gümüş | Biçimi seçilen gövdeler, soluk sis | Laciverte çalan gri, asla mor değil |
+| Gece, pencere içi | Camdan sızan soğuk gri | Kül rengi ahşap, mat kumaş | Koyu kahve, siyaha kapanmayan köşe |
 | Lamba | Soluk amber, küçük alev | Sıcak ceviz, yanık bakır, kuru kırmızı | Sıcak kahve ve çok uzak soğuk gök |
 
 
-Işık kaynağı görünür ya da yönü anlaşılır olmalı. Kasım güneşi yaklaşık 240° batı-güneybatı, ufuktan 2–4° yüksekte; ilk karede ziyaretçinin sağ arkasındadır. Doğu göğü ve sağdaki göl soğuktur. Kapı ve duvarın gölgesi alt kata ve avluya düşer; yalnız üst kat son kızıllığı alır. Taşlığın gömülü kuzey duvarı kördür; gün ışığı yalnız bir karış aralık güney kapısından ve bir mazgaldan gelir. Üst kat soğuk gök ve ziyaretçinin taşıdığı gaz lambasıyla aydınlanır; başka yanan lamba yoktur. Su çizgisi tek dünya kotunda ince, kesintili mineral kabuğudur; başlangıçta yalnız dışarıda ve alt katta, taş, ahşap ve kapıyı aynı kotta keser. Üst katta su o kata ulaşana kadar kireç çizgisi yoktur; ayrı doğal nem lekeleri su çizgisi değildir. Son A tüm suyu, Son B yürüyen kişinin birkaç adım önünü boşaltır.
+Işık kaynağı görünür ya da yönü anlaşılır olmalı. Ay kuzeyde, eve gelen ziyaretçinin karşısında, bulutun ardındadır; tek başına hiçbir ayrıntıyı aydınlatmaz. Lamba ziyaretçinin sağ elindedir, gölgeler ondan uzağa düşer. Taşlığın gömülü kuzey duvarı kördür; gün ışığı yalnız bir karış aralık güney kapısından ve bir mazgaldan gelir. Üst kat soğuk gök ve ziyaretçinin taşıdığı gaz lambasıyla aydınlanır; başka yanan lamba yoktur. Su çizgisi tek dünya kotunda ince, kesintili mineral kabuğudur; başlangıçta yalnız dışarıda ve alt katta, taş, ahşap ve kapıyı aynı kotta keser. Üst katta su o kata ulaşana kadar kireç çizgisi yoktur; ayrı doğal nem lekeleri su çizgisi değildir. Son A tüm suyu, Son B yürüyen kişinin birkaç adım önünü boşaltır.
 
 **Altı ana kare — D5, Blender.** Aynı konak, 1920 × 1080, göz yüksekliği 1,62 m, bütün karelerde 24 mm sensör yüksekliği üzerinde 20,8 mm mercek ve 60° düşey görüş açısı. Her karede bir baskın biçim, bir gerekçeli ışık ve bir yanlış şey vardır. İkinci bakışta bulunan ayrıntılar `docs/HIKAYE.md` §7a'nın sürprizleridir ve D5'e aittir: avluda dutun altında eve dönük, insan gibi duran çoban kepeneği; avlunun kuyu ağzında, kovada keçeleşmiş ıslak siyah yün; taşlıkta merdiven ayağında arka duvardan ve tavan tahtalarından sarkan solgun kökler; sofada durmuş duvar saati ve gevşek döşeme tahtası; başodada kürsü yorganının kalkık köşesinin altında 1974'ün donmuş son sofrası. İlk su yükselişinden önce bunların hepsinin doğal nedeni görülür; hiçbiri kendiliğinden kıpırdamaz.
 

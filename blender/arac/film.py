@@ -24,7 +24,8 @@ def film(image, frame=0):
     x = x * (1 - 0.42 * np.clip((u * u + 0.8 * v * v) / 1.8, 0, 1) ** 1.4)[..., None]
     rng = np.random.default_rng(frame)
     grain = rng.normal(0, 1, (h, w)).astype(np.float32)
-    grain = (grain + np.roll(grain, 1, 0) + np.roll(grain, 1, 1)) / 1.73
+    near = sum(np.roll(grain, k, a) for k in (-1, 1) for a in (0, 1))  # a grain is round: the same to every side
+    grain = (grain + 0.45 * near) / (1 + 4 * 0.45 ** 2) ** 0.5
     x = x + grain[..., None] * (0.013 * (1 - 0.6 * np.clip(grey, 0, 1)))[..., None]
     return Image.fromarray((np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8))
 

@@ -4,7 +4,7 @@
 
 ## 1. Amaç
 
-Karasu Konağı, tarayıcıda açılan ve içinde birinci şahıs gözünden serbestçe yürünen bir korku deneyimidir. Ziyaretçi gün batarken Ağın yakınlarında, Keban Baraj Gölü'ne bakan terk edilmiş bir konağın avlusuna girer. İçerideyken gece olur, yoluna gaz lambasıyla devam eder. Mektup, fotoğraf, eşya ve seslerden ailenin sırrını çözer.
+Karasu Konağı, tarayıcıda açılan ve içinde birinci şahıs gözünden serbestçe yürünen bir korku deneyimidir. Ziyaretçi gece, karanlık bir ormandaki küçük kara gölden çıkar ve ormanın ortasındaki taş eve yürür; yolunu gaz lambasıyla bulur. Mektup, fotoğraf, eşya ve seslerden ailenin sırrını çözer.
 
 Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı perili ev hiçbir yerde görülmez. Görüntü gerçek bir film sahnesine, korku da en sert korku filmleri kadar ürkütücü olmalıdır. Korku sansürlenmez; bu işin amacı korkutmaktır.
 

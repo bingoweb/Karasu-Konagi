@@ -1,20 +1,8 @@
 {
   "schemaVersion": 1,
-  "verifiedAtUtc": "2026-12-11T18:35:18Z",
-  "scope": "D5 checkpoint: current hall geometry, common flood trace and measured ground contact; earlier API checks remain in the STATUS log",
-  "libraries": [
-    {
-      "libraryId": "/blender/blender",
-      "verified": "2026-12-11 D5: common world-position flood trace shader node group interface and links, exercised in live Blender 5.3.1 across 11 materials (query: \"Blender 5.3 ShaderNodeTree group interface.new_socket input output NodeSocketFloat NodeSocketColor ShaderNodeNewGeometry Position world coordinates node group linking\")"
-    },
-    {
-      "libraryId": "/blender/blender",
-      "verified": "2026-12-11 D5: Object.ray_cast uses object-space origin and direction; hall sediment base contacts measured in the live scene (query: \"Blender Python Object.ray_cast origin direction object space return hit location normal index and evaluated mesh behavior\")"
-    },
-    {
-      "libraryId": "/blender/blender",
-      "verified": "2026-12-11 D5: Mesh.from_pydata creates indexed mesh topology and Mesh.validate checks data validity; post mesh already built and validated in the live scene (query: \"Blender 5.3 Python Mesh.from_pydata mesh.validate verbose False mesh.update UV loop indices and Object.matrix_world inverse transform for constructing a closed mesh from world space vertices\")"
-    }
-  ],
+  "verifiedAtUtc": "2026-12-25T16:05:00Z",
+  "scope": "EV1, EV2: the forty graves, the chapel path, its coffins and the bride",
+  "libraries": [],
+  "noLookup": "EV1, EV2: no new library and no version move; the Blender 5.3 Python calls used here are already used in blender/kaba and were run in full builds of the scene",
   "vendorSources": []
 }

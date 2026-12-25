@@ -20,6 +20,45 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 
 ---
 
+## The forest and the house, region by region
+
+### EV3 — The shore: the car in the lake, the reeds, the mouth of the water channel
+
+**Why:** the game begins here. Claude has built the scene that stands on this shore, "ölülerin ayakkabıları" (`blender/sahne/ayakkabilar.py`; look at `var/kaba/gol_kiyisi_ayakkabilar_5.png`): three rows of dead people's shoes whose wearers' shadows the headlight throws on the fog. This card builds everything round it. The shoes, the shadows, the bride's hair and the mud under them stay Claude's (EV3S).
+
+**Read:** `docs/HIKAYE.md` §3 items 2, 9 and 10, `docs/ODALAR.md` row D1, `docs/KONAK.md` lines "Göl (Karasu)" and "Su yolu", BLENDER §13, `docs/KAYNAKLAR.md` section "Ölülerin ayakkabıları" (last list). Code to follow: `blender/kaba/sapel_yolu.py` (order of a region, its mist, its camera properties), `road_curve`, `road_relief` and `sink_soil` in `blender/kaba/yol.py`, `soil` in `blender/kaba/orman.py`, `view`, `hand_lamp` and `yard_mist` in `blender/kaba/arka.py`, `mirror()` and `cull()` in `blender/kaba/cek.py`.
+
+**Files:** new `blender/kaba/kiyi.py` with `build_shore()`; `blender/kaba/cek.py` (`STEPS`: `"kiyi": "build_shore"` at the end; a line for `KIYI_kamis` in the list of `cull()`, reach 45, behind 4; the lake's material in the `pools` of `mirror()`); `blender/kaba/dis.py` only to drop the two car boxes, their two lights and `KAM_gol_kiyisi` from `story()` and the camera list; `docs/VARLIK-PLANI.md` item 5; `docs/KAYNAKLAR.md`, `kaynak/` indexes; STATUS.
+
+**Decisions (fixed):**
+- **One frame for everything.** An Empty `KIYI` stands where the old road goes under water: at (−87.3, −100.0, `WATER_Z`), its +y along the road into the wood (0.692, 0.722), its +x to the right (0.722, −0.692). All places below are in this frame, metres, height above the water. Its properties, as JSON: `serit` [−4.2, 4.2, −0.9, 5.8], `far` [−0.55, −10.5, 0.78], `agiz` [9.5, −1.5].
+- **The water** (`GOL_karasu`, same name, new mesh): today it ends 4–8 m short of the true shore. It becomes a disc of radius 88 m round `LAKE` that runs under the land (measured: no point below water level lies farther out than 85.2 m), so the ground itself draws the shoreline. Black, still, with the mirror picture of `mirror()`; no hard edge: the mud darkens and shines over the last 40 cm.
+- **The ground** falls very slowly here (measured: 0.3 m of water ten metres out, 0.5 m of land six metres in; 0.7–0.8 m of water begins at y −11.5). It is lake mud between the reeds, from the two scans of the shoe scene: `damp_sand` (2.04 m) with clods of `brown_mud_03` (1.30 m); then the leaf litter of the wood from y 8 on. A drowned line lies along the shore at 0.1–0.3 m height: twigs, reed straw, black foam.
+- **The strip** `serit` is Claude's: its ground is a plane that rises 5.2 cm per metre from height 0 at y 0, eased into the real ground over the 2 m outside it. Nothing stands or lies in it, no reed leans over it. Road mesh, ruts, grass and soil lie at least 12 cm below it; the road with its ruts and grass comes up again from y 8. Until EV3S a plain plate `KIYI_serit` with the mud material fills it.
+- **The car** is the scan `araba_murat124_mrunity`: 3 million faces, in arbitrary units and crooked; bring it to 4.07 m length (body without the hitch), wheels level, at most 250,000 faces, baked normals. It slid in backwards. Front wheels on a sunken trunk (a real scan from `kaynak/models`) lying across at y −11.4, tail in the deep, pitched up 20–26°, rolled 4° to its left; the water reaches the front doors' handles and covers the boot. Its left headlight glass is at `far`, looking along +y. Weed and mud hang on it, water runs off the bonnet. It sank an hour ago and is rotten as if it had lain there for forty years: the scan's rust and peeling paint stay, and that is the story, not a defect.
+  - Take away: the roof rack, the writing on the door and wings, the plastic sheet over the windows. The windows get real wet glass, the windscreen stays cracked; behind it black. No readable number plate, no maker's badge.
+  - Own objects with their pivot where they turn: `D1_araba` (body), `D1_silecek_sol`, `D1_silecek_sag` (dipping into the water at each sweep), `D1_kapi_sol` (the driver's door, cut along its real gap, hinge pivot).
+  - `D1_far_0`: spot at `far`, pale green-white (0.80, 1.0, 0.80), size 4.5 cm, 48°, its light broken by the water on the glass (copy the voronoi pattern in `night()` of `ayakkabilar.py`). `D1_far_1`: the right headlight torn out of its socket, hanging on its cable 0.35 m under water, a dull green glow with the weed before it; pivot at the cable's root.
+- **The reeds** (`KIYI_kamis`): dead reed from the scan `kamis_phragmites_ffishasia`. The scan is only the top 20 cm of one small plant (marker cube beside it: delete): take its panicle, leaf and stalk apart, panicle to 22–32 cm, leaves 30–50 cm × 1.5–2.5 cm, stalks 5–8 mm thick, 2.2–3.0 m tall, straw-brown to grey, a third of them snapped or without a head. Six different bunches of 14–20 stems, at most 25,000 faces a bunch, set as linked copies. Two banks: x −16 to −5 and 5 to 16, y −8 to 3, thickest in 0.05–0.3 m of water, 35–60 stems a square metre in the middle, thin and broken at the edges; nothing between the car's headlight and the strip. Every bunch has its pivot at its foot.
+- **The mouth of the water channel** at `agiz`: the scan `su_agzi_landofiron` (1 million faces, arbitrary units), scaled so that its opening is 0.80 m wide and 0.75 m high: a man can crawl in. It sits in a hump of the bank 1.5 m high and 5 m wide, grown with roots and reeds, and looks at the lake. The scan's bright waterfall and orange iron mud are painted over or cut away; a thin black trickle runs from the sill, along a groove in the mud into the lake. Behind the opening 2.5 m of stone passage from the scan's own stones, then black. Name `KIYI_agiz`, the trickle `KIYI_agiz_su`.
+- **Fog:** its own mist `KIYI_sis` in the manner of `yard_mist()`: knee-high on the water, and a bank across the road from y 4.5 to 17, thick enough to take shadows, with a ragged face; `D1_far_0` must be seen to light it.
+- `tag()` texts in Turkish from row D1: wipers, door, the hanging headlight, reeds (they bend without wind, one bunch after another, as if someone walked through them towards the visitor), the mouth.
+- **Views**, each with `sis`, eyes in the `KIYI` frame, 1.62 above the ground unless a height is given:
+  - `KAM_kiyi_su`: (0.6, −6.5), height 0.28, to (0, 8, 0.9), lens 20: he has just come up; black water, the reeds on both sides, the empty strip in the headlight, the road going into the fog.
+  - `KAM_kiyi_araba`: (1.6, 6.5) to (−0.2, −11, 0.5), lens 28: back at the car.
+  - `KAM_kiyi_agiz_fener`: (6.6, 0.6) to (9.5, −1.2, 0.45), lens 24, property `fener`: the mouth by lantern light.
+  - `KAM_kiyi_geri`: (0.8, 22) to (0, −10.5, 0.6), lens 24: from the wood's edge the one eye of the car at the end of the road.
+
+**Pitfalls:** `soil()` answers with the ground before the road was sunk; read the height you build on after your own changes. The base scene `hafif.blend` has the wood without the road: build with `ADIM="yol kiyi"`. A view without `sis` goes the road's way through `cull()` and sets the dead along it. Trees of `ORMAN` nearer than 2 m to a view or standing in `serit` go, by your own function, not in `orman.py`. The light level is the user's: dark but readable, no moon that works like a lamp.
+
+**Don't:** put shoes, prints, hair, people or shadows of people on the shore; put anything into the car's seats; write on the car; let both headlights stand above the water.
+
+**Acceptance:** the four views at full size, each opened on the user's screen; the independent eye gives at least 7 for each, or four rounds are done and the open defects stand as one Turkish line in `docs/VARLIK-PLANI.md` item 5; `tur.sh` `EXIT:0`; the whole scene builds once from `kaba.blend` with `cek.py -- kur <absolute path of var/kaba/sahne.blend>` (detached, output into `var/kaba/sahne.log`, whose `KUR` lines must reach `KUR kiyi`); full gate `Hepsi geçti.`; CI green.
+
+**Context7:** gerekmiyor.
+
+---
+
 ## Phase 1 — The first part (courtyard, taşlık, sofa, başoda, lohusa odası)
 
 ### G0 — ⛔ User gate: the user approves the direction

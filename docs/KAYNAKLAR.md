@@ -552,3 +552,33 @@ Yüzeylerin kaynakları:
 - **Bindallı:** kına gecesinin gelinliği, mor kadife üstüne altın sırmalı dival işi. Biçimi ve işlemesi gerçek bir bindallıdan alınır: The Metropolitan Museum of Art, [Bindalli Wedding Dress, 19. yüzyıl ortası ile 20. yüzyıl başı, nesne 86560](https://www.metmuseum.org/art/collection/search/86560), açık erişim (kamu malı, CC0). Dokuz fotoğrafı ve künyesi `kaynak/kultur/met/86560_*.jpg` ve `86560.json` içindedir. Kumaş sudan yeni çıkmış gibi bedene yapışır; sırma kırk yıl suda kalmış gibi kararmıştır, yalnız kabarık yerleri fenerin ışığını yakalar.
 - **Kumaşın ve saçın düşüşü:** bindallı, altındaki iç gömleği ve etekliğiyle birlikte Blender'ın kumaş hesabıyla, oyundaki tabutun gerçek ölçülerinde kurulan bir tabutun içinde bedenin üstüne düşer (`blender/sahne/lal_tabut.py`); saç aynı duruşta omuzlara ve kumaşın üstüne kendi ağırlığıyla iner (`blender/sahne/lal_tabut_sac.py`). Son kıvrımları ikisinde de hesap verir; yalnız başlangıç elle konur: kadifenin eteği dikilirken pilelidir, altındaki eteklik de boyunca birkaç kalın kat yatırılmış durur.
 - **Çizim:** oyundaki kareleri Cycles çizer: ışık tenin altında ve teller arasında gerçekten yol alır. Şapel yolundaki karede yol ve orman EEVEE ile, Lâl ile tabutu aynı kameradan Cycles ile çizilir ve üst üste konur; gölgesini yolun aynı yerdeki toprağı tutar (`blender/sahne/lal_yolda.py`). Tek başına EEVEE yalnız çalışma görünüşleri içindir.
+
+## Ölülerin ayakkabıları (26 Aralık 2026)
+
+Göl kıyısındaki ayakkabıların hepsi gerçek ayakkabıların taramasıdır; hiçbiri çizilmedi. CC BY 4.0 olanlarda **yayımlanan oyunda yazarın adı ve bağlantısı verilmelidir.** Dosyalar `kaynak/models/` altında, boyutları ve SHA-256 değerleri `kaynak/model-index.json` içindedir. `blender/kaba/ayakkabi_yap.py` her birini gerçek boyuna getirir, en çok 60.000 yüze indirir ve `kaynak/models/ayakkabilar/` altına yazar; ıslaklık, çamur ve karartma çizim sırasında eklenir (`blender/sahne/ayakkabilar.py`).
+
+| Oyundaki yeri | Tarama | Yazar | İzin | Yapılan değişiklik |
+|---|---|---|---|---|
+| Batıktan çıkmış deri ayakkabı | [Nahkakenkä, Leather Shoe (SMM385:133)](https://sketchfab.com/3d-models/nahkakenka-leather-shoe-smm385133-0bd3095cf8374aeebfdb248a1436ee64); 1790'da batan St. Nikolai firkateyninden | Museovirasto Museiverket Finnish Heritage Agency | CC BY 4.0 | ağ onarıldı, seyreltildi |
+| Çocuk ayakkabısı (hazır; karanlıkta okunmadığı için şimdilik sahnede yok) | [Child's Shoe ID: 1998.PM.M733](https://sketchfab.com/3d-models/childs-shoe-id-1998pmm733-23d2d7452c4b42f494896cfeb2502550); batan Royal Adelaide'den | Portland Museum | CC BY 4.0 | seyreltildi |
+| İşçi postalı; küçültülmüşü çocuğun ayağında | [Old Leather Shoe(3DScan)](https://sketchfab.com/3d-models/old-leather-shoe3dscan-7bf2120959d241009a45995ecfdfd09b) | FilipMatlak | CC BY 4.0 | seyreltildi |
+| Eski bot ve beyaz gelin ayakkabısı | [OLD SHOES](https://sketchfab.com/3d-models/old-shoes-118199139cf74b6ab35de144bd9be2c8); elli yıldır boş bir evden | 3Dog | CC BY 4.0 | iki ayakkabı molozdan ayıklandı |
+| Çarık | [5500 year-old Leather Shoe Areni-1](https://sketchfab.com/3d-models/5500-year-old-leather-shoe-areni-1-7b2b843b48ba40f5bc415df2486b7424) | arloopa | CC BY 4.0 | seyreltildi |
+| Kara lastik; küçültülmüşü çocuğun ayağında | [Slipper](https://sketchfab.com/3d-models/slipper-57a768151d264981a526e5c854c78bef); dikişli bir mokasen | elaughli | CC BY 4.0 | yalnız biçimi alındı, yüzeyi kara lastik oldu |
+| Ziyaretçinin botu (yalnız taban izi) | [Old Lowa Gore-Tex Boot (2021 / FREE)](https://sketchfab.com/3d-models/old-lowa-gore-tex-boot-2021-free-417531d1bfcd4fc39f9cedbc1c85963e) | inciprocal | CC BY 4.0 | çamura tabanı basıldı; bot görünürse marka yazıları kapatılır |
+
+Ayakkabıların içinde duranların kendisi hiç çizilmez, yalnız gölgeleri düşer. Gölgeler giyinik insanların ve müze mankenlerinin gerçek taramalarından gelir; `blender/kaba/golge_yap.py` hepsini gerçek boyuna getirir, renklerini atar, müze kaidesini keser ve `kaynak/models/golgeler/golgeler.blend` dosyasına yazar:
+
+- [Banjara costume](https://sketchfab.com/3d-models/banjara-costume-322d63ba27ec43d3a76eca3e3662aee8), Virtual Museums of Małopolska, CC0: yazmalı kadın, gelin ve çocuklar.
+- [Costume tradizionale Femminile di Ittiri](https://sketchfab.com/3d-models/costume-tradizionale-femminile-di-ittiri-e27d41bca7c44448aea89bf378e540d0), alessio.langella, CC BY 4.0.
+- [Full Body Scan - Clean Pose](https://sketchfab.com/3d-models/full-body-scan-clean-pose-ae9559912f6240a8a87057911b69edd0), OverseerThuror, CC BY 4.0.
+- [Full body scan with peel 3d - winter clothes](https://sketchfab.com/3d-models/full-body-scan-with-peel-3d-winter-clothes-6a2f977c3fae492abaff0954333b8e9b), peel-3d.com, CC BY 4.0.
+- [Chrisso Men’s Folk Costume, Fokida](https://sketchfab.com/3d-models/chrisso-mens-folk-costume-fokida-b2f9e96d45b9426e89dd4e3637f42953), iedu360.eu, CC BY 4.0.
+
+Kıyının geri kalanı için indirilen gerçek taramalar (EV3 kartında kullanılacak):
+
+- Ziyaretçinin arabası, `araba_murat124_mrunity`: [Abandoned VAZ-2101 [RAW Scan]](https://sketchfab.com/3d-models/abandoned-vaz-2101-raw-scan-667a6dc7cb064f16a46a2aac6dbe1830), MrUnity, CC BY 4.0. Murat 124 ile aynı Fiat 124 gövdesini taşır; duvar yazıları, tavan demiri ve cam yerine gerilmiş naylon kullanılmadan önce kaldırılır.
+- Kamış, `kamis_phragmites_ffishasia`: [CC0 ヨシ・アシ Common Reed, Phragmites australis](https://sketchfab.com/3d-models/cc0-common-reed-phragmites-australis-91f546fb238149ff9e99a8594a3a2b58), ffish.asia / floraZia.com, CC0. Anadolu göllerinin kıyısında da yetişen türün kendisi.
+- Su yolunun taş ağzı, `su_agzi_landofiron`: [Rosedale culvert - outlet](https://sketchfab.com/3d-models/rosedale-culvert-outlet-7abe862a4e1646e68c28fe381016135e), Land of Iron, CC BY 4.0.
+
+Kıyının çamuru daha önce kaydedilmiş iki CC0 taramadır (Poly Haven): gölün bıraktığı düz mil `damp_sand`, aradaki kesekler `brown_mud_03`.

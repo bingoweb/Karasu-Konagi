@@ -39,6 +39,8 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 >
 > **Only open work lives here.** At every audit Claude removes finished queue lines, finished cards, answered findings and old Log entries; git keeps them.
 
+- [ ] EV3 — The shore: the car in the lake, the reeds, the mouth of the water channel
+- [C] EV3S — The dead's shoes set on the finished shore (Claude)
 - [?] D5 — Six key frames in Blender (P-1 decided; old and worn, DESIGN §5a)
 - [?] G0 — ⛔ User gate: the user approves the direction (key frames and story)
 - [?] D3 — One set of live Blender tools instead of five trials
@@ -63,7 +65,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 
 ## User queue
 
-- **EV3 / the shore:** what does the visitor see first when he comes out of the lake? Claude writes the card after the user's choice.
+- **EV3 / the shore:** begun with Claude's recommendation, "ölülerin ayakkabıları" (2026-12-25), because the user wrote "devam et"; he may still choose something else.
 - **D5 / free Fab account:** [Quixel clay roof fragment](https://www.fab.com/listings/28fdbe77-2a45-4272-b831-31305eb5f454), [artfletch historic tile fragment](https://www.fab.com/listings/f65c7824-538c-48ac-a447-eac331e2b14e). Download GLB if free and licence permits project use; leave on Desktop. Candidates only; region and mesh not yet verified. Do not purchase.
   Rejected additional candidate: Azael Trujillo clay roof tile pile (Fab, dba7df01-5418-4e2b-94de-871ad59000da); free listing but no public licence terms and not Quixel. Do not download.
 - **D5 / free Sketchfab account:** download candidates, license and availability verified from public model metadata on 2026-12-05: [Ottoman chest](https://sketchfab.com/3d-models/425cbed37caf400581e738e760a8ea84), [Ottoman timber door](https://sketchfab.com/3d-models/a3e6d23dfbf747d8aeb7f1bfb19a97fe), [kerosene lamp](https://sketchfab.com/3d-models/9f109d603ba441b898e39dac7b350337), [Turkish
@@ -94,5 +96,6 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 ## Log
 
 - 2026-12-25 — Lâl on the chapel path, Claude: she sits up in the fallen seventh coffin by the visitor's own lantern, one hand held out; traces of the fall, new hands, hair, skin and light. Independent Opus eye 5.5, 5.5, 6, 6 of 10, closed under the four-round rule; open defects in `docs/VARLIK-PLANI.md` item 4. Next: the shore.
+- 2026-12-26 — Shore, Claude: built the scene that opens the game as a study of its own (`blender/sahne/ayakkabilar.py`, Cycles on the CPU): twenty pairs of real scanned shoes in three rows, the shadows of real scanned people on the fog, his boot prints, the bride's shoe with her hair. Independent Opus eye 5, 5.5, 6, 5.5 in four rounds; the fault named in each of them (shadows cut off from the shoes) was mended afterwards and not scored again. The headlight's place comes from the measured lake bed. Scans of the car, the reed and the channel's mouth are in `kaynak/models`; EV3 is written.
 - 2026-12-25 — EV1 and EV2, Claude: audited and finished the forty graves, built the chapel path (57 m hollow way, seven mossy stones, ropes, wax, eight coffins, one of them in the air) from real scans. Both close under the four-round rule: independent Opus eye accepted the window 7, the last grave's head 7 and the path's start 7; first graves 5, later graves 6, grave bottom 4, third stone 5, look back 5, floating coffin 6 stay open for the detail pass (`docs/VARLIK-PLANI.md`, items 3 and 4). Water is no longer a planar probe: `cek.py` renders a mirror picture for `MEZAR_su` and `SAPEL_toprak`. Rebuilding `sapel_yolu` on a built scene leaves names and ground unchanged. The bride (`blender/sahne/lal*.py`) is Claude's own work and is not finished.
 - 2026-12-19 — Handover, Claude: ChatGPT via Talvora takes over the Blender building of the forest and the house. Behind the house the forty graves, the dry-stone wall and the rubble walls are built; inspection 6/4/6/5/4, the defects are EV1. Base scenes, libraries and the judged frames lie in `var/kaba/` (outside git).

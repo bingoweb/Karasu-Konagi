@@ -82,10 +82,11 @@ def skin_material():
     photo = make("TexImage", {"Vector": uv}, image=image(PHOTO), interpolation="Cubic").outputs["Color"]
     lips = fac("dudak")
     photo = _mix(make, fac("leke"), photo, make("Attribute", attribute_name="dolgu").outputs["Color"])
-    # an Anatolian girl's wheat-coloured skin, the blood gone out of it; the lips a deep, dull rose
-    pale = _tone(make, make("HueSaturation", {"Saturation": 0.52, "Value": 0.97, "Color": photo}).outputs["Color"], (0.80, 0.74, 0.65))  # wheat, a little olive; lighter, the lantern bleached her to a doll
+    # an Anatolian girl's wheat-coloured skin, the blood gone out of it, greyer than it looks by day: the lantern gives it
+    # its warmth back, and at half its own colour she was alive and well; the lips a deep, dull rose
+    pale = _tone(make, make("HueSaturation", {"Saturation": 0.26, "Value": 0.92, "Color": photo}).outputs["Color"], (0.66, 0.72, 0.74))  # wheat, a little olive; lighter, the lantern bleached her to a doll
     # dusky mauve-rose gone cold: under the lantern's warmth the livelier one read as a living girl's peach
-    rose = _tone(make, make("HueSaturation", {"Saturation": 0.42, "Value": 0.62, "Color": photo}).outputs["Color"], (0.64, 0.42, 0.48))  # a deep
+    rose = _tone(make, make("HueSaturation", {"Saturation": 0.32, "Value": 0.56, "Color": photo}).outputs["Color"], (0.50, 0.38, 0.52))  # a deep
     # rose with the blue of cold in it: paler than her skin and lilac, they had only been dead, and no longer hers
     skin = _mix(make, lips, pale, rose)
     skin = _mix(make, _math(make, "MULTIPLY", fac("cukur"), 0.45), skin, _tone(make, skin, (0.72, 0.60, 0.58)))
@@ -120,6 +121,9 @@ def skin_material():
     # no living warmth evens her out: the blood has settled in faint cool blotches, over a paler ground
     blotch = make("TexNoise", {"Vector": make("Attribute", attribute_name="yer").outputs["Vector"], "Scale": 34.0, "Detail": 5.0, "Roughness": 0.62, "Distortion": 0.8}).outputs["Fac"]
     skin = _mix(make, _math(make, "MULTIPLY", _ramp(make, blotch, 0.46, 0.66), _math(make, "MULTIPLY_ADD", lips, -0.42, 0.42)), skin, _tone(make, skin, (0.80, 0.70, 0.76)))
+    # henna, darker where it lay thickest and worn at its edge
+    dyed = _ramp(make, _math(make, "MULTIPLY_ADD", blot, 0.7, _math(make, "SUBTRACT", fac("kina"), 0.85)), -0.05, 0.25)
+    skin = _mix(make, _math(make, "MULTIPLY", dyed, 0.90), skin, _tone(make, skin, (0.40, 0.125, 0.065)))
     # pores: what a macro photograph has over its own soft colour
     # laid by their place on her and not by the photograph's own map: along her jaw that is stretched threefold, and they
     # were drawn out into dark strokes there
@@ -170,8 +174,8 @@ def skin_material():
         # the blood has gone out of her: light carries less far under her skin and no longer comes back red (a living
         # girl's 3 mm glowed rust in every shadow and made her wax)
         "Subsurface Weight": _mix(make, open_, _math(make, "MULTIPLY_ADD", lake, -0.10, 0.42), (0.15, 0.15, 0.15, 1)), "Subsurface Radius": (1.0, 0.62, 0.52), "Subsurface Scale": 0.0021,
-        "Coat Weight": _math(make, "MAXIMUM", _math(make, "MAXIMUM", _math(make, "MAXIMUM", _math(make, "MULTIPLY_ADD", sheet, 0.35, 0.20), _math(make, "MULTIPLY", wet, 0.45)), _math(make, "MULTIPLY", ran, 0.08)), _math(make, "MULTIPLY", lips, 0.16)),
-        "Coat Roughness": _math(make, "MULTIPLY_ADD", patchy, 0.14, 0.17), "Coat IOR": 1.33, "Coat Normal": film})
+        "Coat Weight": _math(make, "MAXIMUM", _math(make, "MAXIMUM", _math(make, "MAXIMUM", _math(make, "MULTIPLY_ADD", sheet, 0.65, 0.20), _math(make, "MULTIPLY", wet, 0.45)), _math(make, "MULTIPLY", ran, 0.08)), _math(make, "MULTIPLY", lips, 0.16)),
+        "Coat Roughness": _math(make, "MULTIPLY_ADD", patchy, 0.14, 0.08), "Coat IOR": 1.33, "Coat Normal": film})
     nt.links.new(bsdf.outputs["BSDF"], make("OutputMaterial").inputs["Surface"])
     return mat
 
@@ -253,15 +257,16 @@ def plain(name, colour, rough, coat=0.0, sss=0.0):
 def hair_material():
     """Black, wet hair. The body of it is shaded as hair (Principled Hair; EEVEE reads only its colour); over it lies the
     water: a clear, slightly rough gloss that the lantern draws along the locks in streaks. The tone of each strand varies
-    its colour and its gloss a little."""
+    its colour and its gloss a little. Under water's film a hair throws back far less than a dry one (as for a dry one, the
+    ends on her breast shone grey as straw beside the lantern)."""
     mat = bpy.data.materials.new("LAL_kil")
     nt, make = _nodes(mat)
     tone = make("Attribute", attribute_name="ton").outputs["Fac"]
-    color = _mix(make, tone, (0.0050, 0.0040, 0.0036, 1), (0.0120, 0.0090, 0.0072, 1))
-    hair = make("BsdfHairPrincipled", {"Color": color, "Roughness": _math(make, "MULTIPLY_ADD", tone, 0.08, 0.12), "Radial Roughness": 0.30, "Coat": 0.0, "IOR": 1.55},
+    color = _mix(make, tone, (0.0034, 0.0027, 0.0024, 1), (0.0075, 0.0056, 0.0046, 1))
+    hair = make("BsdfHairPrincipled", {"Color": color, "Roughness": _math(make, "MULTIPLY_ADD", tone, 0.08, 0.12), "Radial Roughness": 0.30, "Coat": 0.0, "IOR": 1.27},
                 parametrization="COLOR")
-    wet = make("BsdfPrincipled", {"Base Color": color, "Roughness": _math(make, "MULTIPLY_ADD", tone, 0.10, 0.24), "Specular IOR Level": 0.55, "IOR": 1.40})
-    both = make("MixShader", {"Fac": 0.45})
+    wet = make("BsdfPrincipled", {"Base Color": color, "Roughness": _math(make, "MULTIPLY_ADD", tone, 0.06, 0.09), "Specular IOR Level": 0.30, "IOR": 1.40})
+    both = make("MixShader", {"Fac": 0.20})
     nt.links.new(hair.outputs["BSDF"], both.inputs[1])
     nt.links.new(wet.outputs["BSDF"], both.inputs[2])
     nt.links.new(both.outputs["Shader"], make("OutputMaterial").inputs["Surface"])
@@ -528,11 +533,12 @@ def runs(co, mid, nose, much, reach, radius, frame, rng):
     upright face, each its own width, length and wander, fading as it goes, with a drop of pigment at its end and a grey
     wash round it; on the lake's side one long run from the middle of the lid that curves out over her cheekbone towards her ear (her head
     leans to her left as she sits; along her nose it ran over her lip), splits once and stalls in beads of pigment, and
-    two thin ones; on the other one short and faint (the image eye: four alike read as a barcode).
+    two thin ones; on her whole side two, unlike in length and width (one alone read as a crack in china, four alike as
+    a barcode).
     Measured across and up her upright face (frame: its axes in the file), so the runs fall straight down when she sits."""
     X, Y, Z = co @ frame[:, 0], co @ frame[:, 1], co @ frame[:, 2]
     mx, mz = float(mid @ frame[:, 0]), float(mid @ frame[:, 2])
-    lid = mz - 0.0032
+    lid = mz - 0.0080  # where her lower lashes are: begun higher, the widest and darkest of each run was behind the lid
     near = np.flatnonzero((np.abs(X - mx) < 0.04) & (lid + 0.002 > Z) & (lid - reach - 0.012 < Z))
     cell = np.floor(np.stack([X[near], Z[near]], 1) / 0.0007).astype(np.int64)
     key = (cell[:, 0] - cell[:, 0].min()) * 100000 + cell[:, 1] - cell[:, 1].min()
@@ -540,20 +546,21 @@ def runs(co, mid, nose, much, reach, radius, frame, rng):
     front = np.full(own.max() + 1, np.inf)
     np.minimum.at(front, own, Y[near])
     near = near[Y[near] < front[own] + 0.002]  # only her skin as the lantern sees it, not what lies behind it
-    if much > 0.5:
-        lines = [(-0.05, 0.85, 3.6, 0.95, -0.30), (-0.55, 0.45, 2.2, 0.60, -0.50), (0.30, 0.32, 1.8, 0.50, 0.06)]
+    lake = much > 0.8
+    if lake:
+        lines = [(-0.05, 0.85, 5.0, 0.95, -0.30), (-0.55, 0.45, 2.2, 0.60, -0.50), (0.30, 0.32, 1.8, 0.50, 0.06)]
         # paler it read as a tea stain, one wide band as a decal, four thin lines as cracks in porcelain, three that
         # leaned alike as a barcode, 3 mm half dark as war paint, 1-2 mm even as claw marks: wide where they leave the
         # lid, thin as a thread where they end; the long one curves out, the outer one short and steeper, the inner one
         # falls straight
     else:
-        lines = [(-0.10, 0.30, 1.2, 0.50, 0.10)]
+        lines = [(-0.22, 0.95, 5.6, 0.95, -0.20), (0.34, 0.50, 3.4, 0.75, 0.05)]
     paths = []
     for at, long, wide, dark, lean in lines:
         L = reach * long * rng.uniform(0.85, 1.15)
         x0 = mx + nose * at * radius
         paths.append((x0, lid - 0.0006, L, wide * 0.001, dark, nose * lean + rng.normal(0, 0.04)))
-    if much > 0.5:  # the longest run splits a little below her cheekbone
+    if lake:  # the longest run splits a little below her cheekbone
         x0, z0, L0, _, dark0, slope0 = paths[0]
         paths.append((None, 0.45, L0 * 0.28, 0.0008, dark0 * 0.75, slope0 - nose * 0.22))
     wash, most = np.zeros(len(near)), np.full(len(near), np.inf)
@@ -591,7 +598,7 @@ def runs(co, mid, nose, much, reach, radius, frame, rng):
         most[pos] = np.where(mine, away, most[pos])
         side[pos] = np.where(mine, away * np.sign(X[box] - xs[k]), side[pos])
         tone_at[pos] = np.where(mine, tone[k] * np.clip(4 - away, 0, 1), tone_at[pos])
-        wash[pos] = np.maximum(wash[pos], (0.42 * tone[None] * np.exp(-0.5 * d2 / 0.0034 ** 2)).max(1))
+        wash[pos] = np.maximum(wash[pos], (0.70 * tone[None] * np.exp(-0.5 * d2 / 0.0046 ** 2)).max(1))
     out = np.zeros((len(co), 3), np.float32)
     out[:, 0] = 9.0
     out[near] = np.stack([np.clip(side, -9, 9), tone_at, wash], 1)
@@ -605,7 +612,7 @@ def kohl(me, co, eyes, radius, frame):
     pink, line, ran, hollow = (np.zeros(len(co), np.float32) for _ in range(4))
     track = np.zeros((len(co), 3), np.float32)
     track[:, 0] = 9.0
-    rng, breaks = np.random.default_rng(23), np.random.default_rng(29)  # its own draws: shared, they moved the runs
+    breaks = np.random.default_rng(29)
     for mid, nose, much, reach in eyes:
         d = co - mid
         far = np.linalg.norm(d, axis=1)
@@ -613,22 +620,23 @@ def kohl(me, co, eyes, radius, frame):
         gap = far - radius
         ahead = np.clip((-out[:, 1] - 0.15) / 0.2, 0, 1)
         inner = np.clip((out[:, 0] * nose - 0.55) / 0.15, 0, 1)
-        close = np.clip(1 - (gap - 0.0002) / 0.0016, 0, 1) * (gap > -0.0008) * ahead
+        close = np.clip(1 - (gap - 0.0006) / 0.0022, 0, 1) * (gap > -0.0008) * ahead
         # under the eye the water has broken the line: an unbroken ring read as drawn on
         turn, phase = np.arctan2(d[:, 2], d[:, 0] * nose), breaks.uniform(0, 6, 2)
         broken = np.clip(0.55 + 0.45 * np.sin(5 * turn + phase[0]) + 0.25 * np.sin(11 * turn + phase[1]), 0.12, 1)
         close *= np.where(d[:, 2] < 0, 0.85 * np.maximum(broken, 0.55), 1)  # but the waterline keeps most of it
         pink = np.maximum(pink, np.clip(1 - gap / 0.0022, 0, 1) * (gap > -0.0008) * inner * ahead)
         side = np.clip(1 - np.abs(d[:, 0]) / (radius * 1.15), 0, 1)
-        lid = mid[2] - 0.0032  # the lower lash line, as the heavy lids leave it
-        smudge = np.clip(1 - (lid - co[:, 2]) / (0.008 + 0.008 * much), 0, 1) ** 1.5 * (co[:, 2] < lid + 0.001) * side * (gap < 0.007) * ahead
+        lid = mid[2] - 0.0085  # the lower lash line (five millimetres higher the black lay unseen behind the lid's edge)
+        smudge = np.clip(1 - (lid - co[:, 2]) / (0.008 + 0.008 * much), 0, 1) ** 1.5 * np.clip((lid + 0.0014 - co[:, 2]) / 0.0012, 0, 1) * side * np.clip((0.011 - gap) / 0.004, 0, 1) * ahead
         # and close under the lashes the kohl itself, nearly black, a few millimetres; the grey wash beyond it
-        dense = np.clip(1 - (lid - co[:, 2]) / (0.004 + 0.002 * much), 0, 1) ** 1.2 * (co[:, 2] < lid + 0.001) * side * (gap < 0.007) * ahead
+        dense = np.clip(1 - (lid - co[:, 2]) / (0.004 + 0.002 * much), 0, 1) ** 1.2 * np.clip((lid + 0.0014 - co[:, 2]) / 0.0012, 0, 1) * side * np.clip((0.011 - gap) / 0.004, 0, 1) * ahead
         # the source of the runs: black under the lashes of both eyes, a smudge below, pooled dark under the eye that lay
-        # in the water (both alike, at half strength, they read as shadow and the runs came from nowhere)
-        line = np.maximum(line, np.maximum(close * (1 - inner), np.maximum(dense * (0.75 + 0.25 * much), smudge * (0.38 + 0.57 * much))))
+        # in the water (both alike, at half strength, they read as shadow and the runs came from nowhere; and laid on
+        # thinner than a bride's henna night asks, from two metres off her eyes were bare)
+        line = np.maximum(line, np.maximum(close * (1 - inner), np.maximum(dense, smudge * (0.55 + 0.40 * much))))
         depth = lid - co[:, 2]
-        here = runs(co, mid, nose, much, reach, radius, frame, rng)
+        here = runs(co, mid, nose, much, reach, radius, frame, np.random.default_rng(23 + (nose > 0)))  # each eye its own draws
         ran = np.maximum(ran, here[:, 2])
         track = np.where((here[:, 1] > track[:, 1])[:, None], here, track)
         hollow = np.maximum(hollow, np.clip(1 - depth / 0.013, 0, 1) * np.clip(depth / 0.002, 0, 1) * np.exp(-0.5 * (d[:, 0] / radius) ** 2) * ahead)
@@ -638,6 +646,42 @@ def kohl(me, co, eyes, radius, frame):
     a = me.attributes.get("iz") or me.attributes.new("iz", "FLOAT_VECTOR", "POINT")
     a.data.foreach_set("vector", track.ravel())
     print("LAL pinar", int((pink > 0.5).sum()), "surme", int((line > 0.5).sum()), "akinti", int(((np.abs(track[:, 0]) < 1) & (track[:, 1] > 0.3)).sum()), flush=True)
+
+
+def henna(ob):
+    """She drowned on her henna night: a round of it lies in each palm and her fingers are dipped in it to the first joint,
+    as a bride's are. Forty years of the lake have not taken it out, only worn it thin in the palm (there as dark as on her
+    fingers, in the hand's own shadow, it was a hole through it)."""
+    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    me, bones = ob.data, rig.data.bones
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    m = np.array(rig.matrix_world.inverted() @ ob.matrix_world)
+    co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+    much = np.zeros(len(co), np.float32)
+    for s in "LR":
+        for name in ("thumb", "index", "middle", "ring", "pinky"):
+            b = bones[f"{name}.03.{s}"]
+            a, e = np.array(b.head_local), np.array(b.tail_local - b.head_local)
+            t = (co - a) @ e / (e @ e)
+            off = np.linalg.norm(co - a - np.clip(t, 0, 1.3)[:, None] * e, axis=1)
+            much = np.maximum(much, np.clip((t - 0.02) / 0.10, 0, 1) * (t < 1.6) * (off < 0.012))
+        wrist, first, last = (np.array(bones[n + s].head_local) for n in ("hand.", "index.01.", "pinky.01."))
+        middle = np.array(bones["middle.01." + s].head_local)
+        along, across = middle - wrist, first - last
+        face = np.cross(along, across)
+        face /= np.linalg.norm(face)
+        if (np.array(bones["thumb.02." + s].tail_local) - wrist) @ face < 0:  # her thumb lies on the palm's side
+            face = -face
+        heart = wrist + 0.62 * along
+        d = co - heart
+        up = d @ face
+        flat = d - up[:, None] * face
+        turn = np.arctan2(flat @ np.cross(face, along / np.linalg.norm(along)), flat @ along / np.linalg.norm(along))
+        wide = 0.0160 * (1 + 0.09 * np.sin(3 * turn + 0.7) + 0.05 * np.sin(7 * turn + 2.1))  # pressed on by hand, not stamped
+        much = np.maximum(much, 0.75 * np.clip((wide - np.linalg.norm(flat, axis=1)) / 0.005, 0, 1) * (up > 0.002) * (up < 0.04))
+    point(me, "kina", much)
+    print("LAL kina", int((much > 0.5).sum()), "nokta", flush=True)
 
 
 def point(me, name, values):
@@ -697,17 +741,19 @@ def velvet():
     old = _ramp(make, make("TexNoise", {"Vector": at, "Scale": 9.0, "Detail": 4.0, "Roughness": 0.55}).outputs["Fac"], 0.36, 0.70, 0.0, 1.0)
     # one metal all over: the photograph's faded silks, ivory beside orange beside brown, made each leaf look carved from
     # another wood. Its light and dark stay
-    # and it is dull: as bright as in the museum's lamps it outshone her face, and of the velvet nothing was left to see
+    # and it is dull: as bright as in the museum's lamps, and even at a quarter of that, it outshone her face beside the
+    # lantern, and of the velvet nothing was left to see; what glints on it is the water
     lit = make("RGBToBW", {"Color": colour}).outputs["Val"]
     gilt = make("MixRGB", {"Fac": 0.72, "Color1": colour, "Color2": make("VectorMath", {0: (1.50, 0.94, 0.33), "Scale": lit}, operation="SCALE").outputs["Vector"]}).outputs["Color"]
-    bright = make("MixRGB", {"Fac": old, "Color1": (0.68, 0.76, 0.92, 1), "Color2": (0.27, 0.26, 0.25, 1)}).outputs["Color"]
+    bright = make("MixRGB", {"Fac": old, "Color1": (0.125, 0.135, 0.150, 1), "Color2": (0.040, 0.038, 0.036, 1)}).outputs["Color"]
     bright = make("VectorMath", {0: bright, "Scale": _math(make, "ADD", 0.05, _math(make, "MULTIPLY", dry, 0.95))}, operation="SCALE").outputs["Vector"]
     kept = _ramp(make, height, 0.15, 0.62, 0.06, 1.0)
     # its threads lie side by side, in every leaf and petal their own way: each takes the lantern at its own angle, as satin
     # does (with none, the work shone as if carved out of wood)
     lies = make("SeparateColor", {"Color": make("TexVoronoi", {"Vector": at, "Scale": 85.0}).outputs["Color"]}).outputs["Red"]
     metal = make("BsdfPrincipled", {"Anisotropic": 0.65, "Anisotropic Rotation": lies, "Base Color": make("MixRGB", {"Fac": 1.0, "Color1": gilt, "Color2": bright}, blend_type="MULTIPLY").outputs["Color"],
-                                    "Metallic": 1.0, "Roughness": _math(make, "ADD", 0.46, _math(make, "MULTIPLY", old, 0.16)), "Normal": bump.outputs["Normal"]})
+                                    "Metallic": 1.0, "Roughness": _math(make, "ADD", 0.46, _math(make, "MULTIPLY", old, 0.16)), "Normal": bump.outputs["Normal"],
+                                    "Coat Weight": _math(make, "MULTIPLY", water, 0.4), "Coat Roughness": 0.12, "Coat Normal": tufts.outputs["Normal"]})
     black = make("BsdfDiffuse", {"Color": (0.012, 0.008, 0.005, 1), "Normal": bump.outputs["Normal"]})  # the tarnish in its hollows
     thread = make("MixShader", {"Fac": kept, 1: black.outputs["BSDF"], 2: metal.outputs["BSDF"]})
     nt.links.new(make("MixShader", {"Fac": gold, 1: pile.outputs["BSDF"], 2: thread.outputs["Shader"]}).outputs["Shader"], make("OutputMaterial").inputs["Surface"])
@@ -727,7 +773,7 @@ def cord(me, ring=None, line=None):
         mat = bpy.data.materials.get("LAL_kordon_sirma") or bpy.data.materials.new("LAL_kordon_sirma")
         nt, make = _nodes(mat)
         twist = make("TexWave", {"Vector": make("Mapping", {"Vector": make("TexCoord").outputs["UV"], "Scale": (160.0, 1.0, 1.0), "Rotation": (0, 0, 0.5)}).outputs["Vector"], "Scale": 1.0})
-        metal = make("BsdfPrincipled", {"Base Color": (0.42, 0.30, 0.135, 1), "Metallic": 1.0, "Roughness": 0.52,
+        metal = make("BsdfPrincipled", {"Base Color": (0.15, 0.105, 0.046, 1), "Metallic": 1.0, "Roughness": 0.56,
                                         "Normal": make("Bump", {"Strength": 0.6, "Distance": 0.0006, "Height": twist.outputs["Color"]}).outputs["Normal"]})
         nt.links.new(metal.outputs["BSDF"], make("OutputMaterial").inputs["Surface"])
         data = bpy.data.curves.new("LAL_kordon", "CURVE")
@@ -963,7 +1009,8 @@ def dress(out):
     left.vertex_groups["eye.R"].name = "head"
     left.data.materials.clear()
     wear(left, eye_material(lc, look, r.max(), milk=0.05))  # a breath of film: more, her dark eye turned grey
-    kohl(me, co, ((ball, 1.0, 0.30, 0.040), (lc, -1.0, 1.0, 0.095)), float(r.max()), np.asarray(face["don"], np.float64))
+    henna(bpy.data.objects[BODY])
+    kohl(me, co, ((ball, 1.0, 0.62, 0.060), (lc, -1.0, 1.0, 0.095)), float(r.max()), np.asarray(face["don"], np.float64))
     bpy.data.objects[FIBRES].hide_render = True  # the open fibres belonged to the hollow
     bpy.data.objects[TEETH].hide_render = True  # they stood out through the cheek; her lips are closed (real teeth: later)
     black = plain("LAL_sac", (0.006, 0.005, 0.005), 0.34, 0.25)

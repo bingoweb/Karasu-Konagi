@@ -37,14 +37,18 @@ UP = {"neck": 1.0, "head": -5.0}  # her chin stays low, and she looks up at him 
 TILT = 5.0  # and her head leans a little towards the hand she holds out
 # Where each wrist is lying down and sitting up, and how the hand is turned there: which way its fingers point and which
 # way its thumb. Lying, her hands rest on her belly (on her lap they pressed the skirt into her thighs, and it stayed
-# wrapped round one of them as she rose); sitting, the left holds the coffin's edge and the right is held out to the
-# visitor, palm up, as one asks for a dance.
-HANDS = {"L": (((0.155, 0.18, 0.325), (-0.75, -0.65, -0.08), (-0.60, 0.75, 0.10)), ((0.135, -0.04, 0.342), (0.94, -0.12, -0.30), (-0.12, -0.98, 0.05))),
-         "R": (((-0.140, 0.17, 0.335), (0.75, -0.65, -0.08), (0.60, 0.75, 0.10)), ((-0.60, -0.16, 0.62), (-0.86, -0.50, -0.06), (-0.50, 0.82, 0.27)))}
+# wrapped round one of them as she rose); sitting, the left lies open on her thigh (closed over the coffin's edge it was
+# behind her knee, and what showed of it was a stump) and the right is held out to the visitor, palm up, as one asks for a
+# dance: a little short of her reach, so that her elbow stays soft (stretched out as far as it went, and more to her side,
+# the arm was a signpost's), and low, so that hand and forearm are one line (raised, it hung off a bent wrist like a
+# mannequin's), its fingers a little across his view.
+HANDS = {"L": (((0.155, 0.18, 0.325), (-0.75, -0.65, -0.08), (-0.60, 0.75, 0.10)), ((0.10, -0.10, 0.400), (-0.50, -0.86, -0.12), (-0.86, 0.50, 0.0))),
+         "R": (((-0.140, 0.17, 0.335), (0.75, -0.65, -0.08), (0.60, 0.75, 0.10)), ((-0.45, -0.05, 0.590), (-0.92, -0.36, -0.16), (-0.36, 0.92, 0.30)))}
 # Her fingers, how far each joint is bent, in degrees: at rest a little, the little finger most (straight, they were a
-# doll's); and closed over the coffin's edge
-EASY, GRIP = {"index": 7, "middle": 10, "ring": 13, "pinky": 16}, (44, 50, 24)
-LIFT = Vector((-0.02, -0.12, 0.13))  # her right hand comes up off her lap by this much as she bends over it
+# doll's; bent further, held out palm up, they stood round it like the bars of a cage); and closed
+EASY, GRIP = {"index": 5, "middle": 6, "ring": 8, "pinky": 11}, (44, 50, 24)
+LIFT = {"R": Vector((-0.02, -0.12, 0.13)), "L": Vector((0.0, 0.0, 0.06))}  # her hands come up off her lap by this much as
+# she bends over it
 # The coffin of the path (blender/kaba/sapel_yolu.py) inside: half its width from its foot over the shoulders to its head,
 # measured, a centimetre in from its bowed boards; the cloth is kept another centimetre off them
 INSIDE = ((-0.95, 0.108), (-0.40, 0.176), (0.0, 0.239), (0.38, 0.300), (0.93, 0.175))
@@ -63,6 +67,7 @@ CLINGS = (0.85, 0.95)  # how far the wet sleeves hold to her upper arms and fore
 # Blender takes the fourth power of it: at 0.45 and 0.70 they hardly held, and her arm came out through its sleeve
 QUALITY = 8  # steps in a frame: at 15 the whole rising took 17 minutes for 5 and fell no better
 HIGH, BOARDS = 0.314, 0.02  # its sides' height, and its bottom's top
+REACH = 0.030  # from INSIDE's ends to the middle of the end boards
 # Frames: her hands laid down; then the sides come to their place (closed with her arms still beside her, they caught her
 # sleeves against the boards and the cloth was pressed through); she sits up; still.
 LAY, CLOSE, RAISE, END = (8, 26), (10, 46), (60, 130), 154
@@ -119,18 +124,17 @@ def pose(t, laid=1.0):
         go = smooth(t, 0.05, 0.55) if s == "L" else smooth(t, 0.45, 1.0)
         first, last = hand(s, *lying[1:]), hand(s, *sitting[1:])
         turn, at = first.slerp(last, go), Vector(lying[0]).lerp(Vector(sitting[0]), go)
-        if s == "R":  # left lying there, the gown's folds closed over it
-            at += LIFT * (smooth(t, 0.0, 0.30) * (1 - smooth(t, 0.45, 1.0)))
+        at += LIFT[s] * (smooth(t, 0.0, 0.30) * (1 - smooth(t, 0.45, 1.0)))  # left lying there, the gown's folds closed over it
         at += Vector((0, 0, 0.24 * (1 - laid)))  # from above, onto the gown: from beside her, her fingers began inside the skirt
         m = turn.to_matrix().to_4x4()
         m.translation = at
         b["IK.hand." + s].matrix = m
         bpy.context.view_layer.update()
-        fingers(s, smooth(t, 0.35, 0.62) if s == "L" else -0.12 * smooth(t, 0.5, 1.0))  # the hand she offers opens
+        fingers(s, 0.12 * smooth(t, 0.35, 0.62) if s == "L" else -0.12 * smooth(t, 0.5, 1.0))  # the hand she offers opens
 
 
 def fingers(s, grip):
-    """Her fingers bent from the hand on, from at rest (0) to closed over the coffin's edge (1)."""
+    """Her fingers bent from the hand on, from at rest (0) to closed (1)."""
     b = rig().pose.bones
     rest = rig().data.bones
     across = (rest["index.01." + s].head_local - rest["pinky.01." + s].head_local).normalized()
@@ -299,6 +303,12 @@ def let_fall(cut, out, last=END):
     gown.solid(under, friction=40.0)
     upper, fore = ((d["agirlik"].astype(np.float32) * np.isin(d["kemik"], [i for i, n in enumerate(d["adlar"]) if str(n).startswith(part)])).sum(1) for part in ("upper_arm", "forearm"))
     held = np.maximum(d["tutulan"], (CLINGS[0] * upper + CLINGS[1] * fore) * np.clip((upper + fore - 0.4) / 0.4, 0, 1) * d["yapisan"])
+    # her cuffs hang free: held to her bones as the rest of the sleeve is, each stood round her wrist as a hoop
+    for s in "LR":
+        fore_arm = rig().data.bones["forearm." + s]
+        to_hand = np.array(fore_arm.tail_local - fore_arm.head_local)
+        along = (d["co"] - np.array(fore_arm.head_local)) @ to_hand / (to_hand @ to_hand)
+        held *= np.where(np.sign(d["co"][:, 0]) == np.sign(to_hand[0]), np.clip((0.86 - along) / 0.22, 0, 1), 1)
     cloth = carried("LAL_kumas", d["co"], d["dortgen"], d["kemik"], d["agirlik"], d["adlar"])
     gown.soaked(cloth, held, d["bolluk"], d["sertlik"], last, QUALITY)
     # it settles on her before it weighs on her: dropped at its full weight it fell a metre a second and sank into her
@@ -435,12 +445,25 @@ def lay_hair(cut, d, lines, t):
     f = -1 if t == 1 else f
     sac = np.load(lal.source() / "models/lal_rig/lal_sac.npz")
     dress = mane.Ground(d["co"][f].astype(float), cut["dortgen"])
-    mane.put("LAL_sac", mane.follow(sac["sac"], sac["yol"].astype(float), lines["yol"][f], head_at()[:3, :3], [dress]))
+    # nor in her: a lock that ran under the skin of her throat came out of it again further down, as out of a wound. Up to
+    # her cheeks only, above them the hair grows
+    skin = carried("LAL_ten_altlik", cut["beden"], cut["beden_dortgen"], cut["beden_kemik"], cut["beden_agirlik"], cut["adlar"])
+    bpy.context.view_layer.update()
+    high = cut["beden"][cut["beden_dortgen"]][..., 2]
+    skin_at = mane.Ground(gown.points(skin), cut["beden_dortgen"][(high > 0.75).all(1) & (high < 1.50).all(1)])
+    bpy.data.objects.remove(skin)
+    mane.put("LAL_sac", mane.follow(sac["sac"], sac["yol"].astype(float), lines["yol"][f], head_at()[:3, :3], [skin_at, dress]))
+
+
+def bottom():
+    """The outline of the coffin's inside, drawn out under its boards: at the head a strip of nothing showed between."""
+    wide = [(y + REACH * ((k == len(INSIDE) - 1) - (k == 0)), w + 0.010) for k, (y, w) in enumerate(INSIDE)]
+    return [(-w, y) for y, w in wide] + [(w, y) for y, w in reversed(wide)]
 
 
 def black_water():
     """The lake's black water standing in the bottom of the coffin: her gown's edges lie in it."""
-    half = [(-w, y) for y, w in INSIDE] + [(w, y) for y, w in reversed(INSIDE)]
+    half = bottom()
     n = len(half)
     ob = gown.quad_mesh("LAL_su", np.array([(x, y, BOARDS + WATER) for x, y in half]), np.array([(i, n - 1 - i, n - 2 - i, i + 1) for i in range(n // 2 - 1)]))
     mat = bpy.data.materials.new("LAL_kara_su")
@@ -466,7 +489,7 @@ def night(folder, box, fallen, moments):
     lal.spark(LAMP, (0.0, 0.0, 0.90))
     # the coffin came without its bottom; the ground under it dark, as wet earth is
     for name, size, z, mat in (("LAL_dip", 1, BOARDS - 0.004, box.data.materials[0]), ("LAL_yer", 12, -0.002, clay("LAL_toprak", (0.012, 0.010, 0.008)))):
-        half = [(-w * size, y * size) for y, w in INSIDE] + [(w * size, y * size) for y, w in reversed(INSIDE)]
+        half = [(x * size, y * size) for x, y in bottom()]
         n = len(half)
         ob = gown.quad_mesh(name, np.array([(x, y, z) for x, y in half], float), np.array([(i, n - 1 - i, n - 2 - i, i + 1) for i in range(n // 2 - 1)]))
         ob.data.materials.append(mat)

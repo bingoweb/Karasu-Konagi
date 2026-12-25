@@ -26,10 +26,19 @@ LID = (0.92, -0.80, 17.0)  # its lid flew off on the bank at her feet, whose slo
 EYE, AIM, LENS = (-1.62, -2.10, 1.45), (-0.10, -0.02, 0.70), 26  # of the visitor, from the coffin
 SUNK = 0.018  # into the mud
 VEIL = 0.55  # of that fog, as much as is left when her own dark hair must still be black
-# His lantern, low in his hand just under what he sees: it lights the boards before her, then her, from below. (Higher and
-# further back it lit her alike from brow to lap, and she looked pasted in.) A lit glass turned to her for her, a point for
-# the path.
-LAMP, GLASS, WATTS = (-1.00, -0.90, 0.62), 36.0, 145.0
+# When the coffin fell he set his lantern down on the bank and never took it up again: it stands there in the picture and
+# lights her whole cheek, the side the lake took is left to the dark. (Held in his hand it lit all her face alike, white, and
+# she looked pasted in.) Where it stands; how high over its foot, in the lantern's own measure, the flame's middle is, for
+# her, and the lamp that lights the path without burning out the mud at its foot; for how strong, a lit glass turned to
+# her and a point for the path.
+LAMP, FLAME, OVER, GLASS, WATTS = (-0.85, 0.05), 0.10, 0.34, 5.0, 42.0
+SOFT = 0.36  # how wide that glass is for her: the fog round it glows too, and by the glass alone her nose threw a hard
+# shadow and left one white patch on her far cheek; stronger, her face was brighter than the mud beside the flame
+WIDE = (1.15, 120.0)  # what the eye still takes in further off: a second lamp, so many metres high, so strong
+HAZE = 0.3  # of the fog's cold light round her edges: at its full a blue cap lay on her wet hair; and on her shoulders,
+EDGE, COMBED = 0.8, 0.25  # and what of it her hair takes: enough to tell its wet ropes apart
+MUD = ((-0.80, -0.55, 0.45), 4.0, 0.9)  # and what the lit mud of the bank gives back, from all its width: without it all
+# of her between face and waist was one black hole behind her own arm
 
 
 def layers(folder, spot):
@@ -43,7 +52,7 @@ def layers(folder, spot):
     veil = VEIL * np.maximum(np.percentile(path[sure][:, :3], 4, axis=0) - np.percentile(her[sure][:, :3], 4, axis=0), 0)
     print("YOLDA sis", np.round(veil, 3))
     out = (veil + her[..., :3] * (1 - veil)) * cover + path[..., :3] * (1 - cover)
-    # and the lantern has its own light in it, warm round where it burns under the picture's edge
+    # and the lantern has its own light in it, warm round its flame
     d = np.load(spot)
     m, (h, w) = d["cam"], out.shape[:2]
     x, y, z = (d["lamp"] - m[:3, 3]) @ m[:3, :3]
@@ -105,9 +114,48 @@ def inside(p, ring):
     return all(t <= 0 for t in turns) or all(t >= 0 for t in turns)
 
 
+def set_down(at, soil, flat):
+    """The lantern of the first stone once more, on the bank; gives back where it stands."""
+    import bpy
+    from mathutils import Matrix, Vector
+    sc = bpy.context.scene
+    old = [o for o in bpy.data.objects if o.name.startswith(("SAPEL_fener_govde", "SAPEL_fener_cam", "SAPEL_alev"))]
+    was = next(o for o in old if o.name.startswith("SAPEL_fener_govde")).matrix_world.copy()
+    e = 0.05
+    lean = Vector((soil(at.x - e, at.y) - soil(at.x + e, at.y), soil(at.x, at.y - e) - soil(at.x, at.y + e), 4 * e)).normalized()  # half as far as the bank slopes
+    stood = Matrix.Translation((at.x, at.y, soil(at.x, at.y) - 0.012)) @ Vector((0, 0, 1)).rotation_difference(lean).to_matrix().to_4x4() @ flat.to_3x3().to_4x4() @ Matrix.Scale(1.2, 4)
+    itself = bpy.data.collections.new("LAL_yol_fener")
+    for o in old:
+        new = o.copy()
+        new.name = o.name.replace("SAPEL", "LAL_yol")
+        sc.collection.objects.link(new)
+        new.matrix_world = stood @ was.inverted() @ o.matrix_world
+        if o.type == "LIGHT":
+            new.light_linking.receiver_collection = itself
+        else:
+            itself.objects.link(new)
+    spared = bpy.data.collections.new("LAL_yol_fener_disi")
+    for o in itself.objects:
+        spared.objects.link(o)
+    for c in spared.collection_objects:
+        c.light_linking.link_state = "EXCLUDE"
+    bpy.data.objects["FENER_ziyaretci"].light_linking.receiver_collection = spared
+    for name, up, watts, soft, fog in (("LAL_yol_yayilim", *WIDE, 0.12, 0.0), ("LAL_yol_hale", 0.25, 40.0, 0.45, 1.0)):
+        L = bpy.data.lights.new(name, "POINT")
+        L.energy, L.color, L.shadow_soft_size, L.volume_factor, L.specular_factor = watts, (1.0, 0.68, 0.40), soft, fog, 0.35
+        if fog:
+            L.diffuse_factor = L.specular_factor = 0.0
+        ob = bpy.data.objects.new(name, L)
+        ob.location = stood @ Vector((0, 0, up / 1.2))
+        sc.collection.objects.link(ob)
+        ob.light_linking.receiver_collection = spared
+    return stood
+
+
 def path(kalip, out, folder, percent):
     """The path as he sees it, the open coffin and her dark shape in it."""
     import bpy
+    import lal_yolda_dusus as dusus
     from mathutils import Matrix, Vector
     from mathutils.bvhtree import BVHTree
     sc = bpy.context.scene
@@ -115,12 +163,12 @@ def path(kalip, out, folder, percent):
     s = np.arange(len(line)) * 0.8
     here, ahead = (np.array([np.interp(q, s, line[:, k]) for k in range(3)]) for q in (AT, AT + 1.2))
     ground = bpy.data.objects["SAPEL_toprak"]
-    tree = BVHTree.FromObject(ground, bpy.context.evaluated_depsgraph_get())
+    tree = [BVHTree.FromObject(ground, bpy.context.evaluated_depsgraph_get())]
     foot = math.atan2(ahead[1] - here[1], ahead[0] - here[0]) + math.radians(ASKEW)
     flat = Matrix.Translation((here[0], here[1], 0)) @ Matrix.Rotation(foot + math.pi / 2, 4, "Z")
 
     def soil(x, y):
-        p = tree.ray_cast(Vector((x, y, here[2] + 3.0)), Vector((0, 0, -1)))[0]
+        p = tree[0].ray_cast(Vector((x, y, here[2] + 3.0)), Vector((0, 0, -1)))[0]
         return p.z if p else float("nan")
 
     def settle(at, wide, long, sunk):
@@ -136,12 +184,20 @@ def path(kalip, out, folder, percent):
 
     place = settle(flat, 0.27, 0.96, SUNK)
     lid = settle(flat @ Matrix.Translation((*LID[:2], 0)) @ Matrix.Rotation(math.radians(LID[2]), 4, "Z"), 0.27, 0.96, -0.012)  # on the grass it pressed down
-    g = np.linspace(-1.6, 1.6, 161)
-    X, Y = np.meshgrid(g, g, indexing="ij")
+    X, Y = np.meshgrid(*[np.linspace(-1.6, 1.6, 161)] * 2, indexing="ij")
     for name, of, m in (("LAL_yol_tabut", "SAPEL_tabut_7", place), ("LAL_yol_kapak", "SAPEL_kapak_7", lid)):
         ob = bpy.data.objects.new(name, bpy.data.objects[of].data)
         sc.collection.objects.link(ob)
         ob.matrix_world = m @ Matrix.Rotation(-math.pi / 2, 4, "Z")
+    g, col, back = dusus.tools(), sc.collection, flat.inverted()
+    ring = dusus.outline(bpy.data.objects["LAL_yol_tabut"], back)
+    dusus.press(ground, ring, flat, g["drift"])
+    bpy.context.view_layer.update()
+    tree[0] = BVHTree.FromObject(ground, bpy.context.evaluated_depsgraph_get())
+    water = dusus.spill(g, col, ring, flat, soil, place.translation.z)
+    g["sheen"](col, "LAL_yol_kapak_sis", lid, flat @ Vector(EYE), 26.0, [bpy.data.objects["LAL_yol_kapak"]])
+    dusus.slack(g, col, flat, soil)
+    dusus.thrown(col, ring, flat, soil)
     dark = bpy.data.materials.new("LAL_golge")
     dark.use_nodes = True
     next(n for n in dark.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (0.05, 0.035, 0.03, 1)
@@ -164,12 +220,14 @@ def path(kalip, out, folder, percent):
     cam.location, cam.rotation_euler = eye, (aim - eye).to_track_quat("-Z", "Y").to_euler()
     son = bpy.data.objects["KAM_sapel_son"]
     cam["sis"], cam["gizle"] = son["sis"], son["gizle"]
-    lamp = place @ Vector(LAMP)
-    cam["fener"] = [*lamp, WATTS / 30.0, 1.0, 0.74, 0.50, 0.0]
+    stood = set_down(place @ Vector((*LAMP, 0.0)), soil, flat)
+    cam["fener"] = [*(stood @ Vector((0, 0, OVER))), WATTS / 30.0, 1.0, 0.74, 0.50, 0.0]
+    lamp = stood @ Vector((0, 0, FLAME))
     bpy.context.view_layer.update()
+    sc.eevee.shadow_pool_size = "1024"  # MB: the lid's own light on top of the path's overfilled the usual 512
     v = sc.view_settings
     world = np.array([flat @ Vector((x, y, 0)) for x, y in zip(X.ravel(), Y.ravel())])
-    world[:, 2] = [soil(x, y) for x, y, _ in world]
+    world[:, 2] = [max(soil(x, y), water(x, y)) for x, y, _ in world]
     np.savez_compressed(out, place=np.array(place), cam=np.array(cam.matrix_world), lens=LENS, ground=world.reshape(*X.shape, 3), lid=np.array(lid), lamp=np.array(lamp), view=[v.view_transform, v.look], exposure=v.exposure)
     print("YOLDA film", v.view_transform, v.look, v.exposure, "goz", np.round(eye, 2), flush=True)
     sys.argv = [*sys.argv[:sys.argv.index("--")], "--", "cek", folder, "KAM_sapel_lal=yolda_yol", f"--olcek={percent}", "--ornek=24"]
@@ -181,12 +239,33 @@ def her(scene_file, fallen, spot, folder, percent):
     import bpy
     import lal
     import lal_tabut as T
-    from mathutils import Matrix
+    from mathutils import Matrix, Vector
     sc, d = bpy.context.scene, np.load(spot)
     T.rig().animation_data_clear()
-    T.LAMP, T.WATTS = LAMP, GLASS
-    gown, cut, lines = T.night(folder, T.coffin(scene_file), fallen, [])
     back = Matrix(d["place"].tolist()).inverted()
+    T.LAMP, T.WATTS = tuple(back @ Vector(d["lamp"].tolist())), GLASS
+    gown, cut, lines = T.night(folder, T.coffin(scene_file), fallen, [])
+    bpy.data.objects["LAL_fener"].data.size = SOFT
+    for name, much in (("LAL_sis", HAZE), ("LAL_sis_kenar", EDGE)):
+        bpy.data.objects[name].data.energy *= much
+    but = bpy.data.collections.new("LAL_sac_disi")
+    for name in (lal.EYE, "LAL_sol_goz", "LAL_sac", "LAL_sac_ince"):
+        but.objects.link(bpy.data.objects[name])
+    for c in but.collection_objects:
+        c.light_linking.link_state = "EXCLUDE"
+    rim = bpy.data.objects["LAL_sis_kenar"]
+    rim.light_linking.receiver_collection = but
+    ropes = rim.copy()
+    ropes.data, ropes.name = rim.data.copy(), "LAL_sis_sac"
+    ropes.data.energy *= COMBED / EDGE
+    sc.collection.objects.link(ropes)
+    only = bpy.data.collections.new("LAL_sac_yalniz")
+    for name in ("LAL_sac", "LAL_sac_ince"):
+        only.objects.link(bpy.data.objects[name])
+    ropes.light_linking.receiver_collection = only
+    mud_light = lal.lamp("LAL_yansima", MUD[0], (0.0, 0.05, 0.75), MUD[1], MUD[2], (1.0, 0.66, 0.42))
+    mud_light.visible_camera = False
+    mud_light.light_linking.receiver_collection = bpy.data.collections["LAL_goz_disi"]
     cam = bpy.data.objects.new("KAM_sapel_lal", bpy.data.cameras.new("KAM_sapel_lal"))
     sc.collection.objects.link(cam)
     with bpy.data.libraries.load(str(Path(scene_file).resolve())) as (_, into):
@@ -202,6 +281,9 @@ def her(scene_file, fallen, spot, folder, percent):
     G = d["ground"]
     n = len(G)
     good = np.where(np.isfinite(G[..., 2:]), G, 0).reshape(-1, 3) @ np.array(back)[:3, :3].T + np.array(back)[:3, 3]
+    # in the coffin there is no ground: the mud driven up against its boards came through them there, a strip of nothing
+    within = (np.abs(good[:, 0]) < np.interp(good[:, 1], *zip(*T.INSIDE)) + 0.02) & (np.abs(good[:, 1]) < 0.97)
+    good[within, 2] = -0.3
     i = (np.arange(n - 1)[:, None] * n + np.arange(n - 1)).ravel()
     mud = mesh("LAL_camur", good, np.stack([i, i + n, i + n + 1, i + 1], -1), bpy.data.materials.new("LAL_camur"))
     mud.is_holdout = True

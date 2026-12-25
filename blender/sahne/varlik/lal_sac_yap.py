@@ -15,10 +15,15 @@ from scipy.spatial import cKDTree
 
 PART = 0.011  # the parting, a little towards the eaten side
 MIDDLE = -0.045  # the head's axis, y
-LINE = ((0, 25, 38, 50, 60, 70, 79, 83, 114, 121, 131, 150, 180), (1.600, 1.600, 1.592, 1.576, 1.559, 1.541, 1.522, 1.541, 1.541, 1.520, 1.500, 1.476, 1.462))
+LINE = ((0, 12, 25, 38, 50, 60, 70, 79, 83, 114, 121, 131, 150, 180), (1.604, 1.604, 1.599, 1.587, 1.571, 1.555, 1.539, 1.522, 1.541, 1.541, 1.520, 1.500, 1.476, 1.462))
+SWEEP = 1.5  # from the parting it falls over the corners of her brow first and only then goes back over the ear: how much
+# steeper at its start (combed straight back along the hairline it ended on her brow in one level line, a cap's)
+FULL = 0.0088  # how far off her head it stands at the crown: long hair has a body, even wet
 STEP = 0.007
 LOCKS = 150  # wet, the hair hangs in so many locks
-CROWN = 170  # and on the head it lies in so many combed bands
+CROWN = 120  # and on the head it lies in so many combed bands
+HOLD = 0.62  # drawn so far together: at half that, from where the visitor stands, the crown was one smooth cap
+ROPE = 0.0022  # and each stands this much over the grooves between them, or a little less
 # A few strands came loose in the water and stuck to her face as she was lifted out: down her temples, and one thin one
 # over the cheek the kohl ran down, to the corner of her mouth. Where each lies on the upright face (x, z), and how many
 # lines wide it is.
@@ -40,7 +45,7 @@ def azimuth(q):
 def above_line(q):
     """How far over the hairline a point of the upright head lies; the line wanders a few millimetres, as a real one does."""
     az = azimuth(q) * np.sign(q[:, 0] + 1e-9)
-    return q[:, 2] - np.interp(azimuth(q), *LINE) - 0.0022 * np.sin(az * 0.21 + 0.7) - 0.0014 * np.sin(az * 0.53 + 2.1)
+    return q[:, 2] - np.interp(azimuth(q), *LINE) - 0.0026 * np.sin(az * 0.21 + 0.7) - 0.0020 * np.sin(az * 0.53 + 2.1)
 
 
 def spread(points, count, rng):
@@ -59,14 +64,17 @@ def walk(root, rootn, clean, R, tree, co, nor, upright, rng):
     side = np.where(clean[:, 0] < PART, -1.0, 1.0)
     side = np.where(clean[:, 1] > 0.0, np.where(clean[:, 0] < 0, -1.0, 1.0), side)
     good = side < 0
+    brow = np.clip(1 - above_line(clean) / 0.045, 0, 1) * (clean[:, 1] < -0.05)  # 1 for what grows at the hairline over her brow
+    brow *= np.random.default_rng(7).normal(1.0, 0.32, n).clip(0.3, 1.9)  # each its own way, or their edge is one drawn line
     front = np.clip((-0.02 - clean[:, 1]) / 0.11, 0, 1)  # 1 at the brow, 0 past the ears
     goal = np.where(good, 128 - 16 * front, 92 - 30 * front) + rng.normal(0, 3, n)
     level = np.where(good, 1.547, 1.548) + 0.10 * np.clip(clean[:, 2] - 1.56, 0, 0.1)
     let_go = azimuth(clean) >= goal
     ahead = np.where(good, (azimuth(clean) < 110), (azimuth(clean) < 102))  # these come over the shoulder to the front
     rank = np.clip((clean[:, 2] - 1.47) / 0.17, 0, 1)
-    # wet, it lies flat on her head, layer on layer (up to thirteen millimetres off it, its bands stood up like carving)
-    off = 0.0014 + 0.0048 * rank ** 0.8 + rng.uniform(0, 0.0016, n)
+    # wet, it lies on her head layer on layer (with much more than these millimetres between them its bands stood up like
+    # carving)
+    off = 0.0014 + FULL * rank ** 0.8 + rng.uniform(0, 0.0016, n)
     end = np.where(ahead, 1.04, 1.00) + rng.normal(0, 0.030, n)
     p, w, q = root.copy(), rootn * 0.25, clean.copy()
     out, normal, live = [p.copy()], [rootn.copy()], np.full(n, 0)
@@ -77,6 +85,7 @@ def walk(root, rootn, clean, R, tree, co, nor, upright, rng):
         let_go |= left <= 0
         let_go |= q[:, 2] < 1.50
         slope = np.clip((q[:, 2] - level) / np.maximum(left, 0.012), -0.25, 2.2)
+        slope *= 1 + SWEEP * brow * np.clip(1 - azimuth(q) / 62, 0, 1)
         comb = unit(np.stack([side * np.cos(az), np.sin(az), -slope], 1)) @ R.T
         hang = np.zeros((n, 3))
         hang[:, 2] = -1
@@ -181,7 +190,7 @@ def main(ag, puruz, to):
     _, i = tree.query(path.reshape(-1, 3), workers=-1)
     q = clean[upper][i]
     face = ((azimuth(q) < np.where(q[:, 0] > 0, 26, 45)) & (q[:, 2] < 1.55) & (q[:, 2] > 1.42) & (q[:, 1] < -0.07)).reshape(path.shape[:2]).any(1)
-    face |= path[..., 2].max(1) > co[:, 2].max() + 0.0070  # nor standing up off the crown
+    face |= path[..., 2].max(1) > co[:, 2].max() + FULL + 0.0022  # nor standing up off the crown
     path, live, good, ahead, face_hit = path[~face], live[~face], good[~face], ahead[~face], face
     print("yuze dusen", int(face.sum()))
     path = resample(path, live, 44)
@@ -191,8 +200,12 @@ def main(ag, puruz, to):
     at = path[:, 6]
     band = cKDTree(at[spread(at, CROWN, rng)]).query(at)[1]
     mean = np.stack([np.bincount(band, path[:, i, c], CROWN) / np.maximum(np.bincount(band, minlength=CROWN), 1) for i in range(44) for c in range(3)], 1).reshape(CROWN, 44, 3)
-    hold = 0.28 * np.clip((s - 0.004) / 0.04, 0, 1) * np.clip((0.34 - s) / 0.16, 0, 1)
-    path = path + (mean[band] - path) * (hold[None] * rng.uniform(0.8, 1.1, (len(path), 1)))[..., None]
+    hold = np.clip((s - 0.004) / 0.04, 0, 1) * np.clip((0.34 - s) / 0.16, 0, 1)
+    aside = np.linalg.norm(path - mean[band], axis=2)
+    round_ = np.clip(1 - (aside / np.maximum(np.stack([np.bincount(band, aside[:, i], CROWN) / np.maximum(np.bincount(band, minlength=CROWN), 1) for i in range(44)], 1)[band] * 1.8, 1e-4)) ** 2, 0, 1)
+    path = path + (mean[band] - path) * (HOLD * hold[None] * rng.uniform(0.8, 1.1, (len(path), 1)))[..., None]
+    _, i = tree.query(path.reshape(-1, 3), workers=-1)
+    path += tn[i].reshape(path.shape) * (ROPE * hold[None] * round_ * rng.uniform(0.3, 1.0, CROWN)[band][:, None])[..., None]
     # wet locks: neighbours draw together on the way down, and end in points
     mid = path[:, 24]
     lock = mid[spread(mid, LOCKS, rng)]

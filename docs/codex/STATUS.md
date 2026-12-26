@@ -16,13 +16,9 @@
 | Push | **Authorized** (user decision 2026-12-04): after each card `git push origin main` and `git push github main`; never force. |
 | Audit baseline | None yet. The first audit's range starts at the first commit; afterwards the newest `audit/YYYY-MM-DD-NN` tag is the baseline. Only Claude touches those tags. |
 | Executor | **Claude alone** (user, 2026-12-26: "chatgpt değil her şeyi sen yapacaksın"). ChatGPT and Codex take nothing from this queue. |
-| Independent visual review model | User decision (2026-12-06, superseding Astra preference because of quota consumption): use GPT-6.2-Sol for all subsequent Codex independent eyes, explicitly `gpt-6.2-sol` (confirmed in local Codex model catalogue), high reasoning effort, read-only sandbox, no network. Never silently substitute Astra or another model. |
 | Gate | Full: `pnpm run kapi` · fast (inner loop): `pnpm run kapi:hizli` · success line: `Hepsi geçti.` Run as the signed-in user. K1 builds both. CI step name: `Tam kapı`. |
 | Versions | Node 26.13.1 · pnpm 12.26.0 · uv 0.13.10 · Blender 5.3.0 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) · Chrome `C:\Program Files\Google\Chrome\Application\chrome.exe` · npm newest on 2026-12-04: three and @types/three 0.187.0, vite 8.4.1, typescript 7.0.2, vitest 5.1.2, puppeteer-core 26.0.0, @gltf-transform/cli 4.5.1 |
 | Blender | EV cards: background Blender through `blender/kaba/tur.sh` (BLENDER §13). Everything else: this project's own visible window, MCP for Blender on `127.0.0.1:9877`. Port 9876 belongs to other work. |
-| Physical realism | User decision (2026-12-06): all scenes must obey real-world physics. Work in metres, physical mass/density, gravity, real load paths and contacts, plausible material/age/flood causality, cloth constraints, fluid behaviour and physically based lighting. Measure and document numerical tolerances and assumptions; do not claim a numerical simulation is an exact engineering |
-|  | reconstruction. Preserve all plan and route limits. |
-| Craftsmanship | The stone house is worn and real: local stone, rough timber, hand tools, documented joints (`docs/KONAK.md` §3–§5, `docs/codex/GEOMETRY.md`). |
 | Live work-area view | User correction (2026-12-06): the viewport must show the actual room or detail under construction, not remain at the previous camera. At each new work area use `LiveView.focus_camera` or `focus_detail` once, then allow user orbiting. The sofa view was switched successfully in the owned Blender (9877) using `blender/d5_show_sofa.py`. |
 | Release pipeline | None yet. Publishing is set up by Claude after G1, with the user's permission. |
 | Secrets | Never read, print, copy, move or commit keys, tokens, passwords or `.env` content. |

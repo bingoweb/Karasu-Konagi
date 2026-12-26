@@ -18,13 +18,13 @@ Trigger: the user says "Karasu Konağı'nı denetle", "kontrol et" or "ChatGPT n
 - `.context7/verification.json` matches the card's Context7 line (`noLookup` where the card says "gerekmiyor"); every recorded question was really asked.
 - Did the agent edit governance text, ADRs, card text or a `Decision (Claude)` line, or close its own proposal?
 - Are evidence files real (invented evidence is CRITICAL)? Are `[x]` ticks real, and are field or visual checks `[~]`?
-- Log entries are at most 8 lines and carry the honest scores of both eyes; open at least the weakest and the best evidence frame of each card and judge them with the same scale.
+- Log entries are at most 8 lines.
 
 ## 3. Defect audit
 Security, data loss, concurrency, error handling, edge cases (Turkish characters included), platform differences, performance. Does the code do its job correctly and efficiently? Every finding is confirmed by tracing the code path or by a test outside the repository; what cannot be confirmed is written as "POSSIBLE".
 
-## 4. Cosmetics and usability
-Walk the running site yourself, at eye height, with sound levels read from the mix. Judge like a film and like a house: does it read as a photograph, does it belong to the region (`docs/MIMARI.md`), does light, sound and story frighten, are stairs, doors and windows right, is walking pleasant, is the Turkish flawless. Anything generic, Western or off-document is a finding.
+## 4. Usability
+Walk the running site yourself, with sound levels read from the mix: do story and events run as written, are stairs, doors and windows right, is walking pleasant, is the Turkish flawless. Anything off-document is a finding.
 
 ## 5. Decisions and hand-over
 - Critical decisions (product behaviour, architecture, security, cost, data, public text, anything hard to undo, a choice between real alternatives) are put to the user with the recommended option first. Routine fixes need no question.

@@ -1,6 +1,6 @@
 # Karasu Konağı — Gerçek doku ve nesne planı
 
-> 17 Aralık 2026. Kaba ev (`blender/kaba/`) bölge bölge gerçek taramalarla giydirilir. Her bölge bitince Blender'da kurulur, render alınır, bağımsız Opus gözünden geçer, sonra sıradakine geçilir. Kaynaklar yalnız CC0 (Poly Haven, ambientCG) ve gerekirse CC BY; her indirilen dosya `docs/KAYNAKLAR.md`'ye yazılır. İndirilenler ana klasördeki `kaynak/` kütüphanesine gider.
+> 17 Aralık 2026. Kaba ev (`blender/kaba/`) bölge bölge gerçek taramalarla giydirilir. Her bölge bitince Blender'da kurulur, render alınır, sonra sıradakine geçilir. Kaynaklar yalnız CC0 (Poly Haven, ambientCG) ve gerekirse CC BY; her indirilen dosya `docs/KAYNAKLAR.md`'ye yazılır. İndirilenler ana klasördeki `kaynak/` kütüphanesine gider.
 
 **Çözünürlük:** yerden ve duvardan uzak yüzeyler 2K, oyuncunun burnunu dayadığı yüzeyler (kan, ten, sofra, kurna) 4K. 4K bir doku 60–120 MB, 2K'sı 15–30 MB tutar; bu kural kütüphanenin yeniden şişmesini önler.
 

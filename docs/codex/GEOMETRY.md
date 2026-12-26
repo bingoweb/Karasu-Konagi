@@ -19,7 +19,7 @@ The user's own example: **an arm that moves is built from quads (square or recta
 ## 2. Rules for every mesh
 
 1. **Real size, applied scale.** Model in metres at true size, Apply Scale and Rotation before any modifier, simulation or export. A scaled object gives wrong bevels, wrong physics and wrong texel density.
-2. **No perfectly sharp edges.** Nothing old is razor-edged. Bevel every visible hard edge (timber 3–8 mm, stone 5–20 mm, plaster edges 2–4 mm, 2 or 3 segments) and use the Weighted Normal modifier, or Smooth by Angle with 30–40°. A clean CG edge is the first thing the independent eye calls fake.
+2. **No perfectly sharp edges.** Nothing old is razor-edged. Bevel every visible hard edge (timber 3–8 mm, stone 5–20 mm, plaster edges 2–4 mm, 2 or 3 segments) and use the Weighted Normal modifier, or Smooth by Angle with 30–40°.
 3. **Density where it bends or where the camera is close.** A beam, board, eave, ridge or rail that sags needs edge loops along its length every 5–10 cm, or Simple Deform and lattices bend it only at its two ends and pieces on top sink into it. A flat wall far from the camera needs few faces.
 4. **The camera decides what is worth faces.** With the site's lens (20.8 mm on a 24 mm sensor, 1080 px high), one pixel at distance *d* is about **d × 1.07 mm**: 2 mm at 2 m, 5 mm at 5 m, 1 cm at 10 m. Detail smaller than 2–3 px from the frame camera cannot be seen: do not model it for that frame (it belongs to the normal or displacement map, or to nothing).
 5. **Closed, clean, right-facing.** Rigid bodies, Booleans and settled debris must be manifold (no holes, no loose vertices, no zero-area faces), normals outward (Recalculate Outside). Check with `get_scene_info` topology or bmesh before a physics run.

@@ -1,6 +1,6 @@
 # Karasu Konağı — Gerçek malzeme avı
 
-> **Claude'un belgesi.** Kullanıcı kararı, 5 Aralık 2026: Blender sahneleri yalnız eldeki malzemelerle kurulmaz. İnternet didik didik aranır ve modellemeden önce gereken her gerçek malzeme indirilir. Claude kaynak bulmada yardım eder. Bu liste 5 Aralık 2026'da üç ayrı araştırmayla çıkarıldı. Lisanslar sitelerin kendi sayfalarından ya da resmî API'lerinden okundu; örnekleri Claude ayrıca açıp doğruladı. Ajan (D4) seçer, daha çok arar, indirir, `kaynak/` dizinlerine ve `KAYNAKLAR.md` dosyasına yazar. Ajan bu belgede yalnız "Durum" sütununu (`indirildi (C1)` ya da `indirildi (D4)`, bunu indiren yazar) ve "Bulunamayanlar" bölümünü doldurur; gerisi Claude'undur. Bir şey iki kez indirilmez.
+> **Claude'un belgesi.** Bu liste 5 Aralık 2026'da üç ayrı araştırmayla çıkarıldı. Lisanslar sitelerin kendi sayfalarından ya da resmî API'lerinden okundu; örnekleri Claude ayrıca açıp doğruladı. Ajan (D4) seçer, daha çok arar, indirir, `kaynak/` dizinlerine ve `KAYNAKLAR.md` dosyasına yazar. Ajan bu belgede yalnız "Durum" sütununu (`indirildi (C1)` ya da `indirildi (D4)`, bunu indiren yazar) ve "Bulunamayanlar" bölümünü doldurur; gerisi Claude'undur. Bir şey iki kez indirilmez.
 
 ## Kurallar
 

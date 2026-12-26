@@ -54,4 +54,4 @@
 - Al karısı ve lohusayı koruma (kırmızı, demir, makas ve bıçak, lohusanın yalnız ve karanlıkta bırakılmaması) Anadolu'da yaygın derlemelerdir; Elazığ'a özgü derleme: "Elazığ Halk Kültüründe Doğum Âdetleri" (Turkish Studies; TRDizin 273960). Yöreye özgü ayrıntısı bulunamayan uygulama (ör. orak) genel Anadolu derlemesine dayanır ve öyle yazılır.
 - Keban'ın 1974'te su tutması ve köylerin boşaltılması; kuraklıkta suyun çekilmesiyle eski yerleşimlerin yeniden görünmesi (Keban Barajı kaynakları, `docs/KAYNAKLAR.md`).
 - Şahideli baş taşı ve sarıklı taş biçimleri için Elazığ ve Harput mezarlıklarının Wikimedia Commons fotoğrafları kullanılır; lisans `docs/KAYNAKLAR.md`'ye yazılır.
-- Beden, çürüme ve kan gerçek adli tıp ve film makyajı referanslarına dayanır (BLENDER §5b.4).
+- Beden, çürüme ve kan gerçek adli tıp ve film makyajı referanslarına dayanır.

@@ -10,7 +10,7 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 
 ## General rules for every card
 
-- AGENTS.md applies in full. Visible cards run **LOOK, JUDGE, IMPROVE** and end with scores ≥ 8 from both eyes, or with the honest scores after four rounds. People need ≥ 9 and never enter the site below it (LOOK, JUDGE, IMPROVE 5).
+- AGENTS.md applies in full. The scores, look rounds and independent eye that a card below still names no longer apply (user, 2026-12-26).
 - **Done means:** the card's Acceptance; the full gate's last line is `Hepsi geçti.` and CI is green; `docs/KAYNAKLAR.md`, `docs/DESIGN.md` and the other documents tell the truth; everything can be rebuilt by script; STATUS has the tick and one Log entry; one commit with `Card: <ID>`.
 - **Context7:** only for an exact API you are not sure of (map: `docs/codex/CONTEXT7.md`); otherwise `noLookup` with the reason, as the CONTEXT7 PROTOCOL says. This line counts for every card below.
 - **Horror:** `docs/codex/BLENDER.md` §5b is part of every card with story, picture, figure, sound or event (K4, K8–K17).

@@ -25,7 +25,7 @@
 
 ## In progress
 
-EV3 — The shore: Claude, since 2026-12-26; next: ground and water.
+EV3 — The shore: Claude; built, stands in the whole scene; next: the fourth and last round of looks, one part at a time, the car first.
 
 ## Agent queue
 
@@ -36,7 +36,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 > **Only open work lives here.** At every audit Claude removes finished queue lines, finished cards, answered findings and old Log entries; git keeps them.
 
 - [C] EV3 — The shore: the car in the lake, the reeds, the mouth of the water channel (Claude)
-- [C] EV3S — The dead's shoes set on the finished shore (Claude)
+- [x] EV3S — The dead's shoes set on the finished shore (Claude)
 - [?] D5 — Six key frames in Blender (P-1 decided; old and worn, DESIGN §5a)
 - [?] G0 — ⛔ User gate: the user approves the direction (key frames and story)
 - [?] D3 — One set of live Blender tools instead of five trials
@@ -91,6 +91,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 
 ## Log
 
+- 2026-12-26 — EV3 and EV3S, Claude: the whole shore stands (`blender/kaba/kiyi.py`, step `kiyi` of `cek.py`): lake and mud, the drowned Murat 124 (a wreck's scan laid on a clean body), 330 bunches of reed, the far bank, the channel's mouth with a hand holding on to it, flooded wheel ruts, fog, the dead's shoes in their place. Everything from scans or photographs. Three rounds of independent Opus eyes: from the lake 6.5, 7, 6.5; shoes 6.5, 6.5, 6; mouth 3.5, 5, 5.5; towards the lake 6, 6.5, 5.5; car 5.5, 5, 4.5; from the wood 5.5, 7, 6. What two looks named stands in `docs/VARLIK-PLANI.md` item 5 and is the work of round four.
 - 2026-12-26 — Decision, user: "chatgpt değil her şeyi sen yapacaksın". Claude takes over the whole Blender building; EV3 goes on as Claude's own line. ChatGPT had not begun it: main folder clean at 93428ca, no branch, no file of the shore.
 - 2026-12-25 — Lâl on the chapel path, Claude: she sits up in the fallen seventh coffin by the visitor's own lantern, one hand held out; traces of the fall, new hands, hair, skin and light. Independent Opus eye 5.5, 5.5, 6, 6 of 10, closed under the four-round rule; open defects in `docs/VARLIK-PLANI.md` item 4. Next: the shore.
 - 2026-12-26 — Shore, Claude: built the scene that opens the game as a study of its own (`blender/sahne/ayakkabilar.py`, Cycles on the CPU): twenty pairs of real scanned shoes in three rows, the shadows of real scanned people on the fog, his boot prints, the bride's shoe with her hair. Independent Opus eye 5, 5.5, 6, 5.5 in four rounds; the fault named in each of them (shadows cut off from the shoes) was mended afterwards and not scored again. The headlight's place comes from the measured lake bed. Scans of the car, the reed and the channel's mouth are in `kaynak/models`; EV3 is written.

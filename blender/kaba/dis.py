@@ -84,7 +84,6 @@ def materials():
     M["cloth"] = mat("kaba_kefen", (0.62, 0.60, 0.55), 0.9)
     M["red"] = mat("kaba_kurdele", (0.45, 0.02, 0.02), 0.7)
     M["figure"] = mat("kaba_olu", (0.12, 0.12, 0.11), 0.9)
-    M["car"] = mat("kaba_araba", (0.10, 0.11, 0.12), 0.35, 0.6)
     M["iron"] = mat("kaba_demir", (0.06, 0.05, 0.045), 0.6, 0.8)
     g = mat("kaba_mum_isigi", (0.0, 0.0, 0.0), 1.0)
     e = next(n for n in g.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -428,22 +427,7 @@ def terrace(col):
 
 def story(col):
     rnd = random.Random(SEED + 9)
-    # D1: the car, nose down in the black lake at the road's end
-    car = box("D1_araba", col, -2.1, 2.1, -0.9, 0.9, -0.7, 0.7, M["car"])
-    car.location = (-96.0, -109.0, WATER_Z - 0.55)
-    car.rotation_euler = (math.radians(-12), math.radians(4), math.radians(-128))
-    cab = box("D1_araba_kabin", col, -1.0, 1.0, -0.8, 0.8, 0.7, 1.3, M["car"])
-    cab.parent = car
-    for k, s in enumerate((-0.6, 0.6)):  # the headlights, still on under water
-        L = bpy.data.lights.new(f"D1_far_{k}", "SPOT")
-        L.energy = 400
-        L.color = (1.0, 0.93, 0.8)
-        L.spot_size = math.radians(40)
-        lo = bpy.data.objects.new(f"D1_far_{k}", L)
-        lo.parent = car
-        lo.location = (-2.15, s, 0.1)
-        lo.rotation_euler = (0, math.radians(-90), 0)
-        col.objects.link(lo)
+    # D1, the shore with the car, is built by kiyi.py
     # D2: the dead of seven villages, standing among the trees with their backs turned
     dead = sub(col, "D2_olular")
     spots = [(-30, -66), (-12, -40), (-34, -30), (-8, -26), (-30, 6), (-6, 18), (-36, 34), (22, -20), (24, 14), (-48, -54)]
@@ -552,7 +536,6 @@ def light_and_cameras(sc, col):
         ("KAM_yol", (-84.0, -97.0, ground_height(-84, -97) + 1.62), (-64.0, -71.0, ground_height(-64, -71) + 1.9), 22),
         ("KAM_kapidan", (GATE_X, TERRACE[2] + 1.2, TOP + 1.62), (GATE_X - 1.0, 4.0, 7.0), 18),
         ("KAM_kus_bakisi", (60.0, -70.0, 55.0), (2.0, 2.0, 2.0), 26),
-        ("KAM_gol_kiyisi", (-84.0, -113.0, ground_height(-84, -113) + 1.62), (-100.0, -111.0, WATER_Z + 0.3), 24),
         ("KAM_sapel", (CHAPEL.x - 1.0, CHAPEL.y - 23.5, ground_height(CHAPEL.x - 1, CHAPEL.y - 23.5) + 1.62),
          (CHAPEL.x, CHAPEL.y, ground_height(CHAPEL.x, CHAPEL.y) + 3.0), 24),
     ):

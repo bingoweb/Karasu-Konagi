@@ -44,7 +44,9 @@ def share_textures():
 
 
 STEPS = {"dis": "build", "gece": "build_night", "orman": "build_forest", "yol": "build_road", "oluler": "build_dead", "dilek": "build_wish",
-         "taban": "build_floor", "ev": "build_house", "arka": "build_back", "duvar": "build_wall", "sapel_yolu": "build_chapel_path"}
+         "taban": "build_floor", "ev": "build_house", "arka": "build_back", "duvar": "build_wall", "sapel_yolu": "build_chapel_path",
+         "kiyi": "build_shore"}
+SHORE = ("KIYI_toprak", "KIYI_camur", "KIYI_su_tabakasi", "KIYI_yol_", "GOL_karasu")  # ground and water: what the road's own views see of the shore
 
 
 def build(out, steps=tuple(STEPS), **extra):
@@ -84,6 +86,8 @@ def cull(cam, far):
                 o.hide_render = 8 not in there
         for n in ("SAPEL_sis", "SAPEL_alt"):  # the two mists never lie over each other
             bpy.data.objects[n].hide_render = "D6_kirk_mezar" not in cam.get("gizle", ())
+    for o in bpy.data.collections["D1_kiyi"].objects if "D1_kiyi" in bpy.data.collections else ():  # its own views are taken by kiyi.py
+        o.hide_render = not o.name.startswith(SHORE)
     for c in globals().setdefault("AWAY", set()):  # whole regions a view does without, and shows again in the next
         bpy.data.collections[c].hide_render = False
     AWAY.clear()

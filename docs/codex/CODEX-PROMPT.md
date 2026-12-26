@@ -1,6 +1,6 @@
 # Ajan görev metinleri — Karasu Konağı (ChatGPT + Talvora veya Codex)
 
-> **2026-12-19:** ChatGPT, Talvora ile yeniden çalışıyor ve Blender'daki kurma işini devraldı (kullanıcı). Tasarım, hikâye, insan bedenleri, kritik sahneler, sitenin kodu ve denetim Claude'da kalır. Sıradaki işler `EV<n>` kartlarıdır.
+> **2026-12-26:** Bu projede artık her şeyi Claude yapıyor ("chatgpt değil her şeyi sen yapacaksın"). Aşağıdaki metin kullanımda değildir; ChatGPT projesinde durduğu hâliyle kalır, kuyrukta ona açık iş olmadığı için ajan hiçbir şey yapmadan durur. Kullanıcı kararını değiştirirse buradan sürdürülür.
 
 Kalıcı kural (`AGENTS.md`, ADR 0004): Konağın mimarisini, korku unsurlarını, bütün tasarımı ve sitenin kodunu Claude yapar; ajan yalnız Blender'da, Claude'un yazılı tasarımına göre çalışır. Görünüşü kullanıcı aşama kapılarında onaylar.
 

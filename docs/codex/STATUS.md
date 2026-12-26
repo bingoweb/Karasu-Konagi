@@ -15,7 +15,7 @@
 | Commit identity | `Taylan Soylu <6751394+bingoweb@users.noreply.github.com>` (do not change) |
 | Push | **Authorized** (user decision 2026-12-04): after each card `git push origin main` and `git push github main`; never force. |
 | Audit baseline | None yet. The first audit's range starts at the first commit; afterwards the newest `audit/YYYY-MM-DD-NN` tag is the baseline. Only Claude touches those tags. |
-| Executors | ChatGPT with the Talvora connector **or** Codex, identical rules. Log entries name the executor. |
+| Executor | **Claude alone** (user, 2026-12-26: "chatgpt değil her şeyi sen yapacaksın"). ChatGPT and Codex take nothing from this queue. |
 | Independent visual review model | User decision (2026-12-06, superseding Astra preference because of quota consumption): use GPT-6.2-Sol for all subsequent Codex independent eyes, explicitly `gpt-6.2-sol` (confirmed in local Codex model catalogue), high reasoning effort, read-only sandbox, no network. Never silently substitute Astra or another model. |
 | Gate | Full: `pnpm run kapi` · fast (inner loop): `pnpm run kapi:hizli` · success line: `Hepsi geçti.` Run as the signed-in user. K1 builds both. CI step name: `Tam kapı`. |
 | Versions | Node 26.13.1 · pnpm 12.26.0 · uv 0.13.10 · Blender 5.3.0 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) · Chrome `C:\Program Files\Google\Chrome\Application\chrome.exe` · npm newest on 2026-12-04: three and @types/three 0.187.0, vite 8.4.1, typescript 7.0.2, vitest 5.1.2, puppeteer-core 26.0.0, @gltf-transform/cli 4.5.1 |
@@ -29,17 +29,17 @@
 
 ## In progress
 
-(none)
+EV3 — The shore: Claude, since 2026-12-26; next: ground and water.
 
 ## Agent queue
 
 Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]` done but waiting for evidence (`(Claude)` or `(user)` names who; the agent's own `[~] live pending: <what>` and `[~] CI pending` it finishes first in the next message) · `[?]` blocked on an open question · `[-]` won't do · ⛔ phase gate: stop until the user says it is approved.
 
-> **2026-12-19:** the lines marked `[?]` from D5 to G1 were written for the old house and wait until Claude rewrites them for the new one; never start one. Work only on `EV<n>`. When no `EV` line is open, every remaining card is blocked: stop and ask the user to tell Claude "yeni EV kartı yaz".
+> **2026-12-26:** every line is Claude's. The lines marked `[?]` from D5 to G1 were written for the old house and wait until they are rewritten for the new one; never start one. Work goes region by region as `EV<n>` (`docs/VARLIK-PLANI.md`).
 >
 > **Only open work lives here.** At every audit Claude removes finished queue lines, finished cards, answered findings and old Log entries; git keeps them.
 
-- [ ] EV3 — The shore: the car in the lake, the reeds, the mouth of the water channel
+- [C] EV3 — The shore: the car in the lake, the reeds, the mouth of the water channel (Claude)
 - [C] EV3S — The dead's shoes set on the finished shore (Claude)
 - [?] D5 — Six key frames in Blender (P-1 decided; old and worn, DESIGN §5a)
 - [?] G0 — ⛔ User gate: the user approves the direction (key frames and story)
@@ -95,6 +95,7 @@ Legend: `[ ]` todo · `[C]` Claude's item, you stop there · `[x]` done · `[~]`
 
 ## Log
 
+- 2026-12-26 — Decision, user: "chatgpt değil her şeyi sen yapacaksın". Claude takes over the whole Blender building; EV3 goes on as Claude's own line. ChatGPT had not begun it: main folder clean at 93428ca, no branch, no file of the shore.
 - 2026-12-25 — Lâl on the chapel path, Claude: she sits up in the fallen seventh coffin by the visitor's own lantern, one hand held out; traces of the fall, new hands, hair, skin and light. Independent Opus eye 5.5, 5.5, 6, 6 of 10, closed under the four-round rule; open defects in `docs/VARLIK-PLANI.md` item 4. Next: the shore.
 - 2026-12-26 — Shore, Claude: built the scene that opens the game as a study of its own (`blender/sahne/ayakkabilar.py`, Cycles on the CPU): twenty pairs of real scanned shoes in three rows, the shadows of real scanned people on the fog, his boot prints, the bride's shoe with her hair. Independent Opus eye 5, 5.5, 6, 5.5 in four rounds; the fault named in each of them (shadows cut off from the shoes) was mended afterwards and not scored again. The headlight's place comes from the measured lake bed. Scans of the car, the reed and the channel's mouth are in `kaynak/models`; EV3 is written.
 - 2026-12-25 — EV1 and EV2, Claude: audited and finished the forty graves, built the chapel path (57 m hollow way, seven mossy stones, ropes, wax, eight coffins, one of them in the air) from real scans. Both close under the four-round rule: independent Opus eye accepted the window 7, the last grave's head 7 and the path's start 7; first graves 5, later graves 6, grave bottom 4, third stone 5, look back 5, floating coffin 6 stay open for the detail pass (`docs/VARLIK-PLANI.md`, items 3 and 4). Water is no longer a planar probe: `cek.py` renders a mirror picture for `MEZAR_su` and `SAPEL_toprak`. Rebuilding `sapel_yolu` on a built scene leaves names and ground unchanged. The bride (`blender/sahne/lal*.py`) is Claude's own work and is not finished.

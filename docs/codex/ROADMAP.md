@@ -24,6 +24,8 @@ Ziyaretçi, gün batarken avlusuna girdiği terk edilmiş Karasu Konağı'nda ga
 
 ### EV3 — The shore: the car in the lake, the reeds, the mouth of the water channel
 
+**Claude builds it** (user, 2026-12-26), one single thing at a time: ground and water, the car, the reeds, the mouth, the fog; each is rendered, judged and shown to the user before the next.
+
 **Why:** the game begins here. Claude has built the scene that stands on this shore, "ölülerin ayakkabıları" (`blender/sahne/ayakkabilar.py`; look at `var/kaba/gol_kiyisi_ayakkabilar_5.png`): three rows of dead people's shoes whose wearers' shadows the headlight throws on the fog. This card builds everything round it. The shoes, the shadows, the bride's hair and the mud under them stay Claude's (EV3S).
 
 **Read:** `docs/HIKAYE.md` §3 items 2, 9 and 10, `docs/ODALAR.md` row D1, `docs/KONAK.md` lines "Göl (Karasu)" and "Su yolu", BLENDER §13, `docs/KAYNAKLAR.md` section "Ölülerin ayakkabıları" (last list). Code to follow: `blender/kaba/sapel_yolu.py` (order of a region, its mist, its camera properties), `road_curve`, `road_relief` and `sink_soil` in `blender/kaba/yol.py`, `soil` in `blender/kaba/orman.py`, `view`, `hand_lamp` and `yard_mist` in `blender/kaba/arka.py`, `mirror()` and `cull()` in `blender/kaba/cek.py`.

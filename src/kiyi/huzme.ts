@@ -35,7 +35,7 @@ export function huzmeKur(sahne: Sahne) {
       for (const [pay_, genis, yuksek] of DESEN) parlak.addAssign(duzgun(a, max(ileri, 0).mul(eni(genis))).mul(duzgun(u, max(ileri, 0).mul(eni(yuksek)))).mul(2 * Math.PI * genis * yuksek * pay_));
     }).Else(() => {
       for (const [pay_, genis, yuksek] of DESEN) {
-        const en2 = one2.mul(eni(genis).pow(2)).add(MIRROR ** 2).toVar(), boy2 = one2.mul(eni(yuksek).pow(2)).add(MIRROR ** 2).toVar();
+        const en2 = one2.mul(eni(genis).pow2()).add(MIRROR ** 2).toVar(), boy2 = one2.mul(eni(yuksek).pow2()).add(MIRROR ** 2).toVar();
         parlak.addAssign(float(genis * yuksek * pay_).div(sqrt(en2.mul(boy2))).mul(exp(a.mul(a).div(en2).add(u.mul(u).div(boy2)).mul(-0.5))));
       }
     });

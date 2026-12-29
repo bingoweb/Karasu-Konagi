@@ -33,9 +33,13 @@ Fiyatlar 2026-12-29'da `generate cost` ile ölçüldü (Plus planı). Fiyat değ
 
 - **Kredisiz resim:** planın sınırsız hakkı komut aracında geçmez. Kullanıcı 29 Aralık'ta bunu kendi isteğiyle kendi sohbetinde açtı (seedream_v5_pro, 2k): resimler 0 krediyle çıktı, sonuçları komut aracıyla hesaptan alındı. Ondan yenisi istenmez; kendisi yine açarsa metni biz yazarız.
 - Dördüncü yüz eksikse öteki yanın aynadaki görüntüsü yeter (yaşlı kadında kusursuz çıktı).
+- Yakından görünen bir yüz ya da baş ayrı, kendi resimlerinden modellenir ve elde duran gövdenin kesilen boynuna oturtulur; gövdeyi yeniden üretmek gerekmez. Resmin kenarı tepeyi kesmişse tepe elde boyanıp tamamlanır.
+- Yan resimlerde ön resmin kimliği örnek verilir ve hangi ayrıntının o yanda göründüğü açıkça yazılır; yazılmayan ayrıntı (baştaki delik gibi) yanlış yana gider.
 - TRELLIS'in ağında üçgenlerin yönü karışıktır: normaller yeniden hesaplanır.
 - Hep aynı yanı görünen yakın bir nesnede fotoğrafın kendisi, yalnız derinliği modelden alınan bir ağa giydirilir; üretilen ağın kendisinden gerçek durur.
 - Üretilen kumaşın kıvrımları oyulmuş ahşap gibi durur: kıvrımları yumuşatmak, pişmiş karanlığı açmak ve gerçek bir dokuma eklemek düzeltir (`duzgun`, `solgun`, `dokuma`).
+- Saç, ip ve yırtık bez modelden değil fotoğraftan yapılır: düz yeşil zeminde çizilen tutam ya da halat kesilip kumaştan ölçülen uzaklığa yatan ince şeritlere giydirilir.
+- Kötü okunan bir gövde yeniden üretilmeden önce kadraja ve eldeki öteki gövdelere bakılır: yakındaki ölünün sırtı, bağlı gövdeye geçilip ipler kadraja alınınca okundu, kredi harcanmadı.
 
 ## Kurallar
 

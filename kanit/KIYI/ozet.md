@@ -15,3 +15,5 @@ Kullanıcı, 2026-12-29: "tasarımlarda 7 yi geçen sahneleri tekrar tekrar puan
 | `09-geriye-bakis.jpg` | Kıyıdan ölen arabaya geri bakış | 7,5 | `goz=-0.55,3.7,0.46,-0.16,0.2,0.44,32&an=21.667&sonra&buhar=0.3&duvar=0&fener=300&elde=0.2,0.9,0.20&poz=0.3&ampul=0.1189,0.0590,0.0185` |
 
 Puanlar altıncı turundur (29 Aralık, 11.04); boş yer, ayakta duran adamın gözünden yeniden kurulduktan sonra geçti (13.32). Kural geldiğinde yedinci tur bitmek üzereydi; o göz, sabah değişmiş hâllerine 7,5 · 7,1 · 6,7 · 6,7 · 6,4 · 7,1 · 7,2 · 7,6 verdi. Gösterdiği düz hatalar (uzak ön tekerleğin iç yüzü, huzmenin başı, arka yan cam) düzeltilir, görünüşler yeniden puanlanmaz.
+
+Taş ağız ile geriye bakışın resimleri 30 Aralık 02.33'te yenilendi: ziyaretçinin eli kullanıcının isteğiyle yeniden kuruldu (bileği ve dirseği doğal duruyor, parmakları görünüyor) ve fenerin yakına düşen gölgesi yumuşadı; açık göğün önünde duran camlar da kendi ışığını koruyor. Dokuz görünüş yeni kodla çizilip karşılaştırıldı, hiçbiri bozulmadı; yeniden puanlanmadı.

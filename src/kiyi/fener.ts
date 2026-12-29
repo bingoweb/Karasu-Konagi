@@ -6,7 +6,7 @@ import {
 import { Fn, If, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, exp, float, floor, interleavedGradientNoise, ivec2, length, log, log2, max, min, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { KOK, ikili } from './kok.ts';
 
-const YUZ = 512, YAKIN = 0.05, UZAK = 22, AC = 1.02, ALEV_ENI = 0.011;  // points along one side of each of its six views; from where to where they look; how far aside, per metre
+const YAKIN = 0.05, UZAK = 22, AC = 1.02, ALEV_ENI = 0.011;  // from where to where its six views look; how far aside, per metre
 const ALEV = 0.098;  // metres from its foot to the flame
 
 /** A picture of all directions, spread by so many degrees and made smaller. */
@@ -23,7 +23,8 @@ function yay(a: Uint8Array, en: number, boy: number, w: number, h: number, derec
   return out;
 }
 
-export async function fenerKur(v = KOK) {
+/** `YUZ`: points along one side of each of its six views. */
+export async function fenerKur(v = KOK, YUZ = 512) {
   const yer = uniform(new Vector3()), satir = [0, 1, 2].map(() => uniform(new Vector3())), guc = uniform(0), kare = uniform(0), zaman = uniform(0), yanar = uniform(1), tavan = uniform(6e4), zemin = uniform(new Vector2(-9, 0));  // tavan: brighter than this the flame is not drawn
   const renk = uniform(new Vector3(1.0, 0.62, 0.30));
   const resim = new DataTexture(new Uint8Array(await ikili(`${v}fener.bin`)), 256, 128, RedFormat, UnsignedByteType);
@@ -51,7 +52,7 @@ export async function fenerKur(v = KOK) {
     c.projectionMatrix.makePerspective(-g, g, g, -g, YAKIN, UZAK, WebGPUCoordinateSystem); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     return { kamera: c, sahne: new Scene() };
   });
-  /** The share of its light that comes past all things to a place; r: the way there from the flame; looks: how many. */
+  /** The share of its light that comes past all things to a place; r: the way there from the flame; looks: how many (more than four: for what is held a hand's breadth from it, where the edges of shadows are wide). */
   const golge = (r_: any, bakis = 4, yuzu?: any): any => {
     const r = r_.toVar(), a = abs(r).toVar(), m = max(a.x, max(a.y, a.z)).toVar(), x = a.x.greaterThanEqual(m), y = a.y.greaterThanEqual(m);
     const u = select(x, r.yz, select(y, r.xz, r.xy)).div(m.mul(AC)).toVar(), k = select(x, select(r.x.greaterThan(0), float(0), float(1)), select(y, select(r.y.greaterThan(0), float(2), float(3)), select(r.z.greaterThan(0), float(4), float(5)))).toVar();
@@ -66,21 +67,23 @@ export async function fenerKur(v = KOK) {
       return select(m.lessThan(YAKIN * 1.2), float(1), top);
     }
     // the flame is a centimetre and a half broad and three high: the farther from what casts it a shadow falls, the softer its edge. A surface must not take itself for something in the way: every look is held against its own plane
+    // a finer map sees finer things: what stands a finger's breadth off throws its shadow too, and the search must see all that the look itself sees, or the edge is torn
+    const kat = YUZ / 512, [ara, araPay, bak_, bakPay] = kat > 1 ? [0.990, 0.002, 0.990, 0.002] as const : [0.97, 0.004, 0.985, 0.004] as const;
     const n = yuzu.toVar(), ana = select(x, vec3(r.x.sign(), 0, 0), select(y, vec3(0, r.y.sign(), 0), vec3(0, 0, r.z.sign()))).toVar(), ea = select(x, vec3(0, 1, 0), vec3(1, 0, 0)).toVar(), eb = select(x.or(y), vec3(0, 0, 1), vec3(0, 1, 0)).toVar(), nr = dot(n, r).toVar();
     const duzlem = (kay: any): any => { const q = u.add(vec2(kay.x, kay.y.negate()).mul(2 / YUZ)), nd = dot(n, ana.add(ea.mul(q.x.mul(AC))).add(eb.mul(q.y.mul(AC)))); return clamp(select(nd.mul(nr).greaterThan(1e-7), nr.div(nd), m.mul(3)), m.mul(0.25), m.mul(3)); };
     const derinlik = (d: any): any => float(UZAK / (UZAK - YAKIN)).mul(float(1).sub(float(YAKIN).div(max(d, YAKIN))));
     const pay = (kay: any): any => clamp(vec2(u.x.mul(0.5).add(0.5), float(0.5).sub(u.y.mul(0.5))).add(kay.div(YUZ)), 1.5 / YUZ, 1 - 1.5 / YUZ);
-    const engel = float(0).toVar(), kac = float(0).toVar();
-    for (let i = 0; i < 6; i++) {
-      const a = w.add(i * 2.39996), kay = vec2(cos(a), sin(a)).mul(3 + 4.5 * i).toVar(), d = (oku.load(ivec2(hucre.add(pay(kay)).mul(YUZ))) as any).r.toVar(), uzak = float(YAKIN).div(max(float(1).sub(d.mul((UZAK - YAKIN) / UZAK)), 1e-4)).toVar(), var_ = select(uzak.lessThan(min(duzlem(kay), m).mul(0.97).sub(0.004)), float(1), float(0));
+    const engel = float(0).toVar(), kac = float(0).toVar(), genis_ = bakis > 4 ? 2.6 : 1, taneler = bakis > 4 ? 14 : 8;
+    for (let i = 0; i < (bakis > 4 ? 9 : 6); i++) {
+      const a = w.add(i * 2.39996), kay = vec2(cos(a), sin(a)).mul((3 + (bakis > 4 ? 7.6 : 4.5) * i) * kat).toVar(), d = (oku.load(ivec2(hucre.add(pay(kay)).mul(YUZ))) as any).r.toVar(), uzak = float(YAKIN).div(max(float(1).sub(d.mul((UZAK - YAKIN) / UZAK)), 1e-4)).toVar(), var_ = select(uzak.lessThan(min(duzlem(kay), m).mul(ara).sub(araPay)), float(1), float(0));
       engel.addAssign(uzak.mul(var_)); kac.addAssign(var_);
     }
     const out = float(1).toVar();
     If(kac.greaterThan(0), () => {
-      const db = max(engel.div(kac), YAKIN), en = clamp(float(ALEV_ENI).mul(float(1).div(db).sub(float(1).div(m))).div(AC).mul(YUZ / 2), 1.3, 42).toVar(), top = float(0).toVar();
-      for (let i = 0; i < 8; i++) {
-        const a = w.add(1.1 + i * 2.39996), kay = vec2(cos(a), sin(a).mul(1.35)).mul(en.mul(Math.sqrt((i + 0.5) / 8))).toVar();
-        top.addAssign((oku.sample(hucre.add(pay(kay)).div(vec2(3, 2))).level(0) as any).compare(derinlik(min(duzlem(kay), m.mul(1.6)).mul(0.985).sub(0.004))).mul(1 / 8));
+      const db = max(engel.div(kac), YAKIN), en = clamp(float(ALEV_ENI).mul(float(1).div(db).sub(float(1).div(m))).div(AC).mul(YUZ / 2), 1.3 * kat, 42 * kat * genis_).toVar(), top = float(0).toVar();
+      for (let i = 0; i < taneler; i++) {
+        const a = w.add(1.1 + i * 2.39996), kay = vec2(cos(a), sin(a).mul(1.35)).mul(en.mul(Math.sqrt((i + 0.5) / taneler))).toVar();
+        top.addAssign((oku.sample(hucre.add(pay(kay)).div(vec2(3, 2))).level(0) as any).compare(derinlik(min(duzlem(kay), m.mul(1.6)).mul(bak_).sub(bakPay))).mul(1 / taneler));
       }
       out.assign(top);
     });

@@ -151,7 +151,7 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
   // ---- all of it together, in the light of the scene
   const isikCiz = tam(() => {
     const u = screenUV.toVar(), d = sis.bakis().toVar(), L = hamOku.sample(u).level(0).xyz.toVar(), uz = uzaklik(u, d).toVar(), lg = log2(max(uz, 0.01)).toVar();
-    If(hamOku.sample(u).level(0).a.greaterThan(Math.log2(UZAK) - 0.01), () => { L.assign(gokte(d).mul(isik.gece)); });
+    If(hamOku.sample(u).level(0).a.greaterThan(Math.log2(UZAK) - 0.01), () => { L.addAssign(gokte(d).mul(isik.gece)); });  // nothing stands there; what light there is comes from a pane of glass before the sky
     // the fog before it: from those of the four coarse points round it that looked as far
     const q = u.mul(vec2(Sw, Sh)).sub(0.5), i0 = floor(q).toVar(), f = q.sub(i0).toVar(), top = vec4(0).toVar(), top2 = float(0).toVar(), ag = float(0).toVar();
     for (const dx of [0, 1]) for (const dy of [0, 1]) {

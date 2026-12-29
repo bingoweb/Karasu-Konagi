@@ -629,7 +629,7 @@ Kıyının çamuru daha önce kaydedilmiş iki CC0 taramadır (Poly Haven): bas�
 - Yerin yüzü: Poly Haven [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04), [Mud Forest](https://polyhaven.com/a/mud_forest), [Brown Mud 02](https://polyhaven.com/a/brown_mud_02), [Dry Decay Leaves](https://polyhaven.com/a/dry_decay_leaves). Hepsi CC0.
 - Otlar, dallar ve kökler: Poly Haven [Grass Bermuda 01](https://polyhaven.com/a/grass_bermuda_01), [Shrub 02](https://polyhaven.com/a/shrub_02), [Moss 01](https://polyhaven.com/a/moss_01), [Pine Roots](https://polyhaven.com/a/pine_roots), [Bark Debris 01](https://polyhaven.com/a/bark_debris_01), [Dead Tree Trunk 02](https://polyhaven.com/a/dead_tree_trunk_02), [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01); hepsi CC0. Eğreltiler ambientCG Foliage002 ve Foliage006 (CC0), kuru dallar yukarıdaki `dead_branches_qjuwd` (Fab Standard License, yalnız sahneye işlenmiş olarak).
 - Yalınayak izler, `human_track_hatala`: gerçek bir ayak izinin taraması, [Zenodo 5013153](https://zenodo.org/records/5013153), CC0. Yükseltisi çamura basıldı.
-- Kefenlerin iplik dokusu yukarıdaki `xfeced0qx` pamuklu dokumadır.
+- Kefenlerin iplik dokusu yukarıdaki `xfeced0qx` pamuklu dokumadır; dilek ağacının dallarına düğümlenen basma bezlerin kumaşı `uculeewfw`.
 
 ## Kredilerle üretilenler (28–29 Aralık 2026)
 
@@ -642,7 +642,8 @@ Kıyının çamuru daha önce kaydedilmiş iki CC0 taramadır (Poly Haven): bas�
 - Arabanın yan camlarındaki buğu ve akan damlalar, `resim_araba/bugu`.
 - Ayakkabının içindeki suda görünen yüz, `resim_su`: biri gözleri kapalı, biri açık iki resim.
 - Orman yolunun beş kefenlisi, `models/kefenliler`: her biri için dört yandan resim ve onlardan modeli; bacaklarına, boylarına ve kumaşlarına burada karar verildi, derileri burada pişirildi. Hepsi baştan ayağa sarılıdır, hiçbirinin yüzü yoktur.
+- Yolda başını çeviren ölünün sarılı başı, `models/kefenli_bas`: önden bir resim, ona bakılarak çizilen üç yan ve onlardan modeli. Boynu ipin altından kesildi, kolları iplerle bağlı ölünün gövdesine burada oturtuldu; gövdenin bezi boynun çevresinde fazlası kadar kıvrımla toplandı, üstündeki toprak ve su akıntısı `surfaceimperfections_011` fotoğrafındandır. Dönerken burulan bez oyunda hesaplanır. Göz kimsenin gözü değildir.
 - Dilek ağacındaki boş bebek başlığı, `models/baslik_bebek`: fotoğrafın kendisi, yalnız derinliği modelden alınan bir ağa giydirildi. Çaputlar, `resim_caput`: düz yeşil zeminde çizdirildi, saçaklarıyla kesildi.
-- Kullanıcının kendi sohbetinde, planının sınırsız hakkıyla ürettiği 23 resim, `resim_uretim` (seedream_v5_pro). Yolda kullanılanlar: bağlı adamın ve yaşlı kadının yanları, sürünme izindeki keten şeritler, başlığın ipi. Ötekiler eve ve yolun geri kalanına ayrıldı.
+- Kullanıcının kendi sohbetinde, planının sınırsız hakkıyla ürettiği 23 resim, `resim_uretim` (seedream_v5_pro). Yolda kullanılanlar: bağlı adamın ve yaşlı kadının yanları, sürünme izindeki keten şeritler, başlığın ipi, yakındaki ölünün ıslak saçı (`sac_tutamlari_a`) ve boynundaki ip (`halatlar`). Ötekiler eve ve yolun geri kalanına ayrıldı.
 - Yolun üç özel sesi, `ses/yol_uretim`: ıslak bezin içinden toplu soluk, çamurda sürünen kefen, dönen boyun. Henüz oyunda değildir.
 - Evin duvarları için beş resim, `resim_ev`: ölüsüyle oturan aile, Lâl'in son fotoğrafı, rutubetten çıkan kadın, perdenin ardındaki Hatun, ilk yıkayıcılar. Henüz sahnede değildir.

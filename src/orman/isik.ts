@@ -5,7 +5,7 @@ import { Fn, If, abs, cameraPosition, clamp, dot, exp, exp2, float, interleavedG
 import { AY_RENK, GECE_RENK, suyunAynasi, yansit, type Yuzey } from '../kiyi/isik.ts';
 import type { Sahne } from '../kiyi/sis.ts';
 
-const GLASS = 0.07, YANKI = ayar('yanki', 0.075), GOK = ayar('gok', 0.10), CEVRE = ayar('cevre', 1), DALGA = ayar('dalga', 0.008), GOLGELI = ayar('golgeli', 1), AYNADA = ayar('aynada', 1), AYNASI = ayar('aynasi', 0.46), GOVDEDE = ayar('govdede', 0.45), DIBI = ayar('dibi', 0.17), SISTE = ayar('fenersis', 0.10);  // the radius of the headlight's glass; the share of a flame's light that comes back from round about; the sky over the wood; the fog's glow; how softly the light falls right at a lantern's foot, where the flame is no point (m²); what the fog takes of it on every metre
+const GLASS = 0.07, YANKI = ayar('yanki', 0.075), GOK = ayar('gok', 0.10), CEVRE = ayar('cevre', 1), DALGA = ayar('dalga', 0.008), GOLGELI = ayar('golgeli', 1), AYNADA = ayar('aynada', 1), AYNASI = ayar('aynasi', 0.75), GOVDEDE = ayar('govdede', 0.45), DIBI = ayar('dibi', 0.17), SISTE = ayar('fenersis', 0.10);  // the radius of the headlight's glass; the share of a flame's light that comes back from round about; the sky over the wood; the fog's glow; how softly the light falls right at a lantern's foot, where the flame is no point (m²); what the fog takes of it on every metre
 
 /** onceki: the last picture in the light of the scene, with how far one saw in it: what lies in the water is looked up there. */
 export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) => any; ay: (p: any, n: any) => any }, fenerler: readonly any[], onceki: any) {
@@ -40,13 +40,15 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     const kalan = Y.renk.mul(vec3(...AY_RENK).mul(s.y).add(vec3(...GECE_RENK).mul(GOK).mul(s.w.mul(0.7).add(0.3)).mul(n.z.mul(0.35).add(0.65)))).mul(acik).toVar();
     kalan.addAssign(parla(Y, v, vec3(aya), float(0.0046), y, n).mul(s.z.mul(4 * Math.PI)).mul(golge.ay(p, duz)).mul(y.ay ?? float(1)).mul(vec3(...AY_RENK)));
     // what of the bright fog stands behind a thin leaf: none where one looks down on it against the dark ground, less with the moon at one's back
-    if (y.ardi) kalan.addAssign(Y.renk.mul(vec3(...AY_RENK)).mul(s.y).mul(y.ardi).mul(smoothstep(0.46, 0.06, v.z).mul(0.88).add(0.12)).mul(mix(float(0.35), float(1), pow(dot(v.xy, vec2(aya.x / Math.hypot(aya.x, aya.y), aya.y / Math.hypot(aya.x, aya.y))).mul(-0.5).add(0.5).max(0), 2))).mul(mix(float(0.40), float(1.15), pow(float(1).sub(abs(dot(n, v))).max(0), 2))));
+    if (y.ardi) kalan.addAssign(Y.renk.mul(vec3(...AY_RENK)).mul(s.y).mul(y.ardi).mul(sis.yaprakta).mul(smoothstep(0.46, 0.06, v.z).mul(0.88).add(0.12)).mul(mix(float(0.35), float(1), pow(dot(v.xy, vec2(aya.x / Math.hypot(aya.x, aya.y), aya.y / Math.hypot(aya.x, aya.y))).mul(-0.5).add(0.5).max(0), 2))).mul(mix(float(0.40), float(1.15), pow(float(1).sub(abs(dot(n, v))).max(0), 2))));
     const yakinda = vec3(0).toVar();
     if (!y.fenersiz) for (const [i, f] of fenerler.entries()) {
-      const fr = p.sub(f.yer).toVar(), f2 = dot(fr, fr).add(1e-4).toVar(), fd = sqrt(f2).toVar(), fl = fr.div(fd).negate().toVar(), bu = vec3(0).toVar(), guc = max(f.guc.mul(4 * Math.PI).div(f2.add(y.yakin ? y.yakin ** 2 : DIBI)).mul(exp(fd.mul(SISTE).negate())).sub(0.004), 0).toVar();
+      const fr = p.sub(f.yer).toVar(), f2 = dot(fr, fr).add(1e-4).toVar(), fd = sqrt(f2).toVar(), fl = fr.div(fd).negate().toVar(), bu = vec3(0).toVar(), guc = max(f.guc.mul(4 * Math.PI).div(f2.add(y.yakin ? y.yakin ** 2 : DIBI).add(i ? 0 : sis.alisir)).mul(exp(fd.mul(SISTE).negate())).sub(0.004), 0).toVar();
       bu.addAssign(Y.renk.mul(YANKI.div(Math.PI)).mul(max(f.guc.mul(4 * Math.PI).div(f2.add(0.25)).sub(0.004), 0)).mul(max(dot(n, fl).mul(0.66).add(0.34), 0.03)).mul(acik));
+      if (y.dolgu && !i) bu.addAssign(Y.renk.mul(y.dolgu / Math.PI).mul(sis.elkis.mul(sis.elkis)).mul(max(f.guc.mul(4 * Math.PI).div(f2.add(0.12)).sub(0.004), 0)).mul(pow(max(dot(n, v).mul(0.75).add(0.25), 0), 1.5)).mul(acik));
       If(guc.greaterThan(0).and(y.gecir ? float(1).greaterThan(0) : dot(duz, fl).greaterThan(-0.08 - (y.sarar ?? 0))), () => {
-        guc.mulAssign(f.acik(fl.negate())).mulAssign(mix(float(1), i ? f.golge(fr.add(duz.mul(0.02))) : f.golge(fr.add(duz.mul(0.004)), 4, duz), GOLGELI));
+        guc.mulAssign(f.acik(fl.negate())).mulAssign(mix(float(1), i ? f.golge(fr.add(duz.mul(0.02))) : f.golge(fr.add(duz.mul(0.004)), y.yakin || y.soner ? 12 : 4, duz), GOLGELI)); if (y.yakin && !i) guc.mulAssign(sis.elkis);
+        if (y.soner) guc.mulAssign(smoothstep(-0.08 - (y.sarar ?? 0), y.soner, dot(duz, fl)));  // seen close, the light must die away round the edge, not stop at it
         const Z = y.sarar ? { ...Y, n: normalize(n.add(fl.mul(y.sarar))) } : Y;
         bu.addAssign(parla(Z, v, fl, float(0.012).div(fd), y, n).add(y.isilti ? y.isilti.mul(0.35) : float(0)).mul(guc));
       });

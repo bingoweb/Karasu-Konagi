@@ -1,7 +1,7 @@
 // His own left arm, with which he carries the lantern: a scanned fist round its wire, and the sleeve of his parka that hangs on it. The arm bends as a real one does:
 // from the shoulder over the elbow to the wire, with the lengths of a grown man.
 import { BufferAttribute, BufferGeometry, DoubleSide, FrontSide, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, Vector2, Vector3 } from 'three/webgpu';
-import { Fn, abs, attribute, cameraPosition, clamp, dFdx, dFdy, dot, float, floor, interleavedGradientNoise, length, max, mix, normalize, positionWorld, screenCoordinate, select, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Fn, abs, attribute, cameraPosition, clamp, cross, dFdx, dFdy, dot, float, floor, interleavedGradientNoise, length, max, mix, normalize, positionWorld, screenCoordinate, select, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import type { Kayit } from './esya.ts';
 import { foto, hamResim } from './resim.ts';
 import { KOK, ikili, json } from './kok.ts';
@@ -14,7 +14,10 @@ interface Kemik { omuz: Uc; dirsek: Uc; manset: Uc; ust: number; on: number; el_
 export const TEL = 0.2898;             // metres from the lantern's foot to the middle of its wire
 const OMUZ = [-0.185, -0.05, -0.19] as const;  // his shoulder, from between his eyes
 const YAKINDA = sayi('kolyakin', 0.45);  // metres: nearer than this to the lantern his arm grows no brighter
-const SARKAR = [-0.55, -0.25, -0.80] as const, ACAR = (sayilar('dirsek') ?? [-0.95, -0.2, -0.15]) as Uc; // whither the elbow hangs
+/** A number that can be tried live on the developers' pages; in the built game it is fixed. */
+const dene = (ad: string, yok: number): { value: number } => import.meta.env.DEV ? ((globalThis as any).ayarlar ??= {})[ad] ??= { value: sayi(ad, yok) } : { value: yok };
+const SARKAR = [-0.55, -0.25, -0.80] as const, ACAR = ['x', 'y', 'z'].map((e, i) => dene(`dirsek${e}`, [-0.62, -0.38, -0.60][i]!)); // whither the elbow hangs
+const BUKULUR = dene('bilek', 0.50), KALKAR = dene('elkalkar', 0.25);  // radians: his wrist gives toward the little finger, so that the wire lies across his view, and a little back: he sees the back of his hand and its knuckles
 const BUKUK = sayi('bukuk', 0.20);  // an arm that holds a lantern out is never quite straight: so much shorter it reaches, and he leans after it
 const GOVDE = [0.15, 0.24, 0.08] as const;     // his body as a post that keeps a far lamp from his arm: all dark within, all light beyond, and how far behind his eyes it stands
 
@@ -32,7 +35,7 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
   const bez = await hamResim(`${v}kumas_ince.bin`, 1024, 1024, 1, false);
   bez.wrapS = bez.wrapT = MirroredRepeatWrapping; bez.anisotropy = 8;
   const bezOku = texture(bez), kare = uniform(0);
-  const M = { el: uniform(new Matrix4()), ust: uniform(new Matrix4()), on: uniform(new Matrix4()) }, govde = uniform(new Vector2());
+  const M = { el: uniform(new Matrix4()), kolda: uniform(new Matrix4()), ust: uniform(new Matrix4()), on: uniform(new Matrix4()) }, govde = uniform(new Vector2());
   const rS = V(k.omuz), rE = V(k.dirsek), rM = V(k.manset), ru = rE.clone().sub(rS).normalize(), rf = rM.clone().sub(rE).normalize(), rh = ru.clone().cross(rf).normalize(), kat = ru.clone().add(rf).normalize();
 
   /** How much of a far lamp's light gets past his own body to his arm. */
@@ -50,14 +53,14 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
       return g;
     });
     const m = new NodeMaterial(), y = attribute('yer', 'vec4') as any, q = y.xyz.mul(vec3(...z.boy)).add(vec3(...z.kose)).toVar();
-    // the sleeve bends over fourteen centimetres round the elbow
-    const w = yen ? smoothstep(-0.07, 0.07, dot(q.sub(vec3(rE)), vec3(kat))).toVar() : float(0), a = yen ? M.ust : M.el;
+    // the sleeve bends over fourteen centimetres round the elbow, his skin over five round the wrist
+    const w = yen ? smoothstep(-0.07, 0.07, dot(q.sub(vec3(rE)), vec3(kat))).toVar() : smoothstep(0.030, -0.022, dot(q.sub(vec3(V(k.el_bilek))), vec3(V(k.el_yon)))).toVar(), a = yen ? M.ust : M.el, b = yen ? M.on : M.kolda;
     m.fog = false; m.lights = false; m.side = yen ? DoubleSide : FrontSide;
     const yerde = (a as any).mul(vec4(q, 1)).xyz;
-    m.positionNode = yen ? mix(yerde, (M.on as any).mul(vec4(q, 1)).xyz, w) : yerde;
+    m.positionNode = mix(yerde, (b as any).mul(vec4(q, 1)).xyz, w);
     const agirlik = varying(w), Q = varying(q), yanKat = rf.clone().cross(rh).normalize(), yon_ = V(k.el_yon).normalize();
     m.fragmentNode = Fn(() => {
-      const cevir = (n: any): any => { const e = (a as any).mul(vec4(n, 0)).xyz; return normalize(yen ? mix(e, (M.on as any).mul(vec4(n, 0)).xyz, agirlik) : e); };
+      const cevir = (n: any): any => { const e = (a as any).mul(vec4(n, 0)).xyz; return normalize(mix(e, (b as any).mul(vec4(n, 0)).xyz, agirlik)); };
       const iki = y.w.mul(65535), hi = floor(iki.div(256)), e = vec2(iki.sub(hi.mul(256)), hi).div(255).mul(2).sub(1), z_ = float(1).sub(abs(e.x)).sub(abs(e.y)), t = clamp(z_.negate(), 0, 1);
       const dik = varying(vec3(e.x.sub(select(e.x.greaterThanEqual(0), t, t.negate())), e.y.sub(select(e.y.greaterThanEqual(0), t, t.negate())), z_));
       const uv_ = varying(attribute('uv', 'vec2') as any).toVar(), P = positionWorld, duz = cevir(dik).toVar(), ham_ = texture(bicim, uv_).xyz.mul(2).sub(1).toVar(), s = texture(mat, uv_).xyz.toVar(), boya_ = texture(renk, uv_).xyz.toVar();
@@ -72,7 +75,7 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
         const etraf = (texture(renk, uv_) as any).level(5.5).xyz.mul(acik_).toVar(); boya_.assign(mix(boya_, max(boya_, etraf.mul(0.80)), KIRISIK));  // the folds are deep by their relief and their shade, not by soot
       }
       const n = cevir(ham_).toVar();
-      if (yen) { const ters = select(dot(duz, cameraPosition.sub(P)).lessThan(0), float(-1), float(1)); duz.mulAssign(ters); n.mulAssign(ters); boya_.mulAssign(select(ters.lessThan(0), float(0.25), float(1))); }  // one looks into the cuff as well
+      if (yen) { const yuzu = cross(dFdx(P), dFdy(P)).toVar(), ters = select(dot(duz, yuzu).mul(dot(yuzu, cameraPosition.sub(P))).lessThan(0), float(-1), float(1)); duz.mulAssign(ters); n.mulAssign(ters); boya_.mulAssign(select(ters.lessThan(0), float(0.25), float(1))); }  // one looks into the cuff as well; which side it is the triangle's own face says: on a fold's crest the smoothed normal looks away and left black dashes
       return isik.boya({ p: P, n, duz, renk: boya_.mul(yen ? vec3(1) : vec3(...TENI)), puruz: yen ? max(s.x, 0.86) : s.x, f0: vec3(yen ? 0.020 : 0.028), gok: s.y, far: gecen(P, vec3(lamba)), ay: gecen(P, P.add(vec3(aya).mul(10))), yone: 0.7, yakin: yen ? YAKINDA * 1.35 : YAKINDA, sarar: yen ? 0.45 : 0.15, egik: yen ? 0.06 : 0.5, dolgu: yen ? 0.03 : 0.10 });
     })();
     return { geo, m };
@@ -96,18 +99,21 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
     govde.value.set(goz.x - c * GOVDE[2], goz.y - s * GOVDE[2]);
     S0.set(...OMUZ); f.copy(G).sub(S0).normalize();
     for (let i = 0; i < 12; i++) {
-      h.set(f.x, f.y, 0).normalize(); Xh.set(h.y, -h.x, 0); const th = Math.asin(Math.min(Math.max(f.z, -1), 1)) - egik;
+      h.set(f.x, f.y, 0).normalize().applyAxisAngle(z, BUKULUR.value); Xh.set(h.y, -h.x, 0); const th = Math.asin(Math.min(Math.max(f.z, -1), 1)) - egik + KALKAR.value;
       Yh.copy(h).multiplyScalar(Math.cos(th)).addScaledVector(z, Math.sin(th)); Zh.copy(h).multiplyScalar(-Math.sin(th)).addScaledVector(z, Math.cos(th));
       W.copy(G).addScaledVector(Xh, bilek.x).addScaledVector(Yh, bilek.y).addScaledVector(Zh, bilek.z); S0.set(...OMUZ); D.copy(W).sub(S0);
-      const boy = D.length(), kalkti = Math.min(Math.max((G.z + 0.45) / 0.25, 0), 1), en = (0.995 - BUKUK * kalkti) * (k.ust + k.on); n.copy(D).divideScalar(boy);
-      if (boy > en) S0.addScaledVector(n, boy - en);  // what is farther off he leans to
-      const d = Math.min(boy, en), a = (k.ust ** 2 + d * d - k.on ** 2) / (2 * k.ust * d); p.set(...SARKAR).lerp(new Vector3(...ACAR), kalkti); p.addScaledVector(n, -p.dot(n)).normalize();
+      const boy = D.length(), kalkti = Math.min(Math.max((G.z + 0.45) / 0.25, 0), 1), uzakta = Math.min(Math.max((boy - 0.64) / 0.08, 0), 1), en = (0.995 - (BUKUK - (BUKUK - 0.03) * uzakta) * kalkti) * (k.ust + k.on); n.copy(D).divideScalar(boy);
+      if (boy > en) S0.addScaledVector(n, boy - en);  // what is farther off he leans to, his arm all but straight
+      const d = Math.min(boy, en), a = (k.ust ** 2 + d * d - k.on ** 2) / (2 * k.ust * d); p.set(...SARKAR).lerp(new Vector3(ACAR[0]!.value, ACAR[1]!.value, ACAR[2]!.value), kalkti); p.addScaledVector(n, -p.dot(n)).normalize();
       E.copy(S0).addScaledVector(n, k.ust * a).addScaledVector(p, k.ust * Math.sqrt(Math.max(1 - a * a, 0))); f.multiplyScalar(0.5).addScaledVector(D.copy(W).sub(E).normalize(), 0.5).normalize();
     }
     u.copy(E).sub(S0).normalize(); const mafsal = new Vector3().crossVectors(u, f).normalize();
     // the hand goes along with the lantern's sway
     tel.makeBasis(Xh, h, z).multiply(A.makeRotationY(yana)); A.makeBasis(Xh, Yh, Zh); B.makeBasis(Xh, h, z).transpose(); C.copy(tel).multiply(B).multiply(A).setPosition(0, 0, 0); C.setPosition(p.set(-TUTAR[0], -TUTAR[1], -TUTAR[2]).applyMatrix4(C).add(G));
     M.el.value.multiplyMatrices(dunya, C);
+    // behind the wrist his skin goes with the forearm
+    const th = Math.asin(Math.min(Math.max(f.z, -1), 1)) - egik; h.set(f.x, f.y, 0).normalize(); Xh.set(h.y, -h.x, 0); Yh.copy(h).multiplyScalar(Math.cos(th)).addScaledVector(z, Math.sin(th)); Zh.copy(h).multiplyScalar(-Math.sin(th)).addScaledVector(z, Math.cos(th));
+    M.kolda.value.copy(dunya).multiply(C.makeTranslation(W)).multiply(A.makeBasis(Xh, Yh, Zh)).multiply(B.makeTranslation(-bilek.x - TUTAR[0], -bilek.y - TUTAR[1], -bilek.z - TUTAR[2]));
     A.copy(taban(u, mafsal, B)).multiply(durusT); B.makeTranslation(-rS.x, -rS.y, -rS.z); M.ust.value.copy(dunya).multiply(C.makeTranslation(S0)).multiply(A).multiply(B);
     D.copy(z).addScaledVector(f, -z.dot(f)).normalize().multiplyScalar(-0.010).add(W);  // the sleeve lies on his wrist from above
     A.copy(taban(f, mafsal, B)).multiply(onT); B.makeTranslation(-rM.x, -rM.y, -rM.z); M.on.value.copy(dunya).multiply(C.makeTranslation(D)).multiply(A).multiply(B);

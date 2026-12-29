@@ -8,9 +8,9 @@
 
 Ormanın ortasındaki bu evde yedi köyün ölüleri yıkanırdı. Ölüyü yıkayan, onun nasıl öldüğünü görür. Evin tek kuralı vardı: yıkayan gördüğünü söylemez. Kural ölünün ayıbını örtmek için konmuştu, zamanla öldürenleri örttü. Aile ne derse deftere o yazıldı: "Kurt yemiş." "Mangaldan zehirlenmişler." "Eceliyle."
 
-Yıkarken ibriği dilsiz bir kız tutardı. Adını soran olmadı, Lâl dediler. Konuşamadığı için yanında herkes rahat konuşurdu. Evin oğlu Salih'le evlendi, yazmayı ondan öğrendi. Sonra defterdeki satırların arasına sütle, kimseye görünmeden, kendi gördüğünü yazmaya başladı: "Kurt düğüm atmaz."
+Yıkarken ibriği dilsiz bir kız tutardı. Adını soran olmadı, Lâl dediler. Konuşamadığı için yanında herkes rahat konuşurdu. Yazmayı evin oğlu Salih'ten öğrendi. Defterdeki satırların arasına sütle, kimseye görünmeden, kendi gördüğünü yazmaya başladı: "Kurt düğüm atmaz." Yıllar sonra Salih'le evlendi.
 
-1986'nın kasımında savcıya bir mektup yazdı. Mektup ormandan çıkamadı. Oğlunu doğurduğu gece yedi köyün yedi büyüğü eve geldi. Lâl onları göz aydınına geldi sandı; gelinliğini giydi, gözüne sürme çekti. Kapısının sürgüsünü dışarıdan kaynanası Hatun çekti. Çocuğu sordular. Hatun "Ölü doğdu" dedi. Yalandı; çocuk ağlamıştı. Yedisi Lâl'i gölde boğdu, kocasını duvara gömdü, köylere "Al bastı" dedi. Hatun çocuğu babasının asker parkasına sarıp şehre yolladı.
+1986'nın kasımında savcıya bir mektup yazdı. Mektup ormandan çıkamadı. Oğlunu doğurduğu gece yedi köyün yedi büyüğü eve geldi. Lâl onları gözaydına geldi sandı; gelinliğini giydi, gözüne sürme çekti. Kapısının sürgüsünü dışarıdan kaynanası Hatun çekti. Çocuğu sordular. Hatun "Ölü doğdu" dedi. Yalandı; çocuk ağlamıştı. Yedisi Lâl'i gölde boğdu, kocasını duvara gömdü, köylere "Al bastı" dedi. Hatun çocuğu babasının asker parkasına sarıp şehre yolladı.
 
 O geceden sonra Hatun kimseyi yıkamadı. Gelinini de yıkamadı, çünkü su dökerse kollarındaki yedi elin izi silinecekti. Yıkanmayan gömülmez. Cenaze yarım kaldı ve sahibini bekledi.
 
@@ -46,8 +46,8 @@ Geriye tek bir karar kalır: kıyıda, herkesin önünde "Annemdi" demek ya da a
    Ormandaki damı çökmüş taş şapel evden eskidir, kimin yaptığı bilinmez. Altındaki kemikliğe mahzenden bir dehliz iner; Hatun'un dedesi Latince ayin kitabını orada buldu. Duvardaki solmuş azizlerin hepsinin gözü kazınmıştır. Aralarındaki tek sağlam yüz sonradan yapılmıştır: Salih oraya karısını çizdi. O yüzün gözlerine kimse el süremedi.
 3. **Fotoğraf ve aynalar.** Hatun'un babası gezgin bir fotoğrafçıdan bir makine satın aldı. Aileler parasını verir, ölülerini demirle ayakta tutulmuş ya da sandalyeye oturtulmuş hâlde, yanlarında poz verip resim çektirirdi. Ölü evlerinden örtülü getirilen aynalar ikinci kattaki bir odada birikti; Hatun hiçbirinin örtüsünü açmadı. O aynalar yalnız ölüleri gösterir. Önünde durup kendini göremeyen, sağdır.
 4. **Hatun ve defter.** Hatun son yıkayıcıdır. Defterde her ölüye bir yaprak ayırır ve hep aynı üç satırı yazar: adı, ailesinin ne dediği, ölüye kimin sahip çıktığı. Yazısı eski, eğik ve mürekkeplidir. Kendi annesi, ondan önceki yıkayıcı, yaşlanınca gördüklerini önüne gelene anlatmaya başladı. Hatun onu 1977'de bir yastıkla susturdu, deftere "Eceliyle" yazdı. Kuralı en ağır biçimde koruyan oydu; bozan da o olacaktı.
-5. **Lâl ve süt yazı.** Yedinci köyün kızıydı. Doğuştan dilsizdi, sağır değildi. Babası onu on altısında, ölü yıkanırken ibriği tutsun diye bu eve verdi. "Buradayım" demek için elini üç kez bir yere vururdu. Evin oğlu Salih askerden dönünce evlendiler; Salih ona yazmayı öğretti. Lâl deftere, Hatun'un satırlarının arasına, sütle yazdı: "Gördüm" ve tek bir cümle. Süt kuruyunca görünmez, ısınınca kararır. Harfleri çocuk harfi gibi özenlidir. On yılda on bir yaprağa yazdı. 1986'nın kasımında, doğumuna günler kala, savcıya bir mektup yazdı: "Ben konuşamam. Onun için yazıyorum." Mektubu götürecek olan, onu yedi köyün büyüklerine götürdü.
-6. **Aynı gece.** Lâl o akşam oğlunu doğurdu. Gece yarısına doğru yedi köyün yedi büyüğü, her köyden bir kişi, göz aydınına gelmiş gibi geldi, başodada çay içti. Lâl seslerini duyunca sevindi, gelinliğini giydi, gözüne sürme çekti, kapının açılmasını bekledi. Kapının sürgüsünü dışarıdan Hatun çekti. Ona yalnız korkutacaklarını söylemişlerdi; inandı mı, inanmak mı istedi, bilinmez. Salih'i de tavan arasına kilitledi.
+5. **Lâl ve süt yazı.** Yedinci köyün kızıydı. Doğuştan dilsizdi, sağır değildi. Babası onu on altısında, ölü yıkanırken ibriği tutsun diye bu eve verdi. "Buradayım" demek için elini üç kez bir yere vururdu. Evin oğlu Salih ona yazmayı öğretti; yıllar sonra, Lâl yirmi dördündeyken, evlendiler. Lâl deftere, Hatun'un satırlarının arasına, sütle yazdı: "Gördüm" ve tek bir cümle. Süt kuruyunca görünmez, ısınınca kararır. Harfleri çocuk harfi gibi özenlidir. On yılda on bir yaprağa yazdı. 1986'nın kasımında, doğumuna günler kala, savcıya bir mektup yazdı: "Ben konuşamam. Onun için yazıyorum." Mektubu götürecek olan, onu yedi köyün büyüklerine götürdü.
+6. **Aynı gece.** Lâl o akşam oğlunu doğurdu. Gece yarısına doğru yedi köyün yedi büyüğü, her köyden bir kişi, gözaydına gelir gibi geldi, başodada çay içti. Lâl seslerini duyunca sevindi, gelinliğini giydi, gözüne sürme çekti, kapının açılmasını bekledi. Kapının sürgüsünü dışarıdan Hatun çekti. Ona yalnız korkutacaklarını söylemişlerdi; inandı mı, inanmak mı istedi, bilinmez. Salih'i de tavan arasına kilitledi.
 
    Lâl sürgünün sesinden anladı. Defterden kopardığı iki boş yaprağa kendi sütüyle yazdı. Birine "Duydum: Ağladı." Öbürüne, "Sahibi" satırının geleceği yere, "Yaşar." Oğluna bu adı ölüm dokunmasın diye vermişti. Adı bir de küçük bir kâğıda kurşun kalemle yazıp kundağına iğneledi. Sonra duvara üç kez vurdu. Duvarın içindeki geçitte saklanan on bir yaşındaki torun Sami panoyu açtı; Lâl çocuğu ve yaprakları onun kucağına verdi.
 
@@ -141,7 +141,7 @@ Hiçbiri değişmez; hikâyedeki anlamları değişir.
 
 | Figür (`blender/sahne/`) | Yeri ve anlamı |
 |---|---|
-| `zehra.py` — döşekte yan yatan, göğsü açık lohusa | Lohusa odası, yalnız ışıkta: köylere anlatılan yalan ("Al bastı"). Karanlıkta yatak boştur |
+| `zehra.py` — döşekte yan yatan, böğrü açık lohusa | Lohusa odası, yalnız ışıkta: köylere anlatılan yalan ("Al bastı"). Karanlıkta yatak boştur |
 | `cigerin_yolu.py` — ciğerin yataktan pencereye izi | Aynı yalanın izi; karanlıkta yoktur |
 | `kursu.py` — kürsü başında örtülü üç kişi ve bacak | Başoda: Üç kardeş. Örtüdeki kan ve ters dönen ayak, kapıyı kırmaya çalışmalarındandır |
 | `yuz.py` — fotoğrafları örten bezin altındaki yüz | Başoda: üç fotoğrafın örtüsü; altındaki konuşmak ister |
@@ -193,7 +193,7 @@ Oyun ziyaretçiyi kandırırken hile yapmaz: her işaret baştan görünür ve s
 | Sıra sıra saf vardır, önlerinde tabut yoktur | Çoğu fark etmez | Bekledikleri cenaze aralarındadır: yıkanmamış gelin |
 | Gelinin uzanan eli | Ölü onu yanına çağırıyor | Anne çocuğuna el uzatıyor |
 | Burunları göle dönük ayakkabılar | Hepsi göle girecek | Ruhları eve dönmesin diye ters konmuşlardır; ormanın kıyısından bakınca hepsi eve dönmüştür |
-| Gelinlik, sürme, kına | Düğününde ölmüş bir gelin | Göz aydınına geldiklerini sandı, süslendi |
+| Gelinlik, sürme, kına | Düğününde ölmüş bir gelin | Gözaydına geldiklerini sandı, süslendi |
 | Ayakkabının suyundaki yüz, boynunda beyaz yaka | Boğulmuş bir yabancı | Annesinin yıkanırkenki yüzü, iç gömleğiyle; gözleri önce kapalı, sonra açık |
 | Taş ağızda sol taşı tutan çıplak kol | Suda bir ölü | Kendi kolu; parkası o sırada annesinin üstündedir. Daha soluk tırnak izleri Lâl'indir |
 | Yolcu camından kaymış el izi | Yanında biri vardı | Vardı: onu arabadan annesi çıkardı |

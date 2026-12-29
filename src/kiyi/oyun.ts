@@ -88,7 +88,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     egil: () => { girdiler.egilmeyiDegistir(); arayuz.egik(girdiler.egikKilitli); },
   }, dokunmatik, { gir: tr.shore.enter, desktop: tr.shore.desktop, touch: tr.shore.touch, kosede: true });
   document.body.append(arayuz.kok);
-  const girdiler = new Girdiler(tuval, { etkilesim: () => { yol?.yap(); }, duraklat: () => { durumYap('durak'); } });
+  const girdiler = new Girdiler(tuval, { etkilesim: () => { yol?.yap(); }, duraklat: () => { durumYap('durak'); }, suruklendi: () => { arayuz.suruklendi(); } });
   girdiler.cubukGorseli = arayuz.cubukGorseli(); girdiler.bakisHizi = ayarlar.bakisHizi;
   signal.addEventListener('abort', () => { girdiler.kapat(); });
 
@@ -143,7 +143,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     arayuz.kilitIpucu(durum === 'gezi' && !kilitli && !dokunmatik);
   }, { signal });
   globalThis.addEventListener('keydown', (e) => { if (e.key === 'Escape' && durum === 'gezi' && !gecis && !document.pointerLockElement) durumYap('durak'); }, { signal });
-  document.addEventListener('pointerlockerror', () => { arayuz.kilitIpucu(durum === 'gezi' && !dokunmatik); }, { signal });
+  document.addEventListener('pointerlockerror', () => { arayuz.kilitIpucu(durum === 'gezi' && !dokunmatik, true); }, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'gezi' && !gecis) durumYap('durak'); }, { signal });
 
   function boyutla(): void {

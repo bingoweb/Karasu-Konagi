@@ -31,6 +31,7 @@ export const tr = {
     crouch: 'Eğil',
     stand: 'Doğrul',
     lockHint: 'Bakmak için ekrana tıkla',
+    dragHint: 'Bakmak için basılı tutup sürükle',
   },
   shore: {
     enter: 'Arabadan in',

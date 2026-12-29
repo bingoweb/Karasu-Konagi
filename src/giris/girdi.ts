@@ -19,6 +19,8 @@ export function cubukGirdisi(dx: number, dy: number, yaricap = CUBUK): { ileri: 
 export interface GirdiOlaylari {
   etkilesim: () => void;
   duraklat: () => void;
+  /** He turns the view by dragging, for the browser keeps the mouse to itself: told once for each drag. */
+  suruklendi?: () => void;
 }
 
 /** Pointer lock, raw movement first; a refusal is swallowed here and shown by the page's pointerlockerror hint. */
@@ -46,6 +48,8 @@ export class Girdiler {
   private egilKilit = false;
   private cubuk: { id: number; x0: number; y0: number; x: number; y: number } | null = null;
   private bakis: { id: number; x: number; y: number; t0: number; yol: number } | null = null;
+  /** The button held down where the mouse is not locked: how far it was dragged, since when, and whether the lock was refused. */
+  private surukle: { yol: number; t0: number; ret: boolean } | null = null;
   private readonly kaldir: (() => void)[] = [];
   readonly tuval: HTMLCanvasElement;
   private readonly olaylar: GirdiOlaylari;
@@ -63,14 +67,27 @@ export class Girdiler {
     dinle(globalThis, 'keyup', (e) => this.tus(e, false));
     dinle(globalThis, 'blur', () => this.birak());
     dinle(globalThis, 'mousemove', (e) => {
-      if (!this.etkin || document.pointerLockElement !== tuval) return;
-      this.bakisX += e.movementX * FARE * this.bakisHizi;
-      this.bakisY += e.movementY * FARE * this.bakisHizi;
+      const kilitli = document.pointerLockElement === tuval, s = kilitli ? null : this.surukle;
+      if (!this.etkin || (!kilitli && !(s && e.buttons & 1))) return;
+      const hiz = (kilitli ? FARE : DOKUNMA) * this.bakisHizi;
+      this.bakisX += e.movementX * hiz;
+      this.bakisY += e.movementY * hiz;
+      if (!s) return;
+      const once = s.yol;
+      s.yol += Math.hypot(e.movementX, e.movementY);
+      if (once < 40 && s.yol >= 40) this.olaylar.suruklendi?.();
     });
     dinle(tuval, 'mousedown', (e) => {
       if (!this.etkin || e.button !== 0) return;
-      if (document.pointerLockElement === tuval) this.olaylar.etkilesim();
-      else void isaretciKilidi(tuval);
+      if (document.pointerLockElement === tuval) { this.olaylar.etkilesim(); return; }
+      const s = { yol: 0, t0: e.timeStamp, ret: false };
+      this.surukle = s;
+      void isaretciKilidi(tuval).then((oldu) => { s.ret = !oldu; });
+    });
+    dinle(globalThis, 'mouseup', (e) => {
+      const s = this.surukle;
+      this.surukle = null;
+      if (this.etkin && s?.ret && document.pointerLockElement !== tuval && s.yol < 6 && e.timeStamp - s.t0 < 300) this.olaylar.etkilesim();
     });
     dinle(tuval, 'pointerdown', (e) => this.dokunmaBasla(e), { passive: false });
     dinle(globalThis, 'pointermove', (e) => this.dokunmaHareket(e), { passive: false });
@@ -83,6 +100,7 @@ export class Girdiler {
     this.tuslar.clear();
     this.cubuk = null;
     this.bakis = null;
+    this.surukle = null;
     this.cubukGorseli?.gizle();
     this.hesapla();
   }

@@ -13,7 +13,7 @@ class KlavyeOlayi extends Event {
   }
 }
 
-interface ImlecAyrinti { id?: number; tur?: string; x?: number; y?: number; zaman?: number; hareketX?: number; hareketY?: number; dugme?: number }
+interface ImlecAyrinti { id?: number; tur?: string; x?: number; y?: number; zaman?: number; hareketX?: number; hareketY?: number; dugme?: number; basili?: number }
 
 /** A PointerEvent or MouseEvent with the fields the input reads; `timeStamp` is set by the test. */
 class ImlecOlayi extends Event {
@@ -24,6 +24,7 @@ class ImlecOlayi extends Event {
   readonly movementX: number;
   readonly movementY: number;
   readonly button: number;
+  readonly buttons: number;
   readonly zaman: number;
   constructor(tur: string, a: ImlecAyrinti = {}) {
     super(tur, { cancelable: true });
@@ -34,13 +35,14 @@ class ImlecOlayi extends Event {
     this.movementX = a.hareketX ?? 0;
     this.movementY = a.hareketY ?? 0;
     this.button = a.dugme ?? 0;
+    this.buttons = a.basili ?? 0;
     this.zaman = a.zaman ?? 0;
   }
   override get timeStamp(): number { return this.zaman; }
 }
 
 class SahteTuval extends EventTarget {
-  readonly requestPointerLock = vi.fn(() => Promise.resolve());
+  readonly requestPointerLock = vi.fn((): Promise<void> => Promise.resolve());
   getBoundingClientRect(): DOMRect { return { left: 0, top: 0, width: 1000, height: 600 } as DOMRect; }
 }
 
@@ -53,6 +55,7 @@ interface Sayfa {
   girdiler: Girdiler;
   etkilesim: ReturnType<typeof vi.fn>;
   duraklat: ReturnType<typeof vi.fn>;
+  suruklendi: ReturnType<typeof vi.fn>;
   basili: (code: string, repeat?: boolean) => void;
   birakildi: (code: string) => void;
   imlec: (tur: string, a?: ImlecAyrinti, hedef?: EventTarget) => void;
@@ -72,10 +75,11 @@ function sayfaKur(): Sayfa {
   const tuval = new SahteTuval();
   const etkilesim = vi.fn();
   const duraklat = vi.fn();
-  const girdiler = new Girdiler(tuval as unknown as HTMLCanvasElement, { etkilesim, duraklat });
+  const suruklendi = vi.fn();
+  const girdiler = new Girdiler(tuval as unknown as HTMLCanvasElement, { etkilesim, duraklat, suruklendi });
   girdiler.etkin = true;
   return {
-    pencere, tuval, belge, girdiler, etkilesim, duraklat,
+    pencere, tuval, belge, girdiler, etkilesim, duraklat, suruklendi,
     basili: (code, repeat = false) => { pencere.dispatchEvent(new KlavyeOlayi('keydown', code, repeat)); },
     birakildi: (code) => { pencere.dispatchEvent(new KlavyeOlayi('keyup', code)); },
     imlec: (tur, a, hedef = pencere) => { hedef.dispatchEvent(new ImlecOlayi(tur, a)); },
@@ -321,5 +325,36 @@ describe('closing', () => {
     s.imlec('pointerup', { id: 2, x: 800, y: 300, zaman: 50 });
     expect(s.girdiler.durum).toEqual({ ileri: 0, yan: 0, egil: false, hizli: false });
     expect(s.etkilesim).not.toHaveBeenCalled();
+  });
+});
+
+describe('a browser that keeps the mouse to itself', () => {
+  const reddeden = async (): Promise<Sayfa> => {
+    const s = sayfaKur(); s.tuval.requestPointerLock.mockImplementation(() => Promise.reject(new Error('refused')));
+    s.imlec('mousedown', { tur: 'mouse', zaman: 100 }, s.tuval); await vi.waitFor(() => { expect(s.tuval.requestPointerLock).toHaveBeenCalledTimes(2); }); await Promise.resolve(); await Promise.resolve();
+    return s;
+  };
+
+  test('dragging with the button held turns the view, moving without it does not', async () => {
+    const s = await reddeden();
+    s.imlec('mousemove', { tur: 'mouse', hareketX: 50, hareketY: -10, basili: 1 }, s.pencere);
+    const b = s.girdiler.bakisAl(); expect(b.x).toBeCloseTo(50 * 0.0048); expect(b.y).toBeCloseTo(-10 * 0.0048);
+    s.imlec('mousemove', { tur: 'mouse', hareketX: 50, basili: 0 }, s.pencere); expect(s.girdiler.bakisAl().x).toBe(0);
+    s.imlec('mouseup', { tur: 'mouse', zaman: 200 }, s.pencere); expect(s.etkilesim).not.toHaveBeenCalled();
+    s.imlec('mousemove', { tur: 'mouse', hareketX: 50, basili: 1 }, s.pencere); expect(s.girdiler.bakisAl().x).toBe(0);
+    s.girdiler.kapat();
+  });
+
+  test('a short press that turned nothing acts, and only where the lock was refused', async () => {
+    const s = await reddeden();
+    s.imlec('mouseup', { tur: 'mouse', zaman: 220 }, s.pencere); expect(s.etkilesim).toHaveBeenCalledTimes(1); s.girdiler.kapat();
+    const k = sayfaKur(); k.imlec('mousedown', { tur: 'mouse', zaman: 100 }, k.tuval); k.belge.pointerLockElement = k.tuval; await Promise.resolve(); await Promise.resolve();
+    k.imlec('mouseup', { tur: 'mouse', zaman: 220 }, k.pencere); expect(k.etkilesim).not.toHaveBeenCalled(); k.girdiler.kapat();
+  });
+
+  test('it tells once a drag is under way, so that the hint can go', async () => {
+    const s = await reddeden();
+    for (let i = 0; i < 5; i++) s.imlec('mousemove', { tur: 'mouse', hareketX: 20, basili: 1 }, s.pencere);
+    expect(s.suruklendi).toHaveBeenCalledTimes(1); s.girdiler.kapat();
   });
 });

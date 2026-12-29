@@ -128,7 +128,7 @@ async function sahneyiKur(plan: Plan, tuval: HTMLCanvasElement, kamera: string, 
     egil: () => { girdiler.egilmeyiDegistir(); arayuz.egik(girdiler.egikKilitli); },
   }, dokunmatik);
   document.body.append(arayuz.kok);
-  const girdiler = new Girdiler(tuval, { etkilesim: () => etkiles(), duraklat: () => durumYap('durak') });
+  const girdiler = new Girdiler(tuval, { etkilesim: () => etkiles(), duraklat: () => durumYap('durak'), suruklendi: () => arayuz.suruklendi() });
   girdiler.cubukGorseli = arayuz.cubukGorseli();
 
   function durumYap(d: typeof durum): void {
@@ -156,7 +156,7 @@ async function sahneyiKur(plan: Plan, tuval: HTMLCanvasElement, kamera: string, 
   globalThis.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && durum === 'gezi' && !document.pointerLockElement) durumYap('durak');
   }, { signal });
-  document.addEventListener('pointerlockerror', () => arayuz.kilitIpucu(durum === 'gezi' && !dokunmatik), { signal });
+  document.addEventListener('pointerlockerror', () => arayuz.kilitIpucu(durum === 'gezi' && !dokunmatik, true), { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'gezi') durumYap('durak'); }, { signal });
 
   function uygula(): void {

@@ -35,6 +35,7 @@ export class Arayuz {
   private readonly duyulan = el('p', 'duyulan');
   private duyulanSonu = 0;
   private readonly ipucu = el('p', 'kilit-ipucu', tr.controls.lockHint);
+  private suruklemeyiBiliyor = false;
   private readonly dokunma = el('div', 'dokunma');
   private readonly egilDugmesi: HTMLButtonElement;
   readonly cubuk = el('div', 'cubuk');
@@ -192,7 +193,12 @@ export class Arayuz {
     this.duyulanSonu = window.setTimeout(() => { this.duyulan.classList.remove('gorunur'); }, 2200 + 70 * metin.length);
   }
 
-  kilitIpucu(goster: boolean): void { this.ipucu.hidden = !goster; }
+  /** How he looks about; `surukle`: the browser keeps the mouse to itself, so he drags. Once he has done so it is not said again. */
+  kilitIpucu(goster: boolean, surukle = false): void {
+    this.ipucu.textContent = surukle ? tr.controls.dragHint : tr.controls.lockHint;
+    this.ipucu.hidden = !goster || (surukle && this.suruklemeyiBiliyor);
+  }
+  suruklendi(): void { this.suruklemeyiBiliyor = true; this.ipucu.hidden = true; }
 
   egik(egik: boolean): void {
     if (this.egilDugmesi.getAttribute('aria-pressed') === String(egik)) return;

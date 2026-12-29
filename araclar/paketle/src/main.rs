@@ -298,16 +298,18 @@ fn later(name: &str, apart: &[String]) -> Option<usize> {
     apart.iter().position(|a| name.starts_with(a))
 }
 
+/// Every part begins with it: a server that looks at the first bytes would take a part for the picture that lies first in it.
+const MARK: &[u8; 8] = b"KARASU1\n";
+
 /// Lays them into parts; gives these with their names, and the index. A part is named by what is in it as well: an index never meets the part of another day.
 fn parts(all: Vec<Packed>, size: usize, apart: &[String]) -> Res<(Vec<File>, Value)> {
-    let (mut parts, mut files, mut of) = (vec![Vec::new()], Map::new(), None);
+    let (mut parts, mut files, mut of) = (vec![MARK.to_vec()], Map::new(), None);
     for p in all {
         let now = later(&p.name, apart);
-        if parts
-            .last()
-            .is_some_and(|l| !l.is_empty() && (l.len() + p.bytes.len() > size || now != of))
-        {
-            parts.push(Vec::new());
+        if parts.last().is_some_and(|l| {
+            l.len() > MARK.len() && (l.len() + p.bytes.len() > size + MARK.len() || now != of)
+        }) {
+            parts.push(MARK.to_vec());
         }
         of = now;
         let k = parts.len() - 1;
@@ -484,11 +486,12 @@ mod tests {
         let (laid, index) = parts(all(), 10, &["ses/".into()]).expect("parts");
         assert_eq!(
             laid.iter().map(|p| p.1.len()).collect::<Vec<_>>(),
-            [9, 5, 20, 2]
+            [17, 13, 28, 10]
         );
-        assert_eq!(index["dosya"]["b"], json!([0, 6, 3, "ham"]));
-        assert_eq!(index["dosya"]["ses/f"], json!([3, 1, 1, "ham"]));
-        assert_eq!(index["parca"][1], json!([laid[1].0, 5]));
+        assert!(laid.iter().all(|p| p.1.starts_with(MARK)));
+        assert_eq!(index["dosya"]["b"], json!([0, 14, 3, "ham"]));
+        assert_eq!(index["dosya"]["ses/f"], json!([3, 9, 1, "ham"]));
+        assert_eq!(index["parca"][1], json!([laid[1].0, 13]));
         // what was meant to come later comes with the rest where nothing sets it apart
         assert_eq!(
             parts(all(), 25, &[])
@@ -497,7 +500,7 @@ mod tests {
                 .iter()
                 .map(|p| p.1.len())
                 .collect::<Vec<_>>(),
-            [14, 22]
+            [22, 30]
         );
     }
 
@@ -519,7 +522,7 @@ mod tests {
                 .0
                 .clone()
         };
-        assert_eq!(name(97), "00-ca978112ca1b.paket");
+        assert_eq!(name(97), "00-c075e6578d85.paket");
         assert_ne!(name(97), name(98));
     }
 

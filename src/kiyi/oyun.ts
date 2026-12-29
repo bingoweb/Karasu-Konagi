@@ -7,7 +7,7 @@ import { Girdiler, isaretciKilidi } from '../giris/girdi.ts';
 import { cizerKur, kartBitsin, yanYanaDerle } from '../goruntu/cizer.ts';
 import { tr } from '../metin/tr.ts';
 import { GOZ_BOYU, gezdirKur } from './gezdir.ts';
-import { gelenBayt } from './kok.ts';
+import { beklenenBayt, gelenBayt, parcalariBirak } from './kok.ts';
 import { kiyiyiKur, type An } from './kur.ts';
 import { gorus, olcekKur, HEDEF } from './olcek.ts';
 import { engelOku, oynaKur } from './oyna.ts';
@@ -47,7 +47,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   cizer.onDeviceLost = (bilgi) => { varsayilanKayip.call(cizer, bilgi); dusur(tr.deviceLost, new Error(`${bilgi.api} device lost: ${bilgi.message}`)); };
 
   // while it comes one sees that it comes
-  const sayac = setInterval(() => { if (yukleniyor) yukleniyor.textContent = `${tr.shore.loading} ${Math.round(gelenBayt() / 1048576)} MB`; }, 250);
+  const sayac = setInterval(() => { if (yukleniyor) yukleniyor.textContent = `${tr.shore.loading} ${[gelenBayt(), beklenenBayt()].filter((b, i) => i === 0 || b > 0).map((b) => Math.round(b / 1048576)).join(' / ')} MB`; }, 250);
   signal.addEventListener('abort', () => { clearInterval(sayac); });
   const olcek = olcekKur(dokunmatik ? 0.5 : 0.65);
   /** The picture's own points: the window's, as many as the wished quality and the card's patience allow. */
@@ -105,7 +105,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     if (gecis) return;
     gecis = true;
     // only a touch or a key lets a page make a sound: now is the moment
-    sesSozu ??= sesKur().then((s) => { ses = s; s.duzey(0); s.yazdir((y) => { if (ayarlar.yaziliSes && durum === 'gezi') arayuz.duyulanYaz(y); }); }).catch((hata: unknown) => { console.error(hata); });
+    sesSozu ??= sesKur().then((s) => { parcalariBirak(); ses = s; s.duzey(0); s.yazdir((y) => { if (ayarlar.yaziliSes && durum === 'gezi') arayuz.duyulanYaz(y); }); }).catch((hata: unknown) => { sesSozu = null; console.error(hata); });
     if (!dokunmatik) void isaretciKilidi(tuval);
     await karart(SINIR.karar);
     if (kayip) return;
@@ -215,7 +215,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   // Ready once its first pictures have settled; until then it stays dark.
   await cizilsin(8);
   if (kayip) return;
-  yukleniyor?.remove(); aydinlat(2); kok.dataset.sceneReady = 'true';
+  parcalariBirak(); yukleniyor?.remove(); aydinlat(2); kok.dataset.sceneReady = 'true';
   window.addEventListener('pagehide', () => { if (durum === 'gezi') durumYap('durak'); void cizer.setAnimationLoop(null); }, { signal });
   window.addEventListener('pageshow', (e) => { if (!e.persisted || kayip) return; onceki = performance.now(); ciz = 1; void cizer.setAnimationLoop(kare); }, { signal });
 }

@@ -18,8 +18,10 @@
     "test:plan": "uv run --no-project --python 3.15 python -m unittest discover -s plan -p \"test_*.py\" -v",
     "test:scripts": "uv run --no-project --python 3.15 python -m unittest discover -s scripts -p \"test_*.py\" -v",
     "test:dusur": "cd blender/arac/dusur && cargo clippy --release --locked --all-targets -- -D warnings && cargo test --release --locked",
+    "test:paketle": "cd araclar/paketle && cargo clippy --release --locked --all-targets -- -D warnings && cargo test --release --locked",
+    "paketle": "cargo run --release --locked --manifest-path araclar/paketle/Cargo.toml -- araclar/paketle/kiyi.json uretim/kiyi public/varlik/kiyi varlik-listesi.json",
     "plan": "uv run --no-project --python 3.15 python plan/denetle.py && uv run --no-project --python 3.15 python plan/ciz.py --kontrol",
-    "kapi:hizli": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run test:py && pnpm run test:plan && pnpm run test:scripts && pnpm run test:dusur && pnpm run plan",
+    "kapi:hizli": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run test:py && pnpm run test:plan && pnpm run test:scripts && pnpm run test:dusur && pnpm run test:paketle && pnpm run plan",
     "kapi": "pnpm run kapi:hizli && pnpm run build && node scripts/kapi.ts",
     "gezi:tam": "node scripts/gezi-tam.ts",
     "kareler:k6": "pnpm run build && node araclar/gezi-tarayici.ts --kareler"

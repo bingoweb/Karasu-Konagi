@@ -2,20 +2,19 @@
 // so that a crown keeps its depth when one walks past it.
 import { ClampToEdgeWrapping, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, Mesh, NodeMaterial, type PerspectiveCamera, type Texture } from 'three/webgpu';
 import { Discard, Fn, If, abs, atan, attribute, cameraPosition, clamp, dFdx, dFdy, dot, exp, float, floor, fract, int, length, log2, max, mix, normalize, positionWorld, select, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
-import { KOK, ikili, json } from './kok.ts';
-import { hamdan } from './resim.ts';
+import { KOK, json } from './kok.ts';
+import { hamResim } from './resim.ts';
 
 interface Say { en: number; boy: number; yan: number; turler: { ad: string; r: number; z0: number; z1: number }[]; yerler: number[][] }
 
 export async function agacKur(isik: any, gurultu: (kare: any) => any, gizli: (p: any, goz: any) => any, v = KOK) {
-  const parca = async (ad: string): Promise<Uint8Array<ArrayBuffer>> => new Uint8Array(await ikili(v + ad));
-  const [say, a, b] = await Promise.all([json<Say>(`${v}agac.json`), parca('agac_a.bin'), parca('agac_b.bin')]);
-  const dizi = (veri: Uint8Array<ArrayBuffer>, renkli: boolean): Texture => {
-    const t = hamdan(veri, say.en, say.boy, say.yan * say.turler.length, renkli, true);
+  const say = await json<Say>(`${v}agac.json`);
+  const dizi = async (ad: string, renkli: boolean): Promise<Texture> => {
+    const t = await hamResim(v + ad, say.en, say.boy, say.yan * say.turler.length, renkli, true);
     t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 4;
     return t;
   };
-  const A = texture(dizi(a, true)), B = texture(dizi(b, false)), kare = uniform(0), yakin = uniform(0);
+  const [a, b] = await Promise.all([dizi('agac_a.bin', true), dizi('agac_b.bin', false)]), A = texture(a), B = texture(b), kare = uniform(0), yakin = uniform(0);
   const yer = attribute('yer', 'vec4') as any, don = attribute('don', 'vec4') as any, olcu = attribute('olcu', 'vec3') as any, kose = attribute('position', 'vec3') as any;  // where and how large; how it is turned, its kind; radius, foot and top of the kind
   const PAY = 1.06, m = new NodeMaterial();
   m.fog = false; m.lights = false; m.side = DoubleSide;

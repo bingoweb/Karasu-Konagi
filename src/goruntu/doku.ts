@@ -1,8 +1,8 @@
 // Pictures packed by the card itself, a quarter of their size and with all their coarser levels: a scan of a thousand points a side takes five megabytes as it comes, one and a third packed, and is read faster.
 import { ExternalTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace, type Texture, type WebGPURenderer } from 'three/webgpu';
 
-/** One sheet: a picture or its bare bytes (red, green, blue, fourth), its first row the one at v = 0; and the picture whose red becomes its fourth channel. */
-export interface Kat { resim: ImageBitmap | Uint8Array<ArrayBuffer>; dorduncu?: ImageBitmap }
+/** One sheet: a picture or its bare bytes (red, green, blue, fourth), its first row the one at v = 0; the picture whose red becomes its fourth channel; and where in both it begins. */
+export interface Kat { resim: ImageBitmap | Uint8Array<ArrayBuffer>; dorduncu?: ImageBitmap; bas?: readonly [number, number] }
 
 const SATIR = 16;  // blocks: a row of a copied buffer is a multiple of 256 bytes
 
@@ -120,6 +120,9 @@ export function dokuYap(en: number, boy: number, katlar: readonly Kat[], renk: b
     p.setPipeline(boru); p.setBindGroup(0, cihaz.createBindGroup({ layout: boru.getBindGroupLayout(0), entries: bag.map((resource, binding) => ({ binding, resource })) }));
     p.dispatchWorkgroups(Math.ceil(x / 8), Math.ceil(y / 8)); p.end();
   };
+  // one pair for all the sheets: a hundred and twenty of them would lie on the card at once
+  const [uc, tek] = katlar.some((k) => k.dorduncu) ? [0, 1].map(() => cihaz.createTexture({ size: [en, boy], format: 'rgba8unorm', usage: U.TEXTURE_BINDING | U.COPY_DST | U.RENDER_ATTACHMENT })) : [];
+  if (uc && tek) silinecek.push(uc, tek);
   let blok: GPUBuffer | null = null, olcu: GPUBuffer | null = null;
   if (paketler) {
     blok = cihaz.createBuffer({ size: toplam * 16, usage: B.STORAGE | B.COPY_SRC });
@@ -131,13 +134,12 @@ export function dokuYap(en: number, boy: number, katlar: readonly Kat[], renk: b
   katlar.forEach((kat, z) => {
     const koy = (t: GPUTexture, r: Kat['resim']): void => {
       if (r instanceof Uint8Array) cihaz.queue.writeTexture({ texture: t }, r, { bytesPerRow: en * 4, rowsPerImage: boy }, [en, boy]);
-      else cihaz.queue.copyExternalImageToTexture({ source: r }, { texture: t }, [en, boy]);
+      else cihaz.queue.copyExternalImageToTexture({ source: r, origin: [...(kat.bas ?? [0, 0])] }, { texture: t }, [en, boy]);
     };
     const k = cihaz.createCommandEncoder();
-    if (kat.dorduncu) {
-      const [bir, iki] = [0, 1].map(() => cihaz.createTexture({ size: [en, boy], format: 'rgba8unorm', usage: U.TEXTURE_BINDING | U.COPY_DST | U.RENDER_ATTACHMENT })) as [GPUTexture, GPUTexture];
-      koy(bir, kat.resim); koy(iki, kat.dorduncu); silinecek.push(bir, iki);
-      gec(k, kart!.dorduncu, [bir.createView(), iki.createView(), duz(ara, 0)], en, boy);
+    if (kat.dorduncu && uc && tek) {
+      koy(uc, kat.resim); koy(tek, kat.dorduncu);
+      gec(k, kart!.dorduncu, [uc.createView(), tek.createView(), duz(ara, 0)], en, boy);
     } else koy(ara, kat.resim);
     for (let i = 1; i < duzey; i++) gec(k, kart!.incelt[renk ? 1 : 0], [duz(ara, i - 1), duz(ara, i)], yerler[i]!.en, yerler[i]!.boy);
     yerler.forEach((d, i) => {

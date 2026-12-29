@@ -49,7 +49,7 @@ Kişisel veri toplanmaz, hesap yoktur, dışarıya istek gitmez. Yalnız kalına
 
 - **Ölçü cihazı:** Intel i7-1255U, Iris Xe. 1920×1080'de orta ayarda en az 30 kare/saniye. Orta sınıf bir telefonda en az 30 kare/saniye (telefon ayarı).
 - **Sahne bütçesi:** görünen en çok 1,5 milyon üçgen, en çok 300 çizim çağrısı.
-- **İndirme:** ilk yürünebilir an 20 MB'ın altında veriyle gelir; kalanı oda oda, kare takılmadan yüklenir. Toplam en çok 120 MB.
+- **İndirme:** her bölge kendi paketiyle gelir, bir bölge en çok 150 MB'tır (ADR 0005). Hedef: ilk yürünebilir an 20 MB'ın altında veriyle gelir, kalanı bölge bölge, kare takılmadan yüklenir.
 - **Ses üretimi:** en çok 10.000 ElevenLabs kredisi. Başka ücretli hizmet yoktur.
 - **Yayın:** ilk bölüm beğenilince, kullanıcının onayıyla.
 

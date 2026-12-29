@@ -1,7 +1,8 @@
 // The bride's hair: what has fallen on mud and water is a picture of all its strands as seen from above, on a skin that follows both; over it the strands on top, one by one.
-import { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, DoubleSide, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, NodeMaterial, RGBAFormat, StorageBufferAttribute, UnsignedByteType, Vector3, type PerspectiveCamera } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DoubleSide, InstancedBufferGeometry, Mesh, NodeMaterial, StorageBufferAttribute, Vector3, type PerspectiveCamera } from 'three/webgpu';
 import { Discard, Fn, If, abs, cameraPosition, clamp, cross, dFdx, dFdy, dot, float, floor, fract, instanceIndex, length, max, min, mix, normalize, positionWorld, select, sin, smoothstep, sqrt, storage, texture, uint, uniform, varyingProperty, vec2, vec3, vec4, vertexIndex } from '../goruntu/tsl.ts';
 import { KOK, ikili, json } from './kok.ts';
+import { hamResim } from './resim.ts';
 import { sayi } from '../goruntu/deneme.ts';
 
 const ALTTA = sayi('altta', 0.3), TELTEK = sayi('teltek', 0.06);  // how much light gets down to the mass under the strands; how far the glints of neighbours lie apart
@@ -9,9 +10,9 @@ const HALATTA = sayi('halatta', 0.9);  // the same on a lock that lies as a rope
 const ISLAK = sayi('islaktel', 1);  // how much of the film of water that holds a lock together shines on it
 
 export async function sacKur(isik: any, gurultu: (kare: any) => any, v = `${KOK}sac/`) {
-  const [tel_, telHam, say, resim, ham] = await Promise.all([json(`${v}tel.json`), ikili(`${v}tel.bin`), json(`${v}sac.json`), ikili(`${v}sac_resim.bin`), ikili(`${v}sac_ag.bin`)]);
-  const t = new DataTexture(new Uint8Array(resim), say.en, say.boy, RGBAFormat, UnsignedByteType);
-  t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = true; t.anisotropy = 16; t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.needsUpdate = true;
+  const [tel_, telHam, say, ham] = await Promise.all([json(`${v}tel.json`), ikili(`${v}tel.bin`), json(`${v}sac.json`), ikili(`${v}sac_ag.bin`)]);
+  const t = await hamResim(`${v}sac_resim.bin`, say.en, say.boy, 1, false, false, true);
+  t.anisotropy = 16; t.wrapS = t.wrapT = ClampToEdgeWrapping;
   const kare = uniform(0), oku = texture(t), boy = vec2(say.en, say.boy);
   const yatan = new NodeMaterial();
   yatan.fog = false; yatan.lights = false; yatan.side = DoubleSide;

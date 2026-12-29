@@ -307,7 +307,7 @@ async function kiyi(tarayici: Browser): Promise<void> {
     } else {
       if (!son.ariza) throw new Error('Kıyı açılamadı ama arıza ekranı da gelmedi');
       const acilmali = await page.evaluate(async () => {
-        const kart = await (navigator as { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu?.requestAdapter().catch(() => null), veri = await fetch('varlik/kiyi/esya.json');
+        const kart = await (navigator as { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu?.requestAdapter().catch(() => null), veri = await fetch('varlik/kiyi/dizin.json');
         return Boolean(kart) && veri.ok && !veri.headers.get('content-type')?.startsWith('text/html');
       });
       if (acilmali) throw new Error(`Kıyı açılmalıydı: ${son.ariza}`);

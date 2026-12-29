@@ -24,7 +24,7 @@ async function yuruyen(sakin = false) {
 
 beforeEach(() => {
   // a shore with nothing on it to walk against
-  vi.stubGlobal('fetch', async (ad: string) => new Response(ad.endsWith('.json') ? JSON.stringify({ x0: -21, y0: -14, her: 1, en: 43, boy: 40, olcek: 100 }) : new Int16Array(43 * 40).fill(900).buffer));
+  vi.stubGlobal('fetch', async (ad: string) => ad.endsWith('dizin.json') ? new Response(null, { status: 404 }) : new Response(ad.endsWith('.json') ? JSON.stringify({ x0: -21, y0: -14, her: 1, en: 43, boy: 40, olcek: 100 }) : new Int16Array(43 * 40).fill(900).buffer));
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 

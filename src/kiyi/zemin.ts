@@ -1,11 +1,11 @@
 // The ground of the shore out of the new build: two real muds whose photographs are pushed aside so that no clod comes twice, silt, prints full of water, and a film of
 // it in every hollow. The look is blender/sahne/ayakkabilar.py, mud_material, once more. The strip with the shoes comes in both of its states.
 import {
-  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NearestFilter, NodeMaterial, NoColorSpace, RepeatWrapping, RGBAFormat, RGFormat, UnsignedByteType, Vector2,
+  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, HalfFloatType, Mesh, NearestFilter, NodeMaterial, NoColorSpace, RepeatWrapping, RGFormat, UnsignedByteType, Vector2, type Texture,
 } from 'three/webgpu';
 import { Fn, If, abs, cameraPosition, clamp, dFdx, dFdy, dot, exp, float, floor, fract, int, interleavedGradientNoise, ivec2, length, max, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { suyunAynasi } from './isik.ts';
-import { yigin } from './resim.ts';
+import { hamResim, yigin } from './resim.ts';
 import { KOK, ikili, json } from './kok.ts';
 import { sayi } from '../goruntu/deneme.ts';
 
@@ -17,12 +17,11 @@ const ayar = (ad: string, yok: number): any => { if (!import.meta.env.DEV) retur
 const PARLAK = ayar('parlak', 0.17), KABARIK = ayar('kabarik', 1.5), KARA = ayar('kara', 0.52), KESKIN = sayi('keskin', -1), KIYIDA = sayi('kiyida', 0.0024), DOLU = ayar('dolumu', 0.55), SIG = ayar('sig', SIG_), SIRILSIKLAM = sayi('sirilsiklam', 0.28), ISILTI = ayar('isilti', 0.03), DIKTE = ayar('dikte', 0.25), MENIS = ayar('menis', 0.06), TANE = ayar('tane', 0.1), TANEFAR = ayar('tanefar', 0.1), TANEALT = ayar('tanealt', 0.05), TANEKABA = ayar('tanekaba', 3), EGIK = ayar('egik', 0.7);  // soaked mud: how much of its dry roughness is left, how much more its clods stand out for whoever looks along them, how much darker it is
 
 
-function resim(veri: ArrayBuffer, en: number, boy: number, tekrar: boolean): DataTexture {
-  const t = new DataTexture(new Uint8Array(veri), en, boy, RGBAFormat, UnsignedByteType);
-  t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = true; t.anisotropy = 16; t.colorSpace = NoColorSpace;
-  t.wrapS = t.wrapT = tekrar ? RepeatWrapping : ClampToEdgeWrapping; t.needsUpdate = true;
+const resim = async (ad: string, en: number, boy: number, tekrar: boolean): Promise<Texture> => {
+  const t = await hamResim(ad, en, boy, 1, false, false, true);
+  t.anisotropy = 16; t.wrapS = t.wrapT = tekrar ? RepeatWrapping : ClampToEdgeWrapping;
   return t;
-}
+};
 function itme(veri: ArrayBuffer, en: number, boy: number): DataTexture {
   const t = new DataTexture(new Uint16Array(veri), en, boy, RGFormat, HalfFloatType);
   t.minFilter = t.magFilter = NearestFilter; t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.needsUpdate = true;  // read by its points, so that it needs no sampler
@@ -38,8 +37,8 @@ export async function zeminKur(sahne: { gol: number; sis: { slope: number } }, i
   const kiyi = await kiyiSoz;
   const [say, doku, yerler, dizin] = await Promise.all(['zemin', 'doku', 'yerler', 'esya'].map((ad) => json(`${v}${ad}.json`)));
   const adlar = ['camur_ince', 'camur_kesek', 'yaprak'] as const;
-  const [desen, renkler] = await Promise.all([ikili(`${v}desen.bin`), yigin(v, adlar.map((a) => `${a}_renk.jpg`), true)]), bicimler = kiyi.bicimler;
-  const renkOku = texture(renkler), bicimOku = texture(bicimler), desenOku = texture(resim(desen, 1024, 1024, true));
+  const [desen, renkler] = await Promise.all([resim(`${v}desen.bin`, 1024, 1024, true), yigin(v, adlar.map((a) => `${a}_renk.jpg`), true)]), bicimler = kiyi.bicimler;
+  const renkOku = texture(renkler), bicimOku = texture(bicimler), desenOku = texture(desen);
   const yumusak = (a: number, b: number, x: any, lo: any = 0, hi: any = 1): any => mix(float(lo), float(hi), smoothstep(float(a), float(b), x));
   /** Hue kept, less or more colourful, darker or lighter. */
   const ton = (c: any, dolu: number, acik: number): any => mix(vec3(max(c.x, max(c.y, c.z))), c, dolu).mul(acik);
@@ -75,8 +74,8 @@ export async function zeminKur(sahne: { gol: number; sis: { slope: number } }, i
 
   const parca = async (ad: 'serit' | 'serit_don' | 'toprak' | 'iz' | 'iz_don') => {
     const karada_ = ad === 'toprak';
-    const s = say[ad] as Parca, [a, b, k_, ...ag] = await Promise.all([ikili(`${v}${ad}_a.bin`), ikili(`${v}${ad}_b.bin`), ikili(`${v}${ad}_k.bin`), ...s.duzeyler.map((_, k) => ikili(`${v}${ad}_${k}.bin`))]);
-    const A = texture(resim(a!, s.en, s.boy, false)), B = texture(resim(b!, s.en, s.boy, false)), K = texture(itme(k_!, s.kayma.en, s.kayma.boy));
+    const s = say[ad] as Parca, [a, b, k_, ...ag] = await Promise.all([resim(`${v}${ad}_a.bin`, s.en, s.boy, false), resim(`${v}${ad}_b.bin`, s.en, s.boy, false), ikili(`${v}${ad}_k.bin`), ...s.duzeyler.map((_, k) => ikili(`${v}${ad}_${k}.bin`))]);
+    const A = texture(a), B = texture(b), K = texture(itme(k_, s.kayma.en, s.kayma.boy));
     const m = new NodeMaterial();
     m.fog = false; m.lights = false;
     m.fragmentNode = Fn(() => {

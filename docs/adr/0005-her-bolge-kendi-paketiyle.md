@@ -1,0 +1,6 @@
+# ADR 0005 — Her bölge kendi paketiyle gelir
+
+- **Durum:** Kabul edildi (29 Aralık 2026)
+- **Bağlam:** Oyunda gezilen ilk yer olan göl kıyısının ham verisi 625 MB. Taramaların dokuları, sisin hesaplanmış akışı ve ışığı yakından bakılınca da gerçek dursun diye büyük. Bütün oyun için yazılmış 120 MB sınırına tek kıyı bile sığmaz; o sınır gri ev döneminden kalmıştı.
+- **Karar:** Sınır bütün oyuna değil bölgeye konur: her bölge kendi klasöründe, kendi diziniyle gelir ve en çok 150 MB'tır. Paketi `araclar/paketle` yapar. Fotoğraflar ve dört kanallı levhalar AVIF olur; ağlar ve tablolar sayı sayı farkları alınıp sıkıştırılır; sis tablolarında gözün seçemeyeceği alt bitler atılır. Hangi dosyanın ne kadar kaybedebileceği bölgenin tarifinde yazar (`araclar/paketle/kiyi.json`). Parçalar yaklaşık 8 MB'tır, ilk gereken önce durur; her parçanın adında içeriğinin özeti yazar, böylece yeni bir dizin eski bir parçayla hiç karşılaşmaz. Tarayıcı kendi çözücülerini kullanır, siteye yeni bir kitaplık girmez.
+- **Sonuçlar:** Bir bölge gezilirken sıradaki bölge arkadan iner. İlk adımın 20 MB'tan az veriyle atılması hedef olarak durur, henüz yapılmadı: şimdilik kıyının tamamı iner, sonra perde açılır. Tarif değişince kıyının dokuz görünüşü eskisiyle yan yana konur; fark göze çarpıyorsa o tür dosyanın kaybı azaltılır. Ham veri `uretim/` altında, git dışında durur.

@@ -1,7 +1,8 @@
 // Pictures as the graphics card wants them.
 import { ClampToEdgeWrapping, RepeatWrapping, type Texture } from 'three/webgpu';
 import { dokuYap } from '../goruntu/doku.ts';
-import { ikili, yigit } from './kok.ts';
+import { ikili, levhalar, yigit } from './kok.ts';
+import { levhaYeri } from './paket.ts';
 
 // So many are unfolded at once: each is four times its packed size until it lies on the card, and three hundred of them together fill the memory of a small machine.
 const ELDE = 6;
@@ -41,10 +42,16 @@ export async function yigin(v: string, adlar: string[], renk: boolean, dorduncu?
   });
 }
 
-/** Bare points, four bytes each, the first row at v = 0: one sheet, or several one after the other. */
-export async function hamResim(ad: string, en: number, boy: number, kat: number, renk: boolean, dizi = kat > 1): Promise<Texture> {
-  return hamdan(new Uint8Array(await ikili(ad)), en, boy, kat, renk, dizi);
+/** Sheets of four numbers a point, the first row at v = 0; `tam`: to the last number. */
+export async function hamResim(ad: string, en: number, boy: number, kat: number, renk: boolean, dizi = kat > 1, tam = false): Promise<Texture> {
+  const l = await levhalar(ad);
+  if (!l) return hamdan(new Uint8Array(await ikili(ad)), en, boy, kat, renk, dizi, tam);
+  if (l.en !== en || l.boy !== boy || l.kat !== kat) throw new Error(`${ad}: ${l.kat} × ${l.en} × ${l.boy}`);
+  return sirayla(async () => {
+    const [resim, dorduncu] = await Promise.all([l.uc, l.dorduncu].map((b) => b && createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))) as [ImageBitmap, ImageBitmap | null];
+    try { return dokuYap(en, boy, Array.from({ length: kat }, (_, i) => ({ resim, ...(dorduncu && { dorduncu }), bas: levhaYeri(i, l.yan, en, boy) })), renk, dizi, tam); } finally { resim.close(); dorduncu?.close(); }
+  });
 }
-export function hamdan(veri: Uint8Array<ArrayBuffer>, en: number, boy: number, kat: number, renk: boolean, dizi = kat > 1): Texture {
-  return dokuYap(en, boy, Array.from({ length: kat }, (_, i) => ({ resim: veri.subarray(i * en * boy * 4, (i + 1) * en * boy * 4) })), renk, dizi);
+export function hamdan(veri: Uint8Array<ArrayBuffer>, en: number, boy: number, kat: number, renk: boolean, dizi = kat > 1, tam = false): Texture {
+  return dokuYap(en, boy, Array.from({ length: kat }, (_, i) => ({ resim: veri.subarray(i * en * boy * 4, (i + 1) * en * boy * 4) })), renk, dizi, tam);
 }

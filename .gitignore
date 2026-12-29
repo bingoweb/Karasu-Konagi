@@ -7,3 +7,4 @@ node_modules/
 __pycache__/
 blender/mcp/blender_mcp.py
 .env*
+araclar/paketle/target/

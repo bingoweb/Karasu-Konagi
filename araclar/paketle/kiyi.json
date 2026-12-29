@@ -1,0 +1,39 @@
+{
+  "source": "Göl kıyısının paketi",
+  "part": 8000000,
+  "first": ["zemin.json", "esya.json", "yerler.json", "isiklar.json", "doku.json", "sis/", "su_", "gok", "gol_", "mavi", "karsi", "fener", "agac", "serit", "toprak", "iz_", "e_araba", "e_"],
+  "apart": ["ses/"],
+  "without": ["e_araba_far_bicim.jpg", "e_araba_far_mat.jpg", "e_araba_far_renk.jpg", "e_ayak_onun.bin", "e_ayak_onun_bicim.jpg", "e_ayak_onun_mat.jpg", "e_ayak_onun_renk.jpg", "e_fener_cam_isik.jpg", "sac/sac_bak.png", "sac_don/sac_bak.png", "sis/golge_saf_egik_1.bin", "sis/golge_saf_kalkik_0.bin", "sis/golge_saf_kalkik_1.bin"],
+  "coarse": {"sis/pus.bin": ["half", 4], "sis/gezen_egik.bin": ["half", 4], "sis/gezen_kalkik.bin": ["half", 4], "sis/agiz_yol.bin": ["half", 3], "sis/gurultu.bin": ["byte", 2], "sis/girdap.bin": ["byte", 1], "sis/hava.bin": ["signed", 1], "sis/su.bin": ["signed", 1]},
+  "pictures": [
+    { "ends": "_renk.jpg", "loss": 28, "full": false },
+    { "ends": "_bicim.png", "loss": 6, "full": true },
+    { "ends": "batik_kutuk_bicim.jpg", "loss": 37, "full": true },
+    { "ends": "_bicim.jpg", "loss": 31, "full": true },
+    { "ends": "_mat.jpg", "loss": 34, "full": true },
+    { "ends": ".jpg", "loss": 16, "full": true }
+  ],
+  "sheets": {
+    "tas_ince.bin": { "size": [2048, 2048], "loss": [16, 16], "full": true },
+    "deri_ince.bin": { "size": [1024, 1024], "loss": [16, 16], "full": true },
+    "odun_ince.bin": { "size": [1024, 1024], "loss": [16, 16], "full": true },
+    "kumas_ince.bin": { "size": [1024, 1024], "loss": [16, 16], "full": true },
+    "damla.bin": { "size": [1024, 1024], "loss": [10, 10], "full": true },
+    "desen.bin": { "size": [1024, 1024], "loss": [14, 14], "full": true },
+    "kamis_resim.bin": { "size": [512, 512], "count": 4, "across": 2, "loss": [18, 12], "full": true },
+    "agac_a.bin": { "size": [384, 768], "count": 60, "across": 10, "loss": [29, 24], "full": true },
+    "agac_b.bin": { "size": [384, 768], "count": 60, "across": 10, "loss": [33, 33], "full": true },
+    "serit_a.bin": { "size": [1867, 1489], "loss": [10, 12], "full": true },
+    "serit_b.bin": { "size": [1867, 1489], "loss": [10, 12], "full": true },
+    "serit_don_a.bin": { "size": [1867, 1489], "loss": [10, 12], "full": true },
+    "serit_don_b.bin": { "size": [1867, 1489], "loss": [10, 12], "full": true },
+    "iz_a.bin": { "size": [411, 1141], "loss": [8, 10], "full": true },
+    "iz_b.bin": { "size": [411, 1141], "loss": [8, 10], "full": true },
+    "iz_don_a.bin": { "size": [411, 1141], "loss": [8, 10], "full": true },
+    "iz_don_b.bin": { "size": [411, 1141], "loss": [8, 10], "full": true },
+    "toprak_a.bin": { "size": [1761, 1601], "loss": [12, 14], "full": true },
+    "toprak_b.bin": { "size": [1761, 1601], "loss": [12, 14], "full": true },
+    "sac/sac_resim.bin": { "size": [1400, 1816], "loss": [8, 8], "full": true },
+    "sac_don/sac_resim.bin": { "size": [1752, 2064], "loss": [8, 8], "full": true }
+  }
+}

@@ -1,6 +1,6 @@
 // Things that stand about more than once: few triangles far off, more near by, each kind drawn in one go. Their skins were baked by Blender out of its own materials.
 import {
-  AddEquation, BufferAttribute, CustomBlending, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping,   Sphere, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
+  AddEquation, BufferAttribute, CustomBlending, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping, Sphere, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
 } from 'three/webgpu';
 import { abs, atan, attribute, cameraPosition, clamp, cos, cross, dFdx, dFdy, Discard, dot, exp, float, floor, Fn, fract, If, int, interleavedGradientNoise, inverseSqrt, length, max, mix, mod, normalize, positionWorld, pow, reflect, screenCoordinate, select, sin, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { suyunAynasi } from './isik.ts';
@@ -75,15 +75,16 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
   // who looks out of the water in a shoe (yuz.ts); and when that water began to tremble
   const yuz = { yer: uniform(new Vector3(0, 0, 9)), sag: uniform(new Vector3(1, 0, 0)), alt: uniform(new Vector3(0, 1, 0)), acik: uniform(0), parlak: uniform(0), titre: uniform(-99) }, yuzOku = Object.values(bicimler).some((b) => b.yuz) ? texture(await foto(`${v}yuz.jpg`, true, false)) : null;
   // the fine skin of weathered granite (tas_ince.py): what a skin baked at two millimetres a point leaves out
-  const tasVeri = Object.values(bicimler).some((b) => b.ince) ? new Uint8Array(await ikili(`${v}tas_ince.bin`)) : new Uint8Array([128, 128, 147, 60]), tasBoy = Math.sqrt(tasVeri.length / 4), tasDoku = hamdan(tasVeri, tasBoy, tasBoy, 1, false);
+  const kendi = (olur: boolean, ad: string, boy: number, yoksa: number[]): Promise<Texture> | Texture => (olur ? hamResim(v + ad, boy, boy, 1, false) : hamdan(new Uint8Array(yoksa), 1, 1, 1, false));
+  const tasDoku = await kendi(Object.values(bicimler).some((b) => b.ince), 'tas_ince.bin', 2048, [128, 128, 147, 60]);
   tasDoku.wrapS = tasDoku.wrapT = RepeatWrapping; tasDoku.anisotropy = 4;
   const tasOku = texture(tasDoku);
   // a real old leather's grain, creases and worn places, 25 cm of it (deri_ince.py)
-  const derili = Object.values(bicimler).some((b) => b.deri), deriVeri = derili ? new Uint8Array(await ikili(`${v}deri_ince.bin`)) : new Uint8Array([128, 128, 147, 128]), deriBoy = Math.sqrt(deriVeri.length / 4), deriDoku = hamdan(deriVeri, deriBoy, deriBoy, 1, false);
+  const deriDoku = await kendi(Object.values(bicimler).some((b) => b.deri), 'deri_ince.bin', 1024, [128, 128, 147, 128]);
   deriDoku.wrapS = deriDoku.wrapT = MirroredRepeatWrapping; deriDoku.anisotropy = 8;
   const deriOku = texture(deriDoku);
   // the finest grain of the rotten trunk, half a millimetre a point, wound round its own bent axis as its baked skin is (odun_ince.py, kutuk_giydir.py)
-  const damarli = Object.values(bicimler).some((b) => b.damar), odunVeri = damarli ? new Uint8Array(await ikili(`${v}odun_ince.bin`)) : new Uint8Array([128, 128, 147, 0]), odunBoy = Math.sqrt(odunVeri.length / 4), odunDoku = hamdan(odunVeri, odunBoy, odunBoy, 1, false);
+  const damarli = Object.values(bicimler).some((b) => b.damar), odunDoku = await kendi(damarli, 'odun_ince.bin', 1024, [128, 128, 147, 0]);
   odunDoku.wrapS = odunDoku.wrapT = MirroredRepeatWrapping; odunDoku.anisotropy = 8;
   const odunOku = texture(odunDoku), eksen = damarli ? await json(`${v}damar.json`) as { orta: number; yari: number; y: number[]; z: number[]; r: number[] } : null;
   const resimler = new Map<string, Promise<Texture>>();  // photographs that several kinds of plant share

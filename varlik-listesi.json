@@ -1,7 +1,139 @@
 [
   {
-    "path": "public/varlik/tv/olulerin-gecesi-1968.mp4",
+    "bytes": 6204009,
+    "path": "public/varlik/kiyi/00-175bf093cb00.paket",
+    "sha256": "175bf093cb006df44602024adfca0a6405ee1bbb0ee95098465ce09090866f50",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 5842177,
+    "path": "public/varlik/kiyi/01-8f5015896ef1.paket",
+    "sha256": "8f5015896ef17a14f5226d611b2915719a6ae4afd3af008cdae061357d6ae1ff",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7028928,
+    "path": "public/varlik/kiyi/02-ba1b00a1780d.paket",
+    "sha256": "ba1b00a1780d777446e2ba616d4cf95a791c31c33411a9cf26d83c873da3beb7",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 6450446,
+    "path": "public/varlik/kiyi/03-2f2f40dcbe53.paket",
+    "sha256": "2f2f40dcbe5385d89335d681a40efdc943d50aa89e40baeb512a97baec4393a7",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 3428826,
+    "path": "public/varlik/kiyi/04-cebd33860db8.paket",
+    "sha256": "cebd33860db85e84d3f4d28c4ae71f31fe2326636accc8dcd377fe2831411bd9",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7431627,
+    "path": "public/varlik/kiyi/05-32d37a6e1510.paket",
+    "sha256": "32d37a6e15100d2e3aeaef94ea27777273ddcbaeb64e64202e1e15ed40980e19",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 5273581,
+    "path": "public/varlik/kiyi/06-67458340a10b.paket",
+    "sha256": "67458340a10b3b1ba51e22a901976182b200f7b6c08877d3166fbf9e2161ad3a",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7058621,
+    "path": "public/varlik/kiyi/07-2dbbdc0c19cb.paket",
+    "sha256": "2dbbdc0c19cbcaa83311da1752eae9deb6f68b8b1fd3719cd4c3548625bd3e5c",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7173903,
+    "path": "public/varlik/kiyi/08-51ab7274889d.paket",
+    "sha256": "51ab7274889d242274f96c013dd5b0f35624c7db3d313d18910c4134b59c2291",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7926405,
+    "path": "public/varlik/kiyi/09-0d3d7f24f050.paket",
+    "sha256": "0d3d7f24f050b1c08d5fda8e13e1779b21c8e2625a56701299480d43f8a52516",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7912564,
+    "path": "public/varlik/kiyi/10-742d8072728e.paket",
+    "sha256": "742d8072728e5de88c75ad9e4080dc2acf80d77707f57c84257151ad11eada5a",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7997513,
+    "path": "public/varlik/kiyi/11-8448195c244c.paket",
+    "sha256": "8448195c244c286658a37e9e754801f4137c8e0f21d6a495cc8bc4e2586e8885",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7908335,
+    "path": "public/varlik/kiyi/12-c9fa7628b9e5.paket",
+    "sha256": "c9fa7628b9e58ae6c5ff6d6c26e79e55266a0f13ec49b3971722870cf0f992d8",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7915594,
+    "path": "public/varlik/kiyi/13-5ea6a46d6344.paket",
+    "sha256": "5ea6a46d63449d66297b6689dd7f4a7b741efd57d3b255c1b55f970e9420cb8e",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7830780,
+    "path": "public/varlik/kiyi/14-108662951f6a.paket",
+    "sha256": "108662951f6aa85d1b7b802eedf8ee58354796ae40f1e2263209c10c682a17e8",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7435935,
+    "path": "public/varlik/kiyi/15-26afe69b9698.paket",
+    "sha256": "26afe69b96983c1cf9275ecf3bac5c876f7d9ca8f3f07505d7b2b350a0191d4b",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7499805,
+    "path": "public/varlik/kiyi/16-92f485f7c430.paket",
+    "sha256": "92f485f7c430f317ab53abc1c322fb6c38f3a305032979ce2c0f42383c71b1ab",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7506782,
+    "path": "public/varlik/kiyi/17-af5f56ecc5ca.paket",
+    "sha256": "af5f56ecc5cab55129eaa1e24b3e181b37b113db8e1f64c48ba90b32ceb997ef",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 7526253,
+    "path": "public/varlik/kiyi/18-67429bf3abee.paket",
+    "sha256": "67429bf3abee06314e33c846c73dc35c96441c226511f330ac57337889152432",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 6087416,
+    "path": "public/varlik/kiyi/19-dbad724a3b6a.paket",
+    "sha256": "dbad724a3b6ace196722bcd8ff470243f7eed2aad0ffb19e8b44846db4d40bef",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 1558156,
+    "path": "public/varlik/kiyi/20-125071710ed9.paket",
+    "sha256": "125071710ed9bfad523eb94985ac103858267d1e89f715af0826e33411e0f002",
+    "source": "Göl kıyısının paketi"
+  },
+  {
+    "bytes": 28067,
+    "path": "public/varlik/kiyi/dizin.json",
+    "sha256": "179a5bb608199a9fd9ada3c095d962c11ad5c6ddcbcebace8b1c8c0893d794bb",
+    "source": "Göl kıyısının paketi"
+  },
+  {
     "bytes": 6395457,
+    "path": "public/varlik/tv/olulerin-gecesi-1968.mp4",
     "sha256": "4367f5ac25feb095aad8e61f9d3a7a258b0ac7f2a1961e3da93a723b647ef294",
     "source": "Night of the Living Dead (1968)"
   }

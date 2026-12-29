@@ -34,7 +34,7 @@ Karanlık, sık bir ormanın ortasındaki bir açıklığın arkasında, yüksel
 
 - **Mahzen:** ana gövdenin doğu yarısının altında, ahırdan taş merdivenle inilir. Kışın toprak donunca gömülemeyen ölüler burada, tuz küplerinde beklerdi.
 - **Yıkama dehlizi:** mahzenden doğuya, ölü odalarının altından geçip yıkama evinin ızgarasının altına çıkar.
-- **Su yolu:** yıkama evinin altından ormanın altına, göle kadar inen uzun, alçak dehliz. Yetmiş yıl boyunca ölülerin yıkama suyu buradan göle aktı. Ağzı göl kıyısındadır; ziyaretçi oyunu oradan da girerek açabilir.
+- **Su yolu:** yıkama evinin altından ormanın altına, göle kadar inen uzun, alçak dehliz. Yetmiş yıl boyunca ölülerin yıkama suyu buradan göle aktı. Ağzı göl kıyısındadır; gecenin başında içine yalnız bakılır, sonunda ziyaretçi buradan çıkar.
 - **Sami'nin oyuğu:** yıkama dehlizinin ucundan kırkıncı mezarın dibine, elle kazılmış, altı metrelik dar bir delik; toprağı ahırdaki çuvallardadır.
 - **Kemiklik dehlizi:** mahzenden kuzeydoğuya, şapelin altındaki kemikliğe; kemiklikten şapelin içine dar bir merdiven çıkar.
 - **Sürünme dehlizi:** başodadaki kürsünün altındaki kapaktan, mutfağın altından mahzenin batı duvarına; diz üstü geçilir.

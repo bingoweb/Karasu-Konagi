@@ -1,5 +1,7 @@
 # Karasu Konağı — Altı karenin korku öğeleri
 
+> **Eskidir.** İlk evin ve ilk hikâyenin kareleridir. Bugün geçerli olan `docs/HIKAYE.md` ve `docs/ODALAR.md`'dir; adlar, yerler ve "Batı gotiği yoktur" kuralı orada değişti. Burada anlatılan kurulu bedenler oyunda kullanılır, yerleri `docs/HIKAYE.md` §7'dedir.
+
 > Bu belge Claude'un tasarımıdır (2026-12-11, kullanıcı: "yöreselliğe uygun çok korkutucu öğeler ekle, korku sansürsüz olmalı"). Ajan değiştirmez; yanlış ya da kurulamayan madde "Findings for Claude" satırına yazılır. `docs/ESKIME.md` evin nasıl çürüdüğünü, bu belge o çürümenin içinde neyin beklediğini söyler. Kurallar `docs/codex/BLENDER.md` §5b'dir: yumuşatma yok, karartma yok; tek sınırlar çocuğa gösterilen şiddet, cinsel içerik ve gerçek kişidir.
 
 ## 1. Kurallar

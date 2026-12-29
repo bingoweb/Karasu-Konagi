@@ -436,7 +436,7 @@ def washing_house(col):
     gable_roof("YIKAMA_cati", col, x0, x1, y0, y1, top, axis="x", pitch=30, wall=w)
     box("YIKAMA_baca", w, x1 - 1.2, x1 - 0.6, y1 - 1.4, y1 - 0.8, top + 0.4, top + 2.6, M["stone"])
     wax = max(blend_objects("candle_scan"), key=lambda o: o.data["boy"]).data  # the longest of the real ones, burnt down on the sill
-    fener.candle(w, "YIKAMA_pencere", (20.93, y0 + 0.16, G + 1.4), wax, "yoldan görünen tek pencere ışığı; ziyaretçi yaklaştıkça bir kez söner, yeniden yanar")
+    fener.candle(w, "YIKAMA_pencere", (20.93, y0 + 0.16, G + 1.4), wax, "yoldan görünen tek ışık; kırk yıldır söndürülmedi, eğilir, sönecek gibi olur, doğrulur; yalnız cenazeye sahip çıkılınca söner")
     tag(box("YIKAMA_izgara", w, 20.6, 21.4, -11.4, -10.6, G - 0.02, G, M["iron"]), "altından su sesi, kimi zaman bir nefes", "kaldırılır: su yoluna iner")
     shell("YIKAMA_kuyu", w, 20.5, 21.5, -11.5, -10.5, -3.0, G - 0.2, 0.1, {"S": [door(21.0, -3.0, 0.8, 2.0)]})
 
@@ -530,8 +530,8 @@ def rooms(col, mids, levels, crypt_z):
     box("Z3_tuz_cizgisi", z3, 4.2, 11.4, 4.0, 4.1, G + 0.02, G + 0.03, M["cloth"])
     box("Z3_yemlik", z3, 6.0, 11.4, -1.4, -0.7, G, G + 0.6, M["wood"])
     tag(box("Z3_zincir", z3, 11.3, 11.36, 2.0, 2.05, G + 0.6, G + 1.4, M["iron"]), "kendi kendine gerilir")
-    person("CANLI_selim_ahir", z3, 8.0, 1.5, G, pose="crawl", face=200,
-           hareket="diri: Selim; lamba gelince doğrulur, karanlığa, mahzene kaçar; ziyaretçinin sesini taklit eder")
+    person("CANLI_sami_ahir", z3, 8.0, 1.5, G, pose="crawl", face=200,
+           hareket="diri: Sami; lamba gelince doğrulur, ziyaretçinin yanından geçip mahzene dalar; sesini taklit eder")
     for k in range(6):
         tag(cyl(f"MAHZEN_tuz_kupu_{k}", z3, 5.2 + (k % 3) * 2.2, 0.0 + (k // 3) * 3.0, CELLAR, 1.3, 0.55, 0.45, n=12, material=M["stone"]),
             "tuzun yüzeyi içeriden kabarır", "kapağı açılınca tuzun içinde parçalanmış bir beden")
@@ -596,8 +596,8 @@ def rooms(col, mids, levels, crypt_z):
     # Ü2 lohusa (x -10..-2, y 5.6..12) and the passage inside the wall from Hatun's wardrobe
     u2 = sub(r, "U2_lohusa")
     box("U2_dosek", u2, -9.3, -7.5, 9.2, 11.2, F1, F1 + 0.25, M["cloth"])
-    person("KISI_U2_zehra", u2, -9.0, 10.2, F1 + 0.25, pose="lie", face=0, material=M["cloth"],
-           hareket="yorgan nefes alır gibi kalkıp iner; makas düşünce başı döner, ninniye devam eder")
+    person("KISI_U2_lohusa", u2, -9.0, 10.2, F1 + 0.25, pose="lie", face=0, material=M["cloth"],
+           hareket="yorgan nefes alır gibi kalkıp iner; makas düşünce başı döner; karanlıkta yatak boştur")
     cloth("U2_yorgan", u2, [(-9.3, 9.5, F1 + 0.6), (-7.5, 9.5, F1 + 0.6), (-7.5, 11.0, F1 + 0.55), (-9.3, 11.0, F1 + 0.55)], M["red"],
           "nefes alır gibi kalkıp iner; yaklaşınca kayar", "blender/sahne/zehra.py")
     tag(box("CRIT_U2_cigerin_yolu", u2, -9.4, -9.0, 9.0, 9.2, F1 + 0.005, F1 + 0.01, M["red"]), "yataktan pencereye", "blender/sahne/cigerin_yolu.py")
@@ -615,12 +615,12 @@ def rooms(col, mids, levels, crypt_z):
           hareket="dikiş makinesi kendi kendine diker, kumaş yere doğru uzar")
     box("U3_rahle", u3, -5.5, -4.8, 2.0, 2.5, F1, F1 + 0.35, M["wood"])
     tag(box("U3_yasin", u3, -5.45, -5.2, 2.05, 2.45, F1 + 0.35, F1 + 0.38, M["cloth"]), "sayfaları düz döner")
-    tag(box("U3_latince_kitap", u3, -5.05, -4.85, 2.05, 2.45, F1 + 0.35, F1 + 0.4, M["hole"]), "sayfaları tersten döner", "kenardaki vaat yazısı")
+    tag(box("U3_latince_kitap", u3, -5.05, -4.85, 2.05, 2.45, F1 + 0.35, F1 + 0.4, M["hole"]), "sayfaları tersten döner")
     box("U3_ters_hac", u3, -9.38, -9.36, 1.9, 1.98, F1 + 1.0, F1 + 1.8, M["iron"])
     box("U3_ters_hac_kol", u3, -9.38, -9.36, 1.65, 2.23, F1 + 1.15, F1 + 1.23, M["iron"])
     tag(box("U3_muska", u3, -9.38, -9.35, 1.88, 2.0, F1 + 1.85, F1 + 2.0, M["cloth"]), "haçla aynı çivide sallanır")
     tag(box("U3_dolap", u3, -9.2, -8.0, 4.3, 4.95, F1, F1 + 2.1, M["wood"]), "kapağı içeriden kapanır",
-        "içinde ziyaretçinin ölçüsünde kefen; arka tahtası duvar içindeki geçide açılır")
+        "içinde beş parçalı bir kadın kefeni; arka tahtası duvar içindeki geçide açılır")
     tag(box("U3_ayna", u3, -2.25, -2.2, 0.0, 0.8, F1 + 0.9, F1 + 2.0, M["hole"]), "aynadaki kadın her bakışta yaklaşır")
 
     # Ü4 guest room (x 4..12, y -2..5) and Ü5 cradle room (x 4..12, y 5..12)
@@ -631,9 +631,9 @@ def rooms(col, mids, levels, crypt_z):
     empty("CRIT_U4_koyluler", u4, (7.5, -1.05, F1), "blender/sahne/koyluler.py ile değişir")
     person("KISI_U4_kapi_arkasi", u4, 4.35, 2.4, F1, pose="stand", face=180, hareket="duvara yapışık durur; kapı kapanınca ses verir")
     u5 = sub(r, "U5_besik")
-    tag(box("U5_besik", u5, 7.5, 8.4, 8.5, 9.1, F1 + 0.2, F1 + 0.6, M["wood"]), "kendi kendine sallanır, ninniyle aynı tempoda",
+    tag(box("U5_besik", u5, 7.5, 8.4, 8.5, 9.1, F1 + 0.2, F1 + 0.6, M["wood"]), "kendi kendine sallanır; aşınmış ayağı her gidişte yere üç kez vurur",
         "durdurulunca evin her yerinden ağlama başlar, kesilir")
-    tag(box("U5_kucuk_kefen", u5, 7.8, 8.1, 8.7, 8.9, F1 + 0.6, F1 + 0.63, M["cloth"]), None, "üstünde ziyaretçinin adı")
+    tag(box("U5_kucuk_kefen", u5, 7.8, 8.1, 8.7, 8.9, F1 + 0.6, F1 + 0.63, M["cloth"]), None, "açılınca içinden bir ocak odunu çıkar")
     for k in range(3):
         cloth(f"U5_kucuk_gomlek_{k}", u5, [(11.3, 6.6 + k * 0.6, F1 + 1.9), (11.3, 6.9 + k * 0.6, F1 + 1.9), (11.32, 6.9 + k * 0.6, F1 + 1.5), (11.32, 6.6 + k * 0.6, F1 + 1.5)],
               hareket="askısında sallanır")
@@ -654,7 +654,7 @@ def rooms(col, mids, levels, crypt_z):
     person("KISI_FOTO_poz_verilen_olu", u8, 9.8, 1.3, F2, pose="seat", face=180, material=M["cloth"], hareket="demire bağlı ölü; gözleri boyanmış, başı flaşla döner")
     for k in range(6):
         tag(cloth(f"FOTO_kuruyan_{k}", u8, [(5.0 + k * 0.9, 3.8, F2 + 2.2), (5.6 + k * 0.9, 3.8, F2 + 2.2), (5.6 + k * 0.9, 3.82, F2 + 1.5), (5.0 + k * 0.9, 3.82, F2 + 1.5)]),
-            "ipte kuruyan fotoğraflar: her bakışta içlerindeki ölü bir kare ileri gitmiştir")
+            "ipte kuruyan kırk fotoğraf, yüzleri pencereye, göle dönük: hepsinde uzaktan çekilmiş ziyaretçi")
     u9 = sub(r, "U9_ev_mescidi")
     box("MESCIT_mihrap", u9, 7.4, 8.6, 11.3, 11.4, F2, F2 + 2.4, M["stone_dark"])
     box("MESCIT_sunak", u9, 7.0, 9.0, 10.4, 11.0, F2, F2 + 0.9, M["stone"])
@@ -670,7 +670,7 @@ def rooms(col, mids, levels, crypt_z):
 
     # Ü6 attic: the coffin with the visitor's name, hanging bundles, the hair at the roof window
     u6 = sub(r, "U6_tavan_arasi")
-    tag(box("U6_tabut", u6, -1.0, 1.0, 4.0, 4.6, EAVE, EAVE + 0.5, M["wood"]), "kapağı aralık", "içinde göl suyu; dipte ziyaretçinin yüzü")
+    tag(box("U6_tabut", u6, -1.0, 1.0, 4.0, 4.6, EAVE, EAVE + 0.5, M["wood"]), "kapağı aralık", "içinde göl suyu; dipte ziyaretçinin kendi parkası")
     for k in range(8):
         tag(cyl(f"U6_bohca_{k}", u6, -7.0 + k * 1.8, 6.0, EAVE + 0.7, 0.9, 0.22, 0.25, n=8, material=M["cloth"]), "beden ağırlığıyla sallanır")
     empty("CRIT_U6_sac", u6, (-6.0, 10.5, EAVE + 1.2), "kırık çatı penceresinden içeri akan saç, yaklaştıkça hızlanır; blender/sahne/sac.py")
@@ -685,10 +685,10 @@ def rooms(col, mids, levels, crypt_z):
         elif k == 5:
             person(f"KISI_OLU_{k}", o, m, 4.5, G + 3.0, pose="hang", hareket="ayaklarından asılı, kendi ekseninde yavaşça döner")
         elif k == 3:
-            person("CANLI_jandarma", o, m, 1.4, G + 0.7, pose="lie", face=90, material=M["cloth"],
-                   hareket="diri: kefene sarılı, ağzı dikili; gözleriyle yalvarır, bağları gerilir", tetik="çözülebilir: kaçar, sonra su yolunda bulunur")
+            person("CANLI_yasli_adam", o, m, 1.4, G + 0.7, pose="lie", face=90, material=M["cloth"],
+                   hareket="diri: kefene sarılı, ağzı dikili; gözleriyle yalvarır, sağ elinin yüzük parmağı eksik", tetik="dikişi kesilebilir: tek söz söyler, ölür; sesi fenerleri çağırır")
         elif k == 7:
-            tag(box("OLU_bos_teskere_ad", o, m - 0.2, m + 0.2, 1.4, 1.6, G + 0.7, G + 0.72, M["cloth"]), None, "teskereye ziyaretçinin adı yazılı")
+            tag(box("OLU_bos_teskere_ad", o, m - 0.2, m + 0.2, 1.4, 1.6, G + 0.7, G + 0.72, M["cloth"]), None, "yırtık bezde bir satırın sonu: 'hibi: Yaşar'")
         else:
             person(f"KISI_OLU_{k}", o, m, 1.4, G + 0.7, pose="lie", face=90, material=M["cloth"],
                    hareket="kefenin altında oturur gibi doğrulur" if k == 1 else "kefenin altında göğüs bir kez kalkar")
@@ -727,7 +727,7 @@ def rooms(col, mids, levels, crypt_z):
         side = 1 if k % 2 else -1
         _head(f"KEMIKLIK_kafatasi_{k}", d, (cx - 5.2 + (k // 2) * 0.52, cy + side * 3.3 * 0 + (3.2 if side > 0 else -4.2), crypt_z + 1.0 + (k % 4) * 0.35), M["cloth"], r=0.1)
     tag(box("KEMIKLIK_lahit", d, cx - 1.0, cx + 1.0, cy - 1.6, cy + 0.4, crypt_z, crypt_z + 0.8, M["stone"]),
-        "kapağı içeriden itilir, bir parmak kadar kayar", "Latince yazının altına Hatun'un eliyle Türkçe bir ad kazınmış")
+        "kapağı içeriden itilir, bir parmak kadar kayar", "Latince yazının altına bir çocuk eli üç kısa çizgi kazımış")
 
 
 def villagers(col):
@@ -735,7 +735,7 @@ def villagers(col):
     path = [(-30.0, -40.0), (-24.0, -36.0), (-18.0, -33.0), (-12.0, -31.0), (-6.0, -30.0)]
     for k, (x, y) in enumerate(path):
         z = ground_height(x, y)
-        person(f"CANLI_koylu_{k}", col, x, y, z, pose="stand", face=20, hareket="diri: fenerle yürür, sela ile Latince karışık mırıldar; ziyaretçiyi görür, susar, sonra adını fısıldar")
+        person(f"CANLI_koylu_{k}", col, x, y, z, pose="stand", face=20, hareket="diri: fenerle yürür, sela ile Latince karışık mırıldar; ziyaretçiyi görür, susar, biri 'Salih' diye fısıldar")
         L = bpy.data.lights.new(f"CANLI_fener_{k}", "POINT")
         L.energy = 25
         L.color = (1.0, 0.6, 0.3)

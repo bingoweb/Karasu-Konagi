@@ -31,7 +31,7 @@ The user's own example: **an arm that moves is built from quads (square or recta
 
 | Object | Mesh to build | Notes |
 |---|---|---|
-| **People** (Zehra, the woman with the needle, villagers) | MPFB 2 base mesh: all quads, rigged, with loops around eyes, mouth, shoulders, elbows, wrists, knees. Never remesh, decimate or triangulate it; never build a person from primitives or metaballs | Elbow, knee and shoulder each need 3 loops so the joint keeps its volume when bent. Fingers: 3 loops per joint. Use MPFB's own skin and its eye and hair assets. |
+| **People** (Lâl, Hatun, Sami, the villagers, the dead) | MPFB 2 base mesh: all quads, rigged, with loops around eyes, mouth, shoulders, elbows, wrists, knees. Never remesh, decimate or triangulate it; never build a person from primitives or metaballs | Elbow, knee and shoulder each need 3 loops so the joint keeps its volume when bent. Fingers: 3 loops per joint. Use MPFB's own skin and its eye and hair assets. |
 | **Faces** | MPFB face; extra detail as sculpt on Multires or as displacement maps, never as a new mesh | Loops run around the eyes and the mouth in rings. |
 | **Hair** | Hair Curves (the Curves object), not mesh strands. Wet hair: clumped curves, a few hundred guides, interpolated children | Long wet hair hanging over a face: guides follow gravity; no triangles. |
 | **Clothes** (entari, şalvar, yazma, the shepherd's felt cloak) | MPFB clothing or garments cut from flat quad pattern pieces, even quad grid (edge 1–2 cm for a body garment, 2–4 cm for a large cloak), sewn and simulated with Cloth, then baked to one frame and applied | Cloth needs an even grid: long thin quads or mixed sizes wrinkle wrongly. Add Solidify (2–6 mm for felt) after the simulation. Pin group where it hangs. |

@@ -35,6 +35,7 @@ Karanlık, sık bir ormanın ortasındaki bir açıklığın arkasında, yüksel
 - **Mahzen:** ana gövdenin doğu yarısının altında, ahırdan taş merdivenle inilir. Kışın toprak donunca gömülemeyen ölüler burada, tuz küplerinde beklerdi.
 - **Yıkama dehlizi:** mahzenden doğuya, ölü odalarının altından geçip yıkama evinin ızgarasının altına çıkar.
 - **Su yolu:** yıkama evinin altından ormanın altına, göle kadar inen uzun, alçak dehliz. Yetmiş yıl boyunca ölülerin yıkama suyu buradan göle aktı. Ağzı göl kıyısındadır; ziyaretçi oyunu oradan da girerek açabilir.
+- **Sami'nin oyuğu:** yıkama dehlizinin ucundan kırkıncı mezarın dibine, elle kazılmış, altı metrelik dar bir delik; toprağı ahırdaki çuvallardadır.
 - **Kemiklik dehlizi:** mahzenden kuzeydoğuya, şapelin altındaki kemikliğe; kemiklikten şapelin içine dar bir merdiven çıkar.
 - **Sürünme dehlizi:** başodadaki kürsünün altındaki kapaktan, mutfağın altından mahzenin batı duvarına; diz üstü geçilir.
 - **Duvar içi geçit:** birinci katta Hatun'un odası ile lohusa odası arasında çift duvar; Hatun'un dolabının arka tahtasından girilir, lohusa odasındaki bir panodan çıkılır. Duvardaki delikten yatak görünür.
@@ -49,6 +50,13 @@ Karanlık, sık bir ormanın ortasındaki bir açıklığın arkasında, yüksel
 - **Işık:** ev yaşar: yıkama evinin penceresinde mum, birinci kattaki sofanın penceresinde televizyonun mavi titreşimi, mutfak bacasında ince bir duman; oyun boyunca öteki pencerelerde mum ışıkları belirip söner (`docs/ODALAR.md`).
 - Eskimenin her izinin görünür bir nedeni vardır: kök, yağmur, oturma, kırk yıl.
 
-## 6. İçeride yürüyüş
+## 6. Gecenin yürüyüşü
 
-Bahçe kapısı → taş yol → sundurma → **başoda** (batı kanadı) → **mutfak** ve kuzeyindeki **yıkanma yeri** → **taşlık** (ana merdiven) → **ahır** → **mahzen** ve dehlizler. Taşlıktan birinci kata: **sofa** → **Hatun'un odası**, **lohusa odası** (ve kule köprüsü), **misafir odası**, **beşik odası**. İkinci kata: **aynalar odası**, **fotoğraf odası**, **ev mescidi**, **balkon**. Tavan arasına dar merdivenle. Taşlığın doğusundan **ölü odaları** koridoruna. Sundurmadan ya da su yolundan **yıkama evine**. Oyun yıkama evinde biter.
+Sıra hikâyenindir (`docs/HIKAYE.md` §3.10).
+
+1. **Eve giriş:** kıyı → orman yolu → açıklık → bahçe kapısı → taş yol → sundurma → **başoda** (batı kanadı) → **mutfak** ve kuzeyindeki **yıkanma yeri** → **taşlık** (ana merdiven).
+2. **Kaçış ve dönüş:** taşlığın arka kapısından evin arkasına → **kırk mezar** → **şapel yolu** → **şapel** → **kemiklik** ve dehlizi → **mahzen** → **ahır** → doğudaki kapıdan **ölü odaları** koridoru → yeniden taşlık.
+3. **Yukarı:** birinci katta **sofa**, **misafir odası**, **beşik odası**, **lohusa odası** (ve kule köprüsü); duvarın içindeki geçitten **Hatun'un odası**. İkinci katta **aynalar odası**, **fotoğraf odası**, **ev mescidi**, **balkon**; batı kanadının üstünde **taziye yatakhanesi**. Dar merdivenle **tavan arası**.
+4. **Aşağı:** yük kuyusundan mutfağa → dışarı → **kırkıncı mezar** → Sami'nin oyuğu → yıkama dehlizi → ızgaradan **yıkama evi** → su yolu → yeniden **kıyı**.
+
+Oyun başladığı yerde, kıyıda biter. Oda oda gezmekte ziyaretçi serbesttir; sırayı yalnız kapanan ve açılan yollar kurar.

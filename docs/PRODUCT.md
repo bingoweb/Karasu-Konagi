@@ -6,7 +6,7 @@
 
 Karasu Konağı, tarayıcıda açılan ve içinde birinci şahıs gözünden serbestçe yürünen bir korku deneyimidir. Ziyaretçi gece, karanlık bir ormandaki küçük kara gölden çıkar ve ormanın ortasındaki taş eve yürür; yolunu gaz lambasıyla bulur. Mektup, fotoğraf, eşya ve seslerden ailenin sırrını çözer.
 
-Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı perili ev hiçbir yerde görülmez. Görüntü gerçek bir film sahnesine, korku da en sert korku filmleri kadar ürkütücü olmalıdır. Korku sansürlenmez; bu işin amacı korkutmaktır.
+Mimari, eşya ve ses bu toprağındır; korku, Batı geleneği ile Anadolu inancının karışımıdır (kullanıcı, 17 Aralık 2026). Görüntü gerçek bir film sahnesine, korku da en sert korku filmleri kadar ürkütücü olmalıdır. Korku sansürlenmez; bu işin amacı korkutmaktır.
 
 ## 2. Kullanıcılar ve durumlar
 
@@ -19,7 +19,7 @@ Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı peri
 
 ## 3. Başarı cümlesi
 
-> Ziyaretçi kulaklıkla girer, birkaç dakika sonra ekran başında olduğunu unutur, sonunda iğneyi çıkarıp çıkarmamakta gerçekten tereddüt eder.
+> Ziyaretçi kulaklıkla girer, birkaç dakika sonra ekran başında olduğunu unutur, sonunda, kıyıda, annesine sahip çıkmakla arabasına binip susmak arasında gerçekten tereddüt eder.
 
 ## 4. Olmazsa olmazlar
 
@@ -34,9 +34,10 @@ Mimari, eşya, ses ve inanış baştan sona bu toprağındır. Batı tarzı peri
 
 ## 5. Bilinçli olarak yapılmayacaklar
 
-- Kovalama, can, silah, puan: bu bir aksiyon oyunu değildir.
+- Can, silah, puan, koşarak kovalama: bu bir aksiyon oyunu değildir. Heyecan aranmaktan ve saklanmaktan gelir (kullanıcı, 29 Aralık 2026: "biraz korku, biraz heyecan kat"): fenerli köylüler evde ziyaretçiyi arar, o da ışığını kısıp ölülerin arasında saklanır; yakalanmak oyunu bitirmez.
+- Cinsellik: hikâyede de görüntüde de yoktur (kullanıcı, 29 Aralık 2026: "yok hayır ekleme, hikayeyi bozma").
 - Gerçek bir konağın birebir kopyası, gerçek aile adı ya da gerçek kişi fotoğrafı: hikâye kurgudur.
-- Çocuğa yönelik şiddet ve cinsellik. Bebek hikâyede yaşar; zarar gördüğü hiçbir an gösterilmez.
+- Çocuğa yönelik şiddet. Bebek hikâyede yaşar; zarar gördüğü hiçbir an gösterilmez.
 - 105 odalı eski deneme planı: büyüklük değil, işlenmiş oda istenir.
 
 Bu projede dinî öğe yasağı **yoktur** (kullanıcı: "sadece bu projeye özel dini yasak yok"). Muska, dua sesi, mezar taşı, seccade gibi öğeler hikâye gerektirdiğinde kullanılabilir. Kullanılan her öğe yöredeki hayata uygun ve doğru olur; alay konusu yapılmaz.
@@ -57,7 +58,7 @@ Kişisel veri toplanmaz, hesap yoktur, dışarıya istek gitmez. Yalnız kalına
 
 | Madde | Tür | Doğru çıkmazsa | Nasıl sınanır |
 |---|---|---|---|
-| Al karısı tarayıcıda 2 metreden gerçek görünür | risk | Görüneceği uzaklık ve an değişir, yöntem değişir | K15 |
+| Lâl ile Hatun tarayıcıda 2 metreden gerçek görünür | risk | Görüneceği uzaklık ve an değişir, yöntem değişir | K15 |
 | Gece ışığı ve lamba 30 kare/saniyede akar | risk | Işık yöntemi sadeleşir, kare kalitesi korunur | K12 |
 | Ağın'a özgü ölçülü plan yayımlanmamış | bilinen eksik | Harput, Eğin ve Arapgir ölçüleri dayanak olur, belgede açıkça yazılır | K3 |
 | Eski denemenin dokuları yeni konağa uyar | varsayım | Uymayan yeniden aranır | K2 |

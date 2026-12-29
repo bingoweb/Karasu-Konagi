@@ -17,14 +17,18 @@ const TAVAN = [0.00023, -12.2627, 0.8246] as const;  // the little lamp in the c
 
 export interface Kayit { kose: [number, number, number]; boy: [number, number, number]; duzeyler: { nokta: number; ucgen: number; yer: number; kisa: boolean; hata: number }[] }
 /** How a kind looks: as Blender has baked it, in one colour, as a leaf of the scan, as reed, as a pane or as dead bracken; or as the glass that burns; whether a lamp that never moves lights it, or how it glows by itself; how it mirrors; whether it is to be seen from behind as well; whether the wind moves it;
- *  by how many points of the picture its shape may be wrong; whether parts of it are bare metal; whether it is the lantern itself; whether the scan's relief is only noise on it; whether it drips when he looks back; whose skin it wears; whether the draught of the stone mouth draws it in; whether it reaches into the passage behind that mouth. */
+ *  by how many points of the picture its shape may be wrong; whether parts of it are bare metal; whether it is the lantern itself; whether the scan's relief is only noise on it; whether it drips when he looks back; whose skin it wears; whether the draught of the stone mouth draws it in; whether it reaches into the passage behind that mouth;
+ *  kadar: farther from the eye than so many metres its picture stands there instead (agac.ts); kabuk, gecis: the bark or the twigs its tree shares with others of its kind, and between which heights the scan of its foot goes over into that bark. */
 const DERIDE = 0.25, DERIN_ = sayi('derin', 0.9);  // the leather's picture covers so many metres; how strongly its grain leans
 const DAMARDA = 0.5, DAMARIN = sayi('damarin', 0.55);  // the sheet of the wood's grain is so many metres wide; how much of its relief is seen
+const BEZDE = sayi('bezde', 1.55);  // how pale the shrouds have stayed
+const IPLIKTE = sayi('iplikte', 0.9);  // how high the shrouds' threads stand
 const TASTA = 1.6, TASIN = sayi('tasin', 0.8);  // over how many metres the granite's skin repeats, and how steep its grain stands
 const MIP = sayi('mip', -0.7);  // the skins are read so much finer than one point of the picture asks for
 const NEM = sayi('nem', 0.80);  // how soaked the shoes are when he comes; 1 when they have turned to him
 /** egik: how much of the sheen a smooth thing would show from the side is left on this rough one, whose slopes lean to the eye. */
-export interface Bicim { olu?: boolean; egik?: number; tur?: 'pismis' | 'ot' | 'duz' | 'yaprak' | 'kamis' | 'cam' | 'egrelti' | 'yanan' | 'bitki'; resim?: string; isik?: boolean; parlar?: [number, number, number]; renk?: [number, number, number]; puruz?: number; f0?: number; cift?: boolean; yerde?: boolean; esner?: number; esik?: number; alevde?: boolean; golgesiz?: boolean; metal?: boolean; kendi?: boolean; islanir?: boolean; deri?: [number, number, number]; yumusak?: boolean; gibi?: string; akar?: boolean; icerde?: boolean; sulu?: boolean; nemli?: number; sunger?: boolean; ince?: boolean; damar?: boolean; yuz?: boolean; damlali?: boolean; kulp?: number; ton?: [number, number, number]; duzle?: number }
+/** levha: how many points across the sheet is out of which a twig is cut; gecir: how much of the light goes through it. */
+export interface Bicim { /** it hangs from a branch: a rag, a plait of hair or a bonnet */ asili?: 'bez' | 'sac' | 'baslik'; /** a hanging hollow: how far under the root its middle lies, how far to the mouth's side */ kovuk?: [number, number]; /** woven cloth: so many metres of it lie in the weave's picture */ dokuma?: number; levha?: number; gecir?: number; ardi?: any; sarar?: number; /** how far its creases give way to the mesh's own rounding */ duzgun?: any; /** washed linen: how far the dark that was baked into its folds is lifted, and how dull its threads are */ solgun?: any; olu?: boolean; egik?: number; tur?: 'pismis' | 'ot' | 'duz' | 'yaprak' | 'kamis' | 'cam' | 'egrelti' | 'yanan' | 'bitki' | 'govde' | 'igne'; resim?: string; isik?: boolean; parlar?: [number, number, number]; renk?: [number, number, number]; puruz?: number; f0?: number; cift?: boolean; yerde?: boolean; esner?: number; esik?: number; alevde?: boolean; golgesiz?: boolean; metal?: boolean; kendi?: boolean; islanir?: boolean; deri?: [number, number, number]; yumusak?: boolean; gibi?: string; akar?: boolean; icerde?: boolean; sulu?: boolean; nemli?: number; islak?: number; canli?: [number, number, number]; ezilir?: boolean; sunger?: boolean; ince?: boolean; damar?: boolean; yuz?: boolean; damlali?: boolean; kulp?: number; ton?: [number, number, number]; duzle?: number; kadar?: number; kabuk?: string; gecis?: [number, number] }
 export type Gecis = string;  // 'goz', 'ayna'; every other one is a lamp's: golge the headlight's, ay the moon's, fener0 to fener5 the lantern's
 
 interface Liste { mesh: Mesh; satir: [InstancedBufferAttribute, InstancedBufferAttribute, InstancedBufferAttribute]; imza: number }
@@ -40,11 +44,41 @@ const akan = (q: any, zaman: any): any => {
   return vec3(yeri.x.add(y.x.mul(c)).sub(y.y.mul(s)), yeri.y.add(y.x.mul(s)).add(y.y.mul(c)), q.z.add(0.0015));
 };
 
+/** What stands in the grass and presses it down: x, y and how far round it; and the one who turns the head: x, y, by how much. */
+const EZEN = 3;
+/** One of the dead, wrapped up: it breathes once in seven seconds, hardly to be seen, sways as one sleeps standing, and may turn its head on the tied neck (boyun: the neck's middle, metres in its own frame). */
+const canlan = (q: any, i: any[], [nx, ny, nz]: [number, number, number], zaman: any, donen: any) => {
+  const evre = fract(i[0].w.mul(3.17).add(i[1].w.mul(1.93))), n = max(sin(zaman.div(7).add(evre).mul(2 * Math.PI)), -0.35).add(0.35).div(1.35), h = q.z.div(nz);
+  const gogus = smoothstep(0.62, 0.80, h).mul(smoothstep(0.99, 0.88, h)), dis = q.xy.div(max(length(q.xy), 0.05)), omuz = smoothstep(0.78, 0.97, h);
+  const sal = sin(zaman.mul(0.41).add(evre.mul(6.3))).mul(0.6).add(sin(zaman.mul(0.93).add(evre.mul(11))).mul(0.4)).mul(h.mul(h)), t = vec3(q.xy.add(dis.mul(gogus.mul(n).mul(0.011))).add(vec2(sal.mul(0.012), sal.mul(0.005))), q.z.add(omuz.mul(n).mul(0.006)));
+  // the head goes round last and furthest, the tied cloth of the neck a little with it
+  const o = vec2(i[0].w, i[1].w).sub(donen.xy), aci = select(dot(o, o).lessThan(0.09), donen.z, float(0)).mul(smoothstep(0.965, 1.045, h)), c = cos(aci), s = sin(aci), r = t.xy.sub(vec2(nx, ny));
+  return { q: vec4(r.x.mul(c).sub(r.y.mul(s)).add(nx), r.x.mul(s).add(r.y.mul(c)).add(ny), t.z, 1), c, s };
+};
+
+/** By this way one comes to the wish tree: leaning so were the things on it hung, against the wind. */
+const GELIS = [0.27103, -0.96257] as const;
+/** What hangs from a branch by one end: each swings in its own time, a wave running down it, and all are drawn toward whoever comes, and after him when he has gone by. A bonnet turns on its thread until its mouth looks at him.
+ *  `orta` holds the root and one number (dilek_paket.mjs): a rag's dye, how far the plait is turned, which way the mouth looked. */
+const asilan = (q: any, ne: 'bez' | 'sac' | 'baslik', zaman: any, gozu: any) => {
+  const o = attribute('orta', 'vec4') as any, evre = fract(sin(o.x.mul(12.9898).add(o.y.mul(78.233))).mul(43758.5453)).mul(6.283), d = gozu.xy.sub(o.xy).add(vec2(1e-3, 0)), u = d.div(length(d)), yakin = smoothstep(0.05, 0.7, length(d));
+  const c = ne === 'baslik' ? dot(u, vec2(cos(o.w), sin(o.w))) : float(1), s = ne === 'baslik' ? cos(o.w).mul(u.y).sub(sin(o.w).mul(u.x)) : float(0), r = q.xy.sub(o.xy), h = max(o.z.sub(q.z), 0), bez = ne === 'bez' ? 1 : 0.45;
+  const ileri = sin(zaman.mul(1.9).sub(evre).sub(h.mul(1.7))).mul(0.040).add(sin(zaman.mul(4.7).sub(evre.mul(2.3)).sub(h.mul(5))).mul(ne === 'bez' ? 0.022 : 0)), yana = sin(zaman.mul(1.3).add(evre.mul(1.7)).sub(h.mul(1.2))).mul(0.045);
+  const egim = u.mul(yakin).sub(vec2(...GELIS)).mul(0.17).add(u.mul(ileri)).add(vec2(u.y.negate(), u.x).mul(yana)).mul(bez), git = egim.mul(h.mul(h).div(h.add(0.08)));
+  return { p: vec3(o.xy.add(vec2(r.x.mul(c).sub(r.y.mul(s)), r.x.mul(s).add(r.y.mul(c)))).add(git), q.z.add(dot(git, git).div(max(h, 0.05).mul(2)))), don: { c, s }, pisik: ne === 'sac' ? { c: cos(o.w), s: sin(o.w) } : { c: u.y.negate(), s: u.x }, w: o.w };
+};
+
 /** Where a point of the mesh lies in the world, by the three rows of its place. */
-const yerlestir = (k: Kayit, b: Bicim, zaman: any, nokta: any) => {
+const yerlestir = (k: Kayit, b: Bicim, zaman: any, nokta: any, ezen: any[], donen: any, gozu: any): { y: any; i: any[]; p: any; don?: { c: any; s: any }; pisik?: { c: any; s: any }; w?: any } => {
   const y = attribute('yer', 'vec4') as any, i = [attribute('i0', 'vec4'), attribute('i1', 'vec4'), attribute('i2', 'vec4')] as any[];
   const q = vec4(y.xyz.mul(vec3(...k.boy)).add(vec3(...k.kose)), 1);
-  const p = vec3(dot(i[0], q), dot(i[1], q), dot(i[2], q));
+  if (b.asili) return { y, i, ...asilan(q, b.asili, zaman, gozu) };
+  if (b.canli) { const C = canlan(q, i, b.canli, zaman, donen); return { y, i, p: vec3(dot(i[0], C.q), dot(i[1], C.q), dot(i[2], C.q)), don: C }; }
+  let p: any = vec3(dot(i[0], q), dot(i[1], q), dot(i[2], q));
+  if (b.ezilir) for (const e of ezen) {  // the blades lie down round the foot, pointing away from it
+    const o = p.xy.sub(e.xy), d = length(o), w = smoothstep(e.z, e.z.mul(0.45), d).mul(step(0.01, e.z)), yuk = p.z.sub(i[2].w);
+    p = vec3(p.xy.add(o.div(max(d, 0.02)).mul(w.mul(yuk).mul(0.55))), i[2].w.add(yuk.mul(float(1).sub(w.mul(0.88)))));
+  }
   if (b.akar) return { y, i, p: akan(p, zaman) };
   if (!b.esner) return { y, i, p };
   // the air that carries the fog leans on whatever is tall and thin: slowly, each a little later than its neighbour, and the higher up the further
@@ -62,6 +96,7 @@ const yerlestir = (k: Kayit, b: Bicim, zaman: any, nokta: any) => {
 export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada: (a: Vector3, x: number, y: number, z: number) => number = () => 0, gol = -9, v = KOK) {
   const [dizin, yerler, isiklar] = await Promise.all([json(`${v}esya.json`) as Promise<Record<string, Kayit>>, json(`${v}yerler.json`) as Promise<Record<string, number[][]>>, json(`${v}isiklar.json`) as Promise<Record<string, number>>]);
   const takimlar: Takim[] = [], zaman = uniform(0), kare = uniform(0), duran = uniform(1), islak = uniform(0);  // duran: how bright the lamps that never move burn now; islak: whether the shoes drip
+  const ezen = Array.from({ length: EZEN }, () => uniform(new Vector3())), donen = uniform(new Vector3(1e6, 0, 0)), gozu = uniform(new Vector3());  // gozu: where his eyes are, also while a lamp looks
   const nokta = uniform(0);  // how many metres a point of the picture covers, a metre away
   const kamisResim = async (): Promise<Texture> => {
     const t = await hamResim(`${v}kamis_resim.bin`, 512, 512, 4, true);
@@ -79,6 +114,10 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
   const tasDoku = await kendi(Object.values(bicimler).some((b) => b.ince), 'tas_ince.bin', 2048, [128, 128, 147, 60]);
   tasDoku.wrapS = tasDoku.wrapT = RepeatWrapping; tasDoku.anisotropy = 4;
   const tasOku = texture(tasDoku);
+  // the threads of a real plain weave (kumas_ince.py), for the shrouds
+  const bezDoku = Object.values(bicimler).some((b) => b.dokuma) ? await hamResim(`${KOK}kumas_ince.bin`, 1024, 1024, 1, false) : hamdan(new Uint8Array([128, 128, 147, 128]), 1, 1, 1, false);
+  bezDoku.wrapS = bezDoku.wrapT = MirroredRepeatWrapping; bezDoku.anisotropy = 4;
+  const bezOku = texture(bezDoku);
   // a real old leather's grain, creases and worn places, 25 cm of it (deri_ince.py)
   const deriDoku = await kendi(Object.values(bicimler).some((b) => b.deri), 'deri_ince.bin', 1024, [128, 128, 147, 128]);
   deriDoku.wrapS = deriDoku.wrapT = MirroredRepeatWrapping; deriDoku.anisotropy = 8;
@@ -90,26 +129,30 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
   const resimler = new Map<string, Promise<Texture>>();  // photographs that several kinds of plant share
   const bir = (ad: string, renk: boolean): Promise<Texture> => { let t = resimler.get(ad); if (!t) resimler.set(ad, t = foto(`${v}e_${ad}.jpg`, renk, false)); return t; };
   const ortak = (ad: string): Promise<Texture> => bir(ad, true);
+  /** A square sheet of four numbers a point that several kinds share. */
+  const kare_ = (ad: string, on: string, boy: number, renk: boolean): Promise<Texture> => { const kim = `${on}_${ad}`; let t = resimler.get(kim); if (!t) resimler.set(kim, t = hamResim(`${v}${kim}.bin`, boy, boy, 1, renk).then((x) => { x.wrapS = x.wrapT = RepeatWrapping; x.anisotropy = 8; return x; })); return t; };
   await Promise.all(Object.entries(yerler).filter(([ad]) => dizin[ad] && bicimler[ad]).map(async ([ad, hepsi]) => {
     const k = dizin[ad]!, b = bicimler[ad]!, ham = await ikili(`${v}e_${ad}.bin`);
-    const dokular: Texture[] = b.tur === 'duz' || b.tur === 'egrelti' || b.tur === 'yanan' ? [] : b.tur === 'kamis' ? [await (kamislar ??= kamisResim())] : b.tur === 'ot' ? [await foto(`${v}e_${ad}_renk.jpg`, true, false)] : b.tur === 'bitki' ? [await ortak(b.resim!)] : await Promise.all([bir(`${b.gibi ?? ad}_renk`, true), bir(`${b.gibi ?? ad}_bicim`, false), bir(`${b.gibi ?? ad}_mat`, false), ...(b.isik && isiklar[ad] ? [bir(`${ad}_isik`, true)] : [])]);
+    const dokular: Texture[] = b.tur === 'duz' || b.tur === 'egrelti' || b.tur === 'yanan' ? [] : b.tur === 'govde' ? await Promise.all([kare_(ad.replace('_govde', ''), 'govde', 2048, true), kare_(`${ad.replace('_govde', '')}_b`, 'govde', 1024, false), kare_(b.kabuk!, 'kabuk', 1024, true), kare_(`${b.kabuk!}_b`, 'kabuk', 1024, false)]) : b.tur === 'igne' ? await Promise.all([kare_(b.kabuk!, 'dal', b.levha ?? 2048, true), kare_(`${b.kabuk!}_b`, 'dal', (b.levha ?? 2048) / 2, false)]) : b.tur === 'kamis' ? [await (kamislar ??= kamisResim())] : b.tur === 'ot' ? [await foto(`${v}e_${ad}_renk.jpg`, true, false)] : b.tur === 'bitki' ? [await ortak(b.resim!)] : await Promise.all([bir(`${b.gibi ?? ad}_renk`, true), bir(`${b.gibi ?? ad}_bicim`, false), bir(`${b.gibi ?? ad}_mat`, false), ...(b.isik && isiklar[ad] ? [bir(`${ad}_isik`, true)] : [])]);
     const bugu = ad === 'araba_cam' ? texture(await foto(`${v}cam_bugu.jpg`, false)) : null;
-    const ortalar = b.akar ? new Float32Array(await ikili(`${v}e_${ad}_orta.bin`)) : null; let kacinci_ = 0;
-    const { y, i, p } = yerlestir(k, b, zaman, nokta), malzeme = new NodeMaterial(), golgesi = new NodeMaterial();
+    const ortalar = b.akar || b.asili ? new Float32Array(await ikili(`${v}e_${ad}_orta.bin`)) : null; let kacinci_ = 0;
+    const { y, i, p, don, pisik, w: boyasi } = yerlestir(k, b, zaman, nokta, ezen, donen, gozu), malzeme = new NodeMaterial(), golgesi = new NodeMaterial();
     for (const m of [malzeme, golgesi]) { m.fog = false; m.lights = false; m.positionNode = p; m.side = b.cift ? DoubleSide : FrontSide; }
     if (b.tur === 'cam') {  // a pane lies over what is behind it: its own light, and so much less of the other; how far one sees stays as it was
       malzeme.transparent = true; malzeme.depthWrite = false; malzeme.blending = CustomBlending; malzeme.blendEquation = AddEquation;
       malzeme.blendSrc = OneFactor; malzeme.blendDst = OneMinusSrcAlphaFactor; malzeme.blendSrcAlpha = ZeroFactor; malzeme.blendDstAlpha = OneFactor;
     }
-    golgesi.fragmentNode = vec4(0); golgesi.colorWrite = false; golgesi.side = DoubleSide;
+    // the needles are cut out of a photograph of the twig: near by each to its own edge; far off, where one point of the picture covers many of them, so many of its looks go through as light does between them
+    const oyuk = (d: Texture, u: any, tane: any): any => { const a = texture(d, u).a, w = max(length(dFdx(u)), length(dFdy(u))).mul(b.levha ?? 2048).max(1).log2(); return mix(a.sub(0.5).div(max(a.fwidth(), 0.02)).add(0.5), a.mul(1.2), clamp(w.sub(0.3), 0, 1)).lessThan(tane); };
+    golgesi.fragmentNode = b.tur === 'igne' ? Fn(() => { If((texture(dokular[0]!, varying(attribute('uv', 'vec2') as any)) as any).a.lessThan(0.42), () => { Discard(); }); return vec4(0); })() : vec4(0); golgesi.colorWrite = false; golgesi.side = DoubleSide;
     malzeme.fragmentNode = Fn(() => {
       const satir = i.map((r) => varying(r.xyz)), uv_ = varying(attribute('uv', 'vec2') as any).toVar(), cevir = (n: any): any => normalize(vec3(dot(satir[0]!, n), dot(satir[1]!, n), dot(satir[2]!, n)));
       // its direction, out of two bytes
       const iki = y.w.mul(65535), hi = floor(iki.div(256)), e = vec2(iki.sub(hi.mul(256)), hi).div(255).mul(2).sub(1), z = float(1).sub(abs(e.x)).sub(abs(e.y)), t = clamp(z.negate(), 0, 1);
-      const dik = varying(vec3(e.x.sub(select(e.x.greaterThanEqual(0), t, t.negate())), e.y.sub(select(e.y.greaterThanEqual(0), t, t.negate())), z));
+      const dik_ = vec3(e.x.sub(select(e.x.greaterThanEqual(0), t, t.negate())), e.y.sub(select(e.y.greaterThanEqual(0), t, t.negate())), z), dik = varying(don ? vec3(dik_.x.mul(don.c).sub(dik_.y.mul(don.s)), dik_.x.mul(don.s).add(dik_.y.mul(don.c)), dik_.z) : dik_);
       const duz = cevir(dik).toVar(), P = positionWorld;
       if (b.cift) duz.mulAssign(select(dot(duz, cameraPosition.sub(P)).lessThan(0), -1, 1));  // one looks at whichever side faces one
-      const tur = b.tur ?? 'pismis';
+      const tur = b.tur ?? 'pismis', ucte = (w: any): any => { const k_ = vec3(mod(w, 256), mod(floor(w.div(256)), 256), floor(w.div(65536))).div(255); return varying(k_.mul(k_)); }, kalan = b.asili === 'bez' ? ucte(boyasi) : null;  // kalan: what is left of a rag's dye
       if (tur === 'duz' && b.yuz) {
         // someone unseen steps into one pair after the other: its water shivers, in waves of three centimetres, and is still again after a second
         const o = yuz.titre.sub(P.x.add(4).mul(0.22)).sub(P.y.sub(1).mul(0.35)).toVar(), boy = smoothstep(0, 0.05, o).mul(exp(max(o, 0).mul(-2.4))).mul(0.16).add(0.003), w = zaman.mul(52);
@@ -136,18 +179,40 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
       }
       if (tur === 'egrelti') {  // its rust as egrelti.py has it: rotted black, rust, straw, by a noise and by which fern it is
         const tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453))), t = uv_.x.add(tek.mul(0.36)).sub(0.18);
-        const renk = mix(mix(vec3(0.018, 0.011, 0.007), vec3(0.066, 0.036, 0.018), clamp(t.sub(0.28).div(0.24), 0, 1)), vec3(0.15, 0.105, 0.060), clamp(t.sub(0.52).div(0.26), 0, 1));
-        return isik.boya({ p: P, n: duz, renk, puruz: float(0.72), f0: vec3(0.02), gok: uv_.y.mul(0.75).add(0.1), gecir: 0.32 });
+        const renk = mix(mix(vec3(0.018, 0.011, 0.007), vec3(0.066, 0.036, 0.018), clamp(t.sub(0.28).div(0.24), 0, 1)), vec3(0.15, 0.105, 0.060), clamp(t.sub(0.52).div(0.26), 0, 1)).toVar();
+        // at the foot, where its stalks have stood in the wet litter, it is black and little of the sky comes down to it
+        const dipte = b.ardi ? smoothstep(0.0, 0.42, P.z.sub(varying(i[2]!.w))).toVar() : float(1);
+        if (b.ardi) renk.assign(mix(renk, vec3(dot(renk, vec3(0.3, 0.6, 0.1))), 0.2).mul(mix(float(0.16), float(1), dipte)));
+        return isik.boya({ p: P, n: duz, renk, puruz: float(0.72), f0: vec3(0.02), gok: uv_.y.mul(0.75).add(0.1).mul(mix(float(0.35), float(1), dipte)), gecir: 0.32, ardi: b.ardi ? uv_.y.mul(1.1).add(0.08).mul(b.ardi) : undefined });
       }
       if (tur === 'bitki') {  // grass that has stood in the wet all winter: some of the light goes through its blades; at the foot of the tuft less of the sky comes in
         const tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453))), dipte = smoothstep(0.02, 0.55, varying(y.z));
-        return isik.boya({ p: P, n: duz, renk: texture(dokular[0]!, uv_).xyz.mul(mix(float(0.75), float(1.2), tek)).mul(mix(float(0.6), float(1), dipte)), puruz: float(0.55), f0: vec3(0.02), gok: mix(float(0.30), float(0.85), dipte), gecir: 0.22 });
+        return isik.boya({ p: P, n: duz, renk: texture(dokular[0]!, uv_).xyz.mul(mix(float(0.75), float(1.2), tek)).mul(mix(float(0.6), float(1), dipte)), puruz: float(0.55), f0: vec3(0.02), gok: mix(float(0.30), float(0.85), dipte), gecir: 0.22, ardi: b.ardi ? dipte.mul(b.ardi) : undefined });
       }
       if (tur === 'yaprak') {  // the relief leans along the picture's own ways: these are found from how the picture runs over the screen
         const s = texture(dokular[1]!, uv_).xy.mul(2).sub(1), a1 = dFdx(P), a2 = dFdy(P), u1 = dFdx(uv_), u2 = dFdy(uv_), c1 = cross(duz, a1), c2 = cross(a2, duz);
         const T = c2.mul(u1.x).add(c1.mul(u2.x)).toVar(), B = c2.mul(u1.y).add(c1.mul(u2.y)).toVar(), kat = inverseSqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
         const c = texture(dokular[0]!, uv_).xyz, renk = mix(vec3(max(c.x, max(c.y, c.z))), c, 0.7).mul(vec3(0.30, 0.28, 0.25));
         return isik.boya({ p: P, n: normalize(duz.sub(T.mul(kat).mul(s.x)).sub(B.mul(kat).mul(s.y))), duz, renk, puruz: texture(dokular[2]!, uv_).x.mul(0.55), f0: vec3(0.04), gok: float(0.95) });
+      }
+      /** The relief `s` of a picture, leaned along the picture's own ways over the surface. */
+      const yaslan = (s: any, u: any, k: number): any => {
+        const a1 = dFdx(P), a2 = dFdy(P), u1 = dFdx(u), u2 = dFdy(u), c1 = cross(duz, a1), c2 = cross(a2, duz), T = c2.mul(u1.x).add(c1.mul(u2.x)).toVar(), B = c2.mul(u1.y).add(c1.mul(u2.y)).toVar(), kat = inverseSqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+        return normalize(duz.add(T.mul(kat).mul(s.x).add(B.mul(kat).mul(s.y)).mul(k)));
+      };
+      if (tur === 'igne') {
+        If(oyuk(dokular[0]!, uv_, interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(0.8).add(0.1)), () => { Discard(); });
+        const c = texture(dokular[0]!, uv_).xyz, s = texture(dokular[1]!, uv_).toVar(), tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453)));
+        return isik.boya({ p: P, n: yaslan(s.xy.mul(2).sub(1), uv_, 0.8), duz, renk: c.mul(kalan ?? mix(float(0.55), float(0.85), tek)).mul(vec3(...(b.ton ?? [1, 1, 1]))), puruz: s.z.mul(0.8).add(0.1), f0: b.asili === 'baslik' ? vec3(c.y.mul(0.5).min(0.03)) : vec3(0.03), gok: float(0.7), gecir: b.gecir ?? 0.30, egik: float(0.4), ardi: b.ardi, sarar: b.sarar });
+      }
+      if (tur === 'govde') {  // the scan of its foot, and over it its own bark, laid round the trunk from the side one looks at most squarely
+        const q = varying(y.xyz.mul(vec3(...k.boy)).add(vec3(...k.kose))).toVar(), [z0, z1] = b.gecis ?? [1.4, 2.0], w = pow(abs(varying(dik)), vec3(4)).toVar(), r = interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(w.x.add(w.y).add(w.z)).toVar();
+        const yaydir = (a: any): any => select(r.lessThan(w.x), a.yz, select(r.lessThan(w.x.add(w.y)), a.xz, a.xy)).mul(vec2(1.4, 0.7)), at = yaydir(q).toVar(), g1 = yaydir(dFdx(q)).toVar(), g2 = yaydir(dFdy(q)).toVar();
+        const kr = texture(dokular[2]!).sample(at).grad(g1, g2).toVar(), kb = texture(dokular[3]!).sample(at).grad(g1, g2).toVar(), gr = texture(dokular[0]!, uv_).toVar(), gb = texture(dokular[1]!, uv_).toVar();
+        const kabukta = select(uv_.x.add(uv_.y).lessThan(1e-5), float(1), smoothstep(-0.12, 0.12, q.z.sub((z0 + z1) / 2).div(z1 - z0).mul(0.5).add(kb.z.sub(0.5).mul(0.35)))).toVar();
+        const e = kb.xy.mul(2).sub(1).mul(0.9).toVar(), kn = normalize(cevir(varying(dik).add(select(r.lessThan(w.x), vec3(0, e.x, e.y), select(r.lessThan(w.x.add(w.y)), vec3(e.x, 0, e.y), vec3(e.x, e.y, 0))))));
+        const nem = smoothstep(0.9, 0.0, q.z).mul(0.35).add(0.15), renk = mix(gr.xyz, kr.xyz, kabukta).mul(vec3(...(b.ton ?? [1, 1, 1]))).mul(float(1).sub(nem));
+        return isik.boya({ p: P, n: normalize(mix(yaslan(gb.xy.mul(2).sub(1), uv_, 1), kn, kabukta)), duz, renk, puruz: clamp(mix(gr.w, kr.w, kabukta).mul(float(1).sub(nem.mul(0.5))), 0.3, 1), f0: vec3(0.03), gok: mix(float(0.55), float(1), smoothstep(0, 0.5, q.z)).mul(kb.z.mul(0.4).add(0.6)), egik: float(0.35), ardi: b.ardi === undefined ? undefined : smoothstep(1.0, 0.25, abs(dot(normalize(varying(dik)), normalize(cameraPosition.sub(P))))).mul(b.ardi) });
       }
       if (tur === 'kamis') {
         const ham_ = attribute('uv', 'vec2') as any, sabit = (n: any): any => { const v_ = varying(n) as any; v_.setInterpolation('flat', 'either'); return v_; };
@@ -157,16 +222,23 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         renk.mulAssign(select(kat.lessThan(0.5), mix(float(1), float(SAPTA), smoothstep(4, 9, length(cameraPosition.sub(P)))), float(1)));  // far off a wet stalk stands dark before the fog
         return isik.boya({ p: P, n: duz, renk, puruz: select(bas, float(0.72), select(kat.greaterThan(0.5), float(0.50), float(0.42))), f0: vec3(0.04), gok: float(0.8), gecir: 0.24 });
       }
-      const mat = texture(dokular[2]!, uv_).bias(MIP).xyz.toVar(), n = cevir(texture(dokular[1]!, uv_).bias(MIP).xyz.mul(2).sub(1)).toVar();
+      const mat = texture(dokular[2]!, uv_).bias(MIP).xyz.toVar(), pd = pisik ? varying(vec2(pisik.c, pisik.s)) : null, cevirP = (m: any): any => cevir(pd ? vec3(m.x.mul(pd.x).sub(m.y.mul(pd.y)), m.x.mul(pd.y).add(m.y.mul(pd.x)), m.z) : m), n = cevirP(texture(dokular[1]!, uv_).bias(MIP).xyz.mul(2).sub(1)).toVar();
       if (b.yumusak) n.assign(duz);
-      if (b.duzle) n.assign(normalize(mix(n, cevir(texture(dokular[1]!, uv_).bias(2).xyz.mul(2).sub(1)), b.duzle)));  // the finest creases taken back so far
+      if (b.duzle) n.assign(normalize(mix(n, cevirP(texture(dokular[1]!, uv_).bias(2).xyz.mul(2).sub(1)), b.duzle)));  // the finest creases taken back so far
       if (b.cift) n.mulAssign(select(dot(n, duz).lessThan(0), -1, 1));
+      if (b.duzgun !== undefined) n.assign(normalize(mix(n, duz, b.duzgun)));
       // what stands in the mud sees less of the sky the nearer it is to it
       const yerden = b.yerde ? mix(float(0.45), float(1), smoothstep(-0.02, 0.10, P.z.sub(P.y.mul(0.052)))) : float(1);
       // an opening of 0.76 by 0.72 metres, seen from so far inside: that share of the night's light is left
       const ice = max(dot(P.xy.sub(vec2(...AGIZ.orta)), vec2(...AGIZ.ice)), 0), acik = b.icerde ? float(1).div(float(1).add(ice.div(0.30).pow(2))) : float(1);
       const renk = texture(dokular[0]!, uv_).bias(MIP).xyz.toVar(), f0 = vec3(b.f0 ?? 0.044).toVar();
       if (b.ton) renk.mulAssign(vec3(...b.ton));
+      if (b.kovuk) {  // the empty bonnet: whatever faces away from its middle is seen through the mouth, and the farther in the darker
+        const o = attribute('orta', 'vec4') as any, K = asilan(vec3(o.xy.sub(vec2(0, b.kovuk[1])), o.z.sub(b.kovuk[0])), 'baslik', zaman, gozu), r = P.sub(varying(K.p)).toVar(), agiz = varying(vec2(K.don.s, K.don.c.negate()));
+        const icte = smoothstep(0.10, -0.30, dot(normalize(cameraPosition.sub(P)), normalize(r))).mul(smoothstep(-0.080, -0.066, r.z)).mul(smoothstep(0.094, 0.082, r.z)), dipte = smoothstep(0.055, -0.045, dot(r.xy, agiz));
+        const kalir = mix(float(1), mix(float(0.42), float(0.035), dipte), icte).toVar(); renk.mulAssign(kalir); mat.y.mulAssign(kalir);
+      }
+      if (kalan) renk.mulAssign(kalan);
       if (b.ince) {  // laid on from the side one looks at most squarely; between two sides one point takes the one, its neighbour the other
         const w = pow(abs(duz), vec3(5)).toVar(), r = interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(w.x.add(w.y).add(w.z)).toVar(), X = r.lessThan(w.x).toVar(), Y_ = r.lessThan(w.x.add(w.y)).toVar();
         const yaydir = (q: any): any => select(X, q.yz, select(Y_, q.xz, q.xy)).mul(vec2(1, -1)).div(TASTA), s = tasOku.sample(yaydir(P)).grad(yaydir(dFdx(P)), yaydir(dFdy(P))).toVar();
@@ -213,11 +285,30 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         // where it stands in the lake it has drunk water a hand's breadth up: darker and slippery
         const suda = float(1).sub(smoothstep(gol + 0.006, gol + 0.062, P.z.add(sin(P.x.mul(19).add(P.y.mul(7))).mul(0.007)).add(sin(P.y.mul(31).sub(P.x.mul(13))).mul(0.005)))).toVar();
         renk.mulAssign(mix(float(1), float(0.34), suda)); mat.x.mulAssign(mix(float(1), float(0.62), suda));
-        const kabaca = cevir(texture(dokular[1]!, uv_).bias(2.5).xyz.mul(2).sub(1)).toVar();
+        const kabaca = (b.asili === 'bez' ? n : cevirP(texture(dokular[1]!, uv_).bias(2.5).xyz.mul(2).sub(1))).toVar();
         if (b.cift) kabaca.mulAssign(select(dot(kabaca, duz).lessThan(0), -1, 1));
         zar = normalize(mix(n, kabaca, b.damlali ? 0.35 : 0.15)).toVar();
         renk.mulAssign(mix(vec3(1), vec3(0.52, 0.49, 0.45), b.nemli));
         mat.x.assign(mix(mat.x, b.damlali ? clamp(mat.x.mul(0.45), 0.16, 0.42) : b.sunger ? clamp(mat.x.mul(1.75), 0.70, 0.92).mul(mix(float(1), float(0.55), suda)) : clamp(mat.x.mul(0.72), 0.40, 0.66), b.nemli)); f0.assign(vec3(b.sunger ? 0.022 : 0.03));
+        if (b.islak) {  // soaked cloth: where it clings it is dark and carries a film of water, where it stands off it has begun to dry
+          // a shroud is white linen: what the lake has left in it is grey-brown, never copper. Soaked threads shine broadly and weakly
+          const gri = dot(renk, vec3(0.3, 0.6, 0.1)).toVar(), yapisik = smoothstep(0.16, 0.05, gri).toVar(); if (!b.asili) renk.assign(mix(vec3(gri).mul(vec3(1.02, 1, 0.93)), renk, b.canli ? 0.22 : 0.38).mul(BEZDE));
+          mat.x.assign(mix(mat.x, mix(float(0.82), float(0.55), yapisik), b.islak)); f0.assign(vec3(0.021));
+          if (b.solgun) { renk.mulAssign(clamp(pow(gri.div(0.16).max(0.02), float(b.solgun).negate()), 0.6, 2.4)); mat.x.assign(mix(mat.x, float(0.93), b.solgun)); f0.assign(vec3(0.016)); }
+          if (b.canli) {  // in a company each cloth has its own age: one bleached, one brown from the ground (whoever is not of his model's own height belongs to one)
+            const evre = varying(fract(i[0].w.mul(7.31).add(i[1].w.mul(4.77)))), baska = varying(smoothstep(0.002, 0.004, abs(length(vec3(i[0].x, i[1].x, i[2].x)).sub(1))));
+            renk.mulAssign(mix(vec3(1), mix(vec3(0.60, 0.62, 0.66), vec3(1.34, 1.25, 1.10), evre), baska));
+            // its hem lies in the puddle and has drunk its fill: mud up to a hand's breadth, above it water that has climbed the threads and runs back down
+            const boyu = P.z.sub((attribute('i2', 'vec4') as any).w).add(sin(P.x.mul(23).add(P.y.mul(17))).mul(0.030)).add(sin(P.x.mul(61).sub(P.y.mul(47))).mul(0.014)).toVar(), etek = smoothstep(0.42, 0.10, boyu).toVar(), camurlu = smoothstep(0.13, 0.03, boyu).toVar();
+            renk.mulAssign(mix(vec3(1), vec3(0.36, 0.35, 0.33), etek)).mulAssign(mix(vec3(1), vec3(0.50, 0.47, 0.42), camurlu)); mat.x.assign(mix(mat.x, float(0.50), etek.mul(0.85)));
+          }
+          if (b.dokuma) {  // each thread leans its own way, so the sheen breaks up over the weave
+            const satir = [0, 1, 2].map((r) => (attribute(`i${r}`, 'vec4') as any).xyz), bicimde = (w: any): any => satir[0].mul(w.x).add(satir[1].mul(w.y)).add(satir[2].mul(w.z)), F = (attribute('yer', 'vec4') as any).xyz.mul(vec3(...k.boy)).toVar(), N = bicimde(duz).toVar();
+            const w = pow(abs(N), vec3(5)).toVar(), r = interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(w.x.add(w.y).add(w.z)).toVar(), X = r.lessThan(w.x).toVar(), Y_ = r.lessThan(w.x.add(w.y)).toVar(), yaydir = (q: any): any => select(X, q.yz, select(Y_, q.xz, q.xy)).div(b.dokuma!);
+            const s = bezOku.sample(yaydir(F)).grad(yaydir(dFdx(F)), yaydir(dFdy(F))).toVar(), e = s.xy.sub(0.5).mul(3 * IPLIKTE).toVar(), v_ = select(X, vec3(0, e.x, e.y), select(Y_, vec3(e.x, 0, e.y), vec3(e.x, e.y, 0))).toVar(), eg = vec3(dot(satir[0], v_), dot(satir[1], v_), dot(satir[2], v_)).toVar();
+            n.assign(normalize(n.sub(eg))); zar.assign(normalize(zar.sub(eg.mul(0.6)))); renk.mulAssign(mix(float(1), s.z.mul(s.z).mul(3), 0.55));
+          }
+        }
         if (b.damlali) {  // the fog has settled on the cold metal: what faces up is beaded with drops, each a small mirror of everything round it (damla.py)
           const s = damlalar!.sample(P.xy.div(0.27)).toVar(), e_ = s.xy.mul(2).sub(1).toVar(), ust = smoothstep(0.45, 0.80, duz.z).mul(s.z).mul(0.7).toVar();
           zar.assign(normalize(mix(zar, normalize(duz.mul(sqrt(max(float(1).sub(dot(e_, e_)), 0.05))).add(vec3(e_, 0))), ust)));
@@ -253,7 +344,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         }
         return vec4(c.xyz.add(vec3(parlar).mul(kalan)), pay);
       }
-      const c = isik.boya({ p: P, n: zar ?? n, nd: zar ? n : b.sulu ? mix(n, duz, mat.z) : undefined, duz, renk: b.metal ? renk.mul(float(1).sub(mat.z)) : renk, puruz: mat.x, f0: b.metal ? mix(f0, renk, mat.z) : f0, gok: mat.y.mul(yerden).mul(acik), fenersiz: b.kendi, ...(b.egik === undefined ? {} : { egik: float(b.egik) }) }).toVar();
+      const c = isik.boya({ p: P, n: zar ?? n, nd: zar ? n : b.sulu ? mix(n, duz, mat.z) : undefined, duz, renk: b.metal ? renk.mul(float(1).sub(mat.z)) : renk, puruz: mat.x, f0: b.metal ? mix(f0, renk, mat.z) : f0, gok: mat.y.mul(yerden).mul(acik), fenersiz: b.kendi, ...(b.egik === undefined ? {} : { egik: float(b.egik) }), ...(b.gecir === undefined ? {} : { gecir: b.gecir }), ...(b.ardi === undefined ? {} : { ardi: mat.y.mul(b.ardi) }), ...(b.sarar === undefined ? {} : { sarar: b.sarar }) }).toVar();
       return vec4(c.xyz.add(parlar), c.w);
     })();
     const geo = k.duzeyler.map((d) => {
@@ -319,7 +410,8 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         if (alevden && Math.hypot(x - ex, y - ey, z - ez) - r > 6) continue;  // farther off its light is weaker than the moon's
         S.center.set(x, y, z); S.radius = r;
         if (!govde.intersectsSphere(S)) continue;
-        const uz = Math.hypot(x - ex, y - ey, z - ez) - r, px = r / (uzaktan ? 1 : Math.max(uz, 0.05)) * olcu;
+        const uz = t.bicim.kadar ? Math.max(Math.hypot(t.yerler[12 * j + 3]! - ex, t.yerler[12 * j + 7]! - ey) - 1, 0.5) : Math.hypot(x - ex, y - ey, z - ez) - r, px = r / (uzaktan ? 1 : Math.max(uz, 0.05)) * olcu;
+        if (t.bicim.kadar && gecis === 'goz' && uz > t.bicim.kadar) continue;
         let d = son; while (d > 0 && t.kayit.duzeyler[d]!.hata * 2 * px > (t.bicim.esik ?? 3) * kaba) d--;  // the coarsest shape whose fault one cannot see
         if (px < 0.7) continue;
         const n = sayi[d]!++; yakini[d] = Math.min(yakini[d]!, uz);
@@ -339,16 +431,22 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
   const hal = (sonra: boolean): void => { gorunen = sonra ? 2 : 1; islak.value = sonra ? 1 : 0; };
   /** From now on this kind is gone, or is there again. */
   const sakla = (ad: string, gitti = true): void => { if (gitti) giden.add(ad); else giden.delete(ad); };
-  /** The lantern and its glass are carried to another place; its wire handle has fallen that far (radians about its ears, `kulp` metres over the foot). */
+  /** The lantern and its glass are carried to another place; its wire handle has fallen that far (radians about its ears, `kulp` metres over the foot). hangi: which one, where more than one burns. */
   const egik = new Matrix4(), kay = new Matrix4();
-  const tasi = (duruyor: Matrix4, dusen = 0): void => {
+  const tasi = (duruyor: Matrix4, dusen = 0, hangi = 0): void => {
     const c = new Vector3();
     kacinci = kacinci % 9973 + 1;
     for (const t of takimlar) if (t.bicim.kendi) {
       const h = t.bicim.kulp, yeni = h === undefined ? duruyor : egik.copy(duruyor).multiply(kay.makeTranslation(0, 0, h)).multiply(kay.makeRotationX(dusen)).multiply(kay.makeTranslation(0, 0, -h)), e = yeni.elements;
-      t.yerler.set([e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!], 0);
-      c.set(...t.kayit.kose).addScaledVector(new Vector3(...t.kayit.boy), 0.5).applyMatrix4(yeni); t.kure.set([c.x, c.y, c.z], 0);
+      t.yerler.set([e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!], 12 * hangi);
+      c.set(...t.kayit.kose).addScaledVector(new Vector3(...t.kayit.boy), 0.5).applyMatrix4(yeni); t.kure.set([c.x, c.y, c.z], 4 * hangi);
     }
+  };
+  /** The one of its kind that is called `hangi` stands there from now on. */
+  const koy = (ad: string, hangi: number, yeni: Matrix4): void => {
+    const t = takimlar.find((x) => x.ad === ad), e = yeni.elements, c = new Vector3(); if (!t || hangi >= t.kac) return;
+    t.yerler.set([e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!], 12 * hangi); for (const l of t.listeler.values()) l.imza = NaN;
+    c.set(...t.kayit.kose).addScaledVector(new Vector3(...t.kayit.boy), 0.5).applyMatrix4(yeni); t.kure.set([c.x, c.y, c.z], 4 * hangi);
   };
   /** How many triangles each kind gives to each pass, the most first. */
   const say = (): Record<string, [string, number][]> => {
@@ -359,5 +457,5 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
     }
     return Object.fromEntries(Object.entries(out).map(([ad, m]) => [ad, [['hepsi', [...m.values()].reduce((a, b) => a + b, 0)] as [string, number], ...[...m].sort((a, b) => b[1] - a[1]).slice(0, 14)]]));
   };
-  return { yuz, sec, takimlar, yeri, hal, tasi, sakla, zaman, kare, duran, say };
+  return { ezen, donen, gozu, yuz, sec, takimlar, yeri, hal, tasi, koy, sakla, zaman, kare, duran, say };
 }

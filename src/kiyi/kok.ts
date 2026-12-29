@@ -58,6 +58,7 @@ const parca = (d: Dizin, k: number): Promise<Uint8Array<ArrayBuffer>> => {
 export const parcalariBirak = (): void => { parcalar.clear(); };
 
 async function paketten(ad: string): Promise<{ kayit: Kayit; bayt: Uint8Array<ArrayBuffer> } | null> {
+  if (import.meta.env.DEV && !ad.startsWith(KOK)) return null;  // another place's raw files, on its developer's page
   const d = await dizinAl();
   if (!d) return null;
   const kayit = d.dosya[ad.slice(KOK.length)];

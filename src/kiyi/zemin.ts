@@ -3,17 +3,15 @@
 import {
   BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, HalfFloatType, Mesh, NearestFilter, NodeMaterial, NoColorSpace, RepeatWrapping, RGFormat, UnsignedByteType, Vector2, type Texture,
 } from 'three/webgpu';
-import { Fn, If, abs, cameraPosition, clamp, dFdx, dFdy, dot, exp, float, floor, fract, int, interleavedGradientNoise, ivec2, length, max, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Fn, If, abs, cameraPosition, clamp, dFdx, dFdy, dot, exp, float, floor, fract, int, interleavedGradientNoise, ivec2, length, max, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { suyunAynasi } from './isik.ts';
 import { hamResim, yigin } from './resim.ts';
 import { KOK, ikili, json } from './kok.ts';
-import { sayi } from '../goruntu/deneme.ts';
+import { ayar, sayi } from '../goruntu/deneme.ts';
 
 interface Parca { en: number; boy: number; kose: [number, number]; adim: number; kayma: { en: number; boy: number; her: number }; duzeyler: { nokta: number; ucgen: number; kose: number[]; boy: number[] }[] }
 
 const SIG_ = 0.040;  // metres the pools of the shore stand lower than the mould of the ground has them
-/** A number of the mud: fixed in the game, turned by hand on the page the shore is looked at with. */
-const ayar = (ad: string, yok: number): any => { if (!import.meta.env.DEV) return float(yok); const u = uniform(sayi(ad, yok)); ((window as any).ayarlar ??= {})[ad] = u; return u; };
 const PARLAK = ayar('parlak', 0.17), KABARIK = ayar('kabarik', 1.5), KARA = ayar('kara', 0.52), KESKIN = sayi('keskin', -1), KIYIDA = sayi('kiyida', 0.0024), DOLU = ayar('dolumu', 0.55), SIG = ayar('sig', SIG_), SIRILSIKLAM = sayi('sirilsiklam', 0.28), ISILTI = ayar('isilti', 0.03), DIKTE = ayar('dikte', 0.25), MENIS = ayar('menis', 0.06), TANE = ayar('tane', 0.1), TANEFAR = ayar('tanefar', 0.1), TANEALT = ayar('tanealt', 0.05), TANEKABA = ayar('tanekaba', 3), EGIK = ayar('egik', 0.7);  // soaked mud: how much of its dry roughness is left, how much more its clods stand out for whoever looks along them, how much darker it is
 
 

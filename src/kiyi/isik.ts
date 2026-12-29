@@ -12,7 +12,7 @@ import { sayi } from '../goruntu/deneme.ts';
  *  dolgu: the share of the lantern's light that comes back to it from whoever looks: his own coat hangs lit behind the lantern;
  *  banka: what the water on it shows of its own bank: the bank's colour, how much of the look goes free over it, which way it faces and how much of the headlight gets to it;
  *  how far off, the way it faces, the fog glows that lights it (metres; without it the glow comes from all sides alike). uzakta: it stands outside the reckoned fog and is dry. fenersiz: it belongs to the lantern itself. egik: how much more it mirrors when one looks along it. kat: how uneven it is within one point of the picture, when that is known. isilti: what the small round swellings of a wet thing throw back of a lamp, each from one point. */
-export interface Yuzey { p: any; n: any; nd?: any; duz?: any; renk: any; puruz: any; f0: any; gok?: any; far?: any; su?: any; gecir?: number; ay?: any; yone?: number; uzakta?: boolean; yakin?: number; sarar?: number; isilti?: any; fenersiz?: boolean; egik?: any; kat?: any; dolgu?: number; banka?: { renk: any; acik: any; n: any; far: any; dar?: any }; kivilcim?: any; menis?: { yukari: any; guc: any } }
+export interface Yuzey { p: any; n: any; nd?: any; duz?: any; renk: any; puruz: any; f0: any; gok?: any; far?: any; su?: any; gecir?: number; /** how much of the bright fog behind it a thin cloth lets through */ ardi?: any; ay?: any; yone?: number; uzakta?: boolean; yakin?: number; sarar?: number; isilti?: any; fenersiz?: boolean; egik?: any; kat?: any; dolgu?: number; banka?: { renk: any; acik: any; n: any; far: any; dar?: any }; kivilcim?: any; menis?: { yukari: any; guc: any } }
 /** What everything wet mirrors: the shore on its head, its fog in it, the duller a thing the more smeared. */
 export interface Ayna { oku: any; duzlem: any; genis: number; boy: any; var: any }
 
@@ -37,6 +37,18 @@ export const suyunAynasi = (c: any): any => {
   const g = sqrt(c.mul(c).add(1.33 * 1.33 - 1)).toVar(), dik = c.sub(g).div(c.add(g)), yatik = c.mul(1.33 * 1.33).sub(g).div(c.mul(1.33 * 1.33).add(g));
   return dik.mul(dik).add(yatik.mul(yatik)).mul(0.5);
 };
+/** One lamp's light on a surface, for a light of one that comes from `l` and seems as broad as `en`. */
+export const yansit = (y: Yuzey, v: any, l: any, en: any): any => {
+  const h = normalize(l.add(v)), nl = clamp(dot(y.n, l), 0, 1).toVar(), nv = clamp(abs(dot(y.n, v)), 0.02, 1).toVar(), nh = clamp(dot(y.n, h), 0, 1), vh = clamp(dot(v, h), 0, 1);
+  // a surface whose finest folds are smaller than a point of the picture is duller than each of them
+  const dx = dFdx(y.n), dy = dFdy(y.n), kat = y.kat ?? min(dot(dx, dx).add(dot(dy, dy)).mul(0.5), 0.18);
+  const a0 = sqrt(clamp(y.puruz.mul(y.puruz).mul(y.puruz).mul(y.puruz).add(kat), 1e-5, 1)).toVar(), a = min(a0.add(en.mul(0.5)), 1).toVar(), a2 = a.mul(a);
+  const d = nh.mul(nh).mul(a2.sub(1)).add(1), D = a2.div(d.mul(d).mul(Math.PI)).mul(a0.div(a).mul(a0.div(a)));
+  const V = float(0.5).div(max(nl.mul(sqrt(nv.mul(nv).mul(float(1).sub(a2)).add(a2))).add(nv.mul(sqrt(nl.mul(nl).mul(float(1).sub(a2)).add(a2)))), 1e-4));
+  const F = vec3(y.f0).add(vec3(1).sub(y.f0).mul(pow(float(1).sub(vh), 5)).mul(y.egik ?? float(1))).toVar();
+  const isler = y.renk.div(Math.PI).mul(vec3(1).sub(F));
+  return y.nd ? isler.mul(clamp(dot(y.nd, l), 0, 1)).add(F.mul(D).mul(V).mul(nl)) : isler.add(F.mul(D).mul(V)).mul(nl);
+};
 const TITRER = sayi('titrer', 0.006);  // how far the skin of a small water leans as it trembles
 const BULANIK = sayi('bulanik', 0.2);  // how much of what a pool mirrors is only the mean of what stands round it
 
@@ -47,19 +59,6 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
   const gok = uniform(0.10), cevre = uniform(1.0), ayGuc = uniform(1.0); Object.assign((window as any).ayarlar ??= {}, { duvarda, camurda, suyunda, isirda });  // the sky over the wood, the fog's own glow on what stands in it, the moon: set against Blender's picture
   const kare = uniform(0);  // which of the pictures drawn one upon the other this is
   const renk = uniform(new Vector3(...(sahne.lamba.renk as [number, number, number]))), gece = uniform(1);  // what the lamp gives at this moment; the night, that a test may put out
-
-  /** One lamp's light on a surface, for a light of one that comes from `l` and seems as broad as `en`. */
-  const yansit = (y: Yuzey, v: any, l: any, en: any): any => {
-    const h = normalize(l.add(v)), nl = clamp(dot(y.n, l), 0, 1).toVar(), nv = clamp(abs(dot(y.n, v)), 0.02, 1).toVar(), nh = clamp(dot(y.n, h), 0, 1), vh = clamp(dot(v, h), 0, 1);
-    // a surface whose finest folds are smaller than a point of the picture is duller than each of them
-    const dx = dFdx(y.n), dy = dFdy(y.n), kat = y.kat ?? min(dot(dx, dx).add(dot(dy, dy)).mul(0.5), 0.18);
-    const a0 = sqrt(clamp(y.puruz.mul(y.puruz).mul(y.puruz).mul(y.puruz).add(kat), 1e-5, 1)).toVar(), a = min(a0.add(en.mul(0.5)), 1).toVar(), a2 = a.mul(a);
-    const d = nh.mul(nh).mul(a2.sub(1)).add(1), D = a2.div(d.mul(d).mul(Math.PI)).mul(a0.div(a).mul(a0.div(a)));
-    const V = float(0.5).div(max(nl.mul(sqrt(nv.mul(nv).mul(float(1).sub(a2)).add(a2))).add(nv.mul(sqrt(nl.mul(nl).mul(float(1).sub(a2)).add(a2)))), 1e-4));
-    const F = vec3(y.f0).add(vec3(1).sub(y.f0).mul(pow(float(1).sub(vh), 5)).mul(y.egik ?? float(1))).toVar();
-    const isler = y.renk.div(Math.PI).mul(vec3(1).sub(F));
-    return y.nd ? isler.mul(clamp(dot(y.nd, l), 0, 1)).add(F.mul(D).mul(V).mul(nl)) : isler.add(F.mul(D).mul(V)).mul(nl);
-  };
 
   /** What one sees in a mirror that lies at `p`, looking away from it along `r`; dull: how far the looks spread, as the roughness squared. */
   const aynadan = (p: any, r_: any, dull: any): any => {

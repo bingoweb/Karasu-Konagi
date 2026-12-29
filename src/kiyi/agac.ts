@@ -7,10 +7,11 @@ import { hamResim } from './resim.ts';
 
 interface Say { en: number; boy: number; yan: number; turler: { ad: string; r: number; z0: number; z1: number }[]; yerler: number[][] }
 
-export async function agacKur(isik: any, gurultu: (kare: any) => any, gizli: (p: any, goz: any) => any, v = KOK) {
+/** v: where the list of the trees lies; resimler: where their pictures do. */
+export async function agacKur(isik: any, gurultu: (kare: any) => any, gizli: (p: any, goz: any) => any, v = KOK, resimler = v) {
   const say = await json<Say>(`${v}agac.json`);
   const dizi = async (ad: string, renkli: boolean): Promise<Texture> => {
-    const t = await hamResim(v + ad, say.en, say.boy, say.yan * say.turler.length, renkli, true);
+    const t = await hamResim(resimler + ad, say.en, say.boy, say.yan * say.turler.length, renkli, true);
     t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 4;
     return t;
   };

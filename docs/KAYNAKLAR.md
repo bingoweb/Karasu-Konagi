@@ -623,6 +623,14 @@ Kıyının çamuru daha önce kaydedilmiş iki CC0 taramadır (Poly Haven): bas�
 - Ayakkabıların derisi, `worn_leather`: Poly Haven [Fabric Leather 02](https://polyhaven.com/a/fabric_leather_02), Rob Tuytel, CC0; kırışıkları, gözenekleri ve aşınmış yerleri.
 - Gölün yirmi santimetreden kısa dalgacıkları, `kaynak/su/dalgacik`: [Polarized Light Intensity Reflected from Ocean Surface Waves](https://zenodo.org/records/20361229), Nathan J. M. Laxague, Christopher J. Zappa, CC BY 4.0. Kutuplanmış ışıkla ölçülmüş gerçek bir yüzeyin eğimleri; uzun dalgalar yukarıdaki ASIT ölçümündendir.
 
+## Orman yolunun oyundaki hâline giren taramalar (29 Aralık 2026)
+
+- Ağaçlar: Poly Haven [Pine Tree 01](https://polyhaven.com/a/pine_tree_01) ve [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), kabukları [Pine Bark](https://polyhaven.com/a/pine_bark); dilek ağacı [Island Tree 02](https://polyhaven.com/a/island_tree_02), yaprakları söküldü. Hepsi CC0.
+- Yerin yüzü: Poly Haven [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04), [Mud Forest](https://polyhaven.com/a/mud_forest), [Brown Mud 02](https://polyhaven.com/a/brown_mud_02), [Dry Decay Leaves](https://polyhaven.com/a/dry_decay_leaves). Hepsi CC0.
+- Otlar, dallar ve kökler: Poly Haven [Grass Bermuda 01](https://polyhaven.com/a/grass_bermuda_01), [Shrub 02](https://polyhaven.com/a/shrub_02), [Moss 01](https://polyhaven.com/a/moss_01), [Pine Roots](https://polyhaven.com/a/pine_roots), [Bark Debris 01](https://polyhaven.com/a/bark_debris_01), [Dead Tree Trunk 02](https://polyhaven.com/a/dead_tree_trunk_02), [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01); hepsi CC0. Eğreltiler ambientCG Foliage002 ve Foliage006 (CC0), kuru dallar yukarıdaki `dead_branches_qjuwd` (Fab Standard License, yalnız sahneye işlenmiş olarak).
+- Yalınayak izler, `human_track_hatala`: gerçek bir ayak izinin taraması, [Zenodo 5013153](https://zenodo.org/records/5013153), CC0. Yükseltisi çamura basıldı.
+- Kefenlerin iplik dokusu yukarıdaki `xfeced0qx` pamuklu dokumadır.
+
 ## Kredilerle üretilenler (28–29 Aralık 2026)
 
 [Higgsfield](https://higgsfield.ai)'ın ücretli planıyla üretildi; [kullanım koşulları](https://higgsfield.ai/terms-of-use-agreement) ücretli planlarda ticari kullanıma izin verir. Her dosyanın hangi modelle, hangi sözlerle ve ne zaman üretildiği `kaynak/` altında, yanındaki `source.json` dosyasında yazar. Hiçbirinde gerçek bir kişi yoktur. Ölçüleri gerçek taramalara ve insan ölçülerine göre düzeltildi, yerlerine hesapla oturtuldu.
@@ -633,4 +641,8 @@ Kıyının çamuru daha önce kaydedilmiş iki CC0 taramadır (Poly Haven): bas�
 - Murat 124'ün kabarmış boyası, pası ve kromu, `resim_araba/boya`: gövdenin kendi modeli altı yandan çizildi, resimler boyandı ve gövdeye geri yatırıldı; ezikleri ve biçimi yukarıdaki taramalardandır.
 - Arabanın yan camlarındaki buğu ve akan damlalar, `resim_araba/bugu`.
 - Ayakkabının içindeki suda görünen yüz, `resim_su`: biri gözleri kapalı, biri açık iki resim.
+- Orman yolunun beş kefenlisi, `models/kefenliler`: her biri için dört yandan resim ve onlardan modeli; bacaklarına, boylarına ve kumaşlarına burada karar verildi, derileri burada pişirildi. Hepsi baştan ayağa sarılıdır, hiçbirinin yüzü yoktur.
+- Dilek ağacındaki boş bebek başlığı, `models/baslik_bebek`: fotoğrafın kendisi, yalnız derinliği modelden alınan bir ağa giydirildi. Çaputlar, `resim_caput`: düz yeşil zeminde çizdirildi, saçaklarıyla kesildi.
+- Kullanıcının kendi sohbetinde, planının sınırsız hakkıyla ürettiği 23 resim, `resim_uretim` (seedream_v5_pro). Yolda kullanılanlar: bağlı adamın ve yaşlı kadının yanları, sürünme izindeki keten şeritler, başlığın ipi. Ötekiler eve ve yolun geri kalanına ayrıldı.
+- Yolun üç özel sesi, `ses/yol_uretim`: ıslak bezin içinden toplu soluk, çamurda sürünen kefen, dönen boyun. Henüz oyunda değildir.
 - Evin duvarları için beş resim, `resim_ev`: ölüsüyle oturan aile, Lâl'in son fotoğrafı, rutubetten çıkan kadın, perdenin ardındaki Hatun, ilk yıkayıcılar. Henüz sahnede değildir.

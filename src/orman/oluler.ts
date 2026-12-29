@@ -1,0 +1,40 @@
+/**
+ * The washed dead of seven villages where the road ends: who, how many metres along the road, how far to the left of its middle, how far turned away from looking along it (0 = his back to the visitor), how tall.
+ * Set by their own outlines, shoulder to shoulder: cloth rests against cloth, nobody stands in another. One of them looks back.
+ */
+export type Duran = [ad: string, metre: number, solda: number, donuk: number, boy: number];
+export const KALABALIK: Duran[] = [
+  ['olu_kambur_es', 99.28, 2.89, -0.01, 0.939],
+  ['olu_iri', 99.07, 2.40, 0.34, 0.971],
+  ['olu_nine_es', 99.16, 1.72, -0.36, 0.942],
+  ['olu_kadin', 99.24, 0.93, -0.08, 1.038],
+  ['olu_nine', 99.09, -0.00, 3.20, 1.033],
+  ['olu_iri_es', 99.37, -0.54, -0.38, 0.931],
+  ['olu_kambur', 99.19, -1.17, 0.40, 0.951],
+  ['olu_kadin_es', 99.01, -1.63, 0.27, 1.053],
+  ['olu_bagli', 99.18, -2.27, -0.30, 0.955],
+  ['olu_nine', 99.19, -2.95, 0.46, 0.982],
+  ['olu_iri_es', 100.36, 3.19, -0.02, 0.937],
+  ['olu_kadin_es', 100.33, 2.61, 0.42, 1.027],
+  ['olu_bagli_es', 100.42, 1.97, 0.05, 0.956],
+  ['olu_nine', 100.38, 1.26, 0.03, 1.017],
+  ['olu_iri', 100.28, 0.60, -0.08, 1.037],
+  ['olu_kambur', 100.32, -0.13, 0.08, 0.942],
+  ['olu_bagli', 100.38, -0.54, 0.51, 1.030],
+  ['olu_kadin', 100.56, -1.12, -0.54, 0.945],
+  ['olu_iri_es', 100.66, -1.80, 0.35, 0.939],
+  ['olu_nine_es', 100.36, -2.15, 0.14, 0.971],
+  ['olu_kambur_es', 100.34, -2.73, -0.33, 0.967],
+  ['olu_kadin', 100.54, -3.40, 0.17, 0.955],
+  ['olu_kadin', 101.53, 2.89, -0.09, 1.024],
+  ['olu_iri', 101.50, 2.38, -0.60, 0.970],
+  ['olu_kambur_es', 101.58, 1.80, -0.06, 1.043],
+  ['olu_bagli', 101.50, 1.32, 0.07, 0.967],
+  ['olu_kadin_es', 101.62, 0.75, -0.01, 1.018],
+  ['olu_iri_es', 101.79, -0.07, 0.42, 1.058],
+  ['olu_nine', 101.38, -0.42, -0.09, 1.044],
+  ['olu_iri', 101.74, -0.79, 0.07, 1.042],
+  ['olu_kambur', 101.62, -1.42, -0.25, 1.050],
+  ['olu_kadin', 101.53, -1.90, 0.64, 1.039],
+  ['olu_bagli_es', 101.79, -2.50, 0.09, 1.033],
+];

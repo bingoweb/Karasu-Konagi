@@ -33,6 +33,7 @@ export const tasinanKur = () => ({ once: new Matrix4(), nasil: uniform(new Matri
 export interface Parcalar {
   sahne: Sahne; sis: any; isik: any; fener: any; gokte: (yon: any) => any; agx: ArrayBuffer;
   ayna: ReturnType<typeof aynaKur>; tasinan: ReturnType<typeof tasinanKur>; poz: any; perde: any;
+  aynasiz?: boolean;  // there is no lake: nothing is drawn once more on its head
 }
 
 /** From the mirror's eye only what stands over the mirror may be seen: its near plane is laid into the mirror itself (Lengyel's way). */
@@ -44,10 +45,10 @@ function aynadanKes(k: PerspectiveCamera, z: number): void {
 }
 
 function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
-  const { sahne, sis, isik, fener, gokte, ayna, tasinan, poz } = p, { en, boy } = o;
+  const { sahne, sis, isik, fener, gokte, ayna, tasinan, poz } = p, { en, boy } = o, aynali = AYNALI && !p.aynasiz;
   const ikinin = (n: number): number => 2 ** Math.round(Math.log2(n));  // its coarser levels are read: see film.ts
   /** So many points the picture has at a scale, the fog in it, and the mirrored one. */
-  const boylar = (olcek: number): Record<'W' | 'H' | 'Sw' | 'Sh' | 'Aw' | 'Ah', number> => { const W = Math.round(en * olcek), H = Math.round(boy * olcek); return { W, H, Sw: Math.round(W * o.sis), Sh: Math.round(H * o.sis), Aw: ikinin(W * o.ayna * GENIS), Ah: ikinin(H * o.ayna * GENIS) }; };
+  const boylar = (olcek: number): Record<'W' | 'H' | 'Sw' | 'Sh' | 'Aw' | 'Ah', number> => { const W = Math.round(en * olcek), H = Math.round(boy * olcek); return { W, H, Sw: Math.round(W * o.sis), Sh: Math.round(H * o.sis), Aw: aynali ? ikinin(W * o.ayna * GENIS) : 4, Ah: aynali ? ikinin(H * o.ayna * GENIS) : 4 }; };
   let B = boylar(o.olcek);
   const W = uniform(B.W), H = uniform(B.H), Sw = uniform(B.Sw), Sh = uniform(B.Sh), Aw = uniform(B.Aw), Ah = uniform(B.Ah), kesilir: (() => void)[] = [];  // what is cut anew for another scale
   const ham = hamKadar(B.W, B.H), aynaHam = hamKadar(B.Aw, B.Ah), aynaHedef = golKadar(B.Aw, B.Ah), isikHedef = hedefKur(B.W, B.H);
@@ -135,12 +136,12 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
   const dogru = katman(Sw, Sh, (u) => { const d = sis.bakis(1, u).toVar(); return { koken: sis.yer, yon: d, son: uzaklik(u, d) }; }, 1, (d, t) => onceNerede(sis.yer.add(d.mul(t)), 1), (u) => hamOku.sample(u).level(0).a);
   // the same fog once more, as it stands on its head in whatever is wet: from the mirror on, upwards
   const aynadaSon = (d: any, u: any = screenUV): any => max(exp2(aynaHamOku.sample(ters(u)).level(0).a).sub(suya(d)), 0);
-  const aynada = katman(Aw, Ah, (u) => {
+  const aynada = aynali ? katman(Aw, Ah, (u) => {
     const d = sis.bakis(GENIS, u).toVar(), asagi = d.z.lessThan(-2e-3), o_ = sis.yer.add(d.mul(select(asagi, suya(d), float(1)))), k_ = vec3(o_.x, o_.y, ayna.duzlem).toVar();
     return { koken: k_, yon: vec3(d.x, d.y, d.z.negate()), son: select(asagi.and(o_.y.lessThan(40)), aynadaSon(d, u), float(0)) };
-  }, GENIS, (d, t) => onceNerede(sis.yer.add(d.mul(suya(d).add(t))), GENIS));
+  }, GENIS, (d, t) => onceNerede(sis.yer.add(d.mul(suya(d).add(t))), GENIS)) : null;
   const GECE = sahne.gece_renk as [number, number, number], gece = uniform(new Vector3(...GECE));
-  const aynaCiz = tam(() => {
+  const aynaCiz = aynada && tam(() => {
     const d = sis.bakis(GENIS), s = aynada.oku.sample(screenUV).level(0).toVar(), L = aynaHamOku.sample(ters(screenUV)).level(0).toVar();
     If(L.a.greaterThan(Math.log2(UZAK) - 0.01), () => { L.xyz.assign(gokte(vec3(d.xy, abs(d.z))).mul(1.7).mul(isik.gece)); });  // ripples find the brightest of the sky (kiyi.py)
     const isikta = L.xyz.mul(s.a).add(fener.renk.mul(aynada.oku2.sample(screenUV).level(0).r)).add(isik.renk.mul(s.r)).add(vec3(...GECE).mul(s.g).mul(isik.gece));
@@ -194,7 +195,7 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
   /** One picture, after `bak`: `aynada_` and `gozde` choose what of each world is drawn for its eye. */
   const ciz = (dunya: Scene, uzakDunya: Scene, aynada_: Secen, gozde: Secen): void => {
     pay.value = Math.max(ALFA, 1 / (taze + 1)); sirada.value = k % 2;
-    if (AYNALI) {
+    if (aynada && aynaCiz) {
       ayna.var.value = 0; fener.tavan.value = 400; isik.camTavan.value = 0.6;  // whatever is dull mirrors the mean of this whole picture, and the flame shines on it as a lamp already
       aynada_(aynaKamera, B.Ah); aynadanKes(aynaKamera, (ayna.duzlem.value as number) - 0.004);
       cizer.setRenderTarget(aynaHam); cizer.render(uzakDunya, aynaKamera);

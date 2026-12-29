@@ -1,9 +1,9 @@
 // His own left arm, with which he carries the lantern: a scanned fist round its wire, and the sleeve of his parka that hangs on it. The arm bends as a real one does:
 // from the shoulder over the elbow to the wire, with the lengths of a grown man.
-import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, FrontSide, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MirroredRepeatWrapping, NoColorSpace, NodeMaterial, RGBAFormat, UnsignedByteType, Vector2, Vector3 } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, DoubleSide, FrontSide, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, Vector2, Vector3 } from 'three/webgpu';
 import { Fn, abs, attribute, cameraPosition, clamp, dFdx, dFdy, dot, float, floor, interleavedGradientNoise, length, max, mix, normalize, positionWorld, screenCoordinate, select, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import type { Kayit } from './esya.ts';
-import { foto } from './resim.ts';
+import { foto, hamResim } from './resim.ts';
 import { KOK, ikili, json } from './kok.ts';
 import { sayi, sayilar } from '../goruntu/deneme.ts';
 
@@ -29,8 +29,8 @@ const pow4 = (a: any): any => a.mul(a).mul(a.mul(a));
 
 export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
   const [k, dizin] = await Promise.all([json(`${v}kol.json`) as Promise<Kemik>, json(`${v}esya.json`) as Promise<Record<string, Kayit>>]);
-  const bez = new DataTexture(new Uint8Array(await ikili(`${v}kumas_ince.bin`)), 1024, 1024, RGBAFormat, UnsignedByteType);
-  bez.minFilter = LinearMipmapLinearFilter; bez.magFilter = LinearFilter; bez.generateMipmaps = true; bez.wrapS = bez.wrapT = MirroredRepeatWrapping; bez.colorSpace = NoColorSpace; bez.anisotropy = 8; bez.needsUpdate = true;
+  const bez = await hamResim(`${v}kumas_ince.bin`, 1024, 1024, 1, false);
+  bez.wrapS = bez.wrapT = MirroredRepeatWrapping; bez.anisotropy = 8;
   const bezOku = texture(bez), kare = uniform(0);
   const M = { el: uniform(new Matrix4()), ust: uniform(new Matrix4()), on: uniform(new Matrix4()) }, govde = uniform(new Vector2());
   const rS = V(k.omuz), rE = V(k.dirsek), rM = V(k.manset), ru = rE.clone().sub(rS).normalize(), rf = rM.clone().sub(rE).normalize(), rh = ru.clone().cross(rf).normalize(), kat = ru.clone().add(rf).normalize();

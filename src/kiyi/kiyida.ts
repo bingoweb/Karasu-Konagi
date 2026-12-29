@@ -17,7 +17,7 @@ export async function kiyiKur(v = KOK) {
     t.minFilter = t.magFilter = NearestFilter; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.colorSpace = NoColorSpace; t.unpackAlignment = 1; t.needsUpdate = true;  // read by its points, so that it needs no sampler
     return { s, oku: texture(t) };
   };
-  const [serit, serit_don, toprak, iz, iz_don, bicimler] = await Promise.all([al('serit'), al('serit_don'), al('toprak'), al('iz'), al('iz_don'), yigin(v, adlar.map((a) => `${a}_bicim.png`), false, adlar.map((a) => `${a}_mat.jpg`))]);
+  const [serit, serit_don, toprak, iz, iz_don, bicimler] = await Promise.all([al('serit'), al('serit_don'), al('toprak'), al('iz'), al('iz_don'), yigin(v, adlar.map((a) => `${a}_bicim.png`), false, adlar.map((a) => `${a}_mat.jpg`), true)]);  // whether a pebble stands out of its film of water is a matter of a tenth of a millimetre
   const hepsi = { serit, serit_don, toprak, iz, iz_don }, bicimOku = texture(bicimler), hal = uniform(0), zaman = uniform(0);
   /** How high the ground lies over the lake there, metres, and how it rises along x and along y. */
   const yuk = (ad: Parca, at: any): any => {

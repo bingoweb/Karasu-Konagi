@@ -216,7 +216,7 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
     ham.setSize(B.W, B.H); isikHedef.setSize(B.W, B.H); aynaHam.setSize(B.Aw, B.Ah); aynaHedef.setSize(B.Aw, B.Ah); taa.olcekle(B.W, B.H); aynaya();
     for (const kes of kesilir) kes();
   };
-  return { olculer: o, olcekle, bak, ciz, kacinci: (): number => k, /** Whether its sheets hold a picture by now. */ dolu: (): boolean => taze > 0, hedef: (ad: string): RenderTarget => ({ ham, isik: isikHedef, ayna: aynaHedef, sis: dogru.hedef[1 - sira]! })[ad] ?? ham };
+  return { olculer: o, olcekle, bak, ciz, kacinci: (): number => k, /** Whether its sheets hold a picture by now. */ dolu: (): boolean => taze > 0, /** What was seen before is forgotten. */ unut: (): void => { taze = 0; }, hedef: (ad: string): RenderTarget => ({ ham, isik: isikHedef, ayna: aynaHedef, sis: dogru.hedef[1 - sira]! })[ad] ?? ham };
 }
 
 export type Cizim = ReturnType<typeof kur> & { birak: () => void };

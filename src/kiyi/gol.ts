@@ -1,8 +1,9 @@
 // The lake: the slopes that a camera has measured on real water, run as they ran; rings where the fog drips from the car and the trunk; and the dark below.
 import {
-  AddEquation, ByteType, ClampToEdgeWrapping, CustomBlending, DataArrayTexture, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NearestFilter, NoColorSpace, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RedFormat,
+  AddEquation, ClampToEdgeWrapping, CustomBlending, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NearestFilter, NoColorSpace, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RedFormat,
   RenderTarget, RepeatWrapping, RGBAFormat, RGFormat, UnsignedByteType, ZeroFactor, type WebGPURenderer,
 } from 'three/webgpu';
+import { hacimYap } from '../goruntu/doku.ts';
 import { Discard, Fn, If, Loop, abs, cameraPosition, clamp, cos, dFdx, dFdy, dot, exp, exp2, float, floor, fract, int, ivec2, length, log, log2, max, min, mix, normalize, positionWorld, pow, reflect, screenCoordinate, screenUV, select, sin, smoothstep, sqrt, texture, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { dalgacikKur } from './dalgacik.ts';
 import { tam } from '../goruntu/film.ts';
@@ -55,9 +56,8 @@ export async function golKur(sahne: Sahne, sis: any, isik: any, ayna: { oku: any
     });
     return out;
   };
-  const dalga = new DataArrayTexture(new Int8Array(veri), olcu.boy, olcu.boy, olcu.an);
-  dalga.format = RGFormat; dalga.type = ByteType; dalga.wrapS = dalga.wrapT = RepeatWrapping; dalga.minFilter = dalga.magFilter = LinearFilter;
-  dalga.unpackAlignment = 1; dalga.colorSpace = NoColorSpace; dalga.needsUpdate = true;
+  const dalga = hacimYap(new Int8Array(veri), [olcu.boy, olcu.boy, olcu.an], 'rg8snorm', true);
+  dalga.wrapS = dalga.wrapT = RepeatWrapping;
   const dalgaOku = texture(dalga), an = uniform(0);
   // once a picture: the water as it is now, between two moments and between the spots (Catmull and Rom, so that what was measured stays as it was)
   const hedef = new RenderTarget(EN, EN, { type: HalfFloatType, format: RGBAFormat, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, depthBuffer: false, generateMipmaps: true, wrapS: RepeatWrapping, wrapT: RepeatWrapping, anisotropy: 8 });

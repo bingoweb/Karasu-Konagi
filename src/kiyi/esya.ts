@@ -1,11 +1,10 @@
 // Things that stand about more than once: few triangles far off, more near by, each kind drawn in one go. Their skins were baked by Blender out of its own materials.
 import {
-  AddEquation, BufferAttribute, CustomBlending, DataArrayTexture, DataTexture, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MirroredRepeatWrapping, NoColorSpace, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping, RGBAFormat,
-  Sphere, SRGBColorSpace, UnsignedByteType, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
+  AddEquation, BufferAttribute, CustomBlending, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping,   Sphere, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
 } from 'three/webgpu';
 import { abs, atan, attribute, cameraPosition, clamp, cos, cross, dFdx, dFdy, Discard, dot, exp, float, floor, Fn, fract, If, int, interleavedGradientNoise, inverseSqrt, length, max, mix, mod, normalize, positionWorld, pow, reflect, screenCoordinate, select, sin, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { suyunAynasi } from './isik.ts';
-import { foto } from './resim.ts';
+import { foto, hamResim, hamdan } from './resim.ts';
 import { KOK, ikili, json } from './kok.ts';
 import { sayi } from '../goruntu/deneme.ts';
 
@@ -65,27 +64,27 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
   const takimlar: Takim[] = [], zaman = uniform(0), kare = uniform(0), duran = uniform(1), islak = uniform(0);  // duran: how bright the lamps that never move burn now; islak: whether the shoes drip
   const nokta = uniform(0);  // how many metres a point of the picture covers, a metre away
   const kamisResim = async (): Promise<Texture> => {
-    const t = new DataArrayTexture(new Uint8Array(await ikili(`${v}kamis_resim.bin`)), 512, 512, 4);
-    t.format = RGBAFormat; t.type = UnsignedByteType; t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = MirroredRepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
+    const t = await hamResim(`${v}kamis_resim.bin`, 512, 512, 4, true);
+    t.wrapS = t.wrapT = MirroredRepeatWrapping; t.anisotropy = 8;
     return t;
   };
   let kamislar: Promise<Texture> | undefined;
-  const damla_ = new DataTexture(new Uint8Array(await ikili(`${v}damla.bin`)), 1024, 1024, RGBAFormat, UnsignedByteType);
-  damla_.colorSpace = NoColorSpace; damla_.minFilter = LinearMipmapLinearFilter; damla_.magFilter = LinearFilter; damla_.generateMipmaps = true; damla_.wrapS = damla_.wrapT = RepeatWrapping; damla_.anisotropy = 8; damla_.needsUpdate = true;
+  const damla_ = await hamResim(`${v}damla.bin`, 1024, 1024, 1, false);
+  damla_.wrapS = damla_.wrapT = RepeatWrapping; damla_.anisotropy = 8;
   const damlalar = texture(damla_);
   // who looks out of the water in a shoe (yuz.ts); and when that water began to tremble
   const yuz = { yer: uniform(new Vector3(0, 0, 9)), sag: uniform(new Vector3(1, 0, 0)), alt: uniform(new Vector3(0, 1, 0)), acik: uniform(0), parlak: uniform(0), titre: uniform(-99) }, yuzOku = Object.values(bicimler).some((b) => b.yuz) ? texture(await foto(`${v}yuz.jpg`, true, false)) : null;
   // the fine skin of weathered granite (tas_ince.py): what a skin baked at two millimetres a point leaves out
-  const tasVeri = Object.values(bicimler).some((b) => b.ince) ? new Uint8Array(await ikili(`${v}tas_ince.bin`)) : new Uint8Array([128, 128, 147, 60]), tasBoy = Math.sqrt(tasVeri.length / 4), tasDoku = new DataTexture(tasVeri, tasBoy, tasBoy, RGBAFormat, UnsignedByteType);
-  tasDoku.minFilter = LinearMipmapLinearFilter; tasDoku.magFilter = LinearFilter; tasDoku.generateMipmaps = true; tasDoku.wrapS = tasDoku.wrapT = RepeatWrapping; tasDoku.colorSpace = NoColorSpace; tasDoku.anisotropy = 4; tasDoku.needsUpdate = true;
+  const tasVeri = Object.values(bicimler).some((b) => b.ince) ? new Uint8Array(await ikili(`${v}tas_ince.bin`)) : new Uint8Array([128, 128, 147, 60]), tasBoy = Math.sqrt(tasVeri.length / 4), tasDoku = hamdan(tasVeri, tasBoy, tasBoy, 1, false);
+  tasDoku.wrapS = tasDoku.wrapT = RepeatWrapping; tasDoku.anisotropy = 4;
   const tasOku = texture(tasDoku);
   // a real old leather's grain, creases and worn places, 25 cm of it (deri_ince.py)
-  const derili = Object.values(bicimler).some((b) => b.deri), deriVeri = derili ? new Uint8Array(await ikili(`${v}deri_ince.bin`)) : new Uint8Array([128, 128, 147, 128]), deriBoy = Math.sqrt(deriVeri.length / 4), deriDoku = new DataTexture(deriVeri, deriBoy, deriBoy, RGBAFormat, UnsignedByteType);
-  deriDoku.minFilter = LinearMipmapLinearFilter; deriDoku.magFilter = LinearFilter; deriDoku.generateMipmaps = true; deriDoku.wrapS = deriDoku.wrapT = MirroredRepeatWrapping; deriDoku.colorSpace = NoColorSpace; deriDoku.anisotropy = 8; deriDoku.needsUpdate = true;
+  const derili = Object.values(bicimler).some((b) => b.deri), deriVeri = derili ? new Uint8Array(await ikili(`${v}deri_ince.bin`)) : new Uint8Array([128, 128, 147, 128]), deriBoy = Math.sqrt(deriVeri.length / 4), deriDoku = hamdan(deriVeri, deriBoy, deriBoy, 1, false);
+  deriDoku.wrapS = deriDoku.wrapT = MirroredRepeatWrapping; deriDoku.anisotropy = 8;
   const deriOku = texture(deriDoku);
   // the finest grain of the rotten trunk, half a millimetre a point, wound round its own bent axis as its baked skin is (odun_ince.py, kutuk_giydir.py)
-  const damarli = Object.values(bicimler).some((b) => b.damar), odunVeri = damarli ? new Uint8Array(await ikili(`${v}odun_ince.bin`)) : new Uint8Array([128, 128, 147, 0]), odunBoy = Math.sqrt(odunVeri.length / 4), odunDoku = new DataTexture(odunVeri, odunBoy, odunBoy, RGBAFormat, UnsignedByteType);
-  odunDoku.minFilter = LinearMipmapLinearFilter; odunDoku.magFilter = LinearFilter; odunDoku.generateMipmaps = true; odunDoku.wrapS = odunDoku.wrapT = MirroredRepeatWrapping; odunDoku.colorSpace = NoColorSpace; odunDoku.anisotropy = 8; odunDoku.needsUpdate = true;
+  const damarli = Object.values(bicimler).some((b) => b.damar), odunVeri = damarli ? new Uint8Array(await ikili(`${v}odun_ince.bin`)) : new Uint8Array([128, 128, 147, 0]), odunBoy = Math.sqrt(odunVeri.length / 4), odunDoku = hamdan(odunVeri, odunBoy, odunBoy, 1, false);
+  odunDoku.wrapS = odunDoku.wrapT = MirroredRepeatWrapping; odunDoku.anisotropy = 8;
   const odunOku = texture(odunDoku), eksen = damarli ? await json(`${v}damar.json`) as { orta: number; yari: number; y: number[]; z: number[]; r: number[] } : null;
   const resimler = new Map<string, Promise<Texture>>();  // photographs that several kinds of plant share
   const bir = (ad: string, renk: boolean): Promise<Texture> => { let t = resimler.get(ad); if (!t) resimler.set(ad, t = foto(`${v}e_${ad}.jpg`, renk, false)); return t; };

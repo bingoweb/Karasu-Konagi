@@ -1,8 +1,9 @@
 // The fog of the shore for an eye that walks: the same lumps, the same reckoned air and the same light as blender/kaba/sis.py, marched on the graphics card.
 import {
-  Data3DTexture, DataTexture, ByteType, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RepeatWrapping, ClampToEdgeWrapping, RGBAFormat, RGFormat, RedFormat, Storage3DTexture,
+  type Data3DTexture, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, RepeatWrapping, ClampToEdgeWrapping, RGBAFormat, RedFormat, Storage3DTexture,
   UnsignedByteType, Vector3, NoColorSpace, type Texture,
 } from 'three/webgpu';
+import { hacimYap } from '../goruntu/doku.ts';
 import { abs, acos, atan, Break, ceil, clamp, dot, exp, float, floor, Fn, fract, If, instanceIndex, int, length, log, log2, Loop, max, min, mix, normalize, pow, screenCoordinate, screenUV, select, sign, sin, sqrt, tan, texture, texture3D, textureStore, uint, uniform, uvec3, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { KOK, ikili, json } from './kok.ts';
 import { sayi, sordu } from '../goruntu/deneme.ts';
@@ -42,12 +43,9 @@ const HEPSI = sordu('butun');  // the whole grids, also where nobody looks: only
 
 const uc = (v: number[]): Vector3 => new Vector3(v[0], v[1], v[2]);
 
-function hacim(veri: ArrayBufferView, boy: readonly number[], bicim: typeof RGBAFormat | typeof RGFormat, tur: typeof ByteType | typeof HalfFloatType | typeof UnsignedByteType, tekrar = false): Data3DTexture {
-  const t = new Data3DTexture(veri as never, boy[0], boy[1], boy[2]);
-  t.format = bicim; t.type = tur; t.minFilter = t.magFilter = LinearFilter;
-  t.wrapS = t.wrapT = tekrar ? RepeatWrapping : ClampToEdgeWrapping;
-  t.wrapR = tekrar ? RepeatWrapping : ClampToEdgeWrapping;
-  t.unpackAlignment = 1; t.colorSpace = NoColorSpace; t.needsUpdate = true;
+function hacim(veri: ArrayBufferView<ArrayBuffer>, boy: readonly number[], format: Parameters<typeof hacimYap>[2], tekrar = false): Data3DTexture {
+  const t = hacimYap(veri, boy as [number, number, number], format) as Data3DTexture;
+  t.wrapS = t.wrapT = t.wrapR = tekrar ? RepeatWrapping : ClampToEdgeWrapping;
   return t;
 }
 
@@ -58,11 +56,11 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
   mavi_.minFilter = mavi_.magFilter = NearestFilter; mavi_.wrapS = mavi_.wrapT = RepeatWrapping; mavi_.unpackAlignment = 1; mavi_.colorSpace = NoColorSpace; mavi_.needsUpdate = true;
   const [w, g, h, p, ...m] = await Promise.all(['girdap.bin', 'gurultu.bin', 'hava.bin', 'pus.bin', 'gezen_egik.bin', 'gezen_kalkik.bin', goz.maske.egik![0]!.dosya, goz.maske.kalkik![0]!.dosya, kendi_.maske.egik![0]!.dosya].map((ad) => ikili(`${KOK}sis/${ad}`)));
   const n = hava.gurultu.n, [hx, hy, hz] = hava.hava.boy as [number, number, number];
-  const gurultu = texture3D(hacim(new Uint8Array(g!), [n, n, n], RGBAFormat, UnsignedByteType, true));
-  const kucuk = hava.girdap, girdap = texture3D(hacim(new Uint8Array(w!), [kucuk.n, kucuk.n, kucuk.n], RGBAFormat, UnsignedByteType, true));
-  const esen = texture3D(hacim(new Int8Array(h!), [hx, hy, hz * hava.hava.kare], RGBAFormat, ByteType, true));
-  const pus = texture3D(hacim(new Uint16Array(p!), sahne.pus.boy, RGFormat, HalfFloatType));
-  const gezenler = [m[0]!, m[1]!].map((b) => hacim(new Uint16Array(b), sahne.gezen.boy, RGBAFormat, HalfFloatType));
+  const gurultu = texture3D(hacim(new Uint8Array(g!), [n, n, n], 'rgba8unorm', true));
+  const kucuk = hava.girdap, girdap = texture3D(hacim(new Uint8Array(w!), [kucuk.n, kucuk.n, kucuk.n], 'rgba8unorm', true));
+  const esen = texture3D(hacim(new Int8Array(h!), [hx, hy, hz * hava.hava.kare], 'rgba8snorm', true));
+  const pus = texture3D(hacim(new Uint16Array(p!), sahne.pus.boy, 'rg16float'));
+  const gezenler = [m[0]!, m[1]!].map((b) => hacim(new Uint16Array(b), sahne.gezen.boy, 'rgba16float'));
   const gezen = texture3D(gezenler[0]!);
   // the sheets of mist that lie on the open lake, one over the other: how high each of them stands, and how dense it is (karsi.py)
   const ortu = (await json(`${KOK}karsi.json`)).sis as { en: number; boy: number; kose: [number, number]; adim: number; tepe: number[]; yogun: number[] };
@@ -194,7 +192,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
   // ---- the steam before the stone mouth: the house is warm, so it draws the night in through its lowest opening (blender/kaba/bugu.py). A table tells where the air of a place was
   // so many seconds ago and how much steam it has gathered on the way. `agizda`: whether he is near enough to see any of it
   const AG = await json(`${KOK}sis/agiz_yol.json`) as { kose: number[]; hucre: number[]; boy: number[]; an: number; adim: number; donus: number; kutu: [number, number][]; yer: number[]; yogun: number; incelir: number; engebe: number; topak: number; kurur: [number, number] };
-  const agizYol = texture3D(hacim(new Uint16Array(await ikili(`${KOK}sis/agiz_yol.bin`)), [AG.boy[0]!, AG.boy[1]!, AG.boy[2]! * AG.an], RGBAFormat, HalfFloatType)), agizda = uniform(0), AGIZDA = new Vector3(AG.yer[3], AG.yer[7], AG.yer[11]);
+  const agizYol = texture3D(hacim(new Uint16Array(await ikili(`${KOK}sis/agiz_yol.bin`)), [AG.boy[0]!, AG.boy[1]!, AG.boy[2]! * AG.an], 'rgba16float')), agizda = uniform(0), AGIZDA = new Vector3(AG.yer[3], AG.yer[7], AG.yer[11]);
   const agizAn = [0, 1].map(() => uniform(new Vector3())), agizKay = [uniform(0), uniform(0)];  // of each of the two ways: which block of the table, how much of it counts, how old it is; and where its lumps begin
   const agzaYon = (r: any): any => vec3(dot(r, vec3(AG.yer[0]!, AG.yer[4]!, AG.yer[8]!)), dot(r, vec3(AG.yer[1]!, AG.yer[5]!, AG.yer[9]!)), dot(r, vec3(AG.yer[2]!, AG.yer[6]!, AG.yer[10]!)));
   const buhar = Fn(([m, q]: any) => {

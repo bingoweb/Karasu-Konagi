@@ -65,7 +65,7 @@ export async function kiyiyiKur(cizer: WebGPURenderer, olculer: Olculer) {
   const parcalar = { sahne, sis, isik, fener, gokte, agx, ayna, tasinan, poz, perde }, gece = new Vector3(...(sahne.gece_renk as Uc));
   let ampul = sayilar('ampul') ?? sahne.lamba.renk, farla = sayi('far', 1), perdede = sayi('perde', NaN), esinti = ESINTI;
   const bebek = bebekKur(cizer), sag = new Vector3(), yukari = new Vector3();
-  let cizim = cizimKur(cizer, olculer, parcalar), eski = true;
+  let cizim = cizimKur(cizer, olculer, parcalar), eski = true, dolacak = true;
 
   const ciz = (t: number, a: An): void => {
     const k = cizim.kacinci(), kare = k % 61;
@@ -84,7 +84,7 @@ export async function kiyiyiKur(cizer: WebGPURenderer, olculer: Olculer) {
     if (k === 0 || eski) { eski = false; esya.sec('golge', golgeler, golge.kamera, golge.boy * 2); golge.ciz(cizer, golgeler); esya.sec('ay', aydaki, aydan.kamera, aydan.boy); aydan.ciz(cizer, aydaki); }
     fener.ciz(cizer, esya.sec);
     isik.kare.value = golge.kare.value = aydan.kare.value = sac.kare.value = sacSonra.kare.value = esya.kare.value = agac.kare.value = kare; esya.zaman.value = kiyi.zaman.value = t;
-    sis.hazirla(cizer, k === 0); gol.hazirla(cizer, k);
+    sis.hazirla(cizer, k === 0 || dolacak); dolacak = false; gol.hazirla(cizer, k);
     cizim.ciz(dunya, uzakDunya, (kamera, boy) => { esya.sec('ayna', uzakDunya, kamera, boy); agac.sec(aynadaOrman, kamera); }, (kamera, boy) => { esya.sec('goz', dunya, kamera, boy); agac.sec(orman, kamera); sac.bak(kamera, boy); sacSonra.bak(kamera, boy); });
   };
   /** Behind his back it has all turned: the shoes to him, her hair after him, and in the empty place stand his own boots (ODALAR, D1). */
@@ -106,6 +106,8 @@ export async function kiyiyiKur(cizer: WebGPURenderer, olculer: Olculer) {
     bebek: (t: number, egik: number, siste: number): number => { if (cizim.dolu()) bebek.olc(cizim.hedef('isik').texture, cizim.kacinci()); return bebek.simdi(t, egik, siste); }, olcum: bebek.olcum,
     /** The window or how finely things are drawn has changed. */
     boyutla: (o: Olculer): void => { const { en, boy } = cizim.olculer; if (o.en === en && o.boy === boy) cizim.olcekle(o.olcek); else { cizim.birak(); cizim = cizimKur(cizer, o, parcalar); } },
+    /** The next picture is reckoned as if it were the first: all of the air, all shadows, nothing seen before. */
+    tazele: (): void => { dolacak = true; cizim.unut(); fener.eskit(); eski = true; },
     /** For the developer's window: the address has been asked anew, and what was seen before is forgotten. */
     yeniden: (): void => {
       ampul = sayilar('ampul') ?? sahne.lamba.renk; farla = sayi('far', 1); perdede = sayi('perde', NaN); esinti = sayi('esinti', ESINTI); sis.golgesiz(sordu('kendisiz'));

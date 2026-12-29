@@ -1,18 +1,18 @@
 // Trees that stand far off: pictures of each kind from twelve sides, one put up where each tree stands and turned to whoever looks; every point is moved to where its leaf really hangs,
 // so that a crown keeps its depth when one walks past it.
-import { ClampToEdgeWrapping, DataArrayTexture, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, NodeMaterial, RGBAFormat, SRGBColorSpace, UnsignedByteType, type PerspectiveCamera } from 'three/webgpu';
+import { ClampToEdgeWrapping, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, Mesh, NodeMaterial, type PerspectiveCamera, type Texture } from 'three/webgpu';
 import { Discard, Fn, If, abs, atan, attribute, cameraPosition, clamp, dFdx, dFdy, dot, exp, float, floor, fract, int, length, log2, max, mix, normalize, positionWorld, select, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { KOK, ikili, json } from './kok.ts';
+import { hamdan } from './resim.ts';
 
 interface Say { en: number; boy: number; yan: number; turler: { ad: string; r: number; z0: number; z1: number }[]; yerler: number[][] }
 
 export async function agacKur(isik: any, gurultu: (kare: any) => any, gizli: (p: any, goz: any) => any, v = KOK) {
   const parca = async (ad: string): Promise<Uint8Array<ArrayBuffer>> => new Uint8Array(await ikili(v + ad));
   const [say, a, b] = await Promise.all([json<Say>(`${v}agac.json`), parca('agac_a.bin'), parca('agac_b.bin')]);
-  const dizi = (veri: Uint8Array<ArrayBuffer>, renkli: boolean): DataArrayTexture => {
-    const t = new DataArrayTexture(veri, say.en, say.boy, say.yan * say.turler.length);
-    t.format = RGBAFormat; t.type = UnsignedByteType; t.colorSpace = renkli ? SRGBColorSpace : NoColorSpace; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = true;
-    t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true;
+  const dizi = (veri: Uint8Array<ArrayBuffer>, renkli: boolean): Texture => {
+    const t = hamdan(veri, say.en, say.boy, say.yan * say.turler.length, renkli, true);
+    t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 4;
     return t;
   };
   const A = texture(dizi(a, true)), B = texture(dizi(b, false)), kare = uniform(0), yakin = uniform(0);

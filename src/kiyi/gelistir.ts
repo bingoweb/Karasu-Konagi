@@ -2,7 +2,7 @@
 // It is not a part of the game: araclar/kiyi.html opens it, and only while the site is being made.
 import { DataUtils, Vector3 } from 'three/webgpu';
 import { Girdiler } from '../giris/girdi.ts';
-import { cizerKur } from '../goruntu/cizer.ts';
+import { cizerKur, yanYanaDerle } from '../goruntu/cizer.ts';
 import { sayi, sayilar, sordu, soru, yenidenSor } from '../goruntu/deneme.ts';
 import { eldeKur } from './elde.ts';
 import { yanis, type Sonuk } from './far.ts';
@@ -141,17 +141,21 @@ pencere.bakisi = (sorgu: string): string[] => {
   return kalan;
 };
 if (sordu('film')) durum.kare = '1';
-else void cizer.setAnimationLoop(() => {
-  ciz(dur ?? (performance.now() - baslangic) / 1000);
-  if (performance.now() - ilk > 1000) {
-    const fps = 1000 * sayac / (performance.now() - ilk), { triangles, drawCalls } = cizer.info.render;
-    sayac = 0; ilk = performance.now();
-    void Promise.all([cizer.resolveTimestampsAsync('render'), cizer.resolveTimestampsAsync('compute')]).then(([r, c]) => {
-      if (sordu('say')) durum.sureler = JSON.stringify(K.esya.say());
-      if (sordu('sureler')) durum.sureler = JSON.stringify([...((cizer.backend as unknown as { timestampQueryPool: Record<string, { timestamps: Map<string, number> } | undefined> }).timestampQueryPool.render?.timestamps ?? new Map()).entries()].slice(-16));
-      yazi.textContent = `${fps.toFixed(1)} kare/sn  çizim ${Number(r ?? 0).toFixed(1)} ms  hava ${Number(c ?? 0).toFixed(1)} ms  üçgen ${triangles}  çağrı ${drawCalls}`;
-      durum.hiz = yazi.textContent;
-    });
-  }
-  durum.kare = String(K.kacinci());
-});
+else {
+  const derlenen = yanYanaDerle(cizer);
+  ciz(dur ?? 0); await derlenen.bitsin(); K.tazele(); baslangic = performance.now();
+  void cizer.setAnimationLoop(() => {
+    ciz(dur ?? (performance.now() - baslangic) / 1000);
+    if (performance.now() - ilk > 1000) {
+      const fps = 1000 * sayac / (performance.now() - ilk), { triangles, drawCalls } = cizer.info.render;
+      sayac = 0; ilk = performance.now();
+      void Promise.all([cizer.resolveTimestampsAsync('render'), cizer.resolveTimestampsAsync('compute')]).then(([r, c]) => {
+        if (sordu('say')) durum.sureler = JSON.stringify(K.esya.say());
+        if (sordu('sureler')) durum.sureler = JSON.stringify([...((cizer.backend as unknown as { timestampQueryPool: Record<string, { timestamps: Map<string, number> } | undefined> }).timestampQueryPool.render?.timestamps ?? new Map()).entries()].slice(-16));
+        yazi.textContent = `${fps.toFixed(1)} kare/sn  çizim ${Number(r ?? 0).toFixed(1)} ms  hava ${Number(c ?? 0).toFixed(1)} ms  üçgen ${triangles}  çağrı ${drawCalls}`;
+        durum.hiz = yazi.textContent;
+      });
+    }
+    durum.kare = String(K.kacinci());
+  });
+}

@@ -4,7 +4,7 @@ import { Arayuz } from '../arayuz/arayuz.ts';
 import { arizaGoster } from '../ariza.ts';
 import { ANAHTAR, ayarlariOku, hareketTercihiDegisti, pikselOrani, type Ayarlar } from '../ayarlar.ts';
 import { Girdiler, isaretciKilidi } from '../giris/girdi.ts';
-import { cizerKur, kartBitsin } from '../goruntu/cizer.ts';
+import { cizerKur, kartBitsin, yanYanaDerle } from '../goruntu/cizer.ts';
 import { tr } from '../metin/tr.ts';
 import { GOZ_BOYU, gezdirKur } from './gezdir.ts';
 import { gelenBayt } from './kok.ts';
@@ -176,10 +176,10 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     const y = new Vector3(...yer);
     return { ...acilista, ...bakisi, yer: y, arka: y.clone().sub(new Vector3(...hedef)).normalize(), duvar: 1, adim: 0 };
   };
-  const isinan: (() => An)[] = [
+  const bakislar: (() => An)[] = [
     bakarken([3.55, -7.6, 1.4], [1.35, -10.7, 0.5]), bakarken([0, -3.9, 1.4], [0, 1, 1]), bakarken([0.6, 0.1, 0.4], [1.1, 0.75, 0.07], () => { K.kol.goster(true); }), bakarken([7.9, -1.9, 0.5], [9.5, -1.2, 0.3]),
     bakarken([0.2, 4.6, 1.8], [0, 0.4, 0.4], () => { K.baslar(true); K.hal(true); }), bakarken([-0.75, -0.9, 0.8], [-0.4, 1.1, 0.05]), bakarken([...ACILIS.yer], [...ACILIS.hedef], () => { K.bastan(); }),
-  ], isitilan = isinan.length;
+  ];
 
   // ---- the loop
   let onceki = performance.now(), sonYazim = 0, sayilan = 0, yolda = 0;
@@ -192,11 +192,11 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     if (durum === 'durak' && ciz <= 0) return;
     ciz--;
     if (durum !== 'durak') saat += dt;
-    const an = isinan.length > 0 ? isinan.shift()!() : gezen && durum !== 'acilis' ? durum === 'durak' ? gezen.an : gezen.simdi(saat) : acilisAni(saat);
+    const an = gezen && durum !== 'acilis' ? durum === 'durak' ? gezen.an : gezen.simdi(saat) : acilisAni(saat);
     K.ciz(saat, an); cizilen++; sayilan++; yolda++;
     void kartBitsin(cizer).then(bitti, bitti);
     if (durum === 'gezi' && !gecis && an.yer.y > SON) void cik(tr.shore.more).catch(bozuldu);
-    if (durum !== 'durak' && !gecis && isinan.length === 0 && olcek.kare(gecen, HEDEF[ayarlar.kalite]) !== null) boyutla();
+    if (durum !== 'durak' && !gecis && olcek.kare(gecen, HEDEF[ayarlar.kalite]) !== null) boyutla();
     if (simdi - sonYazim >= 250) {
       kok.dataset.hiz = (1000 * sayilan / (simdi - sonYazim)).toFixed(1); sonYazim = simdi; sayilan = 0;
       kok.dataset.konum = `${an.yer.x.toFixed(2)} ${an.yer.y.toFixed(2)} ${an.yer.z.toFixed(2)}`; kok.dataset.yaw = Math.atan2(-an.arka.x, -an.arka.y).toFixed(3);
@@ -204,9 +204,16 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   };
 
   durumYap('acilis'); kok.dataset.camera = 'kiyi'; kok.dataset.olcek = o.olcek.toFixed(2);
+  // First every program is asked for, then all of them are made at once, then each look is drawn as it is.
+  const derlenen = yanYanaDerle(cizer);
+  for (const bir of bakislar) { K.ciz(0, bir()); await bekle(0); }
+  await derlenen.bitsin();
+  K.tazele();  // what was reckoned without its program is missing
+  for (const bir of bakislar) { if (kayip) return; K.ciz(0, bir()); await kartBitsin(cizer); }
+  if (kayip) return;
   void cizer.setAnimationLoop(kare);
   // Ready once its first pictures have settled; until then it stays dark.
-  await cizilsin(isitilan); await cizilsin(8);
+  await cizilsin(8);
   if (kayip) return;
   yukleniyor?.remove(); aydinlat(2); kok.dataset.sceneReady = 'true';
   window.addEventListener('pagehide', () => { if (durum === 'gezi') durumYap('durak'); void cizer.setAnimationLoop(null); }, { signal });

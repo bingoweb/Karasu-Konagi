@@ -71,7 +71,7 @@ def stand(col, kit, kind, at, look, rnd, near, answering=False, far=True):
     return root
 
 
-def view(name, eye, to, lens, lantern=None, focus=None, stop=2.0):
+def view(name, eye, to, lens, focus=None, stop=2.0):
     cam = bpy.data.objects.get(name)
     if cam is None:
         cam = bpy.data.objects.new(name, bpy.data.cameras.new(name))
@@ -82,8 +82,6 @@ def view(name, eye, to, lens, lantern=None, focus=None, stop=2.0):
     cam.data.dof.use_dof = focus is not None
     if focus:
         cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = focus, stop
-    if lantern:
-        cam["fener"] = lantern
 
 
 def build_dead():
@@ -141,15 +139,5 @@ def build_dead():
     c, d, _ = on_road(93.4)
     side = Vector((-d.y, d.x))
     eye, man = c + side * 0.9, beside[0]
-    lamp = man - d * 0.75 - side * 1.45  # held out and high: it rakes down across the back and leaves no pool in the grass
-    view("KAM_olu_fener", (*eye, soil(*eye) + 1.45), (*(man + d * 2.0 - side * 0.72), soil(*man) + 1.30), 42,
-         [*lamp, soil(*lamp) + 2.05, 1.15], (man - eye).length, 1.6)
-    rim = bpy.data.objects.get("AY_kenar")
-    if rim is None:
-        rim = bpy.data.objects.new("AY_kenar", bpy.data.lights.new("AY_kenar", "AREA"))
-        bpy.data.collections["ISIK_KAMERA"].objects.link(rim)
-    rim.data.energy, rim.data.color, rim.data.size, rim.hide_render = 160, (0.55, 0.70, 1.0), 1.6, True
-    far = man + d * 4.5 + side * 1.2
-    rim.location = (*far, soil(*far) + 4.6)
-    rim.rotation_euler = (Vector((*man, soil(*man) + 1.2)) - rim.location).to_track_quat("-Z", "Y").to_euler()
+    view("KAM_olu_fener", (*eye, soil(*eye) + 1.45), (*(man + d * 2.0 - side * 0.72), soil(*man) + 1.30), 42, (man - eye).length, 1.6)
     print("OLU yol:", total, "kisi,", len(trunks), "govde")

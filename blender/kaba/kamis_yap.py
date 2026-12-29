@@ -168,7 +168,7 @@ def stalk(b, p, thick, age, start):
     side, up = frame_along(p)
     turn = np.linspace(0, 2 * math.pi, 6)
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    r = thick * np.interp(s + start, (0, 2.0, 3.0), (1.0, 0.72, 0.34))
+    r = thick * np.interp(s + start, (0, 2.0, 3.0), (1.0, 0.80, 0.62))  # three to five millimetres under its head: thinner, the heads float in the fog
     ring = p[:, None] + r[:, None, None] * (np.cos(turn)[None, :, None] * side[:, None] + np.sin(turn)[None, :, None] * up[:, None])
     f = ribbon(len(p), 6)
     uv = np.stack([np.repeat((s + start)[:, None] / 0.24, 6, 1), np.repeat(np.linspace(0, 1, 6)[None], len(p), 0)], -1).reshape(-1, 2)

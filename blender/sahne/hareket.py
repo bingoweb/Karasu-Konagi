@@ -1,5 +1,6 @@
-"""Real people's movement for figur.py's skeleton: recordings from the CMU Graphics Lab Motion Capture Database
-(mocap.cs.cmu.edu; free to copy, modify and redistribute), read from BVH in numpy.
+"""Real people's movement for figur.py's skeleton, read from BVH in numpy: recordings from the CMU Graphics Lab Motion Capture
+Database (mocap.cs.cmu.edu; free to copy, modify and redistribute) and, named "100style/...", from the 100STYLE dataset (Ian Mason,
+Sebastian Starke, Taku Komura; CC BY 4.0).
 
 A clip is a dict: bone -> (frames, 3, 3), how far that bone has turned in the world (x the body's left, -y its
 front, z up), and "kok" -> (frames, 3), how far the hips have moved, as a share of their height.
@@ -13,19 +14,22 @@ import numpy as np
 
 from sahne.figur import aim, turn
 
-SOURCE = Path(os.environ.get("KARASU_KAYNAK", Path(__file__).resolve().parents[2] / "kaynak")) / "hareket/cmu"
+SOURCE = Path(os.environ.get("KARASU_KAYNAK", Path(__file__).resolve().parents[2] / "kaynak")) / "hareket"
 WORLD = np.array(((1.0, 0, 0), (0, 0, -1.0), (0, 1.0, 0)))  # BVH: y up, the front at +z
 PAIRS = {"pelvis": "Hips", "spine_01": "LowerBack", "spine_02": "Spine", "spine_03": "Spine1", "neck_01": "Neck1", "head": "Head",
          **{f"{ours}_{s}": f"{side}{theirs}" for s, side in (("l", "Left"), ("r", "Right")) for ours, theirs in (
              ("clavicle", "Shoulder"), ("upperarm", "Arm"), ("lowerarm", "ForeArm"), ("hand", "Hand"),
              ("thigh", "UpLeg"), ("calf", "Leg"), ("foot", "Foot"))}}
 UPPER = [b for b in PAIRS if not b.startswith(("pelvis", "thigh", "calf", "foot"))]
+STYLE = {"Hips": "Hips", "LowerBack": "Chest", "Spine": "Chest2", "Spine1": "Chest4", "Neck1": "Neck", "Head": "Head",  # CMU's names for the joints of 100STYLE
+         **{f"{side}{cmu}": f"{side}{theirs}" for side in ("Left", "Right") for cmu, theirs in (
+             ("Shoulder", "Collar"), ("Arm", "Shoulder"), ("ForeArm", "Elbow"), ("Hand", "Wrist"), ("UpLeg", "Hip"), ("Leg", "Knee"), ("Foot", "Ankle"))}}
 
 
 @lru_cache(maxsize=8)
 def read(name):
-    """(joint -> world rotations, joint -> its rest direction, the hips' path), at 120 frames a second."""
-    words = (SOURCE / f"{name}.bvh").read_text(encoding="ascii", errors="replace").split("MOTION")
+    """(joint -> world rotations, joint -> its rest direction, the hips' path); CMU's at 120 frames a second, 100STYLE's at 60."""
+    words = (SOURCE / (f"{name}.bvh" if "/" in name else f"cmu/{name}.bvh")).read_text(encoding="ascii", errors="replace").split("MOTION")
     joints, stack, channels = [], [], []
     for line in words[0].splitlines():
         part = line.split()
@@ -72,6 +76,8 @@ def read(name):
         out[joint["name"]] = WORLD @ spin[k] @ WORLD.T
         ends = [e for e in joint["ends"] if np.linalg.norm(e) > 1e-6]
         rest[joint["name"]] = WORLD @ (ends[0] if ends else np.array((0, 1.0, 0)))
+    if "Chest4" in out:
+        out, rest = ({cmu: f[theirs] for cmu, theirs in STYLE.items()} for f in (out, rest))
     return out, rest, path @ WORLD.T
 
 
@@ -139,6 +145,16 @@ def stance(name, figure, frames=336, slow=2.5):
             limb = bone.startswith(("thigh", "calf"))
             out[bone] = home @ _mean(spin[j][at]) @ (aim(figure.end[k] - figure.start[k], rest[j]) if limb else np.eye(3))
     return out, arms
+
+
+def wrists(name, frames=336, slow=2.5):
+    """For the same stretch and each hand: the way it points and the way its palm looks. At rest the arms are held out and the palms look down."""
+    spin, rest, _ = read(name)
+    at = _quiet(name, frames, slow)
+    hips = _mean(spin["Hips"][at])
+    home = turn((0, 0, 1), -math.atan2(hips[1, 0], hips[0, 0]))
+    own = {s: home @ _mean(spin[PAIRS[f"hand_{s}"]][at]) for s in "lr"}
+    return {s: (r @ rest[PAIRS[f"hand_{s}"]], r @ np.array((0, 0, -1.0))) for s, r in own.items()}
 
 
 def standing(name, frames=336, slow=2.5, share=0.8):

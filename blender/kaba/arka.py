@@ -2,8 +2,9 @@
 
 Every year, on the same night, Hatun has dug one for the visitor. The first lies at the foot of the bridge under
 the lohusa room, as long as an arm; they grow with the child, year by year, along the back of the house and down its
-east side, and stop growing when he did. The last is by the washing house: fresh, his own length, the spade in the
-heap and the lantern still burning. All of them point at the lake. Nobody has ever lain in one.
+east side, and stop growing when he did. The last is by the washing house: fresh, his own length, the spade laid over
+its mouth and a lantern let down into it on a cord. All of them point at the lake. Nobody has ever lain in one; and yet
+in the wet clay of the last there is the print of his own body.
 
 The old ones have slumped and stand full of black water. A board at each head carries no name, only notches: one on
 the first, forty on the last. Round every mouth she has poured salt, so that nobody else lies down in it first; on the
@@ -21,15 +22,13 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(HERE.parent))
+from kaba import fener, otur
 from sahne.ortak import cells, fbm
 
 YEARS = 40
-MIRRORS = {}
 ROW = [(-6.9, 14.1), (0.0, 16.0), (10.0, 17.1), (23.5, 17.1), (31.0, 16.0), (34.9, 12.0), (35.3, 4.0), (35.1, -4.0), (32.6, -9.0), (27.4, -11.0)]
 # how tall the visitor was at each birthday, metres; from eighteen on he stays as he is
 TALL = (0.75, 0.87, 0.96, 1.03, 1.10, 1.16, 1.22, 1.28, 1.33, 1.38, 1.43, 1.49, 1.56, 1.63, 1.69, 1.73, 1.75, 1.76)
-MIST = 0.07   # how thick the fog over the graves is
-MIRROR = 6.0  # how much of the wood the old graves give back
 FINE = 0.02  # metres between the points of the ground round the graves
 LOOSE = "brown_mud_dry/brown_mud_dry"  # dug earth as it falls from the spade: crumbs, clods, small stones
 
@@ -674,7 +673,7 @@ def clay_print(long, wide, clods=None):
         for k in range(3 if side == "r" else 1):
             at = tips["heel_" + side] + np.array([-0.05 * k, (0.035 * k - 0.02) * (1 if tips["heel_" + side][1] < 0 else -1)])
             z = furrow(z, A, B, [at - (0.0, 0.0), at + (0.07, 0.006), at + (0.17 - 0.03 * k, 0.02)], 0.021, 0.022)
-    level = float(np.percentile(z[deep > 0.012], 32))
+    level = float(np.percentile(z[deep > 0.012], 10))  # only where his weight lay: more of it would hide him
     # a puddle needs a rim: only what lies inside the print stands full
     wet = (z < level) & (soften(inside, 6) > 0.35)
     return A, B, z, {"press": smooth, "level": level, "wet": wet, "tips": tips, "wrist": wrist}
@@ -962,84 +961,24 @@ def seep_material():
 
 
 def water():
-    """Black ground water. The renderer's own mirrors leave the fog out, and the fog is the only light there is; so each
-    view first photographs the wood from the surface of its pools (cek.py, mirror()) and the water gives that picture
-    back by the true angle, broken by a ring or two. MEZAR_ayna is that picture, ayna_yeri where it was taken."""
+    """Black ground water: what goes into it is swallowed, and what it gives back is the sky between the crowns, its own bank and whoever bends over it. A ring
+    runs over some of them, and the leaves of the last autumns lie on it."""
     m = new_material("MEZAR_su")
     nt = m.node_tree
     geo, own = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeTexCoord")
-    noise, wave, bump = (nt.nodes.new(k) for k in ("ShaderNodeTexNoise", "ShaderNodeTexWave", "ShaderNodeBump"))
+    noise, wave, bump, far, deep = (nt.nodes.new(k) for k in ("ShaderNodeTexNoise", "ShaderNodeTexWave", "ShaderNodeBump", "ShaderNodeVectorMath", "ShaderNodeBsdfPrincipled"))
     noise.inputs["Scale"].default_value = 5.0
-    wave.wave_type, wave.rings_direction = "RINGS", "SPHERICAL"
+    wave.wave_type, wave.rings_direction, far.operation = "RINGS", "SPHERICAL", "LENGTH"
     wave.inputs["Scale"].default_value, wave.inputs["Distortion"].default_value = 3.2, 2.2
     nt.links.new(own.outputs["Object"], wave.inputs["Vector"])
-    nt.links.new(geo.outputs["Position"], noise.inputs["Vector"])
-    far = nt.nodes.new("ShaderNodeVectorMath")
-    far.operation = "LENGTH"
     nt.links.new(own.outputs["Object"], far.inputs[0])
-    rings = calc(nt, "MULTIPLY", wave.outputs["Fac"], calc(nt, "MULTIPLY", calc(nt, "MAXIMUM", calc(nt, "SUBTRACT", 1.0, calc(nt, "MULTIPLY", far.outputs["Value"], 1.8)), 0.0), calc(nt, "MULTIPLY", calc(nt, "GREATER_THAN", nt.nodes.new("ShaderNodeObjectInfo").outputs["Random"], 0.6), 0.22)))
-    nt.links.new(calc(nt, "ADD", calc(nt, "MULTIPLY", noise.outputs[0], 0.35), rings), bump.inputs["Height"])
+    nt.links.new(geo.outputs["Position"], noise.inputs["Vector"])
+    fades = calc(nt, "MAXIMUM", calc(nt, "SUBTRACT", 1.0, calc(nt, "MULTIPLY", far.outputs["Value"], 1.8)), 0.0)
+    some = calc(nt, "MULTIPLY", calc(nt, "GREATER_THAN", nt.nodes.new("ShaderNodeObjectInfo").outputs["Random"], 0.6), 0.22)
+    nt.links.new(calc(nt, "ADD", calc(nt, "MULTIPLY", noise.outputs[0], 0.35), calc(nt, "MULTIPLY", wave.outputs["Fac"], calc(nt, "MULTIPLY", fades, some))), bump.inputs["Height"])
     bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.35, 0.006
-    back, shift, at, env, light = (nt.nodes.new(k) for k in ("ShaderNodeVectorMath", "ShaderNodeVectorMath", "ShaderNodeVectorMath", "ShaderNodeTexEnvironment", "ShaderNodeEmission"))
-    eye = nt.nodes.new("ShaderNodeVectorMath")
-    eye.operation, eye.inputs["Scale"].default_value = "SCALE", -1.0
-    nt.links.new(geo.outputs["Incoming"], eye.inputs[0])
-    back.operation = "REFLECT"
-    nt.links.new(eye.outputs[0], back.inputs[0])
-    nt.links.new(bump.outputs[0], back.inputs[1])
-    shift.operation, shift.name = "SUBTRACT", "ayna_yeri"
-    nt.links.new(geo.outputs["Position"], shift.inputs[0])
-    at.operation = "MULTIPLY_ADD"  # the trees stand some nine metres off: each pool sees them from its own place
-    at.inputs[1].default_value = (1 / 9, 1 / 9, 1 / 9)
-    nt.links.new(shift.outputs[0], at.inputs[0])
-    low = nt.nodes.new("ShaderNodeVectorMath")  # the crowns hang over the yard: they are nearer than where the picture was taken
-    low.operation, low.inputs[1].default_value = "MULTIPLY", (1.0, 1.0, 0.42)
-    nt.links.new(back.outputs[0], low.inputs[0])
-    nt.links.new(low.outputs[0], at.inputs[2])
-    nt.links.new(at.outputs[0], env.inputs[0])
-    env.image = bpy.data.images.get("MEZAR_ayna") or bpy.data.images.new("MEZAR_ayna", 16, 8, float_buffer=True)
-    still = nt.nodes.new("ShaderNodeGamma")
-    still.inputs[1].default_value = 1.45
-    pale = nt.nodes.new("ShaderNodeHueSaturation")  # black water takes the colour out of what it gives back
-    pale.inputs["Saturation"].default_value = 0.55
-    nt.links.new(env.outputs[0], pale.inputs["Color"])
-    nt.links.new(pale.outputs[0], still.inputs[0])
-    nt.links.new(still.outputs[0], light.inputs["Color"])
-    dot = nt.nodes.new("ShaderNodeVectorMath")
-    dot.operation = "DOT_PRODUCT"
-    nt.links.new(geo.outputs["Incoming"], dot.inputs[0])
-    nt.links.new(bump.outputs[0], dot.inputs[1])
-    graze = calc(nt, "SUBTRACT", 1.0, calc(nt, "ABSOLUTE", dot.outputs["Value"]))
-    # the bank over the pool stands in the mirror too: where the look, thrown back, meets it before it clears its top
-    turn, p_, r_ = nt.nodes.new("ShaderNodeVectorTransform"), nt.nodes.new("ShaderNodeSeparateXYZ"), nt.nodes.new("ShaderNodeSeparateXYZ")
-    turn.vector_type, turn.convert_from, turn.convert_to = "VECTOR", "WORLD", "OBJECT"
-    nt.links.new(back.outputs[0], turn.inputs[0])
-    nt.links.new(own.outputs["Object"], p_.inputs[0])
-    nt.links.new(turn.outputs[0], r_.inputs[0])
-    reach = []
-    for axis, half in (("X", "yari_boy"), ("Y", "yari_en")):
-        run = calc(nt, "MAXIMUM", calc(nt, "ABSOLUTE", r_.outputs[axis]), 0.001)
-        reach.append(calc(nt, "DIVIDE", calc(nt, "SUBTRACT", attribute(nt, half), calc(nt, "MULTIPLY", p_.outputs[axis], calc(nt, "SIGN", r_.outputs[axis]))), run))
-    climbs = calc(nt, "MULTIPLY", calc(nt, "MAXIMUM", calc(nt, "MINIMUM", *reach), 0.0), r_.outputs["Z"])
-    ragged = calc(nt, "MULTIPLY", attribute(nt, "kiyi"), calc(nt, "ADD", 0.45, calc(nt, "MULTIPLY", noise.outputs[0], 1.2)))
-    bank = nt.nodes.new("ShaderNodeMapRange")
-    bank.inputs["From Min"].default_value, bank.inputs["From Max"].default_value = -0.02, 0.03
-    bank.inputs["To Min"].default_value = 0.10
-    nt.links.new(calc(nt, "SUBTRACT", climbs, ragged), bank.inputs["Value"])
-    strength = calc(nt, "MULTIPLY", calc(nt, "ADD", 0.014, calc(nt, "POWER", graze, 3.0)), MIRROR)
-    nt.links.new(calc(nt, "MULTIPLY", strength, bank.outputs[0]), light.inputs["Strength"])
-    deep, both = nt.nodes.new("ShaderNodeBsdfPrincipled"), nt.nodes.new("ShaderNodeAddShader")
-    deep.inputs["Base Color"].default_value = (0.006, 0.006, 0.005, 1)
-    deep.inputs["Roughness"].default_value, deep.inputs["Specular IOR Level"].default_value = 0.08, 0.3
+    deep.inputs["Base Color"].default_value, deep.inputs["Roughness"].default_value, deep.inputs["IOR"].default_value = (0.006, 0.006, 0.005, 1), 0.02, 1.333
     nt.links.new(bump.outputs[0], deep.inputs["Normal"])
-    near, lit = nt.nodes.new("ShaderNodeBsdfAnisotropic"), nt.nodes.new("ShaderNodeAddShader")  # the bank itself, lit by the lantern, is in the frame: the renderer can mirror that
-    near.inputs["Roughness"].default_value = 0.05
-    nt.links.new(bump.outputs[0], near.inputs["Normal"])
-    nt.links.new(calc(nt, "MULTIPLY", calc(nt, "SUBTRACT", 1.0, bank.outputs[0]), calc(nt, "MINIMUM", calc(nt, "ADD", 0.16, calc(nt, "MULTIPLY", graze, 0.5)), 0.6)), near.inputs["Color"])
-    nt.links.new(deep.outputs[0], lit.inputs[0])
-    nt.links.new(near.outputs[0], lit.inputs[1])
-    nt.links.new(lit.outputs[0], both.inputs[0])
-    nt.links.new(light.outputs[0], both.inputs[1])
     leaf = scan_nodes(m, "decay_leaves/dry_decay_leaves", "4k", size=1.4)
     dead = surface(nt, leaf, tinted(nt, leaf["diff"], (0.22, 0.20, 0.17)), 0.7, 0.4)
     where, ramp, mix = nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeMapRange"), nt.nodes.new("ShaderNodeMixShader")
@@ -1048,28 +987,10 @@ def water():
     ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 1.07, 1.10  # the scan's own height cuts the leaves out
     nt.links.new(calc(nt, "ADD", leaf["disp"], where.outputs[0]), ramp.inputs["Value"])
     nt.links.new(ramp.outputs[0], mix.inputs[0])
-    nt.links.new(both.outputs[0], mix.inputs[1])
+    nt.links.new(deep.outputs[0], mix.inputs[1])
     nt.links.new(dead, mix.inputs[2])
     nt.links.new(mix.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     return m
-
-
-def bank_light(col, first, centre):
-    """The moon through a gap over the first graves: it shows their banks; it has no mirror image of its own."""
-    light = bpy.data.lights.new("MEZAR_su_kenar_ay", "AREA")
-    light.shape = "DISK"
-    light.energy, light.size, light.color = 30.0, 5.2, (0.65, 0.78, 1.0)
-    light.specular_factor, light.volume_factor = 0.0, 0.0
-    lamp = bpy.data.objects.new(light.name, light)
-    col.objects.link(lamp)
-    xy = first.at + 4.5 * (first.at - Vector((-9.0, 13.1))).normalized()
-    sky = bpy.data.objects.new("MEZAR_tahta_gok", light.copy())
-    sky.data.energy, sky.data.size = 14.0, 4.0  # what the mist gives back on the side of the boards that looks to the house
-    sky.location = (first.at.x + 3.4, 12.6, TOP + 4.0)
-    sky.rotation_euler = (Vector((centre.x, centre.y, TOP + 0.3)) - sky.location).to_track_quat("-Z", "Y").to_euler()
-    col.objects.link(sky)
-    lamp.location = (xy.x, xy.y, first.water_z + 3.7)
-    lamp.rotation_euler = (Vector((centre.x, centre.y, first.water_z)) - lamp.location).to_track_quat("-Z", "Y").to_euler()
 
 
 def rubble():
@@ -1280,6 +1201,108 @@ def string(col, row, height):
     return tag(ob, "kendi kendine gerilir, sanki öbür ucundan biri çekiyor", "çekince bir kez geri çekilir ve bütün tahtalar titrer")
 
 
+# --- Rope: the cord her lantern hangs from, and all that the bearers left on the chapel path ----------------
+
+class Soup:
+    """Parts gathered into one mesh, each with its own material and its own place on the scan."""
+    def __init__(self):
+        self.co, self.q, self.uv, self.mat, self.own, self.n = [], [], [], [], [], 0
+
+    def add(self, co, q, uv=None, mat=0, own=0.0):
+        co, q = np.asarray(co, float), np.asarray(q)
+        self.co.append(co)
+        self.q.append(q + self.n)
+        self.uv.append(np.zeros((len(co), 2)) if uv is None else np.asarray(uv, float))
+        self.mat.append(np.full(len(q), mat))
+        self.own.append(np.broadcast_to(np.asarray(own, float), len(co)))
+        self.n += len(co)
+
+    def mesh(self, name, col, mats, place=None):
+        ob = np_mesh(name, col, np.concatenate(self.co), np.concatenate(self.q), mats, uvs={"yer": np.concatenate(self.uv)},
+                     point={"kendi": np.concatenate(self.own)}, index=np.concatenate(self.mat))
+        if place is not None:
+            ob.matrix_world = place
+        return ob
+
+
+def frames(pts):
+    """Directions along a curve, carried along without a twist."""
+    p = np.asarray([tuple(q) for q in pts], float)
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    a = np.cross(t[0], (0.31, 0.2, 0.93))
+    out = []
+    for d in t:
+        a = a - d * (a @ d)
+        a = a / max(np.linalg.norm(a), 1e-9)
+        out.append(a)
+    a = np.array(out)
+    return p, t, a, np.cross(t, a)
+
+
+def pipe(pts, radius, sides=8, grain=0.1):
+    p, _, a, b = frames(pts)
+    ang = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    rad = np.broadcast_to(radius, len(p))[:, None, None]
+    co = p[:, None] + rad * (np.cos(ang)[None, :, None] * a[:, None] + np.sin(ang)[None, :, None] * b[:, None])
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    uv = np.stack(np.broadcast_arrays(run[:, None] / grain, np.abs(ang / np.pi - 1)[None] * 0.35), -1)
+    return co.reshape(-1, 3), grid_quads(len(p), sides, wrap=True), uv.reshape(-1, 2)
+
+
+def rope_material(name="SAPEL_ip"):
+    m = new_material(name)
+    nt = m.node_tree
+    maps = scan_nodes(m, "rope_003/Rope003", "2k", uv="yer", files={"diff": "2K-JPG_Color.jpg", "rough": "2K-JPG_Roughness.jpg", "nor_gl": "2K-JPG_NormalGL.jpg", "disp": "2K-JPG_Displacement.jpg"})
+    fresh = surface(nt, maps, tinted(nt, maps["diff"], (0.27, 0.262, 0.25)), 1.0, 0.06, uv="yer")
+    rot = surface(nt, maps, tinted(nt, maps["diff"], (0.20, 0.20, 0.185)), 0.80, 0.16, uv="yer")
+    nt.links.new(blend(nt, "kendi", fresh, rot, 0.35, 0.6, 24.0), nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    return m
+
+
+def rope(soup, pts, r=0.0105, frayed=True, wet=None, seed=0, hair=30, undone=0.07):
+    """Laid from three strands, each a real turn round the other two; the end has come undone."""
+    rng = np.random.default_rng(seed)
+    p = [Vector(tuple(q)) for q in through(pts, 0.008)]
+    if not p:
+        return
+    c, t, a, b = frames(p)
+    run = np.arange(len(c)) * 0.008
+    loose = np.clip(1 - (run[-1] - run) / max(undone, 0.001), 0, 1) ** 1.5 if frayed else np.zeros(len(c))
+    worn = 1 + 0.22 * 2 * drift(run * 9 + seed, run * 0, 320, 3)
+    for k in range(3):
+        turn = run / (7.5 * r) * 2 * np.pi + k * 2.0944
+        out = r * 0.54 * (1 + 2.6 * loose)
+        mid = c + out[:, None] * (np.cos(turn)[:, None] * a + np.sin(turn)[:, None] * b)
+        co, q, uv = pipe(mid, r * 0.58 * worn * (1 - 0.35 * loose), 7, 0.11)
+        own = 0.5 if wet is None else np.repeat(np.interp(np.arange(len(c)), np.linspace(0, len(c) - 1, len(wet)), wet), 7)
+        soup.add(co, q, uv, own=own)
+        if frayed:
+            for _ in range(hair):  # hemp: fine, and too soft to stand, it bends over and sticks together in the wet
+                at, d = mid[-1] + rng.normal(0, 0.003, 3), t[-1] + rng.normal(0, 0.28, 3)
+                long = rng.uniform(0.015, 0.060)
+                line = [at + d * long * j / 6 + np.array([0, 0, -0.95 * long]) * (j / 6) ** 2 + rng.normal(0, 0.0007, 3) for j in range(7)]
+                soup.add(*pipe(line, 0.00035, 3), own=0.3)
+    for _ in range(int(run[-1] * 55)):  # broken fibres standing off all along
+        i = rng.integers(2, len(c) - 2)
+        ang = rng.uniform(0, 6.28)
+        d = math.cos(ang) * a[i] + math.sin(ang) * b[i]
+        soup.add(*pipe([c[i] + d * r * 0.8, c[i] + d * (r + 0.004) + t[i] * 0.006, c[i] + d * (r + rng.uniform(0.004, 0.011)) + t[i] * rng.uniform(0.01, 0.022)], 0.0004, 3), own=0.3)
+
+
+def knot(soup, at, r, axis, seed=0):
+    """The knot bearers tie: the rope once round itself and through."""
+    d = Vector(axis).normalized()
+    x = d.orthogonal().normalized()
+    y = d.cross(x)
+    ring = []
+    for k in range(43):
+        a = 6.2832 * k / 42
+        R = r * 1.55
+        ring.append(Vector(at) + x * R * (math.sin(a) + 2 * math.sin(2 * a)) * 0.62 + y * R * (math.cos(a) - 2 * math.cos(2 * a)) * 0.62 - d * R * math.sin(3 * a) * 1.2)
+    rope(soup, ring, r, frayed=False, seed=seed, wet=[0.6, 0.6])
+
+
 # --- The last one's earth --------------------------------------------------------------------------------
 
 def stone_corner(name, col, x1, y0, y1, z1):
@@ -1480,70 +1503,6 @@ def crumbs(col, row, height):
             col.objects.link(ob)
 
 
-def burning(col, name, where, size=1.0):
-    """A flame: blue at the wick, white in the belly, orange where it ends."""
-    m = new_material("MEZAR_alev")
-    nt = m.node_tree
-    e, ramp = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeValToRGB")
-    nt.links.new(attribute(nt, "boy"), ramp.inputs[0])
-    el = ramp.color_ramp.elements
-    el[0].position, el[0].color = 0.0, (0.10, 0.12, 0.30, 1)
-    el[1].position, el[1].color = 1.0, (1.0, 0.22, 0.03, 1)
-    for at, rgb in ((0.18, (1.0, 0.45, 0.12, 1)), (0.45, (1.0, 0.62, 0.26, 1))):
-        el.new(at).color = rgb
-    nt.links.new(ramp.outputs[0], e.inputs["Color"])
-    e.inputs["Strength"].default_value = 16.0
-    nt.links.new(e.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
-    up = np.linspace(0, 1, 18)  # broad over the flat wick, thin from the side, and drawn out to a point
-    wide = np.interp(up, (0, 0.06, 0.15, 0.28, 0.45, 0.62, 0.80, 0.93, 1), (0.0, 0.0048, 0.0066, 0.0072, 0.0062, 0.0044, 0.0022, 0.0008, 0.0))
-    wide = np.convolve(np.pad(wide, 1, "edge"), (0.25, 0.5, 0.25), "valid")
-    co = [(1.15 * w * math.cos(a) + 0.0022 * t ** 2, 0.65 * w * math.sin(a), 0.035 * t) for w, t in zip(wide, up) for a in np.linspace(0, 6.2832, 16, endpoint=False)]
-    ob = np_mesh(name, col, co, grid_quads(len(up), 16, wrap=True), [m], point={"boy": np.repeat(up, 16)})
-    ob.matrix_world = where @ Matrix.Scale(size, 4)
-    ob.visible_shadow = False
-    return ob
-
-
-def sooty_glass():
-    """The scanned glass came with a solid skin, and the flame was never seen behind it. Clear, black with soot towards the
-    chimney, shining only where it turns away, and glowing a little of what burns inside."""
-    m = new_material("fener_cami")
-    nt = m.node_tree
-    N = lambda kind, **v: [n := nt.nodes.new(kind), [setattr(n, k, x) for k, x in v.items()]][0]
-    at, sep, soot = N("ShaderNodeTexCoord"), N("ShaderNodeSeparateXYZ"), N("ShaderNodeMapRange")
-    noise = N("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 60.0
-    nt.links.new(at.outputs["Object"], noise.inputs["Vector"])
-    nt.links.new(at.outputs["Object"], sep.inputs[0])
-    high = N("ShaderNodeMath", operation="MULTIPLY_ADD")  # the smoke reaches down unevenly
-    high.inputs[1].default_value = 0.030
-    nt.links.new(noise.outputs[0], high.inputs[0])
-    nt.links.new(sep.outputs["Z"], high.inputs[2])
-    for k, v in zip((1, 2, 3, 4), (0.112, 0.146, 0.90, 0.12)):
-        soot.inputs[k].default_value = v
-    nt.links.new(high.outputs[0], soot.inputs[0])
-    tint = N("ShaderNodeCombineColor")
-    for k, x in enumerate((1.0, 0.93, 0.80)):
-        t = N("ShaderNodeMath", operation="MULTIPLY")
-        t.inputs[1].default_value = x
-        nt.links.new(soot.outputs[0], t.inputs[0])
-        nt.links.new(t.outputs[0], tint.inputs[k])
-    clear, shine, glow = N("ShaderNodeBsdfTransparent"), N("ShaderNodeBsdfGlossy"), N("ShaderNodeEmission")
-    nt.links.new(tint.outputs[0], clear.inputs[0])
-    shine.inputs["Roughness"].default_value = 0.12
-    glow.inputs["Color"].default_value, glow.inputs["Strength"].default_value = (1.0, 0.42, 0.10, 1), 0.10
-    edge, mix, add = N("ShaderNodeFresnel"), N("ShaderNodeMixShader"), N("ShaderNodeAddShader")
-    edge.inputs["IOR"].default_value = 1.35
-    nt.links.new(edge.outputs[0], mix.inputs[0])
-    nt.links.new(clear.outputs[0], mix.inputs[1])
-    nt.links.new(shine.outputs[0], mix.inputs[2])
-    nt.links.new(mix.outputs[0], add.inputs[0])
-    nt.links.new(glow.outputs[0], add.inputs[1])
-    nt.links.new(add.outputs[0], N("ShaderNodeOutputMaterial").inputs[0])
-    m.surface_render_method = "BLENDED"
-    return m
-
-
 def sweep(prefixes):
     """What the removed objects of an earlier build leave behind would lend the new ones its old look, and take their names."""
     for data in (bpy.data.meshes, bpy.data.materials, bpy.data.lights):
@@ -1551,106 +1510,65 @@ def sweep(prefixes):
             data.remove(d)
 
 
-def light_only(lamp, objects, state):
-    """What a lamp falls on: INCLUDE, these alone; EXCLUDE, all but these."""
-    of = bpy.data.collections.get(lamp.name) or bpy.data.collections.new(lamp.name)
-    for o in list(of.objects):
-        of.objects.unlink(o)
-    for k, o in enumerate(objects):
-        of.objects.link(o)
-        of.collection_objects[k].light_linking.link_state = state
-    lamp.light_linking.receiver_collection = of
-
-
-def lantern(col, name, place, does):
-    """The scanned oil lantern of those who carry the dead, burning. The light it throws comes from the caller and spares the
-    lantern, which it would burn out white from a hand's breadth; a faint one of its own shows the sooty glass and the brass."""
-    itself = []
-    for src in gltf_objects("Lantern_01"):
-        glass = "glass" in src.name
-        ob = bpy.data.objects.new(f"{name}_fener_" + ("cam" if glass else "govde"), src.data.copy() if glass else src.data)
-        if glass:
-            ob.data.materials.clear()
-            ob.data.materials.append(sooty_glass())
-        ob.matrix_world, ob.visible_shadow = place, False  # the lamp sits inside it
-        col.objects.link(ob)
-        itself.append(tag(ob, does))
-    itself.append(burning(col, f"{name}_alev", place @ Matrix.Translation((0, 0, 0.074)), 1.35))
-    L = bpy.data.lights.new(f"{name}_fener_cami", "POINT")
-    L.energy, L.color, L.shadow_soft_size, L.volume_factor = 0.8, (1.0, 0.58, 0.25), 0.01, 0.0
-    ob = bpy.data.objects.new(L.name, L)
-    ob.location = place @ Vector((0, 0, 0.10))
-    col.objects.link(ob)
-    light_only(ob, itself, "INCLUDE")
-    return itself
-
-
-def own_lantern(col, row, top):
+def own_lantern(col, row):
     """Seen from the window above only: among the little graves stands the visitor's own lantern, burning,
     while he holds it in his hand. Down there again, nothing stands there (docs/ODALAR.md, D6)."""
     a, b = row[3], row[4]
     at = (a.at + b.at) / 2 + a.u * (a.long / 2 + 0.10)
-    stand = Matrix.Translation((at.x, at.y, float(top(at.x, at.y)) + 0.005)) @ Matrix.Rotation(0.5, 4, "Z")
-    itself = lantern(col, "PENCERE", stand, "ziyaretçinin elindeki fenerle aynı anda titrer; aşağı inildiğinde yerinde yoktur")
-    for name, up, watts, soft, fog in (("PENCERE_isik", 0.125, 14.0, 0.015, 0.0), ("PENCERE_yayilim", 0.62, 420.0, 0.10, 0.0), ("PENCERE_hale", 0.35, 60.0, 0.45, 1.0)):
-        L = bpy.data.lights.new(name, "POINT")  # one flame, three lamps, as on the chapel path (left_burning)
-        L.energy, L.color, L.shadow_soft_size, L.volume_factor, L.specular_factor = watts, (1.0, 0.62, 0.30), soft, fog, 0.35
-        if fog:
-            L.diffuse_factor = L.specular_factor = 0.0
-        ob = bpy.data.objects.new(name, L)
-        ob.location = stand @ Vector((0, 0, up))
-        col.objects.link(ob)
-        light_only(ob, itself, "EXCLUDE")
+    scans = [o.data for o in gltf_objects("Lantern_01")]
+    place, tilt = fener.stands(scans, at, range(0, 180, 30), otur.Ground(("MEZAR_toprak", "SEKI_ust"), np.array(at)[None], 0.3))
+    fener.lit(col, "PENCERE", place, "ziyaretçinin elindeki fenerle aynı anda titrer; aşağı inildiğinde yerinde yoktur", scans, 420.0)
+    print("MEZAR küçük mezarların feneri", round(tilt, 1), "derece eğik", flush=True)
 
 
-def spade_and_lantern(col, g, top):
-    """Left in the heap as if she had only gone in for the water; the lantern hangs from its handle."""
-    side = side_of(g)
-    at = g.at + g.v * side * (g.wide / 2 + 0.38) - g.u * 0.30
-    z = top(*at)
-    lean = (g.v * -side * 0.33 + g.u * 0.13)  # let go, it has sunk towards the pit
-    up = Vector((lean.x, lean.y, 1)).normalized()
-    across = (g.u * 0.50 + g.v * -side * 0.87).to_3d()  # turned so that whoever stands at the feet sees its blade and its grip
-    across = (across - up * across.dot(up)).normalized()
-    rot = Matrix((across, up.cross(across), up)).transposed().to_4x4()
-    base = Vector((*at, z)) + up * (0.503 - 0.07)  # the blade is 28 cm: most of it is seen
-    for src in gltf_objects("rusted_spade_01"):
-        me = src.data.copy()
-        for i, m in enumerate(me.materials):
-            m = m.copy()
-            nt = m.node_tree
-            b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-            if b.inputs["Base Color"].links:
-                nt.links.new(tinted(nt, b.inputs["Base Color"].links[0].from_socket, (0.30, 0.31, 0.32)), b.inputs["Base Color"])
-            me.materials[i] = m
-        ob = bpy.data.objects.new("MEZAR_kurek", me)
-        ob.matrix_world = Matrix.Translation(base) @ rot
-        col.objects.link(ob)
-        tag(ob, None, "ziyaretçi dönüp tekrar baktığında kürek yerinde değildir")
-    hook = base + rot @ Vector((0.060, 0.006, 0.590))  # over one arm of the grip
-    turn = [hook + Vector((0, 0, -0.006)) + 0.017 * (math.cos(t) * g.v.to_3d() + math.sin(t) * Vector((0, 0, 1))) for t in np.linspace(-4.4, 1.2, 14)]
-    tube_along("MEZAR_fener_teli", col, [hook - Vector((0, 0, 0.075)), hook - Vector((0, 0, 0.045)), *turn], 0.0032, M["iron"])
-    hang = Matrix.Translation(hook - Vector((0, 0, 0.352))) @ Matrix.Rotation(math.atan2(g.v.y, g.v.x), 4, "Z")
-    itself = lantern(col, "MEZAR", hang, "ağır ağır sallanır; alevi gelene doğru eğilir")
-    lamp = bpy.data.objects.get("MEZAR_isik")
-    if lamp is None:
-        lamp = bpy.data.objects.new("MEZAR_isik", bpy.data.lights.new("MEZAR_isik", "POINT"))
-    if lamp.name not in col.objects:
-        col.objects.link(lamp)
-    L = lamp.data
-    L.energy, L.color, L.shadow_soft_size, L.volume_factor = 160.0, (1.0, 0.62, 0.30), 0.02, 0.80
-    lamp.location = hang @ Vector((0, 0, 0.10))
-    light_only(lamp, itself, "EXCLUDE")
-    back = bpy.data.lights.new("MEZAR_40_yansima", "AREA")
-    back.shape, back.size, back.size_y, back.energy, back.color = "RECTANGLE", g.long * 0.75, 0.10, 2.4, (1.0, 0.60, 0.32)
-    back.volume_factor, back.specular_factor = 0.0, 0.5
-    glow = bpy.data.objects.new(back.name, back)
-    p = g.at - g.v * side * 0.10  # what the near lip throws back: it dies down the wall, the bottom stays black
-    glow.location = (p.x, p.y, g.floor + g.deep - 0.07)
-    glow.rotation_euler = ((g.v * side).to_3d() + Vector((0, 0, -0.45))).to_track_quat("-Z", "Y").to_euler()
-    col.objects.link(glow)
-    bpy.data.objects["MEZAR_fener_teli"].visible_shadow = False
-    return lamp
+ACROSS, FLAME = 0.55, 0.45  # metres from the grave's middle towards the feet at which the spade lies over it: over his knees; how high over the clay the lantern burns
+
+
+def spade_and_lantern(col, g):
+    """She has laid the spade over his grave and let her lantern down into it on a cord: from the edge he is to see who lay there. The lantern keeps the clay under
+    itself dark, between the knees; its light runs flat over all the rest of the print."""
+    side, me = side_of(g), gltf_objects("rusted_spade_01")[0].data.copy()
+    for i, m in enumerate(me.materials):
+        m = m.copy()
+        nt = m.node_tree
+        b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        if b.inputs["Base Color"].links:
+            nt.links.new(tinted(nt, b.inputs["Base Color"].links[0].from_socket, (0.30, 0.31, 0.32)), b.inputs["Base Color"])
+        me.materials[i] = m
+    body, hook = otur.Body(*otur.skin(me), 1.0), np.array((0.0, 0.0075, 0.0475))  # the cord goes round the middle of its length
+    both = (1.9 * body.middle + 1.3 * hook) / 3.2  # ash wood and iron, and the lantern pulls at it
+    body.p, body.v, body.middle, body.kg = body.p + body.middle - both, body.v + body.middle - both, both, 3.2
+    lies = np.array((side * g.u.to_3d(), (0, 0, 1), -side * g.v.to_3d())).T  # its blade on the heap, the hollow of it up
+    at = g.at + g.u * ACROSS + g.v * side * hook[2]
+    how, place, left, _, _ = body.rest(lies, 1.0, np.array(at) + (lies @ both)[:2], otur.Ground(("MEZAR_toprak",), np.array([at + g.v * side * c for c in (-0.55, 0.45)]), 0.4))
+    if left > 0.02:
+        raise SystemExit("MEZAR: kürek mezarın ağzında durmuyor")
+    ob = bpy.data.objects.new("MEZAR_kurek", me)
+    ob.matrix_world = Matrix.Translation(Vector(place - how @ both)) @ Matrix(how.tolist()).to_4x4()
+    col.objects.link(ob)
+    tag(ob, None, "ziyaretçi dönüp tekrar baktığında kürek de fener de yerinde değildir; mezarın içi karanlıktır")
+    home, gone = ob.matrix_world.inverted(), 0
+    for o in [o for o in col.objects if o.name.startswith("MEZAR_kesek_")]:  # the clods it came down on have gone aside
+        p, r = home @ o.location, 0.6 * max(o.scale)
+        if -0.503 - r < p.z < 0.598 + r and abs(p.x) < r + (0.018 if -0.2 < p.z < 0.53 else 0.084) and abs(p.y) < 0.02 + r:
+            bpy.data.objects.remove(o)
+            gone += 1
+    shaft, r = ob.matrix_world @ Matrix.Translation(hook), 0.0032
+    R = 0.0155 + r
+    from_ = shaft @ Vector((-side * R, 0, 0))
+    hang = Matrix.Translation((from_.x, from_.y, g.floor + FLAME - 0.098)) @ Matrix.Rotation(math.atan2(g.v.y, g.v.x), 4, "Z")  # its hoop across the way he looks
+    wire = [hang @ Vector((0, y, 0.2925 + z)) for y, z in ((0, 0.030), (0.0048, 0.012), (0.0048, 0.0), (0, -0.0048), (-0.0048, 0.0), (-0.0048, 0.012), (0, 0.030), (0, 0.060))]
+    turns = [shaft @ Vector((-side * R * math.cos(t), R * math.sin(t), 0.0075 * t / 6.2832)) for t in np.linspace(0, 5 * math.pi, 41)]
+    end = turns[-1]
+    soup, hemp = Soup(), rope_material("MEZAR_halat")
+    rope(soup, [*wire, from_ - Vector((0, 0, 0.05)), *turns, end - Vector((0, 0, 0.03)), end + g.u.to_3d() * 0.006 - Vector((0, 0, 0.12))], r, seed=40, wet=[0.7, 0.3, 0.3], hair=16)
+    rope(soup, [wire[-2], wire[-2] + g.u.to_3d() * 0.012 + Vector((0, 0, 0.004)), wire[-2] + g.u.to_3d() * 0.020 - Vector((0, 0, 0.034))], r, seed=41, hair=12, undone=0.03)
+    knot(soup, wire[-2], r, (0, 0, 1), seed=42)
+    knot(soup, from_ - Vector((0, 0, 0.030)), r, (0, 0, 1), seed=43)
+    soup.mesh("MEZAR_fener_ipi", col, [hemp])["hareket"] = "fenerle birlikte ağır ağır sallanır"
+    fener.lit(col, "MEZAR", hang, "ipinin ucunda ağır ağır sallanır; alevi gelene doğru eğilir", [o.data for o in gltf_objects("Lantern_01")], 200.0)
+    print("MEZAR kürek ağızda", round(math.degrees(math.asin(how[2, 2])), 1), "derece eğik, uçları", [round(float((ob.matrix_world @ Vector((0, 0, z))).z) - TOP, 3) for z in (-0.5, 0.59)],
+          "m;", gone, "kesek yana gitti; alev kilin", FLAME, "m üstünde", flush=True)
 
 
 # --- The yard and the wood round it ----------------------------------------------------------------------
@@ -1707,39 +1625,6 @@ def rough_grass(col, row, edge, height):
             col.objects.link(ob)
             made += 1
     return made
-
-
-def yard_mist(col):
-    """The fog of the wood comes over the bank where there is no wall and lies on the graves to a man's chest."""
-    x0, x1, y0, y1 = TERRACE
-    ob = box("MEZAR_sis", col, x0 - 8, x1 + 10, 10.5, y1 + 14, TOP - 2.5, TOP + 3.2, None)
-    east = box("MEZAR_sis_dogu", col, 32.4, x1 + 10, -22.0, 10.5, TOP - 2.5, TOP + 3.2, None)
-    m = new_material("MEZAR_sis")
-    nt = m.node_tree
-    pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
-    sep, noise, fall, tear, mul, vol = (nt.nodes.new(k) for k in ("ShaderNodeSeparateXYZ", "ShaderNodeTexNoise", "ShaderNodeMapRange", "ShaderNodeMapRange", "ShaderNodeMath", "ShaderNodeVolumePrincipled"))
-    nt.links.new(pos, sep.inputs[0])
-    nt.links.new(pos, noise.inputs["Vector"])
-    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 0.28, 4.0
-    fall.interpolation_type = tear.interpolation_type = "SMOOTHSTEP"
-    for n, v in ((fall, (TOP + 0.2, TOP + 3.1, 1.0, 0.0)), (tear, (0.34, 0.68, 0.12, 1.0))):
-        for k, x in zip(("From Min", "From Max", "To Min", "To Max"), v):
-            n.inputs[k].default_value = x
-    nt.links.new(sep.outputs["Z"], fall.inputs["Value"])
-    nt.links.new(noise.outputs["Fac"], tear.inputs["Value"])
-    half = nt.nodes.new("ShaderNodeMath")
-    half.operation, half.inputs[1].default_value = "MULTIPLY", MIST
-    mul.operation = "MULTIPLY"
-    nt.links.new(fall.outputs[0], mul.inputs[0])
-    nt.links.new(tear.outputs[0], mul.inputs[1])
-    nt.links.new(mul.outputs[0], half.inputs[0])
-    nt.links.new(half.outputs[0], vol.inputs["Density"])
-    vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
-    nt.links.new(vol.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
-    for o in (ob, east):
-        o.data.materials.clear()
-        o.data.materials.append(m)
-        o.display_type = "WIRE"
 
 
 def wood_behind(col, row):
@@ -1804,31 +1689,23 @@ def build_back():
         board(col, g, height, wood)
         if g.water is not None:
             a, b = g.long / 2 + g.lip, g.wide / 2 + g.lip
-            ob = np_mesh(f"MEZAR_{g.n:02d}_su", col, [(-a, -b, 0), (a, -b, 0), (a, b, 0), (-a, b, 0)], [(0, 1, 2, 3)], [pool],
-                         point={"yari_boy": [g.long / 2] * 4, "yari_en": [g.wide / 2] * 4, "kiyi": [g.clear] * 4})
+            ob = np_mesh(f"MEZAR_{g.n:02d}_su", col, [(-a, -b, 0), (a, -b, 0), (a, b, 0), (-a, b, 0)], [(0, 1, 2, 3)], [pool])
             ob.location, ob.rotation_euler = (*g.at, g.water_z), (0, 0, math.atan2(g.u.y, g.u.x))
             tag(ob, "kara su halka halka titrer; halkalar ziyaretçinin adımlarından bir adım önce başlar")
-    bank_light(col, row[0], sum((g.at for g in row[:3]), Vector((0, 0))) / 3)
-    for k, power, wide in ((0, 1300.0, 34), (3, 1300.0, 36), (7, 1100.0, 34), (31, 900.0, 34), (34, 800.0, 30)):  # the crowns close and open again over the row
-        moon_break(col, f"MEZAR_ay_{k + 1}", (*row[k].at, TOP + 0.2), power, wide, 9.5)
     last = row[-1]
     string(col, row, height)
-    spade_and_lantern(col, row[-1], spoil(col, row[-1], ground))
+    spoil(col, last, ground)
+    spade_and_lantern(col, last)
     crumbs(col, row, height)
-    own_lantern(col, row, height)
+    own_lantern(col, row)
     rubble()
     print("MEZAR ot", rough_grass(grass, row, edge, height), "egrelti", wood_behind(grass, row), flush=True)
-    yard_mist(col)
-    tag(candle("MEZAR_hucre_mumu", col, 20.86, 0.30, TOP + 1.90, 5.0), "dördüncü hücrenin penceresinde yanar; ziyaretçi son mezarın başına gelince söner")
     seen = last.at - last.v * side_of(last) * 3.1 + last.u * 1.5
     behind = Vector((20.75, 0.15)) + (Vector((20.75, 0.15)) - seen).normalized() * 0.12
-    burning(col, "MEZAR_hucre_alevi", Matrix.Translation((behind.x, behind.y, TOP + 2.08)), 1.9)
+    one = max(blend_objects("candle_scan"), key=lambda o: o.data["boy"]).data  # the longest of the real ones, burnt down on the sill
+    fener.candle(col, "MEZAR_hucre", (behind.x, behind.y, G + 1.9), one, "dördüncü hücrenin penceresinde yanar; ziyaretçi son mezarın başına gelince söner")
     for k, (x0, x1, z0, z1) in enumerate(((-0.215, -0.165, -0.26, 0.26), (0.165, 0.215, -0.26, 0.26), (-0.2, 0.2, 0.205, 0.26), (-0.2, 0.2, -0.26, -0.205), (-0.013, 0.013, -0.24, 0.24), (-0.18, 0.18, 0.028, 0.054))):
         box(f"MEZAR_hucre_cercevesi_{k}", col, 20.812 + x0, 20.812 + x1, 0.13, 0.17, TOP + 2.15 + z0, TOP + 2.15 + z1, M["wood"])
-    spill = bpy.data.objects.new("MEZAR_hucre_isigi", bpy.data.lights.new("MEZAR_hucre_isigi", "POINT"))  # what comes out on the stones round it
-    spill.data.energy, spill.data.color, spill.data.shadow_soft_size, spill.data.volume_factor = 2.2, (1.0, 0.55, 0.24), 0.12, 0.6
-    spill.location = (20.812, -0.34, TOP + 2.1)
-    col.objects.link(spill)
     stone_corner("KULE_kose_taslari", col, -8.0, 15.0, 15.6, TOP + 3.4)
     stone_corner("EV_kose_taslari", col, 32.0, 0.0, 6.16, TOP + 2.9)
     quoins("EV_kesme_taslar", col, 32.0, 0.0, TOP + 3.3)
@@ -1837,28 +1714,13 @@ def build_back():
     mark["mezarlar"] = json.dumps([[g.n, round(g.at.x, 2), round(g.at.y, 2), round(g.long, 2), round(g.deep, 2)] for g in row])
     col.objects.link(tag(mark, "kenarından toprak dökülür", "ziyaretçi sonuncunun başına gelip arkasına dönünce geçtiği otuz dokuz mezarın hepsi kapanmıştır"))
 
-    def see(name, eye, to, lens, focus=None, stop=2.0, mist=None, lamp=None):
-        view(name, eye, to, lens, lamp and hand_lamp(eye, to, *lamp), focus, stop)
-        if mist:
-            bpy.data.objects[name]["sis"] = mist
     # from under the bridge between house and tower, out through its posts: the first and smallest lies open at his feet,
     # the row goes off behind it into the fog
-    see("KAM_mezar_bas", (-8.40, 13.05, TOP + 1.62), (-6.05, 14.72, TOP + 0.13), 15, mist=[26.0, 38.0, 4.5, 1.0], lamp=(330.0, 1.15, 0.42, 0.42))
-    see("KAM_mezar_kose", (32.9, -2.6, TOP + 1.62), (35.8, 3.5, TOP - 0.55), 20, mist=[47.0, 33.0, 4.0, 0.25], lamp=(700.0, 0.9, 0.45, 0.45))
-    for name, k in (("KAM_mezar_bas", 2), ("KAM_mezar_kose", 33), ("KAM_mezar_ust", 3)):  # where each view's water takes its mirror picture
-        MIRRORS[name] = (*row[k].at, TOP + 0.10)
+    view("KAM_mezar_bas", (-8.40, 13.05, TOP + 1.62), (-6.05, 14.72, TOP + 0.13), 15)
+    view("KAM_mezar_kose", (32.9, -2.6, TOP + 1.62), (35.8, 3.5, TOP - 0.55), 20)
     side = last.v * side_of(last)
-    # at the feet of his own: down its length to the board without a name, and past it back along the thirty-nine
-    eye = last.at + last.u * 2.15 - side * 0.16
-    see("KAM_mezar_son", (*eye, TOP + 1.62), (*(last.at - last.u * 1.08), TOP - 0.02), 15, 2.6, 5.6, mist=[34.0, 0.0, 4.5, 0.20], lamp=(200.0, 1.30, 0.05, 0.62))
-    see("KAM_mezar_dip_fener", (*(last.at - side * 0.05 + last.u * 0.04), TOP + 1.60), (*(last.at + side * 0.0 + last.u * 0.04), last.floor), 49, 3.0, 5.6, mist=[24.0, 24.0, 5.0, 0.5])
-    hand = last.at - last.u * 0.24 + side * 0.05  # the lantern let down as far as the edge: lower, it burnt out the walls; the water on the chest holds its flame
-    bpy.data.objects["KAM_mezar_dip_fener"]["fener"] = [hand.x, hand.y, last.floor + 1.25, 2.0, 1.0, 0.76, 0.52, 0.0, 0.02]
-    if "FENER_ziyaretci" not in bpy.data.objects:  # the road brings the visitor's lantern; without it the light scene needs its own
-        lamp = bpy.data.objects.new("FENER_ziyaretci", bpy.data.lights.new("FENER_ziyaretci", "POINT"))
-        lamp.data.energy, lamp.data.shadow_soft_size = 30.0, 0.03
-        bpy.data.collections["ISIK_KAMERA"].objects.link(lamp)
-    see("KAM_mezar_ust", (-7.6, 13.5, F1 + 1.62), (-0.4, 17.3, TOP + 0.1), 22, mist=[17.0, 27.0, 3.5, 1.0])
+    # at the feet of his own, his toes at the edge: down into it, where the lantern hangs over the print of his knees, and up to the foot of the board without a name
+    view("KAM_mezar_son", (*(last.at + last.u * 1.33 - side * 0.10), TOP + 1.62), (*(last.at - last.u * 0.02), TOP), 14, 2.6, 5.6)
+    view("KAM_mezar_dip_fener", (*(last.at - side * 0.05 + last.u * 0.04), TOP + 1.60), (*(last.at + last.u * 0.04), last.floor), 49, 3.0, 5.6)
+    view("KAM_mezar_ust", (-7.6, 13.5, F1 + 1.62), (-0.4, 17.3, TOP + 0.1), 22)
     bpy.data.objects["KAM_mezar_ust"]["pencere"] = True
-    for name, place in MIRRORS.items():
-        bpy.data.objects[name]["ayna"] = place

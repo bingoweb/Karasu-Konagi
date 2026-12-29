@@ -50,7 +50,7 @@ describe('settings', () => {
     expect(ayarlariOku('{bozuk')).toEqual(varsayilanAyarlar());
     expect(ayarlariOku(null, true).hareketiAzalt).toBe(true);
     expect(ayarlariOku(JSON.stringify({ ses: 4, bakisHizi: 0, hareketiAzalt: 'evet', kalite: 'ultra' })))
-      .toEqual({ ses: 1, bakisHizi: 0.4, hareketiAzalt: false, kalite: 'orta' });
+      .toEqual({ ses: 1, bakisHizi: 0.4, hareketiAzalt: false, kalite: 'orta', yaziliSes: false });
     expect(pikselOrani('dusuk', 3)).toBe(1);
     expect(pikselOrani('yuksek', 1.25)).toBe(1.25);
   });

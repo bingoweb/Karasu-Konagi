@@ -5,7 +5,7 @@ from pathlib import Path
 
 LIB = Path(globals().get("KAYNAK_KOK") or r"C:\Users\tayla\Repos\Karasu-Konagi\kaynak")  # the one library, for this file and every one read after it
 MOON_AZ, MOON_EL = 85.0, 23.5  # degrees: just right of the house as the visitor comes up, low in a break of the cloud
-MOON, NIGHT, DEPTH, FOG_GLOW = 1.0, 0.11, 1.5, 18000.0  # the moon's own light, the sky's, how black the cloud is between its lit edges, the pale fog where the road goes in
+MOON, NIGHT, DEPTH = 1.0, 0.11, 1.5  # the moon's own light, the sky's, how black the cloud is between its lit edges; for a picture kiyi.night_of_the_shore() has the last word
 
 
 def night_sky(sc):
@@ -53,30 +53,3 @@ def night_sky(sc):
 def build_night():
     """The night alone; on a scene that is already built it sets every strength anew."""
     night_sky(bpy.context.scene)
-    glow = bpy.data.objects.get("SIS_aydinligi")
-    if glow:
-        glow.data.energy = FOG_GLOW
-
-
-def moon_break(col, name, aim, power, wide, away=8.5, el=62):
-    """Where the crowns leave a hole the night is a little paler on the ground: no round of light, only less dark."""
-    az, el = math.radians(MOON_AZ), math.radians(el)
-    light = bpy.data.lights.new(name, "SPOT")
-    light.energy, light.color = power, (0.80, 0.885, 1.0)  # against a sky of (0.51, 0.69, 1): measured on four night photographs (docs/KAYNAKLAR.md)
-    light.spot_size, light.spot_blend, light.shadow_soft_size = math.radians(wide), 1.0, 1.4
-    light.specular_factor, light.volume_factor = 0.35, 0.0
-    ob = bpy.data.objects.new(name, light)
-    ob.location = Vector(aim) + Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))) * away
-    ob.rotation_euler = (ob.location - Vector(aim)).to_track_quat("Z", "Y").to_euler()
-    col.objects.link(ob)
-    return ob
-
-
-def hand_lamp(eye, to, watts=1800.0, ahead=0.5, aside=0.1, down=0.1):
-    """The oil lamp the visitor holds up beside the eye, never in the picture itself: every shadow runs away from whoever
-    looks. For cam["fener"]: place, strength against the lamp's own 30 W, colour, share of the fog (none: in this
-    engine a lamp so close drew the fog's grid over the ferns)."""
-    eye, to = Vector(eye), Vector(to)
-    d = Vector((to.x - eye.x, to.y - eye.y, 0)).normalized()
-    at = eye + d * ahead + Vector((d.y, -d.x, 0)) * aside - Vector((0, 0, down))
-    return [*at, watts / 30.0, 1.0, 0.66, 0.38, 0.0]

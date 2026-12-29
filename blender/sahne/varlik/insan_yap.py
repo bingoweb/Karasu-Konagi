@@ -70,6 +70,9 @@ VARIANTS["orman_kadin"] = (*VARIANTS["koylu_kadin"], *in_proportion(0.71, 0.18, 
 VARIANTS["orman_kuru"] = (*in_proportion(0.84, 0.39, 0.24, 0.31, 0.29, 0.30, 0.17, 0.7), ("caucasian-male-old", 1.0), ("universal-male-old-minmuscle-minweight", 1.0), *WASTED)
 VARIANTS["orman_kadin_kuru"] = (*in_proportion(0.69, 0.15, 0.07, 0.01, 0.45, 0.0, 0.39, 0.9), ("caucasian-female-old", 1.0), ("universal-female-old-minmuscle-minweight", 1.0), *WASTED)
 
+# The child on the shore: about eight, slight.
+VARIANTS["cocuk"] = (("caucasian-male-child", 1.0), ("universal-male-child-averagemuscle-minweight", 0.5))
+
 
 def upright(points):
     return np.stack([points[:, 0], -points[:, 2], points[:, 1]], axis=1) * 0.1

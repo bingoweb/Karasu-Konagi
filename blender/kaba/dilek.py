@@ -58,6 +58,5 @@ def build_wish():
     look = cap.matrix_world @ Vector((0, 0, -1.44))
     a = look.xy - d * 1.25 + Vector((d.y, -d.x)) * 0.10
     eye = Vector((*a, soil(*a) + 1.62))
-    lamp = eye + place.to_3x3() @ Vector((-0.80, 0.35, -0.10))  # low and to the side: it also finds the grass behind
-    view("KAM_dilek_fener", eye, look + place.to_3x3() @ Vector((0.18, 0, -0.02)), 40, [*lamp, 3.0, 1.0, 0.80, 0.60], (look - eye).length, 3.2)
+    view("KAM_dilek_fener", eye, look + place.to_3x3() @ Vector((0.18, 0, -0.02)), 40, (look - eye).length, 3.2)
     print("DILEK yola kondu,", gone, "agac ve olu kaldirildi, baslik", round(look.z - soil(*c), 2), "m yukarida", flush=True)

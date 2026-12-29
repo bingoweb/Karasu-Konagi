@@ -1,8 +1,7 @@
 #!/bin/bash
-# tur.sh [kur] KAM_x=name ... [--olcek=50 --ornek=8 --gizle=COLL]
+# tur.sh [kur] KAM_x=name ... [--olcek=50 --ornek=8]
 # kur builds the steps of ADIM (default "arka duvar") onto hafif.blend into arka.blend; then the frames, then the film look.
 # YER=tam|on is the folder under var/kaba. All output goes to var/kaba/tur.log, whose last line is EXIT:<code>.
-# A lost graphics card ends Blender; what is still missing is drawn by a new one, three times at most.
 cd "$(dirname "$0")/../.." || exit 1
 mkdir -p var/kaba
 exec > var/kaba/tur.log 2>&1
@@ -25,15 +24,13 @@ fi
 
 flags=(); all=()
 for a in "$@"; do case $a in --*) flags+=("$a") ;; *) all+=("$a") ;; esac; done
-left=("${all[@]}"); : > var/kaba/cek.log
-for _ in 1 2 3; do
-  [ ${#left[@]} -eq 0 ] && break
-  "$B" -b var/kaba/arka.blend -P blender/kaba/cek.py -- cek "$(pwd -W)/$D" "${left[@]}" "${flags[@]}" >> var/kaba/cek.log 2>&1
-  rest=(); for a in "${left[@]}"; do grep -aq "CEKILDI ${a#*=} " var/kaba/cek.log || rest+=("$a"); done; left=("${rest[@]}")
-done
-grep -a "CEKIL" var/kaba/cek.log
+[ ${#all[@]} -eq 0 ] && { echo BITTI; exit 0; }
+"$B" -b var/kaba/arka.blend -P blender/kaba/bakis.py -- "$(pwd -W)/$D" "${all[@]}" "${flags[@]}" > var/kaba/cek.log 2>&1
+grep -aE "CEKIL|rror|line [0-9]" var/kaba/cek.log
+left=()
 for a in "${all[@]}"; do
   n=${a#*=}
+  grep -aq "CEKILDI $n " var/kaba/cek.log || left+=("$a")
   [ -f "$D/$n.png" ] && PYTHONUTF8=1 uv run --no-project --with numpy --with pillow python blender/arac/film.py "$D/$n.png" "$D/${n}_film.png"
 done
 [ ${#left[@]} -eq 0 ] || { echo "EKSIK ${left[*]}"; exit 1; }

@@ -4,7 +4,7 @@ Run after orman.py in the same namespace (kur.py does it). Two muddy wheel ruts 
 them, half taken back by the forest; the village still carries its dead up it. The strip is real
 geometry laid on the drawn soil, so the water finds its own shore in the ruts.
 """
-import bpy, math, random
+import bpy, json, math, random
 from mathutils import noise as mnoise
 from mathutils import Matrix, Vector
 
@@ -305,16 +305,15 @@ def press_feet(ob, curve, levels, v, n):
     return prints
 
 
-def lantern_view(curve, steps, col):
-    """D2: the visitor lights the lantern and only then sees whose feet went up before. The camera stands over
-    the thickest huddle of prints; the lantern is held low beyond them, so its light rakes back across them."""
+def prints_view(curve, steps, col):
+    """D2: the visitor sets the lantern down and only then sees whose feet went up before. The camera stands over the thickest huddle of prints; the lantern
+    burns on the ground beyond them, so its light rakes back across them: their wet rims and toes shine."""
     def crowd(q):
         return sum((q[0] - r[0]) ** 2 + (q[1] - r[1]) ** 2 < 0.8 for r in steps)
 
     x, y = max((q for q in steps if q[-1] and q[1] < curve[round(45 / STEP)][0].y), key=crowd)[:2]
     d = min(curve, key=lambda c: (c[0].x - x) ** 2 + (c[0].y - y) ** 2)[1]
     side = Vector((-d.y, d.x))
-    z = soil(x, y)
     at = Vector((x, y)) - d * 1.0
     cam = bpy.data.objects.get("KAM_yol_fener")
     if cam is None:
@@ -322,50 +321,8 @@ def lantern_view(curve, steps, col):
         col.objects.link(cam)
     cam.data.lens = 26
     cam.location = (at.x, at.y, soil(at.x, at.y) + 1.35)
-    cam.rotation_euler = (Vector((x + d.x * 0.2, y + d.y * 0.2, z)) - cam.location).to_track_quat("-Z", "Y").to_euler()
-    lamp = bpy.data.objects.get("FENER_ziyaretci")
-    if lamp is None:
-        lamp = bpy.data.objects.new("FENER_ziyaretci", bpy.data.lights.new("FENER_ziyaretci", "POINT"))
-        col.objects.link(lamp)
-    lamp.data.energy, lamp.data.color, lamp.data.shadow_soft_size = 30.0, (1.0, 0.56, 0.24), 0.03
-    q = at - side * 0.58 + d * 1.85  # held out low, beyond the prints: their wet rims and toes shine back
-    lamp.location = (q.x, q.y, z + 0.38)
-    lamp.hide_render = True  # lit only in this view
-
-
-def road_mist(curve, col):
-    """A hand-high breath of fog lying in the ruts: the wide banks of ground_fog never come down this low."""
-    pts, quads = [], []
-    for c, d, _ in curve[::16]:
-        z = soil(c.x, c.y)
-        for u, h in ((-1.5, -0.15), (1.5, -0.15), (1.2, 0.3), (-1.2, 0.3)):
-            q = c + Vector((-d.y, d.x)) * u
-            pts.append((q.x, q.y, z + h))
-    m_ = len(pts) // 4
-    for j in range(m_ - 1):
-        for i in range(4):
-            a, b = j * 4 + i, j * 4 + (i + 1) % 4
-            quads.append((a, b, b + 4, a + 4))
-    quads += [(3, 2, 1, 0), tuple(range(m_ * 4 - 4, m_ * 4))]
-    m = bpy.data.materials.get("yol_sis") or bpy.data.materials.new("yol_sis")
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    ns = nt.nodes.new("ShaderNodeTexNoise")
-    ns.inputs["Scale"].default_value = 0.8
-    ns.inputs["Detail"].default_value = 4.0
-    nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"], ns.inputs["Vector"])
-    r = nt.nodes.new("ShaderNodeMapRange")
-    r.interpolation_type = "SMOOTHSTEP"
-    for k, x in (("From Min", 0.45), ("From Max", 0.7), ("To Min", 0.0), ("To Max", 0.07)):
-        r.inputs[k].default_value = x
-    nt.links.new(ns.outputs["Fac"], r.inputs["Value"])
-    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
-    vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
-    nt.links.new(r.outputs[0], vol.inputs["Density"])
-    nt.links.new(vol.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
-    ob = obj("YOL_sis", col, pts, quads, m)
-    ob.display_type = "WIRE"
+    cam.rotation_euler = (Vector((x + d.x * 0.2, y + d.y * 0.2, soil(x, y))) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam["konan"] = json.dumps([*(at - side * 0.58 + d * 1.85)])
 
 
 def build_road():
@@ -452,8 +409,7 @@ def build_road():
         if w.data.polygons[0].normal.z < 0:
             w.data.flip_normals()
         made += 1
-    road_mist(curve, col)
-    lantern_view(curve, steps, col)
+    prints_view(curve, steps, col)
     plants = road_plants(curve, v, n, steps)
     plants += trunk_feet(curve)
     print("YOL kuruldu:", round(curve[-1][2]), "m,", len(f), "yuz,", made, "su,", plants, "bitki,", len(steps), "ayak izi")

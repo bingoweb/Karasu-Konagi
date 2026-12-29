@@ -32,6 +32,8 @@ export class Arayuz {
   private readonly durak = el('section', 'katman durak');
   private readonly ayarPaneli = el('section', 'katman ayarlar');
   private readonly eylem = el('p', 'eylem');
+  private readonly duyulan = el('p', 'duyulan');
+  private duyulanSonu = 0;
   private readonly ipucu = el('p', 'kilit-ipucu', tr.controls.lockHint);
   private readonly dokunma = el('div', 'dokunma');
   private readonly egilDugmesi: HTMLButtonElement;
@@ -43,11 +45,13 @@ export class Arayuz {
   private readonly olaylar: ArayuzOlaylari;
   readonly dokunmatik: boolean;
 
-  constructor(ayarlar: Ayarlar, olaylar: ArayuzOlaylari, dokunmatik: boolean) {
+  /** soz: what the way in is called here, and how one moves about; kosede: the words of the opening stand in the picture's dark corner instead of before it. */
+  constructor(ayarlar: Ayarlar, olaylar: ArayuzOlaylari, dokunmatik: boolean, soz: { gir: string; desktop: string; touch: string; kosede?: boolean } = { gir: tr.opening.enter, desktop: tr.controls.desktop, touch: tr.controls.touch }) {
     this.ayarlar = { ...ayarlar };
     this.olaylar = olaylar;
     this.dokunmatik = dokunmatik;
     this.kok.dataset.dokunmatik = String(dokunmatik);
+    if (soz.kosede) { this.acilis.classList.add('kosede', 'ilk'); for (const son of ['animationend', 'animationcancel']) this.acilis.addEventListener(son, () => { this.acilis.classList.remove('ilk'); }); }  // it comes out of the dark once, not after every look at the settings
 
     // Opening: title, age warning, the way in.
     const baslik = el('h1', undefined, tr.title);
@@ -55,14 +59,14 @@ export class Arayuz {
     this.acilis.append(
       baslik,
       el('p', 'uyari', tr.opening.warning),
-      this.menu([dugme(tr.opening.enter, () => olaylar.gir(), 'metin-dugme ana'), dugme(tr.opening.settings, () => this.ayarlariAc(this.acilis))]),
-      el('p', 'kontroller', dokunmatik ? tr.controls.touch : tr.controls.desktop),
+      this.menu([dugme(soz.gir, () => olaylar.gir(), 'metin-dugme ana'), dugme(tr.opening.settings, () => this.ayarlariAc(this.acilis))]),
+      el('p', 'kontroller', dokunmatik ? soz.touch : soz.desktop),
     );
 
     this.durak.append(
       el('h2', undefined, tr.pause.title),
       this.menu([dugme(tr.pause.resume, () => olaylar.devam(), 'metin-dugme ana'), dugme(tr.pause.settings, () => this.ayarlariAc(this.durak)), dugme(tr.pause.exit, () => olaylar.cik())]),
-      el('p', 'kontroller', dokunmatik ? tr.controls.touch : tr.controls.desktop),
+      el('p', 'kontroller', dokunmatik ? soz.touch : soz.desktop),
     );
     this.durak.setAttribute('role', 'dialog');
     this.durak.setAttribute('aria-modal', 'true');
@@ -82,7 +86,7 @@ export class Arayuz {
     this.dokunma.append(durakDugmesi, this.egilDugmesi, this.cubuk);
 
     for (const k of [this.durak, this.ayarPaneli, this.dokunma, this.ipucu]) k.hidden = true;
-    this.kok.append(this.acilis, this.durak, this.ayarPaneli, this.eylem, this.ipucu, this.dokunma);
+    this.kok.append(this.acilis, this.durak, this.ayarPaneli, this.eylem, this.duyulan, this.ipucu, this.dokunma);
     this.kok.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !this.ayarPaneli.hidden) { e.stopPropagation(); this.ayarlariKapat(); }
     });
@@ -106,13 +110,16 @@ export class Arayuz {
       satir.append(el('span', undefined, etiket), girdi);
       return satir;
     };
-    const kutu = el('label', 'satir secim');
-    const isaret = el('input');
-    isaret.type = 'checkbox';
-    isaret.checked = a.hareketiAzalt;
-    this.hareketKutusu = isaret;
-    isaret.addEventListener('change', () => { this.ayarlar.hareketiAzalt = isaret.checked; this.bildir(); });
-    kutu.append(isaret, el('span', undefined, s.reduceMotion));
+    const kutu = (etiket: string, deger: boolean, f: (v: boolean) => void): [HTMLElement, HTMLInputElement] => {
+      const satir = el('label', 'satir secim'), isaret = el('input');
+      isaret.type = 'checkbox';
+      isaret.checked = deger;
+      isaret.addEventListener('change', () => { f(isaret.checked); this.bildir(); });
+      satir.append(isaret, el('span', undefined, etiket));
+      return [satir, isaret];
+    };
+    const [hareket, hareketKutusu] = kutu(s.reduceMotion, a.hareketiAzalt, (v) => { this.ayarlar.hareketiAzalt = v; }), [yazili] = kutu(s.captions, a.yaziliSes, (v) => { this.ayarlar.yaziliSes = v; });
+    this.hareketKutusu = hareketKutusu;
 
     const kalite = el('fieldset', 'kalite');
     kalite.append(el('legend', undefined, s.quality));
@@ -128,7 +135,8 @@ export class Arayuz {
       baslik,
       aralik(s.sound, a.ses, 0, 1, 0.05, (v) => { this.ayarlar.ses = v; }),
       aralik(s.sensitivity, a.bakisHizi, 0.4, 2.5, 0.05, (v) => { this.ayarlar.bakisHizi = v; }),
-      kutu,
+      hareket,
+      yazili,
       kalite,
       this.menu([dugme(s.close, () => this.ayarlariKapat(), 'metin-dugme ana')]),
     );
@@ -161,9 +169,11 @@ export class Arayuz {
     this.durak.hidden = d !== 'durak';
     this.ayarPaneli.hidden = true;
     this.dokunma.hidden = !(d === 'gezi' && this.dokunmatik);
+    const ilk = this.kok.dataset.durum === undefined;
     this.kok.dataset.durum = d;
-    if (d !== 'gezi') { this.eylemYaz(null); this.kilitIpucu(false); }
-    (d === 'acilis' ? this.acilis : this.durak).querySelector<HTMLElement>('.ana')?.focus({ preventScroll: true });
+    if (d !== 'gezi') { this.eylemYaz(null); this.duyulanYaz(''); this.kilitIpucu(false); }
+    // on the very first screen nothing is framed before a key asks for it
+    if (!ilk) (d === 'acilis' ? this.acilis : this.durak).querySelector<HTMLElement>('.ana')?.focus({ preventScroll: true });
   }
 
   /** The one word under the eye: "Aç", "Kapat" … or nothing. */
@@ -171,6 +181,15 @@ export class Arayuz {
     const yeni = metin ?? '';
     if (this.eylem.textContent !== yeni) this.eylem.textContent = yeni;
     this.eylem.classList.toggle('gorunur', metin !== null);
+  }
+
+  /** What is heard, written: it stands as long as one needs to read it. An empty word takes it away. */
+  duyulanYaz(metin: string): void {
+    clearTimeout(this.duyulanSonu);
+    this.duyulan.classList.toggle('gorunur', metin !== '');
+    if (!metin) return;
+    this.duyulan.textContent = metin;
+    this.duyulanSonu = window.setTimeout(() => { this.duyulan.classList.remove('gorunur'); }, 2200 + 70 * metin.length);
   }
 
   kilitIpucu(goster: boolean): void { this.ipucu.hidden = !goster; }

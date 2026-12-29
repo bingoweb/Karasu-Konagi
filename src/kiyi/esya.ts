@@ -1,0 +1,363 @@
+// Things that stand about more than once: few triangles far off, more near by, each kind drawn in one go. Their skins were baked by Blender out of its own materials.
+import {
+  AddEquation, BufferAttribute, CustomBlending, DataArrayTexture, DataTexture, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MirroredRepeatWrapping, NoColorSpace, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping, RGBAFormat,
+  Sphere, SRGBColorSpace, UnsignedByteType, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
+} from 'three/webgpu';
+import { abs, atan, attribute, cameraPosition, clamp, cos, cross, dFdx, dFdy, Discard, dot, exp, float, floor, Fn, fract, If, int, interleavedGradientNoise, inverseSqrt, length, max, mix, mod, normalize, positionWorld, pow, reflect, screenCoordinate, select, sin, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { suyunAynasi } from './isik.ts';
+import { foto } from './resim.ts';
+import { KOK, ikili, json } from './kok.ts';
+import { sayi } from '../goruntu/deneme.ts';
+
+const KABIN = sayi('kabin', 5);  // how much stronger the roof lamp is than it was baked
+const SAPI = sayi('sapi', 0.62);  // half of a stalk's least width, in points of the picture
+const SAPTA = sayi('sapta', 0.25);
+const BUGU = sayi('bugu', 0.40);  // how much breath is left on a side pane where the water has run
+const SISLI = sayi('sisli', 1.38);  // and how much where it has not, both against what the old car's glass was baked with
+const TAVAN = [0.00023, -12.2627, 0.8246] as const;  // the little lamp in the car's roof (kiyi.py, roof_lamp)
+
+export interface Kayit { kose: [number, number, number]; boy: [number, number, number]; duzeyler: { nokta: number; ucgen: number; yer: number; kisa: boolean; hata: number }[] }
+/** How a kind looks: as Blender has baked it, in one colour, as a leaf of the scan, as reed, as a pane or as dead bracken; or as the glass that burns; whether a lamp that never moves lights it, or how it glows by itself; how it mirrors; whether it is to be seen from behind as well; whether the wind moves it;
+ *  by how many points of the picture its shape may be wrong; whether parts of it are bare metal; whether it is the lantern itself; whether the scan's relief is only noise on it; whether it drips when he looks back; whose skin it wears; whether the draught of the stone mouth draws it in; whether it reaches into the passage behind that mouth. */
+const DERIDE = 0.25, DERIN_ = sayi('derin', 0.9);  // the leather's picture covers so many metres; how strongly its grain leans
+const DAMARDA = 0.5, DAMARIN = sayi('damarin', 0.55);  // the sheet of the wood's grain is so many metres wide; how much of its relief is seen
+const TASTA = 1.6, TASIN = sayi('tasin', 0.8);  // over how many metres the granite's skin repeats, and how steep its grain stands
+const MIP = sayi('mip', -0.7);  // the skins are read so much finer than one point of the picture asks for
+const NEM = sayi('nem', 0.80);  // how soaked the shoes are when he comes; 1 when they have turned to him
+/** egik: how much of the sheen a smooth thing would show from the side is left on this rough one, whose slopes lean to the eye. */
+export interface Bicim { olu?: boolean; egik?: number; tur?: 'pismis' | 'ot' | 'duz' | 'yaprak' | 'kamis' | 'cam' | 'egrelti' | 'yanan' | 'bitki'; resim?: string; isik?: boolean; parlar?: [number, number, number]; renk?: [number, number, number]; puruz?: number; f0?: number; cift?: boolean; yerde?: boolean; esner?: number; esik?: number; alevde?: boolean; golgesiz?: boolean; metal?: boolean; kendi?: boolean; islanir?: boolean; deri?: [number, number, number]; yumusak?: boolean; gibi?: string; akar?: boolean; icerde?: boolean; sulu?: boolean; nemli?: number; sunger?: boolean; ince?: boolean; damar?: boolean; yuz?: boolean; damlali?: boolean; kulp?: number; ton?: [number, number, number]; duzle?: number }
+export type Gecis = string;  // 'goz', 'ayna'; every other one is a lamp's: golge the headlight's, ay the moon's, fener0 to fener5 the lantern's
+
+interface Liste { mesh: Mesh; satir: [InstancedBufferAttribute, InstancedBufferAttribute, InstancedBufferAttribute]; imza: number }
+interface Takim { ad: string; bicim: Bicim; kayit: Kayit; yerler: Float32Array; hal: Uint8Array; ters: boolean; kac: number; kure: Float32Array; listeler: Map<string, Liste>; geo: { yer: BufferAttribute; uv: BufferAttribute; idx: BufferAttribute; orta?: BufferAttribute }[]; malzeme: NodeMaterial; golgesi: NodeMaterial }
+
+// the stone mouth as a drain (kiyi.py, AGIZ): the middle of its opening, the way into it, the draught (twice the metres a second at one metre), and from how near he sees it go in, for how long
+const AGIZ = { orta: [9.51, -1.54], ice: [0.97437, 0.22495], cek: 0.10, yakin: 0.35, sure: 7 } as const;
+/** A floating leaf on its way there: along the straight line as water runs to a drain, then into the dark. o: its leaf's middle, where on its way it began, how long the way lasts. */
+const akan = (q: any, zaman: any): any => {
+  const o = attribute('orta', 'vec4') as any, t = fract(zaman.div(o.w).add(o.z)).mul(o.w), M = vec2(...AGIZ.orta), d = o.xy.sub(M), r0 = length(d), r = sqrt(max(r0.mul(r0).sub(t.mul(AGIZ.cek)), AGIZ.yakin ** 2)), u = clamp(t.sub(o.w.sub(AGIZ.sure)).div(AGIZ.sure), 0, 1);
+  const yeri = M.add(d.div(r0).mul(r).mul(float(1).sub(u))).add(vec2(...AGIZ.ice).mul(u.mul(1.5))), boy = smoothstep(0, 1.2, t).mul(float(1).sub(smoothstep(o.w.sub(1), o.w, t)));  // it comes up at one end of its way and is gone at the other
+  const don = t.mul(fract(o.z.mul(17.3)).sub(0.5).mul(0.16)), c = cos(don), s = sin(don), y = q.xy.sub(o.xy).mul(boy);
+  return vec3(yeri.x.add(y.x.mul(c)).sub(y.y.mul(s)), yeri.y.add(y.x.mul(s)).add(y.y.mul(c)), q.z.add(0.0015));
+};
+
+/** Where a point of the mesh lies in the world, by the three rows of its place. */
+const yerlestir = (k: Kayit, b: Bicim, zaman: any, nokta: any) => {
+  const y = attribute('yer', 'vec4') as any, i = [attribute('i0', 'vec4'), attribute('i1', 'vec4'), attribute('i2', 'vec4')] as any[];
+  const q = vec4(y.xyz.mul(vec3(...k.boy)).add(vec3(...k.kose)), 1);
+  const p = vec3(dot(i[0], q), dot(i[1], q), dot(i[2], q));
+  if (b.akar) return { y, i, p: akan(p, zaman) };
+  if (!b.esner) return { y, i, p };
+  // the air that carries the fog leans on whatever is tall and thin: slowly, each a little later than its neighbour, and the higher up the further
+  const evre = i[0].w.mul(0.9).add(i[1].w.mul(0.5)), h = max(q.z, 0).div(2.5), kac = h.mul(h).mul(b.esner);
+  const sal = sin(zaman.mul(1.35).sub(evre)).mul(0.6).add(sin(zaman.mul(3.1).sub(evre.mul(2.3))).mul(0.25)).add(sin(zaman.mul(0.37).add(evre.mul(0.4))).mul(0.7));
+  const yer = p.add(vec3(0.85, 0.35, 0).mul(sal.mul(kac)));
+  if (b.tur !== 'kamis') return { y, i, p: yer };
+  // a line thinner than a point of the picture breaks into dashes and is lost: a stalk is never drawn thinner than that
+  const w = y.w.mul(65535), hi = floor(w.div(256)), e = vec2(w.sub(hi.mul(256)), hi).div(255).mul(2).sub(1), z = float(1).sub(abs(e.x)).sub(abs(e.y)), t = clamp(z.negate(), 0, 1), d = vec3(e.x.sub(select(e.x.greaterThanEqual(0), t, t.negate())), e.y.sub(select(e.y.greaterThanEqual(0), t, t.negate())), z);
+  const yon = normalize(vec3(dot(i[0].xyz, d), dot(i[1].xyz, d), dot(i[2].xyz, d))), eksik = max(nokta.mul(length(cameraPosition.sub(yer))).mul(SAPI).sub(0.0016), 0).mul(1.25);
+  return { y, i, p: yer.add(yon.mul(select((attribute('uv', 'vec2') as any).y.lessThan(0.25), eksik, float(0)))) };
+};
+
+/** arada: how much fog lies between two places. */
+export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada: (a: Vector3, x: number, y: number, z: number) => number = () => 0, gol = -9, v = KOK) {
+  const [dizin, yerler, isiklar] = await Promise.all([json(`${v}esya.json`) as Promise<Record<string, Kayit>>, json(`${v}yerler.json`) as Promise<Record<string, number[][]>>, json(`${v}isiklar.json`) as Promise<Record<string, number>>]);
+  const takimlar: Takim[] = [], zaman = uniform(0), kare = uniform(0), duran = uniform(1), islak = uniform(0);  // duran: how bright the lamps that never move burn now; islak: whether the shoes drip
+  const nokta = uniform(0);  // how many metres a point of the picture covers, a metre away
+  const kamisResim = async (): Promise<Texture> => {
+    const t = new DataArrayTexture(new Uint8Array(await ikili(`${v}kamis_resim.bin`)), 512, 512, 4);
+    t.format = RGBAFormat; t.type = UnsignedByteType; t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = MirroredRepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
+    return t;
+  };
+  let kamislar: Promise<Texture> | undefined;
+  const damla_ = new DataTexture(new Uint8Array(await ikili(`${v}damla.bin`)), 1024, 1024, RGBAFormat, UnsignedByteType);
+  damla_.colorSpace = NoColorSpace; damla_.minFilter = LinearMipmapLinearFilter; damla_.magFilter = LinearFilter; damla_.generateMipmaps = true; damla_.wrapS = damla_.wrapT = RepeatWrapping; damla_.anisotropy = 8; damla_.needsUpdate = true;
+  const damlalar = texture(damla_);
+  // who looks out of the water in a shoe (yuz.ts); and when that water began to tremble
+  const yuz = { yer: uniform(new Vector3(0, 0, 9)), sag: uniform(new Vector3(1, 0, 0)), alt: uniform(new Vector3(0, 1, 0)), acik: uniform(0), parlak: uniform(0), titre: uniform(-99) }, yuzOku = Object.values(bicimler).some((b) => b.yuz) ? texture(await foto(`${v}yuz.jpg`, true, false)) : null;
+  // the fine skin of weathered granite (tas_ince.py): what a skin baked at two millimetres a point leaves out
+  const tasVeri = Object.values(bicimler).some((b) => b.ince) ? new Uint8Array(await ikili(`${v}tas_ince.bin`)) : new Uint8Array([128, 128, 147, 60]), tasBoy = Math.sqrt(tasVeri.length / 4), tasDoku = new DataTexture(tasVeri, tasBoy, tasBoy, RGBAFormat, UnsignedByteType);
+  tasDoku.minFilter = LinearMipmapLinearFilter; tasDoku.magFilter = LinearFilter; tasDoku.generateMipmaps = true; tasDoku.wrapS = tasDoku.wrapT = RepeatWrapping; tasDoku.colorSpace = NoColorSpace; tasDoku.anisotropy = 4; tasDoku.needsUpdate = true;
+  const tasOku = texture(tasDoku);
+  // a real old leather's grain, creases and worn places, 25 cm of it (deri_ince.py)
+  const derili = Object.values(bicimler).some((b) => b.deri), deriVeri = derili ? new Uint8Array(await ikili(`${v}deri_ince.bin`)) : new Uint8Array([128, 128, 147, 128]), deriBoy = Math.sqrt(deriVeri.length / 4), deriDoku = new DataTexture(deriVeri, deriBoy, deriBoy, RGBAFormat, UnsignedByteType);
+  deriDoku.minFilter = LinearMipmapLinearFilter; deriDoku.magFilter = LinearFilter; deriDoku.generateMipmaps = true; deriDoku.wrapS = deriDoku.wrapT = MirroredRepeatWrapping; deriDoku.colorSpace = NoColorSpace; deriDoku.anisotropy = 8; deriDoku.needsUpdate = true;
+  const deriOku = texture(deriDoku);
+  // the finest grain of the rotten trunk, half a millimetre a point, wound round its own bent axis as its baked skin is (odun_ince.py, kutuk_giydir.py)
+  const damarli = Object.values(bicimler).some((b) => b.damar), odunVeri = damarli ? new Uint8Array(await ikili(`${v}odun_ince.bin`)) : new Uint8Array([128, 128, 147, 0]), odunBoy = Math.sqrt(odunVeri.length / 4), odunDoku = new DataTexture(odunVeri, odunBoy, odunBoy, RGBAFormat, UnsignedByteType);
+  odunDoku.minFilter = LinearMipmapLinearFilter; odunDoku.magFilter = LinearFilter; odunDoku.generateMipmaps = true; odunDoku.wrapS = odunDoku.wrapT = MirroredRepeatWrapping; odunDoku.colorSpace = NoColorSpace; odunDoku.anisotropy = 8; odunDoku.needsUpdate = true;
+  const odunOku = texture(odunDoku), eksen = damarli ? await json(`${v}damar.json`) as { orta: number; yari: number; y: number[]; z: number[]; r: number[] } : null;
+  const resimler = new Map<string, Promise<Texture>>();  // photographs that several kinds of plant share
+  const bir = (ad: string, renk: boolean): Promise<Texture> => { let t = resimler.get(ad); if (!t) resimler.set(ad, t = foto(`${v}e_${ad}.jpg`, renk, false)); return t; };
+  const ortak = (ad: string): Promise<Texture> => bir(ad, true);
+  await Promise.all(Object.entries(yerler).filter(([ad]) => dizin[ad] && bicimler[ad]).map(async ([ad, hepsi]) => {
+    const k = dizin[ad]!, b = bicimler[ad]!, ham = await ikili(`${v}e_${ad}.bin`);
+    const dokular: Texture[] = b.tur === 'duz' || b.tur === 'egrelti' || b.tur === 'yanan' ? [] : b.tur === 'kamis' ? [await (kamislar ??= kamisResim())] : b.tur === 'ot' ? [await foto(`${v}e_${ad}_renk.jpg`, true, false)] : b.tur === 'bitki' ? [await ortak(b.resim!)] : await Promise.all([bir(`${b.gibi ?? ad}_renk`, true), bir(`${b.gibi ?? ad}_bicim`, false), bir(`${b.gibi ?? ad}_mat`, false), ...(b.isik && isiklar[ad] ? [bir(`${ad}_isik`, true)] : [])]);
+    const bugu = ad === 'araba_cam' ? texture(await foto(`${v}cam_bugu.jpg`, false)) : null;
+    const ortalar = b.akar ? new Float32Array(await ikili(`${v}e_${ad}_orta.bin`)) : null; let kacinci_ = 0;
+    const { y, i, p } = yerlestir(k, b, zaman, nokta), malzeme = new NodeMaterial(), golgesi = new NodeMaterial();
+    for (const m of [malzeme, golgesi]) { m.fog = false; m.lights = false; m.positionNode = p; m.side = b.cift ? DoubleSide : FrontSide; }
+    if (b.tur === 'cam') {  // a pane lies over what is behind it: its own light, and so much less of the other; how far one sees stays as it was
+      malzeme.transparent = true; malzeme.depthWrite = false; malzeme.blending = CustomBlending; malzeme.blendEquation = AddEquation;
+      malzeme.blendSrc = OneFactor; malzeme.blendDst = OneMinusSrcAlphaFactor; malzeme.blendSrcAlpha = ZeroFactor; malzeme.blendDstAlpha = OneFactor;
+    }
+    golgesi.fragmentNode = vec4(0); golgesi.colorWrite = false; golgesi.side = DoubleSide;
+    malzeme.fragmentNode = Fn(() => {
+      const satir = i.map((r) => varying(r.xyz)), uv_ = varying(attribute('uv', 'vec2') as any).toVar(), cevir = (n: any): any => normalize(vec3(dot(satir[0]!, n), dot(satir[1]!, n), dot(satir[2]!, n)));
+      // its direction, out of two bytes
+      const iki = y.w.mul(65535), hi = floor(iki.div(256)), e = vec2(iki.sub(hi.mul(256)), hi).div(255).mul(2).sub(1), z = float(1).sub(abs(e.x)).sub(abs(e.y)), t = clamp(z.negate(), 0, 1);
+      const dik = varying(vec3(e.x.sub(select(e.x.greaterThanEqual(0), t, t.negate())), e.y.sub(select(e.y.greaterThanEqual(0), t, t.negate())), z));
+      const duz = cevir(dik).toVar(), P = positionWorld;
+      if (b.cift) duz.mulAssign(select(dot(duz, cameraPosition.sub(P)).lessThan(0), -1, 1));  // one looks at whichever side faces one
+      const tur = b.tur ?? 'pismis';
+      if (tur === 'duz' && b.yuz) {
+        // someone unseen steps into one pair after the other: its water shivers, in waves of three centimetres, and is still again after a second
+        const o = yuz.titre.sub(P.x.add(4).mul(0.22)).sub(P.y.sub(1).mul(0.35)).toVar(), boy = smoothstep(0, 0.05, o).mul(exp(max(o, 0).mul(-2.4))).mul(0.16).add(0.003), w = zaman.mul(52);
+        const su = normalize(vec3(0, 0, 1).add(vec3(sin(P.x.mul(209).add(1.3)).mul(cos(w)).add(sin(P.y.mul(173)).mul(cos(w.mul(0.83).add(2)))), sin(P.y.mul(209)).mul(cos(w.add(1))).add(sin(P.x.mul(187).add(0.4)).mul(cos(w.mul(0.91)))), 0).mul(boy.mul(0.5)))).toVar();
+        const c = isik.boya({ p: P, n: su, renk: vec3(...(b.renk ?? [0.004, 0.005, 0.005])), puruz: float(b.puruz ?? 0.03), f0: vec3(b.f0 ?? 0.02), gok: float(1) }).toVar();
+        If(yuz.parlak.greaterThan(1e-4), () => {
+          const yol = normalize(P.sub(cameraPosition)).toVar(), r = reflect(yol, su).toVar(), N = cross(yuz.sag, yuz.alt), h = dot(yuz.yer.sub(P), N).div(dot(r, N)).toVar(), q = P.add(r.mul(h)).sub(yuz.yer).toVar(), u = vec2(dot(q, yuz.sag).div(0.125), dot(q, yuz.alt).div(0.179)).toVar();
+          If(h.greaterThan(0).and(abs(u.x).lessThan(0.99)).and(abs(u.y).lessThan(0.99)), () => {
+            const ten = yuzOku!.sample(vec2(u.x.mul(0.25).add(0.25).add(yuz.acik.mul(0.5)), u.y.mul(0.5).add(0.5))).level(1).xyz;
+            c.xyz.addAssign(ten.mul(vec3(1.0, 0.74, 0.50)).mul(yuz.parlak).mul(suyunAynasi(clamp(dot(yol.negate(), su), 0, 1))));
+          });
+        });
+        return c;
+      }
+      if (tur === 'duz') return isik.boya({ p: P, n: duz, renk: vec3(...(b.renk ?? [0.004, 0.005, 0.005])), puruz: float(b.puruz ?? 0.03), f0: vec3(b.f0 ?? 0.02), gok: float(1) });
+      if (tur === 'yanan') {  // when its wire is out it is a dark glass before a dull bowl
+        const c = isik.cam(P).toVar();
+        return vec4(c.xyz.add(isik.boya({ p: P, n: duz, renk: vec3(0.05, 0.047, 0.043), puruz: float(0.16), f0: vec3(0.06), gok: float(1) }).xyz), c.w);
+      }
+      if (tur === 'ot') {  // blades of one photograph, dark and slimy (kiyi.py, weed); four tints lie side by side in u
+        const u4 = uv_.x.mul(4), kac = floor(u4), c = texture(dokular[0]!, vec2(u4.sub(kac), uv_.y)).xyz;
+        const renk = mix(vec3(max(c.x, max(c.y, c.z))), c, 0.45).mul(mix(vec3(0.11, 0.075, 0.035), vec3(0.10, 0.11, 0.045), kac.add(0.5).div(4)));
+        return isik.boya({ p: P, n: duz, renk, puruz: float(0.2), f0: vec3(0.055), gok: float(0.8), gecir: 0.12 });
+      }
+      if (tur === 'egrelti') {  // its rust as egrelti.py has it: rotted black, rust, straw, by a noise and by which fern it is
+        const tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453))), t = uv_.x.add(tek.mul(0.36)).sub(0.18);
+        const renk = mix(mix(vec3(0.018, 0.011, 0.007), vec3(0.066, 0.036, 0.018), clamp(t.sub(0.28).div(0.24), 0, 1)), vec3(0.15, 0.105, 0.060), clamp(t.sub(0.52).div(0.26), 0, 1));
+        return isik.boya({ p: P, n: duz, renk, puruz: float(0.72), f0: vec3(0.02), gok: uv_.y.mul(0.75).add(0.1), gecir: 0.32 });
+      }
+      if (tur === 'bitki') {  // grass that has stood in the wet all winter: some of the light goes through its blades; at the foot of the tuft less of the sky comes in
+        const tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453))), dipte = smoothstep(0.02, 0.55, varying(y.z));
+        return isik.boya({ p: P, n: duz, renk: texture(dokular[0]!, uv_).xyz.mul(mix(float(0.75), float(1.2), tek)).mul(mix(float(0.6), float(1), dipte)), puruz: float(0.55), f0: vec3(0.02), gok: mix(float(0.30), float(0.85), dipte), gecir: 0.22 });
+      }
+      if (tur === 'yaprak') {  // the relief leans along the picture's own ways: these are found from how the picture runs over the screen
+        const s = texture(dokular[1]!, uv_).xy.mul(2).sub(1), a1 = dFdx(P), a2 = dFdy(P), u1 = dFdx(uv_), u2 = dFdy(uv_), c1 = cross(duz, a1), c2 = cross(a2, duz);
+        const T = c2.mul(u1.x).add(c1.mul(u2.x)).toVar(), B = c2.mul(u1.y).add(c1.mul(u2.y)).toVar(), kat = inverseSqrt(max(max(dot(T, T), dot(B, B)), 1e-20));
+        const c = texture(dokular[0]!, uv_).xyz, renk = mix(vec3(max(c.x, max(c.y, c.z))), c, 0.7).mul(vec3(0.30, 0.28, 0.25));
+        return isik.boya({ p: P, n: normalize(duz.sub(T.mul(kat).mul(s.x)).sub(B.mul(kat).mul(s.y))), duz, renk, puruz: texture(dokular[2]!, uv_).x.mul(0.55), f0: vec3(0.04), gok: float(0.95) });
+      }
+      if (tur === 'kamis') {
+        const ham_ = attribute('uv', 'vec2') as any, sabit = (n: any): any => { const v_ = varying(n) as any; v_.setInterpolation('flat', 'either'); return v_; };
+        const yas = sabit(floor(ham_.x.mul(16))).toVar(), kat = sabit(floor(ham_.y.mul(4))).toVar(), u = vec2(uv_.x.mul(16).sub(yas).mul(16), uv_.y.mul(4).sub(kat)), eski = yas.div(15);
+        const c = (texture(dokular[0]!, u) as any).depth(int(kat.add(0.5))).xyz.toVar(), gri = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        const renk = mix(c, vec3(0.92, 0.95, 0.90).mul(gri), eski.mul(0.75)).mul(mix(float(0.95), float(0.55), eski)).toVar(), bas = kat.greaterThan(1.5);
+        renk.mulAssign(select(kat.lessThan(0.5), mix(float(1), float(SAPTA), smoothstep(4, 9, length(cameraPosition.sub(P)))), float(1)));  // far off a wet stalk stands dark before the fog
+        return isik.boya({ p: P, n: duz, renk, puruz: select(bas, float(0.72), select(kat.greaterThan(0.5), float(0.50), float(0.42))), f0: vec3(0.04), gok: float(0.8), gecir: 0.24 });
+      }
+      const mat = texture(dokular[2]!, uv_).bias(MIP).xyz.toVar(), n = cevir(texture(dokular[1]!, uv_).bias(MIP).xyz.mul(2).sub(1)).toVar();
+      if (b.yumusak) n.assign(duz);
+      if (b.duzle) n.assign(normalize(mix(n, cevir(texture(dokular[1]!, uv_).bias(2).xyz.mul(2).sub(1)), b.duzle)));  // the finest creases taken back so far
+      if (b.cift) n.mulAssign(select(dot(n, duz).lessThan(0), -1, 1));
+      // what stands in the mud sees less of the sky the nearer it is to it
+      const yerden = b.yerde ? mix(float(0.45), float(1), smoothstep(-0.02, 0.10, P.z.sub(P.y.mul(0.052)))) : float(1);
+      // an opening of 0.76 by 0.72 metres, seen from so far inside: that share of the night's light is left
+      const ice = max(dot(P.xy.sub(vec2(...AGIZ.orta)), vec2(...AGIZ.ice)), 0), acik = b.icerde ? float(1).div(float(1).add(ice.div(0.30).pow(2))) : float(1);
+      const renk = texture(dokular[0]!, uv_).bias(MIP).xyz.toVar(), f0 = vec3(b.f0 ?? 0.044).toVar();
+      if (b.ton) renk.mulAssign(vec3(...b.ton));
+      if (b.ince) {  // laid on from the side one looks at most squarely; between two sides one point takes the one, its neighbour the other
+        const w = pow(abs(duz), vec3(5)).toVar(), r = interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(w.x.add(w.y).add(w.z)).toVar(), X = r.lessThan(w.x).toVar(), Y_ = r.lessThan(w.x.add(w.y)).toVar();
+        const yaydir = (q: any): any => select(X, q.yz, select(Y_, q.xz, q.xy)).mul(vec2(1, -1)).div(TASTA), s = tasOku.sample(yaydir(P)).grad(yaydir(dFdx(P)), yaydir(dFdy(P))).toVar();
+        const e = s.xy.sub(0.5).mul(3 * TASIN).toVar(), oran = s.z.mul(s.z).mul(3).toVar(), kuru = smoothstep(0.10, 0.55, P.z).toVar();  // near the water no lichen grows
+        n.assign(normalize(n.add(select(X, vec3(0, e.x, e.y.negate()), select(Y_, vec3(e.x, 0, e.y.negate()), vec3(e.x, e.y.negate(), 0))))));
+        renk.mulAssign(mix(float(1), oran, 0.85)).mulAssign(mix(vec3(1), mix(vec3(0.86, 0.98, 1.16), vec3(1.10, 1.07, 0.70), smoothstep(0.15, 0.75, s.w)), kuru.mul(0.8)));
+      }
+      if (b.damar && eksen) {
+        const t = clamp(P.x.sub(eksen.orta).div(eksen.yari), -1, 1).toVar(), kat = (c: number[]): any => c.slice(1).reduce((a: any, k) => a.mul(t).add(k), float(c[0]!)), turev = (c: number[]): any => { const n_ = c.length - 1, d = c.slice(0, -1).map((k, j) => k * (n_ - j) / eksen.yari); return d.slice(1).reduce((a: any, k) => a.mul(t).add(k), float(d[0]!)); };
+        const cy = kat(eksen.y).toVar(), dy = turev(eksen.y).toVar(), dz = turev(eksen.z).toVar(), aci = atan(P.y.sub(cy), P.z.sub(kat(eksen.z))).toVar(), yan = aci.mul(clamp(kat(eksen.r), 0.12, 0.30)).toVar(), boyun = P.x.add(P.y.sub(cy).mul(dy).mul(0.9)).toVar();
+        const at = vec2(boyun.add(sin(yan.mul(9).add(0.6)).mul(0.04)), yan.add(sin(boyun.mul(4.3)).mul(0.024)).add(sin(boyun.mul(11).add(1)).mul(0.012))).div(DAMARDA).toVar();
+        const s = odunOku.sample(at).grad(dFdx(at), dFdy(at)).toVar(), ters = mod(floor(at), 2).mul(-2).add(1), disa = vec3(0, sin(aci), cos(aci)).toVar(), govdede = smoothstep(0.45, 0.75, dot(duz, disa)).mul(float(1).sub(smoothstep(1.18, 1.42, length(vec2(P.y.sub(cy), P.z.sub(kat(eksen.z)))).div(kat(eksen.r))))).toVar(), e = s.xy.sub(0.5).mul(3 * DAMARIN).mul(ters).mul(govdede).toVar();
+        const boyuna = normalize(vec3(1, dy, dz).sub(duz.mul(dot(vec3(1, dy, dz), duz)))).toVar(), enine = cross(duz, boyuna).toVar(); enine.mulAssign(select(dot(enine, vec3(0, cos(aci), sin(aci).negate())).lessThan(0), -1, 1));
+        n.assign(normalize(n.sub(boyuna.mul(e.x)).sub(enine.mul(e.y))));
+        renk.mulAssign(mix(float(1), s.z.mul(s.z).mul(3), govdede.mul(0.70))).mulAssign(float(1).sub(s.w.mul(govdede).mul(0.45)));
+      }
+      let zar: any;  // a film of water fills the finest folds: what it mirrors comes from a smoother skin than the one under it, which is darker for being wet
+      if (b.islanir) {  // the lake's silt on them never dries: dark and slippery. When they have turned they drip (drench, in ayakkabilar.py)
+        const nem = mix(float(NEM), float(1), islak).toVar();
+        // under the pale silt every kind has kept a leather of its own (deri), and no two pairs are of one shade: both feet of a pair stand in one row and in one part of it
+        const cx = varying(i[0].w).toVar(), cy = varying(i[1].w).toVar(), kacinci = step(-3.3, cx).add(step(-1.72, cx)).add(step(0, cx)).add(step(1.6, cx)), sira = floor(cy.div(0.78).add(0.2));
+        const kendi_ = (a: number, b_: number): any => fract(sin(kacinci.mul(a).add(sira.mul(b_))).mul(43758.5453));
+        renk.mulAssign(mix(vec3(...(b.deri ?? [1, 1, 1])), vec3(1.15, 1.18, 1.22), smoothstep(0.055, 0.105, renk.y)).mul(kendi_(12.9898, 78.233).mul(0.7).add(0.65)));
+        if (b.deri) {
+          const w = pow(abs(duz), vec3(5)).toVar(), r = interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(w.x.add(w.y).add(w.z)).toVar(), X = r.lessThan(w.x).toVar(), Y_ = r.lessThan(w.x.add(w.y)).toVar();
+          const yaydir = (q: any): any => select(X, q.yz, select(Y_, q.xz, q.xy)).mul(vec2(1, -1)).div(DERIDE), at = yaydir(P).add(vec2(kendi_(5.17, 11.3), kendi_(9.71, 3.9)).mul(4)).toVar(), s = deriOku.sample(at).grad(yaydir(dFdx(P)), yaydir(dFdy(P))).toVar();
+          const e = s.xy.sub(0.5).mul(3 * DERIN_).mul(mod(floor(at), 2).mul(-2).add(1)).toVar(), oran = s.z.mul(s.z).mul(3).toVar();
+          n.assign(normalize(n.add(select(X, vec3(0, e.x, e.y.negate()), select(Y_, vec3(e.x, 0, e.y.negate()), vec3(e.x, e.y.negate(), 0))))));
+          // as high as it has drunk it is dark; where the water stood the longest the silt has left a pale edge
+          const boyu = P.z.sub(varying(i[2].w)).add(sin(P.x.mul(41).add(P.y.mul(23))).mul(0.0035)).add(sin(P.y.mul(67).sub(P.x.mul(31))).mul(0.0022)).add(oran.sub(1).mul(0.006)).sub(kendi_(3.7, 19.1).mul(0.030).add(0.040)).toVar();
+          renk.mulAssign(mix(float(1), oran, 0.85)).mulAssign(smoothstep(-0.010, 0.004, boyu).mul(0.42).add(0.58));
+          renk.addAssign(vec3(0.052, 0.047, 0.040).mul(exp(boyu.sub(0.003).div(0.0032).pow(2).negate())).mul(clamp(oran, 0.3, 1.6)));
+          mat.x.assign(clamp(mat.x.mul(s.w.sub(0.5).mul(0.9).add(1)), 0.05, 1));
+        }
+        renk.mulAssign(mix(vec3(1), vec3(0.58, 0.54, 0.49), nem));
+        zar = normalize(mix(n, cevir(texture(dokular[1]!, uv_).bias(2.5).xyz.mul(2).sub(1)), nem.mul(0.5))).toVar();
+        mat.x.assign(mix(mat.x, clamp(mat.x.mul(kendi_(7.13, 31.7).mul(0.30).add(0.32)), 0.13, 0.40), nem)); f0.assign(mix(f0, vec3(0.055), nem));
+      }
+      if (b.olu) {  // the drowned arm: peat has stained it as high as the lake has washed over it, and its nails have scraped earth
+        const z_ = P.z.add(sin(P.x.mul(90).add(P.y.mul(40))).mul(0.004)).sub(gol).toVar(), leke = float(1).sub(smoothstep(0.004, 0.045, z_)).toVar(), kir = float(1).sub(smoothstep(0.03, 0.16, z_)).mul(0.45).toVar();
+        renk.mulAssign(mix(vec3(1), vec3(0.30, 0.23, 0.16), leke)).mulAssign(mix(vec3(1), vec3(0.70, 0.62, 0.50), kir)); mat.x.mulAssign(mix(float(1), float(0.45), leke));
+      }
+      if (b.nemli) {
+        // where it stands in the lake it has drunk water a hand's breadth up: darker and slippery
+        const suda = float(1).sub(smoothstep(gol + 0.006, gol + 0.062, P.z.add(sin(P.x.mul(19).add(P.y.mul(7))).mul(0.007)).add(sin(P.y.mul(31).sub(P.x.mul(13))).mul(0.005)))).toVar();
+        renk.mulAssign(mix(float(1), float(0.34), suda)); mat.x.mulAssign(mix(float(1), float(0.62), suda));
+        const kabaca = cevir(texture(dokular[1]!, uv_).bias(2.5).xyz.mul(2).sub(1)).toVar();
+        if (b.cift) kabaca.mulAssign(select(dot(kabaca, duz).lessThan(0), -1, 1));
+        zar = normalize(mix(n, kabaca, b.damlali ? 0.35 : 0.15)).toVar();
+        renk.mulAssign(mix(vec3(1), vec3(0.52, 0.49, 0.45), b.nemli));
+        mat.x.assign(mix(mat.x, b.damlali ? clamp(mat.x.mul(0.45), 0.16, 0.42) : b.sunger ? clamp(mat.x.mul(1.75), 0.70, 0.92).mul(mix(float(1), float(0.55), suda)) : clamp(mat.x.mul(0.72), 0.40, 0.66), b.nemli)); f0.assign(vec3(b.sunger ? 0.022 : 0.03));
+        if (b.damlali) {  // the fog has settled on the cold metal: what faces up is beaded with drops, each a small mirror of everything round it (damla.py)
+          const s = damlalar!.sample(P.xy.div(0.27)).toVar(), e_ = s.xy.mul(2).sub(1).toVar(), ust = smoothstep(0.45, 0.80, duz.z).mul(s.z).mul(0.7).toVar();
+          zar.assign(normalize(mix(zar, normalize(duz.mul(sqrt(max(float(1).sub(dot(e_, e_)), 0.05))).add(vec3(e_, 0))), ust)));
+          mat.x.assign(mix(mat.x, pow(clamp(s.w.sub(dot(e_, e_)), 0, 1).add(0.0016), 0.25), ust));
+        }
+      }
+      const yatik = tur === 'cam' ? smoothstep(0.62, 0.30, abs(dot(duz, normalize(cameraPosition.sub(P))))).toVar() : null;  // a pane seen along its face: the breath on it runs together
+      if (yatik) renk.assign(mix(renk, texture(dokular[0]!, uv_).bias(yatik.mul(5)).xyz, yatik));
+      const pisen = b.isik && isiklar[ad] ? (yatik ? (texture(dokular[3]!, uv_) as any).bias(yatik.mul(5)) : texture(dokular[3]!, uv_)).xyz.mul(isiklar[ad]! * (ad === 'araba_cam' || ad === 'araba_ic' ? KABIN : 1)) : undefined;
+      const parlar = pisen ? b.kendi ? isik.kendinde(P, n, renk, b.metal ? mat.z : float(0), mat.x, pisen) : pisen.mul(duran) : vec3(...(b.parlar ?? [0, 0, 0])).mul(b.kendi ? isik.yanar : 1);
+      if (tur === 'cam') {  // a pane hides what is behind it only where it is blind or mirrors
+        // on the side panes the breath has run down since the car slid in: straight down, not along the tilted car (cam_bugu.jpg covers 0.91 by 0.39 metres)
+        const kalan = float(1).toVar();
+        if (bugu) {
+          const q = P.sub(vec3(0.04937, -12.16019, -0.388)), yuk = dot(q, vec3(-0.04119, -0.31098, 0.9495)).sub(0.855), boyu = dot(q, vec3(-0.00001, -0.95042, -0.3113));
+          const iz = bugu.sample(vec2(boyu.add(yuk.mul(0.3278)).add(0.75).div(0.91), clamp(yuk.div(0.39), 0.01, 0.99))).x;
+          // the windscreen is misted as they are; there the water has run down between his two hands' prints as well
+          const onde = bugu.sample(vec2(dot(q, vec3(-0.99923, 0.01279, -0.0391)).div(1.3).add(0.37), clamp(yuk.div(0.42), 0.01, 0.99))).x, yanda = smoothstep(0.55, 0.85, abs(dot(duz, vec3(-0.99923, 0.01279, -0.0391))));
+          mat.z.assign(max(mat.z, yanda.mul(0.55)));
+          kalan.assign(mix(mix(float(0.35), float(1), smoothstep(0.03, 0.45, onde)), mix(float(BUGU), float(SISLI), smoothstep(0.03, 0.40, iz)), yanda));
+          mat.z.mulAssign(kalan);
+          const dogrudan = abs(dot(duz, normalize(cameraPosition.sub(P)))).toVar();
+          mat.z.assign(float(1).sub(pow(clamp(float(1).sub(mat.z), 0.001, 1), float(1).div(max(dogrudan, 0.28)))));
+          mat.z.assign(mix(mat.z, max(mat.z, 0.93), smoothstep(0.62, 0.30, dogrudan)));
+        }
+        const nv = clamp(abs(dot(n, normalize(cameraPosition.sub(P)))), 0, 1), pay = clamp(max(mat.z, pow(float(1).sub(nv), 5).mul(0.9).add(0.10)), 0, 1).toVar();
+        const c = isik.boya({ p: P, n, duz, renk, puruz: mat.x.mul(0.35), f0: vec3(0.075), gok: float(1), fenersiz: b.kendi }).toVar();
+        if (!b.kendi) {
+          If(P.z.lessThan(gol), () => { Discard(); });  // what stands under the lake has no mist; the rest is laid over the lake, for it stands before it
+          // the breath on it throws the little roof lamp's light on, hardly turned aside: round the lamp the pane is brightest (kiyi.py, breathed_on)
+          const yol = normalize(P.sub(cameraPosition)), t_ = vec3(...TAVAN).sub(P).toVar(), t2 = dot(t_, t_).toVar();
+          c.xyz.addAssign(vec3(1.0, 0.74, 0.44).mul(exp(dot(yol, t_).div(sqrt(t2)).sub(1).div(0.010))).mul(1.22 * (1 + (KABIN - 1) * 0.4)).div(t2).mul(mat.z).mul(duran));
+        }
+        return vec4(c.xyz.add(vec3(parlar).mul(kalan)), pay);
+      }
+      const c = isik.boya({ p: P, n: zar ?? n, nd: zar ? n : b.sulu ? mix(n, duz, mat.z) : undefined, duz, renk: b.metal ? renk.mul(float(1).sub(mat.z)) : renk, puruz: mat.x, f0: b.metal ? mix(f0, renk, mat.z) : f0, gok: mat.y.mul(yerden).mul(acik), fenersiz: b.kendi, ...(b.egik === undefined ? {} : { egik: float(b.egik) }) }).toVar();
+      return vec4(c.xyz.add(parlar), c.w);
+    })();
+    const geo = k.duzeyler.map((d) => {
+      const nokta = new Uint16Array(ham, d.yer, d.nokta * 6), yer = new Uint16Array(d.nokta * 4), uv = new Uint16Array(d.nokta * 2);
+      for (let j = 0; j < d.nokta; j++) { yer.set(nokta.subarray(6 * j, 6 * j + 4), 4 * j); uv.set(nokta.subarray(6 * j + 4, 6 * j + 6), 2 * j); }
+      const basla = d.yer + d.nokta * 12, orta = ortalar ? new BufferAttribute(ortalar.slice(4 * kacinci_, 4 * (kacinci_ + d.nokta)), 4) : undefined; kacinci_ += d.nokta;
+      return { ...(orta ? { orta } : {}), yer: new BufferAttribute(yer, 4, true), uv: new BufferAttribute(uv, 2, true), idx: new BufferAttribute(d.kisa ? new Uint16Array(ham.slice(basla, basla + d.ucgen * 6)) : new Uint32Array(ham.slice(basla, basla + d.ucgen * 12)), 1) };
+    });
+    // the other foot is the mirror picture of the one that was scanned: its triangles run the other way round
+    const M = new Matrix4(), orta = new Vector3(...k.kose).addScaledVector(new Vector3(...k.boy), 0.5), yari = new Vector3(...k.boy).length() / 2;
+    for (const ters of [false, true]) {
+      const olan = (hepsi as unknown[][]).map((x) => (typeof x[0] === 'string' ? { kim: x[0], s: x.slice(1) as number[] } : { kim: '', s: x as number[] })).filter(({ s }) => { M.set(s[0]!, s[1]!, s[2]!, s[3]!, s[4]!, s[5]!, s[6]!, s[7]!, s[8]!, s[9]!, s[10]!, s[11]!, 0, 0, 0, 1); return (M.determinant() < 0) === ters; });
+      if (!olan.length) continue;
+      const yer = new Float32Array(olan.length * 12), kure = new Float32Array(olan.length * 4), hal = new Uint8Array(olan.length);  // hal: 1 as he comes, 2 as he finds it when he looks back, 0 always
+      olan.forEach(({ kim, s }, j) => {
+        yer.set(s, 12 * j); hal[j] = kim.startsWith('KIYI_don_') ? 2 : ad.startsWith('ayak_') ? 1 : 0;
+        M.set(s[0]!, s[1]!, s[2]!, s[3]!, s[4]!, s[5]!, s[6]!, s[7]!, s[8]!, s[9]!, s[10]!, s[11]!, 0, 0, 0, 1);
+        const c = orta.clone().applyMatrix4(M); kure.set([c.x, c.y, c.z, yari * M.getMaxScaleOnAxis()], 4 * j);
+      });
+      const g = ters ? geo.map((x) => { const d = x.idx.array.slice() as Uint16Array; for (let j = 0; j < d.length; j += 3) { const a = d[j]!; d[j] = d[j + 1]!; d[j + 1] = a; } return { ...x, idx: new BufferAttribute(d, 1) }; }) : geo;
+      takimlar.push({ ad, bicim: b, kayit: k, yerler: yer, hal, ters, kac: olan.length, kure, listeler: new Map(), geo: g, malzeme, golgesi });
+    }
+  }));
+
+  const listeAl = (t: Takim, gecis: Gecis, d: number, sahne: Scene): Liste => {
+    const ad = `${gecis}${d}`, var_ = t.listeler.get(ad);
+    if (var_) return var_;
+    const g = new InstancedBufferGeometry(), satir = [0, 1, 2].map(() => new InstancedBufferAttribute(new Float32Array(t.kac * 4), 4)) as Liste['satir'], x = t.geo[d]!;
+    g.setAttribute('yer', x.yer); g.setAttribute('position', x.yer); g.setAttribute('uv', x.uv); if (x.orta) g.setAttribute('orta', x.orta); g.setIndex(x.idx);
+    satir.forEach((s, j) => g.setAttribute(`i${j}`, s));
+    const mesh = new Mesh(g, gecis === 'goz' || gecis === 'ayna' ? t.malzeme : t.golgesi);
+    mesh.frustumCulled = false; mesh.visible = false; mesh.name = `${t.ad}_${ad}`; if (t.bicim.tur === 'cam') mesh.renderOrder = 11; sahne.add(mesh);
+    const l: Liste = { mesh, satir, imza: NaN };
+    t.listeler.set(ad, l);
+    return l;
+  };
+  const govde = new Frustum(), PV = new Matrix4(), S = new Sphere();
+  // what the wall of fog hides from the eye, for each pass that looks; reckoned anew when the eye has gone a quarter of a metre
+  const sisli = new Map<Gecis, { yer: Vector3; duvar: number; kapali: Uint8Array[] }>(), GOZ_ = new Vector3(), OLCU = new Vector3(0, 0, 1.6);
+  const kapanan = (gecis: Gecis, x: number, y: number, z: number): Uint8Array[] => {
+    const simdi = arada(OLCU, 0, 4, 1.6), var_ = sisli.get(gecis);
+    GOZ_.set(x, y, z);
+    if (var_ && var_.yer.distanceTo(GOZ_) < 0.25 && Math.abs(var_.duvar - simdi) < 0.05 * (simdi + 0.1)) return var_.kapali;
+    const kapali = takimlar.map((t) => Uint8Array.from({ length: t.kac }, (_, j) => { const r = t.kure[4 * j + 3]!; return arada(GOZ_, t.kure[4 * j]!, t.kure[4 * j + 1]! - r, t.kure[4 * j + 2]! + 0.6 * r) > 8 ? 1 : 0; }));
+    sisli.set(gecis, { yer: GOZ_.clone(), duvar: simdi, kapali });
+    return kapali;
+  };
+  const giden = new Set<string>();  // kinds that are not there any more
+  let gorunen = 1, kacinci = 0;  // which of the two states he sees; how often anything was moved
+  /** Chooses for one pass what is to be seen and how finely; yukseklik: how many points high the picture is. */
+  const sec = (gecis: Gecis, sahne: Scene, kamera: PerspectiveCamera | OrthographicCamera, yukseklik: number): void => {
+    nokta.value = 'isOrthographicCamera' in kamera ? 0 : 2 / (yukseklik * kamera.projectionMatrix.elements[5]!);
+    PV.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse); govde.setFromProjectionMatrix(PV, kamera.coordinateSystem);
+    const e = kamera.matrixWorld.elements, ex = e[12]!, ey = e[13]!, ez = e[14]!, olcu = yukseklik * kamera.projectionMatrix.elements[5]! / 2, uzaktan = 'isOrthographicCamera' in kamera;
+    const kapali = gecis === 'goz' || gecis === 'ayna' ? kapanan(gecis, ex, ey, ez) : null, alevden = gecis.startsWith('fener'), kaba = alevden ? 1.6 : 1;
+    for (const [sira, t] of takimlar.entries()) {
+      if (alevden && t.bicim.alevde === false) continue;
+      if (gecis !== 'goz' && gecis !== 'ayna' && (t.bicim.golgesiz && !(gecis === 'ay' && t.bicim.tur === 'cam') || t.bicim.kendi && gecis !== 'golge')) continue;  // the misted panes keep the moon out of the car
+      const son = t.geo.length - 1, gitti = giden.has(t.ad), sayi = Array.from({ length: son + 1 }, () => 0), imza = Array.from({ length: son + 1 }, () => (t.bicim.kendi ? kacinci : 0)), yakini = Array.from({ length: son + 1 }, () => 150), L = t.geo.map((_, d) => listeAl(t, gecis, d, sahne));
+      for (let j = 0; j < t.kac; j++) {
+        const x = t.kure[4 * j]!, y = t.kure[4 * j + 1]!, z = t.kure[4 * j + 2]!, r = t.kure[4 * j + 3]!;
+        if (gitti || t.hal[j] && t.hal[j] !== gorunen || kapali?.[sira]![j]) continue;
+        if (alevden && Math.hypot(x - ex, y - ey, z - ez) - r > 6) continue;  // farther off its light is weaker than the moon's
+        S.center.set(x, y, z); S.radius = r;
+        if (!govde.intersectsSphere(S)) continue;
+        const uz = Math.hypot(x - ex, y - ey, z - ez) - r, px = r / (uzaktan ? 1 : Math.max(uz, 0.05)) * olcu;
+        let d = son; while (d > 0 && t.kayit.duzeyler[d]!.hata * 2 * px > (t.bicim.esik ?? 3) * kaba) d--;  // the coarsest shape whose fault one cannot see
+        if (px < 0.7) continue;
+        const n = sayi[d]!++; yakini[d] = Math.min(yakini[d]!, uz);
+        for (let s = 0; s < 3; s++) (L[d]!.satir[s]!.array as Float32Array).set(t.yerler.subarray(12 * j + 4 * s, 12 * j + 4 * s + 4), 4 * n);
+        imza[d] = (imza[d]! * 31 + j + 1) % 1e9;
+      }
+      L.forEach((l, d) => {
+        (l.mesh.geometry as InstancedBufferGeometry).instanceCount = sayi[d]!; l.mesh.visible = sayi[d]! > 0;
+        if (t.bicim.tur !== 'cam') l.mesh.renderOrder = yakini[d]! - 200;  // the nearest first: what is behind it need not be reckoned
+        if (l.imza !== imza[d]) { l.imza = imza[d]!; for (const s of l.satir) s.needsUpdate = true; }
+      });
+    }
+  };
+  /** Where the first of a kind stands. */
+  const yeri = (ad: string): Matrix4 | undefined => { const t = takimlar.find((x) => x.ad === ad), s = t?.yerler; return s && new Matrix4().set(s[0]!, s[1]!, s[2]!, s[3]!, s[4]!, s[5]!, s[6]!, s[7]!, s[8]!, s[9]!, s[10]!, s[11]!, 0, 0, 0, 1); };
+  /** Which of the two states of the shore he sees from now on. */
+  const hal = (sonra: boolean): void => { gorunen = sonra ? 2 : 1; islak.value = sonra ? 1 : 0; };
+  /** From now on this kind is gone, or is there again. */
+  const sakla = (ad: string, gitti = true): void => { if (gitti) giden.add(ad); else giden.delete(ad); };
+  /** The lantern and its glass are carried to another place; its wire handle has fallen that far (radians about its ears, `kulp` metres over the foot). */
+  const egik = new Matrix4(), kay = new Matrix4();
+  const tasi = (duruyor: Matrix4, dusen = 0): void => {
+    const c = new Vector3();
+    kacinci = kacinci % 9973 + 1;
+    for (const t of takimlar) if (t.bicim.kendi) {
+      const h = t.bicim.kulp, yeni = h === undefined ? duruyor : egik.copy(duruyor).multiply(kay.makeTranslation(0, 0, h)).multiply(kay.makeRotationX(dusen)).multiply(kay.makeTranslation(0, 0, -h)), e = yeni.elements;
+      t.yerler.set([e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!], 0);
+      c.set(...t.kayit.kose).addScaledVector(new Vector3(...t.kayit.boy), 0.5).applyMatrix4(yeni); t.kure.set([c.x, c.y, c.z], 0);
+    }
+  };
+  /** How many triangles each kind gives to each pass, the most first. */
+  const say = (): Record<string, [string, number][]> => {
+    const out: Record<string, Map<string, number>> = {};
+    for (const t of takimlar) for (const [ad, l] of t.listeler) if (l.mesh.visible) {
+      const g = l.mesh.geometry as InstancedBufferGeometry, m = out[ad.replace(/[0-9]+$/, '')] ??= new Map(), kim = `${t.ad}:${ad.slice(-1)}`;
+      m.set(kim, (m.get(kim) ?? 0) + g.instanceCount * g.index!.count / 3);
+    }
+    return Object.fromEntries(Object.entries(out).map(([ad, m]) => [ad, [['hepsi', [...m.values()].reduce((a, b) => a + b, 0)] as [string, number], ...[...m].sort((a, b) => b[1] - a[1]).slice(0, 14)]]));
+  };
+  return { yuz, sec, takimlar, yeri, hal, tasi, sakla, zaman, kare, duran, say };
+}

@@ -1,0 +1,24 @@
+[package]
+name = "dusur"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[dependencies]
+rapier3d = { version = "=0.36.1", features = ["simd8"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_precision_loss = "allow" # only counts of points and steps are cast, all of them small
+many_single_char_names = "allow" # points are a, b, c here, as in geometry
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+
+[profile.test]
+opt-level = 3

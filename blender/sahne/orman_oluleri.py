@@ -155,9 +155,11 @@ def _scalp(figure, body, crown):
     return np.where(head, 0.6 * up + 1.0 * behind + 0.30, -1.0)
 
 
-def _hang_hair(collection, figure, body, trees, count, short, long, seed, name, crown, eye=None):
+def _hang_hair(collection, figure, body, trees, count, short, long, seed, name, crown, eye=None, ahead=0.25, drift=0.07, clings=0.0):
     """Wet hair: it lies close on the skull, falls where the skull falls away, over the nape, the back and the
-    face, and gathers into tails of uneven length. eye: where it has parted, so that one eye looks out."""
+    face, and gathers into tails of uneven length. eye: where it has parted, so that one eye looks out. ahead,
+    drift: how it leaves the skull and how it hangs, to the back (above 0) or over the face; clings: how much the wet
+    skin draws it back where it would stand off; a hand's breadth on, long hair lets go of the skull again."""
     rng = np.random.default_rng(seed)
     grows = np.flatnonzero(_scalp(figure, body, crown) > 0)
     quads = figure.quads[np.isin(figure.quads, grows).all(axis=1)]  # roots spread evenly over the skin, not over its points
@@ -172,20 +174,21 @@ def _hang_hair(collection, figure, body, trees, count, short, long, seed, name, 
         tail = int((math.atan2(root[0], root[1] - body[grows, 1].mean()) / math.tau + 0.5) * 26) + int(rng.integers(3))
         length = tails[tail % 40] * (1.0 - 0.45 * rng.random() ** 2.5)
         here, lift = root.copy(), 0.0025 + 0.0075 * rng.random()
-        way = np.array((0.12 * np.sign(root[0]) + rng.normal(0, 0.12), 0.25, 0.0))
+        way = np.array((0.12 * np.sign(root[0]) + rng.normal(0, 0.12), ahead, 0.0))
         path = [root.copy()]
         for s in range(round(length / step)):
             d = s * step
-            aim = np.array((0.05 * math.sin(1.7 * tail + 5 * d) - 1.6 * here[0] * (d > 0.12), 0.07, -1.0))  # wet, it draws together
+            hold = clings * min(1.0, max(0.0, (0.14 - d) / 0.06))
+            aim = np.array((0.05 * math.sin(1.7 * tail + 5 * d) - 1.6 * here[0] * (d > 0.12), drift, -1.0))  # wet, it draws together
             way = 0.70 * way + 0.30 * aim
             for tree in trees:  # along the skull and the shoulders, never through them
                 near, face, _, _ = tree.find_nearest(Vector(here), 0.06)
                 if near is not None:
                     face = np.array(face)
                     way = way - min(0.0, way @ face) * face
-                    short_of = lift - (here - np.array(near)) @ face
-                    if short_of > 0:
-                        here = here + face * short_of
+                    short_of = lift * (1.0 - 0.65 * hold) - (here - np.array(near)) @ face
+                    if short_of > 0 or hold:
+                        here = here + face * short_of * (1.0 if short_of > 0 else hold)
             way = way / max(np.linalg.norm(way), 1e-6)
             here = here + way * step
             path.append(here.copy())

@@ -4,13 +4,17 @@ Dead fern to the knee, black leaf and broken wood, trees that fell and were left
 Through the fern runs one furrow where something has crawled from the wood to the road: SURUNME_izi carries its
 points, and the fern beside it leans away from it.
 """
+import itertools
 import json
 import math
 import random
 
+import bmesh
 import bpy
 import mathutils.noise as mnoise
+import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.kdtree import KDTree
 
 FLOOR_NEAR, FLOOR_FAR, FLOOR_END = 2.5, 42.0, 136.0
 CRAWL_AT = 77.0  # where the furrow reaches the road
@@ -313,6 +317,156 @@ def trodden(src, k):
     return me
 
 
+def leaf_side(size):
+    """The rotted leaf of the wood's floor on a mesh that has turned with it; size: metres of the mesh one scan covers."""
+    m = bpy.data.materials.new("kok_yaprak")
+    m.use_nodes = True
+    nt = m.node_tree
+    N, L = nt.nodes.new, nt.links.new
+    skin = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    uv, to, tone, bump = N("ShaderNodeUVMap"), N("ShaderNodeVectorMath"), N("ShaderNodeMixRGB"), N("ShaderNodeNormalMap")
+    uv.uv_map = "yaprak"
+    to.operation, to.inputs["Scale"].default_value = "SCALE", 1 / size
+    L(uv.outputs[0], to.inputs[0])
+    tone.blend_type, tone.inputs[0].default_value, tone.inputs[2].default_value = "MULTIPLY", 1.0, (0.20, 0.22, 0.21, 1)
+    for k, into in (("diff", tone.inputs[1]), ("rough", skin.inputs["Roughness"]), ("nor_gl", bump.inputs["Color"])):
+        x = N("ShaderNodeTexImage")
+        x.image = bpy.data.images.load(str(LIB / f"materials/decay_leaves/dry_decay_leaves_{k}_4k.jpg"), check_existing=True)
+        if k != "diff":
+            x.image.colorspace_settings.name = "Non-Color"
+        L(to.outputs[0], x.inputs[0])
+        L(x.outputs[0], into)
+    L(tone.outputs[0], skin.inputs["Base Color"])
+    bump.uv_map = "yaprak"
+    L(bump.outputs[0], skin.inputs["Normal"])
+    skin.inputs["Specular IOR Level"].default_value = 0.3
+    return m
+
+
+def root_plate():
+    """What a tree tears out of the soil when the wind throws it: wet earth and broken roots, a real scan. The scan is one thin skin; behind it comes the body
+    of earth that hangs in the roots, thick round the trunk, thin at its broken rim, and on its far side the floor of the wood, turned up with it. Its z
+    looks away from the trunk, its roots hang along -y, and the trunk grows out of its origin."""
+    if old := bpy.data.meshes.get("KOK_tabagi"):  # of an earlier build
+        bpy.data.meshes.remove(old)
+    rnd = random.Random(f"{SEED}-kok")
+    me = blend_objects("root_cluster_01")[0].data.copy()
+    me.name, me.use_fake_user = "KOK_tabagi", True
+    out, mid = sum((f.normal * f.area for f in me.polygons), Vector()).normalized(), sum((f.center * f.area for f in me.polygons), Vector()) / sum(f.area for f in me.polygons)
+    side = Vector((0, 0, 1)).cross(out).normalized()
+    me.transform(Matrix((side, out.cross(side), out)).to_4x4() @ Matrix.Translation(-mid))
+    soil_ = me.materials[0].copy()
+    me.materials.clear()
+    for m in (soil_, leaf_side(3.4), fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")[0].data.materials[0]):
+        me.materials.append(m)
+    nt = soil_.node_tree
+    skin = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    black = nt.nodes.new("ShaderNodeHueSaturation")  # the scan is of red southern earth; this wood stands on black mould
+    black.inputs["Saturation"].default_value, black.inputs["Value"].default_value = 0.55, 0.42
+    nt.links.new(skin.inputs["Base Color"].links[0].from_socket, black.inputs["Color"])
+    nt.links.new(black.outputs[0], skin.inputs["Base Color"])
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    own = bm.loops.layers.uv.active
+    leaf = bm.loops.layers.uv.new("yaprak")
+    # earth has broken off all round
+    far = np.zeros(360)
+    np.maximum.at(far, [int(math.degrees(math.atan2(p.co.y, p.co.x))) % 360 for p in bm.verts], [p.co.xy.length for p in bm.verts])
+
+    def torn(p):
+        a = math.atan2(p.y, p.x)
+        at = Vector((math.cos(a), math.sin(a), 0.3))
+        return p.xy.length > far[int(math.degrees(a)) % 360] * (0.93 + 0.17 * mnoise.noise(at * 1.9) + 0.09 * mnoise.noise(at * 6.0) + 0.05 * mnoise.noise(at * 19.0))
+
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if torn(f.calc_center_median())], context="FACES")
+    while True:
+        cross = [p for p in bm.verts if sum(e.is_boundary for e in p.link_edges) > 2 or not p.link_faces]
+        if not cross:
+            break
+        bmesh.ops.delete(bm, geom=cross, context="VERTS")
+    todo, body = [min(bm.verts, key=lambda p: p.co.xy.length)], set()
+    while todo:
+        p = todo.pop()
+        if p not in body:
+            body.add(p)
+            todo += [e.other_vert(p) for e in p.link_edges]
+    bmesh.ops.delete(bm, geom=[p for p in bm.verts if p not in body], context="VERTS")
+    after = {}
+    for e in bm.edges:
+        if e.is_boundary:
+            after[e.link_loops[0].vert] = e.link_loops[0].link_loop_next.vert
+    rim = []
+    while after:
+        a, ring = next(iter(after)), []
+        while a in after:
+            ring.append(a)
+            a = after.pop(a)
+        rim = max(rim, ring, key=len)
+    # how high the skin runs, without its roots
+    v = np.array([p.co for p in bm.verts])
+    cell, lo = 0.15, v[:, :2].min(0) - 0.3
+    n = np.zeros([round(q / cell) + 5 for q in np.ptp(v[:, :2], axis=0)])
+    high, k = n.copy(), tuple(((v[:, :2] - lo) / cell).astype(int).T)
+    np.add.at(n, k, 1)
+    np.add.at(high, k, v[:, 2])
+    for _ in range(6):
+        n, high = (sum(np.roll(q, s, (0, 1)) for s in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))) / 5 for q in (n, high))
+
+    def level(x, y):
+        i, j = ((np.array((x, y)) - lo) / cell).astype(int)
+        return float(high[i, j] / max(n[i, j], 1e-9))
+
+    edge = np.array([a.co[:2] for a in rim])
+    calm = np.stack([np.convolve(np.concatenate([edge[-60:, k], edge[:, k], edge[:60, k]]), np.full(121, 1 / 121), "valid") for k in (0, 1)], 1)
+    rows = [rim]
+    for near, thick in ((0.97, 0.09), (0.90, 0.19), (0.78, 0.30), (0.60, 0.42), (0.36, 0.52), (0.14, 0.56)):
+        rows.append([])
+        for a, soft in zip(rim, calm, strict=True):  # the broken edge does not go on inwards as folds
+            x, y = Vector(soft).lerp(a.co.xy, max(0.0, near * 8 - 7)) * near
+            rough = 0.10 * mnoise.noise(Vector((x * 1.6, y * 1.6, 1.7))) + 0.05 * mnoise.noise(Vector((x * 5, y * 5, 2.9)))
+            rows[-1].append(bm.verts.new((x, y, near ** 6 * a.co.z + (1 - near ** 6) * level(x, y) - thick + rough * min(1, thick * 5))))
+    back = [bm.faces.new((a[i], a[i - 1], b[i - 1], b[i])) for a, b in itertools.pairwise(rows) for i in range(len(rim))]
+    last = bm.verts.new((0, 0, level(0, 0) - 0.56))
+    back += [bm.faces.new((rows[-1][i], rows[-1][i - 1], last)) for i in range(len(rim))]
+    for f in back:
+        f.smooth, f.material_index = True, 1
+        for q in f.loops:
+            q[leaf].uv = q.vert.co.xy
+    # torn roots stand out of it
+    sticks = [o.data for o in fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")]
+    for _ in range(34):
+        c = rnd.choice(sticks).copy()
+        c.uv_layers[0].name = own.name
+        p = np.array([q.co for q in c.vertices])
+        way = np.linalg.svd(p - p.mean(0), full_matrices=False)[2][0]
+        long, at = float(np.ptp(p @ way)), rnd.choice(rim).co
+        to = at.normalized() + Vector((rnd.gauss(0, 0.45), rnd.gauss(0, 0.45) - 0.2, rnd.uniform(-0.5, 0.45)))
+        want = rnd.triangular(0.30, 1.25, 0.5)
+        turn = Vector(way).rotation_difference(to.normalized()).to_matrix() @ Matrix.Rotation(rnd.uniform(0, 6.283), 3, Vector(way))
+        c.transform(Matrix.LocRotScale(at * 0.93 + Vector((0, 0, -0.06)) + to.normalized() * want * rnd.uniform(0.05, 0.35), turn, Vector([want / long] * 3)) @ Matrix.Translation(-Vector(p.mean(0))))
+        first = len(bm.faces)
+        bm.from_mesh(c)
+        bm.faces.ensure_lookup_table()
+        for f in bm.faces[first:]:
+            f.material_index = 2
+        bpy.data.meshes.remove(c)
+    foot = Vector((-0.10, 0.45, level(-0.10, 0.45) - 0.25))  # where the roots come together
+    bmesh.ops.translate(bm, verts=bm.verts, vec=-foot)
+    bm.to_mesh(me)
+    bm.free()
+    print("TABAN kok tabagi", len(rim), "kenar", len(me.polygons), "yüz", flush=True)
+    return me
+
+
+def uproot(plate, tree, size, roll=0.0):
+    """Stands the plate of roots on edge at the foot of a lying tree. They are one body; otur.py lets both come to rest together."""
+    out = -tree.matrix_world.col[2].xyz.normalized()
+    side = Vector((0, 0, 1)).cross(out).normalized()
+    turn = Matrix((side, out.cross(side), out)).transposed() @ Matrix.Rotation(roll, 3, "Z")
+    plate.matrix_world = Matrix.LocRotScale(tree.matrix_world.translation, turn, Vector((size, size, size)))
+    plate["agaci"] = tree.name
+
+
 def build_floor():
     col = bpy.data.collections.get("YOL_taban")
     if col is None:
@@ -329,11 +483,11 @@ def build_floor():
     brush = [o for k in ("shrub_02", "shrub_03", "nettle_plant") for o in gltf_objects(k) if max(o.dimensions) > 0.5]
     sticks = fab_model("dead_branches_qjuwd", "Dead_Branches_qjuwd")
     bark = blend_objects("bark_debris_01")
-    roots = gltf_objects("pine_roots") + blend_objects("root_cluster_02")  # root_cluster_01 is a whole mound of earth
     logs = blend_objects("dead_tree_trunk") + blend_objects("dead_tree_trunk_02")
+    plate = root_plate()
     whole = fab_model("dead_tree_qletl", "Dead_Tree_qlEtl") + fab_model("dead_tree_rlthg", "Dead_Tree_rlthg")
     moss = [o for o in bpy.data.collections["ORMAN_kutuphane"].objects if o.name.startswith("yosun_")] or blend_objects("moss_01")
-    for name, group in (("cali", brush), ("dal", sticks), ("kok", roots), ("govde", logs), ("agac", whole), ("yosun", moss)):
+    for name, group in (("cali", brush), ("dal", sticks), ("govde", logs), ("agac", whole), ("yosun", moss)):
         print("TABAN", name, [(tuple(round(q, 2) for q in o.dimensions), len(o.data.polygons)) for o in group][:4], flush=True)
     made = {}
 
@@ -349,28 +503,29 @@ def build_floor():
     def road_gap(p):
         return min((c - p).length for c, _, _ in curve[::10])
 
-    trunks = [Vector(o.location[:2]) for o in bpy.data.collections["ORMAN"].objects if road_gap(Vector(o.location[:2])) < FLOOR_FAR + 4]
+    trunks = [Vector(o.location[:2]) for o in bpy.data.collections["ORMAN"].objects if road_gap(Vector(o.location[:2])) < FLOOR_FAR + 14]
+    stand = KDTree(len(trunks))
+    for k, t in enumerate(trunks):
+        stand.insert((*t, 0), k)
+    stand.balance()
     # ---- what has fallen: first, because the fern grows round it
     fallen = []
 
-    def lie(kind, src, p, length, turn, size, axis):
-        """Along the ground from p, following it: axis is the scan's own long axis."""
-        way = Vector((math.cos(turn), math.sin(turn)))
-        q = p + way * length
-        rise = math.atan2(soil(*q) - soil(*p), length)
-        m = Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(-rise, 4, "Y") @ Matrix.Rotation(rnd.uniform(0, 6.283), 4, "X")
+    def lie(kind, me, p, length, turn, size, axis):
+        """Along the ground from p, clear of the road, of the furrow and of what stands; axis is the scan's own long axis. otur.py lets it come to rest."""
+        q = p + Vector((math.cos(turn), math.sin(turn))) * length
+        m = Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(-math.atan2(soil(*q) - soil(*p), length), 4, "Y") @ Matrix.Rotation(rnd.uniform(0, 6.283), 4, "X")
         if axis == "Z":
             m = m @ Matrix.Rotation(math.pi / 2, 4, "Y")
-        ob = put(kind, src.data, p.x, p.y, 1, 0)
-        low = min((src.data.vertices[i].co[1 if axis != "Z" else 0] for i in range(0, len(src.data.vertices), 97)), default=0)
-        ob.matrix_world = Matrix.Translation((p.x, p.y, soil(*p) + abs(low) * size * 0.28)) @ m @ Matrix.Scale(size, 4)
-        xs = [ob.matrix_world @ src.data.vertices[i].co for i in range(0, len(src.data.vertices), 211)]  # the scan's own middle is not always its foot
-        if min((v.xy - b).length for v in xs for b in crawl) < 0.9 or min(road_gap(v.xy) for v in xs[::6]) < FLOOR_NEAR - 0.4:
+        ob = put(kind, me, p.x, p.y, 1, 0)
+        ob.matrix_world = Matrix.Translation((*p, soil(*p))) @ m @ Matrix.Scale(size, 4)
+        xs = [ob.matrix_world @ me.vertices[i].co for i in range(0, len(me.vertices), 97)]  # the scan's own middle is not always its foot
+        if min((v.xy - b).length for v in xs for b in crawl) < 0.9 or min(road_gap(v.xy) for v in xs[::6]) < FLOOR_NEAR - 0.4 or min(stand.find((*v.xy, 0))[2] for v in xs) < 0.35:
             bpy.data.objects.remove(ob)
             made[kind] -= 1
-            return False
+            return None
         fallen.append((p, q))
-        return True
+        return ob
 
     tries = 0
     while len(fallen) < 34 and tries < 4000:
@@ -384,21 +539,20 @@ def build_floor():
         big = rnd.random() < 0.42
         src = rnd.choice(whole if big else logs)
         size = rnd.uniform(1.15, 1.7) if big else rnd.uniform(1.5, 2.6)
-        length = max(src.dimensions) * size
+        length = max(np.ptp(np.array([v.co for v in src.data.vertices]), axis=0)) * size
         q = p + Vector((math.cos(turn), math.sin(turn))) * length
         along = [p.lerp(q, k / 6) for k in range(7)]
-        if min(road_gap(a) for a in along) < FLOOR_NEAR + 0.6 or any((t - a).length < 0.7 for t in trunks for a in along):
+        if min(road_gap(a) for a in along) < FLOOR_NEAR + 0.6 or any(stand.find((*a, 0))[2] < 0.7 for a in along):
             continue
         if any((a - b).length < 2.5 for f in fallen for b in (f[0], f[0].lerp(f[1], 0.5), f[1]) for a in along) or min((a - b).length for a in along for b in crawl) < 1.0:
             continue
-        if (TREE_AT - 9 < s < TREE_AT + 9) and off < 12:
-            continue  # the wishing tree stands alone
-        if not lie("agac" if big else "govde", src, p, length, turn, size, "Z" if big else "X"):
+        if (TREE_AT - 9 < s < TREE_AT + 9) and off < 12 or big and stand.find((*p, 0))[2] < 0.9 * size + 0.4:
+            continue  # the wishing tree stands alone, and a plate of roots needs room
+        ob = lie("agac" if big else "govde", src.data, p, length, turn, size, "Z" if big else "X")
+        if not ob:
             continue
-        if big:  # the plate of roots it tore out with it
-            for _ in range(5):
-                put("kok", rnd.choice(roots).data, p.x + rnd.gauss(0, 0.2), p.y + rnd.gauss(0, 0.2), rnd.uniform(0.45, 0.8), rnd.uniform(0, 6.283),
-                    (rnd.uniform(0.5, 2.4), rnd.uniform(-0.9, 0.9)), -rnd.uniform(0.05, 0.45))
+        if big:
+            uproot(put("kok", plate, p.x, p.y, 1, 0), ob, 0.42 * size, rnd.gauss(0, 0.3))
         for a in along:
             for _ in range(3):
                 put("yosun", rnd.choice(moss).data, a.x + rnd.gauss(0, 0.35), a.y + rnd.gauss(0, 0.35), rnd.uniform(0.9, 1.8), rnd.uniform(0, 6.283))
@@ -470,15 +624,14 @@ def build_floor():
     eye, to = c - left * 0.4, c + d * 6.0 + left * 7.0
     view("KAM_taban", (*eye, soil(*eye) + 1.62), (*to, soil(*to) + 1.9), 24)
     eye, to = crawl[2], crawl[20]  # standing in the furrow, looking back along it into the wood
-    way = (to - eye).normalized()
-    lamp = eye + way * 2.7 - Vector((-way.y, way.x)) * 0.2  # hanging low from the hand, so that it rakes the mud
-    view("KAM_taban_fener", (*eye, soil(*eye) + 1.72), (*to, soil(*to) + 0.75), 24,
-         [*lamp, soil(*lamp) + 0.8, 15.0, 1.0, 0.78, 0.55, 0.008], 4.5, 4.0)
+    view("KAM_taban_fener", (*eye, soil(*eye) + 1.72), (*to, soil(*to) + 0.75), 24, 4.5, 4.0)
+    way = (crawl[12] - crawl[11]).normalized()  # he has put the lantern down beside the furrow, four metres on, so that it rakes the mud towards him
+    bpy.data.objects["KAM_taban_fener"]["konan"] = json.dumps([*(crawl[12] - Vector((-way.y, way.x)) * 0.95)])
     hands = [Vector(h) for h in json.loads(furrow["eller"])]  # bent down over it: where one hand dug in
     to = min(hands, key=lambda h: (h.xy - crawl[8]).length)
     i = min(range(len(crawl) - 1), key=lambda k: (crawl[k] - to.xy).length)
     way = (crawl[i + 1] - crawl[i]).normalized()
     inward = Vector((way.y, -way.x)) * (1 if to.z > 0 else -1)
-    eye, look, lamp = to.xy - way * 0.85 + inward * 0.22, to.xy + inward * 0.12 + way * 0.10, to.xy + way * 0.52 - inward * 0.16
-    view("KAM_iz_fener", (*eye, soil(*eye) + 0.85), (*look, soil(*look)), 26,
-         [*lamp, soil(*lamp) + 0.40, 1.5, 1.0, 0.78, 0.55, 0.008], 1.2, 8.0)
+    eye, look, lamp = to.xy - way * 0.85 + inward * 0.22, to.xy + inward * 0.12 + way * 0.10, to.xy + way * 0.74 - inward * 0.30
+    view("KAM_iz_fener", (*eye, soil(*eye) + 0.85), (*look, soil(*look)), 26, 1.2, 8.0)
+    bpy.data.objects["KAM_iz_fener"]["konan"] = json.dumps([*lamp])

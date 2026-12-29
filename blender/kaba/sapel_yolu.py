@@ -194,30 +194,6 @@ def drab(nt, colour, sat, rgb):
     return tinted(nt, n.outputs[0], rgb)
 
 
-def mirrored(nt, water):
-    """What standing water gives back of the wood and its fog: the picture cek.py takes from the puddle (as for the graves'
-    water(), arka.py), by the true angle, a little unsteady. water: 0 to 1, where it stands."""
-    geo, noise, bump, eye, back, shift, at, env, light, dot = (nt.nodes.new("ShaderNode" + k) for k in (
-        "NewGeometry", "TexNoise", "Bump", "VectorMath", "VectorMath", "VectorMath", "VectorMath", "TexEnvironment", "Emission", "VectorMath"))
-    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 9.0, 4.0
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.30, 0.005
-    nt.links.new(geo.outputs["Position"], noise.inputs["Vector"])
-    nt.links.new(noise.outputs[0], bump.inputs["Height"])
-    eye.operation, eye.inputs["Scale"].default_value = "SCALE", -1.0
-    back.operation, shift.operation, shift.name, at.operation, dot.operation = "REFLECT", "SUBTRACT", "ayna_yeri", "MULTIPLY_ADD", "DOT_PRODUCT"
-    at.inputs[1].default_value = (1 / 7, 1 / 7, 1 / 7)  # how far off the trees stand
-    env.image = bpy.data.images.get("MEZAR_ayna") or bpy.data.images.new("MEZAR_ayna", 16, 8, float_buffer=True)
-    for a, b in ((geo.outputs["Incoming"], eye.inputs[0]), (eye.outputs[0], back.inputs[0]), (bump.outputs[0], back.inputs[1]), (geo.outputs["Position"], shift.inputs[0]),
-                 (shift.outputs[0], at.inputs[0]), (back.outputs[0], at.inputs[2]), (at.outputs[0], env.inputs[0]), (env.outputs[0], light.inputs["Color"]),
-                 (geo.outputs["Incoming"], dot.inputs[0]), (bump.outputs[0], dot.inputs[1])):
-        nt.links.new(a, b)
-    graze = calc(nt, "SUBTRACT", 1.0, calc(nt, "ABSOLUTE", dot.outputs["Value"]))
-    # its rim is no line: silt stands through it there
-    water = calc(nt, "MINIMUM", 1.0, calc(nt, "MAXIMUM", 0.0, calc(nt, "MULTIPLY", water, calc(nt, "MULTIPLY_ADD", noise.outputs[0], 3.0, calc(nt, "MULTIPLY_ADD", water, 2.2, -1.9)))))
-    nt.links.new(calc(nt, "MULTIPLY", water, calc(nt, "ADD", 0.015, calc(nt, "MULTIPLY", 0.6, calc(nt, "POWER", graze, 3.0)))), light.inputs["Strength"])
-    return light.outputs[0]
-
-
 def path_material():
     m = new_material("SAPEL_toprak")
     nt = m.node_tree
@@ -229,42 +205,26 @@ def path_material():
     old = leaves_on(m, blend(nt, "kesit", old, earth, 0.40, 0.60, 9.0))
     trod = surface(nt, mud, drab(nt, mud["diff"], 0.62, (0.22, 0.22, 0.22)), 1.0, 0.03, bump=fine)  # it has rained on it for days: dark, but only standing water shines
     wet = surface(nt, mud, drab(nt, mud["diff"], 0.50, (0.10, 0.10, 0.10)), 0.06, 0.22, bump=fine)
-    # water lies flat over the clods; soaked mud keeps every grain of them, or it shines like plastic at any roughness
-    nt.links.new(calc(nt, "MAXIMUM", 0.05, calc(nt, "SUBTRACT", 1.0, calc(nt, "MAXIMUM", 0.0, calc(nt, "MULTIPLY", 6.0, calc(nt, "SUBTRACT", attribute(nt, "islak"), 0.66))))),
-                 wet.node.inputs["Normal"].links[0].from_node.inputs["Strength"])
-    nt.links.new(calc(nt, "MULTIPLY_ADD", calc(nt, "MAXIMUM", 0.0, calc(nt, "SUBTRACT", attribute(nt, "islak"), 0.68)), 1.0, 0.0), wet.node.inputs["Specular IOR Level"])
-    # only standing water is a mirror; the soaked mud round it is dark, not varnished
-    nt.links.new(calc(nt, "MAXIMUM", 0.06, calc(nt, "SUBTRACT", 0.88, calc(nt, "MAXIMUM", 0.0, calc(nt, "MULTIPLY", 1.42, calc(nt, "SUBTRACT", attribute(nt, "islak"), 0.62))))), wet.node.inputs["Roughness"])
-    both = nt.nodes.new("ShaderNodeAddShader")
-    nt.links.new(blend(nt, "islak", blend(nt, "camur", old, trod), wet, 0.45, 0.60, 11.0), both.inputs[0])
-    nt.links.new(mirrored(nt, calc(nt, "MINIMUM", 1.0, calc(nt, "MAXIMUM", 0.0, calc(nt, "MULTIPLY", 2.8, calc(nt, "SUBTRACT", attribute(nt, "islak"), 0.74))))), both.inputs[1])
-    nt.links.new(both.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    skin = wet.node.inputs
+    soaked, noise = attribute(nt, "islak"), nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 9.0, 4.0
+    nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"], noise.inputs["Vector"])
+
+    def share(slope, start):
+        return calc(nt, "MINIMUM", 1.0, calc(nt, "MAXIMUM", 0.0, calc(nt, "MULTIPLY", slope, calc(nt, "SUBTRACT", soaked, start))))
+    water = share(2.8, 0.74)
+    water = calc(nt, "MINIMUM", 1.0, calc(nt, "MAXIMUM", 0.0, calc(nt, "MULTIPLY", water, calc(nt, "MULTIPLY_ADD", noise.outputs[0], 3.0, calc(nt, "MULTIPLY_ADD", water, 2.2, -1.9)))))  # its rim is no line: silt stands through it there
+    dry = calc(nt, "SUBTRACT", 1.0, water)
+    # only standing water is a mirror, and it lies flat over the clods; the soaked mud round it is dark, not varnished, and keeps every grain, or it shines like plastic
+    nt.links.new(calc(nt, "MULTIPLY", dry, calc(nt, "SUBTRACT", 1.0, share(3.0, 0.70))), skin["Normal"].links[0].from_node.inputs["Strength"])
+    nt.links.new(calc(nt, "MULTIPLY_ADD", dry, calc(nt, "SUBTRACT", 0.88, share(1.42, 0.62)), calc(nt, "MULTIPLY", water, 0.02)), skin["Roughness"])
+    nt.links.new(calc(nt, "MULTIPLY_ADD", dry, share(1.0, 0.68), calc(nt, "MULTIPLY", water, 0.5)), skin["Specular IOR Level"])
+    skin["IOR"].default_value = 1.333
+    nt.links.new(blend(nt, "islak", blend(nt, "camur", old, trod), wet, 0.45, 0.60, 11.0), nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     return m
 
 
 # --- Shapes -----------------------------------------------------------------------------------------------
-
-class Soup:
-    """Parts gathered into one mesh, each with its own material and its own place on the scan."""
-    def __init__(self):
-        self.co, self.q, self.uv, self.mat, self.own, self.n = [], [], [], [], [], 0
-
-    def add(self, co, q, uv=None, mat=0, own=0.0):
-        co, q = np.asarray(co, float), np.asarray(q)
-        self.co.append(co)
-        self.q.append(q + self.n)
-        self.uv.append(np.zeros((len(co), 2)) if uv is None else np.asarray(uv, float))
-        self.mat.append(np.full(len(q), mat))
-        self.own.append(np.broadcast_to(np.asarray(own, float), len(co)))
-        self.n += len(co)
-
-    def mesh(self, name, col, mats, place=None):
-        ob = np_mesh(name, col, np.concatenate(self.co), np.concatenate(self.q), mats, uvs={"yer": np.concatenate(self.uv)},
-                     point={"kendi": np.concatenate(self.own)}, index=np.concatenate(self.mat))
-        if place is not None:
-            ob.matrix_world = place
-        return ob
-
 
 def around(f, p, n):
     """A flat noise laid on all six sides of a thing."""
@@ -507,7 +467,11 @@ def wax_materials():
     nt = wick.node_tree
     maps = scan_nodes(wick, "rope_003/Rope003", "2k", uv="yer", files={"diff": "2K-JPG_Color.jpg", "rough": "2K-JPG_Roughness.jpg", "nor_gl": "2K-JPG_NormalGL.jpg", "disp": "2K-JPG_Displacement.jpg"})
     nt.links.new(surface(nt, maps, tinted(nt, maps["diff"], (0.07, 0.065, 0.06)), 1.0, 0.1, uv="yer"), nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
-    return ran, stub, wick, old, stump
+    ember = new_material("SAPEL_kor")  # smouldering cotton is about 1100 K: 8 candela per square metre
+    glow = ember.node_tree.nodes.new("ShaderNodeEmission")
+    glow.inputs["Color"].default_value, glow.inputs["Strength"].default_value = (1.0, 0.13, 0.012, 1.0), 8.0 / 0.16
+    ember.node_tree.links.new(glow.outputs[0], ember.node_tree.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    return ran, stub, wick, old, stump, ember
 
 
 def wax_relief(rnd, spots, half, k):
@@ -608,7 +572,7 @@ def candles(col, r, mats):
     place = np.stack([X + 0.004 * drift(X * 20, V * 20, 367, 3) + 0.037 * r.k, V + 0.003 * drift(X * 25, V * 25, 368, 3)], -1).reshape(-1, 2)
     wax.add(co[keep], back.reshape(-1, 4)[:, ::-1], uv=place[keep] / (0.132, 0.055),  # at the size it was photographed, drawn out a little the way it ran
             own=np.exp(-np.maximum(np.min([np.hypot(X - x, V - v) for x, v in spots], 0) - 0.014, 0) / 0.035).ravel()[keep])
-    r.wax = co[keep]
+    r.wax, wicks = co[keep], []
     stubs = sorted(blend_objects("candle_scan"), key=lambda o: o.data["boy"])
     for k, (x, v) in enumerate(spots):  # what is left of each candle: the burnt top of the real one
         size, data = rnd.uniform(0.60, 0.86), stubs[rnd.choice((0, 1, 1, 2, 2, 3, 4))].data
@@ -632,6 +596,9 @@ def candles(col, r, mats):
             low.z, bend = low.z + 0.004, bend * 1.6
         co_, q_, uv_ = pipe([low, low + Vector((0, 0, 0.007)) + bend * 0.2, low + Vector((0, 0, 0.012)) + bend * 0.7, low + Vector((0, 0, 0.015)) + bend * 1.6], (0.0013, 0.0013, 0.0011, 0.0006), 8, 0.11)
         wax.add(co_, q_, uv=uv_, mat=1)
+        wicks.append(low + Vector((0, 0, 0.015)) + bend * 1.6)
+        co_, q_, uv_ = pipe([wicks[-1] - Vector((0, 0, 0.0012)), wicks[-1] + Vector((0, 0, 0.0003))], (0.00075, 0.0005), 8, 0.11)
+        wax.add(co_, q_, uv=uv_, mat=2)  # its end still glows
     stuck, lying = Soup(), np.flatnonzero((up.reshape(-1, 3)[keep, 2] > 0.45) & (F.ravel()[keep] > 0))
     for at in (co[keep][q_] for q_ in (rnd.choice(lying) for _ in range(5 if r.k == 1 else 16))) if len(lying) else ():  # needles that fell while it was soft
         a, long = rnd.uniform(0, 6.28), rnd.uniform(0.030, 0.065)
@@ -640,7 +607,9 @@ def candles(col, r, mats):
         stuck.add(*pipe(line, (0.0007, 0.0008, 0.0007, 0.0003), 4), own=rnd.uniform(0, 0.6))
     if stuck.n:
         stuck.mesh(f"SAPEL_mum_igne_{r.k}", col, [bpy.data.materials.get("SAPEL_igne") or bpy.data.materials.new("SAPEL_igne")], r.frame)
-    return tag(wax.mesh(f"SAPEL_mumlar_{r.k}", col, [mats[0 if r.k == 1 else 3], mats[2]], r.frame), "fitillerinden, az önce üflenmiş gibi ince bir duman çıkar")
+    ob = tag(wax.mesh(f"SAPEL_mumlar_{r.k}", col, [mats[0 if r.k == 1 else 3], mats[2], mats[5]], r.frame), "fitillerinden, az önce üflenmiş gibi ince bir duman çıkar")
+    ob["fitiller"] = json.dumps([[round(c, 4) for c in r.frame @ p] for p in wicks])  # where the smoke goes up
+    return ob
 
 
 # --- Moss ---------------------------------------------------------------------------------------------------
@@ -728,84 +697,6 @@ def moss_on(col, r, strands):
 
 
 # --- Rope -------------------------------------------------------------------------------------------------
-
-def frames(pts):
-    """Directions along a curve, carried along without a twist."""
-    p = np.asarray([tuple(q) for q in pts], float)
-    t = np.gradient(p, axis=0)
-    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
-    a = np.cross(t[0], (0.31, 0.2, 0.93))
-    out = []
-    for d in t:
-        a = a - d * (a @ d)
-        a = a / max(np.linalg.norm(a), 1e-9)
-        out.append(a)
-    a = np.array(out)
-    return p, t, a, np.cross(t, a)
-
-
-def pipe(pts, radius, sides=8, grain=0.1):
-    p, _, a, b = frames(pts)
-    ang = np.linspace(0, 2 * np.pi, sides, endpoint=False)
-    rad = np.broadcast_to(radius, len(p))[:, None, None]
-    co = p[:, None] + rad * (np.cos(ang)[None, :, None] * a[:, None] + np.sin(ang)[None, :, None] * b[:, None])
-    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    uv = np.stack(np.broadcast_arrays(run[:, None] / grain, np.abs(ang / np.pi - 1)[None] * 0.35), -1)
-    return co.reshape(-1, 3), grid_quads(len(p), sides, wrap=True), uv.reshape(-1, 2)
-
-
-def rope_material():
-    m = new_material("SAPEL_ip")
-    nt = m.node_tree
-    maps = scan_nodes(m, "rope_003/Rope003", "2k", uv="yer", files={"diff": "2K-JPG_Color.jpg", "rough": "2K-JPG_Roughness.jpg", "nor_gl": "2K-JPG_NormalGL.jpg", "disp": "2K-JPG_Displacement.jpg"})
-    fresh = surface(nt, maps, tinted(nt, maps["diff"], (0.27, 0.262, 0.25)), 1.0, 0.06, uv="yer")
-    rot = surface(nt, maps, tinted(nt, maps["diff"], (0.20, 0.20, 0.185)), 0.80, 0.16, uv="yer")
-    nt.links.new(blend(nt, "kendi", fresh, rot, 0.35, 0.6, 24.0), nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
-    return m
-
-
-def rope(soup, pts, r=0.0105, frayed=True, wet=None, seed=0, hair=30, undone=0.07):
-    """Laid from three strands, each a real turn round the other two; the end has come undone."""
-    rng = np.random.default_rng(seed)
-    p = [Vector(tuple(q)) for q in through(pts, 0.008)]
-    if not p:
-        return
-    c, t, a, b = frames(p)
-    run = np.arange(len(c)) * 0.008
-    loose = np.clip(1 - (run[-1] - run) / max(undone, 0.001), 0, 1) ** 1.5 if frayed else np.zeros(len(c))
-    worn = 1 + 0.22 * 2 * drift(run * 9 + seed, run * 0, 320, 3)
-    for k in range(3):
-        turn = run / (7.5 * r) * 2 * np.pi + k * 2.0944
-        out = r * 0.54 * (1 + 2.6 * loose)
-        mid = c + out[:, None] * (np.cos(turn)[:, None] * a + np.sin(turn)[:, None] * b)
-        co, q, uv = pipe(mid, r * 0.58 * worn * (1 - 0.35 * loose), 7, 0.11)
-        own = 0.5 if wet is None else np.repeat(np.interp(np.arange(len(c)), np.linspace(0, len(c) - 1, len(wet)), wet), 7)
-        soup.add(co, q, uv, own=own)
-        if frayed:
-            for _ in range(hair):  # hemp: fine, and too soft to stand, it bends over and sticks together in the wet
-                at, d = mid[-1] + rng.normal(0, 0.003, 3), t[-1] + rng.normal(0, 0.28, 3)
-                long = rng.uniform(0.015, 0.060)
-                line = [at + d * long * j / 6 + np.array([0, 0, -0.95 * long]) * (j / 6) ** 2 + rng.normal(0, 0.0007, 3) for j in range(7)]
-                soup.add(*pipe(line, 0.00035, 3), own=0.3)
-    for _ in range(int(run[-1] * 55)):  # broken fibres standing off all along
-        i = rng.integers(2, len(c) - 2)
-        ang = rng.uniform(0, 6.28)
-        d = math.cos(ang) * a[i] + math.sin(ang) * b[i]
-        soup.add(*pipe([c[i] + d * r * 0.8, c[i] + d * (r + 0.004) + t[i] * 0.006, c[i] + d * (r + rng.uniform(0.004, 0.011)) + t[i] * rng.uniform(0.01, 0.022)], 0.0004, 3), own=0.3)
-
-
-def knot(soup, at, r, axis, seed=0):
-    """The knot bearers tie: the rope once round itself and through."""
-    d = Vector(axis).normalized()
-    x = d.orthogonal().normalized()
-    y = d.cross(x)
-    ring = []
-    for k in range(43):
-        a = 6.2832 * k / 42
-        R = r * 1.55
-        ring.append(Vector(at) + x * R * (math.sin(a) + 2 * math.sin(2 * a)) * 0.62 + y * R * (math.cos(a) - 2 * math.cos(2 * a)) * 0.62 - d * R * math.sin(3 * a) * 1.2)
-    rope(soup, ring, r, frayed=False, seed=seed, wet=[0.6, 0.6])
-
 
 def ropes(col, r, top, mat_):
     """What carried the coffin stays at the stone: knotted ropes over its edge and in the mud. Each loose end is a thing
@@ -1096,24 +987,6 @@ def running(me, rnd, count):
         rad[-3:] = [size * 1.3, size * 1.9, size * 0.5]
         out.add(*pipe(line, rad, 8))
     return out
-
-
-def sheen(col, name, place, eye, power, objects, up=1.85):
-    """The pale fog behind a wet coffin, seen in the water on its lid by whoever looks back at it; on nothing else."""
-    light = bpy.data.lights.new(name, "AREA")
-    light.shape, light.size, light.size_y, light.energy, light.color = "ELLIPSE", 5.6, 3.2, power, (0.66, 0.78, 1.0)
-    light.volume_factor, light.specular_factor = 0.0, 1.0 if up > 0 else 0.15  # from the side it drew every edge blue
-    ob = bpy.data.objects.new(name, light)
-    at = place.translation + Vector((0, 0, HIGH))
-    away = (at.xy - Vector(eye[:2])).normalized()
-    ob.location = at + Vector((*(away * 3.2), up))
-    ob.rotation_euler = (at - ob.location).to_track_quat("-Z", "Y").to_euler()
-    col.objects.link(ob)
-    only = bpy.data.collections.get(name) or bpy.data.collections.new(name)
-    for o in objects:
-        if not o.name.endswith("_siriklar"):  # peeled poles would shine like pipes
-            only.objects.link(o)
-    ob.light_linking.receiver_collection = ob.light_linking.blocker_collection = only
 
 
 def spruce():
@@ -1513,41 +1386,6 @@ def undergrowth(col, line, rests, top, low):
     return made
 
 
-def path_mist(col):
-    """The wood's fog lies in the hollow way to a man's chest and goes on past the chapel; it climbs with the ground."""
-    ob = box("SAPEL_sis", col, 6.0, 86.0, 27.0, 84.0, -1.5, 9.0, None)
-    m = new_material("SAPEL_sis")
-    nt = m.node_tree
-    pos, sep, noise, fall, tear, vol = (nt.nodes.new(k) for k in ("ShaderNodeNewGeometry", "ShaderNodeSeparateXYZ", "ShaderNodeTexNoise", "ShaderNodeMapRange", "ShaderNodeMapRange", "ShaderNodeVolumePrincipled"))
-    nt.links.new(pos.outputs["Position"], sep.inputs[0])
-    nt.links.new(pos.outputs["Position"], noise.inputs["Vector"])
-    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 0.28, 4.0
-    rise = calc(nt, "MULTIPLY_ADD", sep.outputs["X"], 0.080, calc(nt, "MULTIPLY_ADD", sep.outputs["Y"], 0.060, -4.52))  # the slope up to the chapel
-    over = calc(nt, "SUBTRACT", sep.outputs["Z"], calc(nt, "MINIMUM", calc(nt, "MAXIMUM", rise, 0.0), 3.3))
-    fall.interpolation_type = tear.interpolation_type = "SMOOTHSTEP"
-    for n, v in ((fall, (0.1, 2.9, 1.0, 0.06)), (tear, (0.34, 0.68, 0.15, 1.0))):
-        for k, x in zip(("From Min", "From Max", "To Min", "To Max"), v):
-            n.inputs[k].default_value = x
-    nt.links.new(over, fall.inputs["Value"])
-    nt.links.new(noise.outputs["Fac"], tear.inputs["Value"])
-    nt.links.new(calc(nt, "MULTIPLY", calc(nt, "MULTIPLY", fall.outputs[0], tear.outputs[0]), 0.085), vol.inputs["Density"])
-    vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
-    nt.links.new(vol.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
-    ob.data.materials.clear()
-    ob.data.materials.append(m)
-    ob.display_type = "WIRE"
-
-
-def openings(col, rests):
-    """The people who carried cut the crowns above each stone: there the night is a little paler, and between two of them it is dark."""
-    for r in rests:
-        rnd = random.Random(f"{SEED}-ay-{r.k}")
-        if r.k == 7:  # on what hangs beside the stone, from almost overhead, so that its shadow lies under it
-            moon_break(col, "SAPEL_ay_7", (*r.way, r.z + 1.55), 2000.0, 28, el=78)
-            continue
-        moon_break(col, f"SAPEL_ay_{r.k}", (*r.at.lerp(r.way, 0.45), r.z + 0.5), 1300.0 * rnd.uniform(0.8, 1.15), rnd.uniform(27, 33))
-
-
 # --- All of it -------------------------------------------------------------------------------------------
 
 TURNED = -0.98
@@ -1564,10 +1402,6 @@ def hang(col, line, rest, mats, top, mud):
     ground = top(at.x, at.y)
     place = Matrix.Translation((at.x, at.y, ground + 1.50)) @ Matrix.Rotation(math.atan2(d.y, d.x) + 0.05, 4, "Z") @ Matrix.Rotation(0.015, 4, "Y") @ Matrix.Rotation(-0.12, 4, "X") @ Matrix.Rotation(math.pi, 4, "Z")  # head first; no more than four men of unequal height would let it lean
     ob, ends = coffin(col, 8, place, ("SAPEL_havada_tabut", "SAPEL_havada_kapak"), mats, -1)
-    mine = [o for o in col.objects if o.name.startswith(("SAPEL_havada_tabut", "SAPEL_havada_kapak"))]
-    sheen(col, "SAPEL_havada_isik", place, at + Vector(D[i]) * 6.0, 13.0, mine)
-    side_ = (place.to_3x3() @ Vector((0.35, 1.0, 0))).xy.normalized()  # and the pale ground mist on the side that leans over the path
-    sheen(col, "SAPEL_havada_sis", place, at - side_, 19.0, mine, up=-0.5)
     rnd = random.Random(f"{SEED}-havada")
     n, chapel = Vector((-d.y, d.x)), (Vector(P[-1]) - at).normalized()
     for k, (end, sgn, side) in enumerate(ends):
@@ -1608,35 +1442,13 @@ def hang(col, line, rest, mats, top, mud):
 
 
 def left_burning(col, r):
-    """Whoever carried last has left a lantern on the first stone, on its edge, as if to be back at once."""
+    """Whoever carried last has left a lantern on the first stone, near its edge, as if to be back at once."""
     x = 0.12
-    foot = drape(r, x, r.toward * (r.edge(x, r.toward) - 0.10), 0.0)
-    stand = r.frame @ Matrix.Translation(foot) @ Matrix.Rotation(0.7, 4, "Z") @ Matrix.Scale(1.2, 4)  # a big stable lantern
-    wet = [o for o in bpy.data.objects if o.name.startswith(("SAPEL_tabut_2", "SAPEL_kapak_2")) and o.type == "MESH" and not o.name.endswith(("_siriklar", "_leke", "_bag"))]
-    L = bpy.data.lights.new("SAPEL_fener_aksi", "POINT")  # its flame in the wet boards of the coffin on the second stone
-    L.energy, L.color, L.shadow_soft_size, L.volume_factor, L.diffuse_factor = 6000.0, (1.0, 0.62, 0.30), 0.06, 0.0, 0.035
-    ob = bpy.data.objects.new(L.name, L)
-    ob.location = stand @ Vector((0, 0, 0.42))
-    col.objects.link(ob)
-    light_only(ob, wet, "INCLUDE")
-    itself = lantern(col, "SAPEL", stand, "alevi rüzgârsız havada şapele doğru eğilir; ziyaretçi ikinci taşa varınca arkasında söner")
-    for o in col.objects:
-        if o.name.startswith("SAPEL_fener_govde"):
-            o.visible_shadow = True  # its tank keeps the stone under it dark
-    near = [o for o in col.objects if o.name.startswith(("SAPEL_fener", "SAPEL_alev", "SAPEL_tas_1", "SAPEL_mum_1_", "SAPEL_mumlar_1", "SAPEL_ip_1", "SAPEL_ipler_1")) and o.name != "SAPEL_ip_1_2"]
-    # The eye takes in the stone by the flame and the ferns two metres off at once, the picture does not: one flame, three
-    # lamps. One is for the stone, a stronger one for all that stands round it, and a wide one only for the fog, where a
-    # small lamp would be drawn as glowing beads. None of them burns out the lantern itself: there the flame is the brightest.
-    for name, up, watts, soft, fog, without in (("SAPEL_fener_isik", 0.30, 68.0, 0.015, 0.0, itself), ("SAPEL_fener_yayilim", 1.30, 330.0, 0.12, 0.0, near), ("SAPEL_fener_hale", 0.30, 70.0, 0.45, 1.0, [])):
-        L = bpy.data.lights.new(name, "POINT")
-        L.energy, L.color, L.shadow_soft_size, L.volume_factor, L.specular_factor = watts, (1.0, 0.62, 0.30), soft, fog, 0.35
-        if fog:
-            L.diffuse_factor = L.specular_factor = 0.0
-        ob = bpy.data.objects.new(name, L)
-        ob.location = stand @ Vector((0, 0, up))
-        col.objects.link(ob)
-        if without:
-            light_only(ob, without, "EXCLUDE")
+    spot = (r.frame @ drape(r, x, r.toward * (r.edge(x, r.toward) - 0.10), 0.0)).xy
+    scans = [o.data for o in gltf_objects("Lantern_01")]
+    place, tilt = fener.stands(scans, spot, range(20, 200, 30), otur.Ground([o.name for o in col.objects if o.name.startswith("SAPEL_tas_1")], np.array(spot)[None], 0.3), size=1.2)  # a big stable lantern
+    fener.lit(col, "SAPEL", place, "alevi rüzgârsız havada şapele doğru eğilir; ziyaretçi ikinci taşa varınca arkasında söner", scans, 110.0)
+    print("SAPEL birinci taştaki fener", round(tilt, 1), "derece eğik", flush=True)
 
 
 def steps_down(col, line):
@@ -1684,17 +1496,11 @@ def build_chapel_path():
         ropes(col, r, top, hemp)
         coffin(col, r.k, r.frame @ Matrix.Translation((0.02, 0, 0.010 + 2 * POLE_R)) @ Matrix.Rotation(math.pi + 0.02 * (r.k % 3 - 1), 4, "Z"), (f"SAPEL_tabut_{r.k}", f"SAPEL_kapak_{r.k}"), boards, -r.toward)  # head first: the wrong way round
         soak(col, r)
-        sheen(col, f"SAPEL_tabut_{r.k}_isik", r.frame, r.way + r.d * 3.0, 30.0, [o for o in col.objects if o.name.startswith((f"SAPEL_tabut_{r.k}", f"SAPEL_kapak_{r.k}"))])
         bare_feet(col, f"SAPEL_iz_{r.k}", r.at, r.d, ((-0.78, 0.74), r.half + 0.27), top, fresh)
     steps_down(col, line)
     left_burning(col, rests[0])
     hang(col, line, rests[-1], boards, top, fresh)
     print("SAPEL bitki", undergrowth(grass, line, rests, top, low), flush=True)
-    path_mist(col)
-    openings(col, rests)
-    under = box("SAPEL_alt", col, TERRACE[0] + 0.3, TERRACE[1] - 0.3, TERRACE[2] + 0.3, TERRACE[3] - 0.3, TOP - 0.40, TOP - 0.32, None)  # with the graves hidden their holes would show the sky
-    under.data.materials.clear()
-    under.data.materials.append(dark_wet("SAPEL_alt", (0.004, 0.0035, 0.003), 1.0, 0.0))
     mark = bpy.data.objects.new("SAPEL_YOLU", None)
     mark.location = (*line[1][0], TOP)
     mark["yol"] = json.dumps([[round(float(x), 2), round(float(y), 2), round(top(x, y), 2)] for x, y in line[1][::40]])
@@ -1702,12 +1508,11 @@ def build_chapel_path():
     col.objects.link(tag(mark, "ziyaretçi arkasını her döndüğünde, az önce boş geçtiği taşın üstünde bir tabut durur",
                          "şapelin kapısından geriye baktığında yedinci tabut yolun ortasında, omuz hizasında havada durur"))
 
-    def see(name, eye, to, lens, mist, coffins=(), focus=None, stop=2.8, lantern=None, lamp_watts=1800.0):
-        view(name, eye, to, lens, lantern, focus, stop)
+    def see(name, eye, to, lens, coffins=(), focus=None, stop=2.8, out=True):
+        view(name, eye, to, lens, focus, stop)
         cam = bpy.data.objects[name]
-        cam["sis"], cam["gizle"] = mist, ["D6_kirk_mezar", "YERALTI"]  # the bone house under the chapel still stands out of the slope
-        if lantern is None:
-            cam["fener"] = hand_lamp(eye, to, lamp_watts)
+        cam["sonuk"] = out  # from the second stone on the lantern on the first has gone out behind him
+        cam["gizle"] = ["YERALTI", "D3_mezarlik"]  # still boxes of the rough build: the bone house under the chapel stands out of the slope, and the headstones are planks
         if coffins:
             cam["tabutlar"] = list(coffins)
         elif "tabutlar" in cam:
@@ -1717,32 +1522,11 @@ def build_chapel_path():
         i = min(len(line[0]) - 1, int(s_ / GRAIN))
         p = line[1][i] + np.array([-line[2][i][1], line[2][i][0]]) * u_
         return (float(p[0]), float(p[1]), top(*p) + up)
-    see("KAM_sapel_bas", on(6.4, 0.0, 1.62), on(17.5, 0.0, 0.55), 26, [45.0, 47.0, 4.5, 0.42], lantern=hand_lamp(on(6.4, 0.0, 1.62), on(17.5, 0.0, 0.55), 500.0, 0.85, -0.55, 0.45))  # held out over the stone
+    see("KAM_sapel_bas", on(6.4, 0.0, 1.62), on(17.5, 0.0, 0.55), 26, out=False)
     third = rests[2]
     eye = third.way - third.n * third.side * 0.42 - third.d * 0.95
-    aim = third.frame @ Vector((0.18, third.toward * 0.16, -0.10))
-    lamp = third.way - third.n * third.side * 0.10 + third.d * 1.05
-    z = top(*eye)
-    see("KAM_sapel_tas_fener", (*eye, z + 1.50), tuple(aim), 30, [45.0, 47.0, 4.5, 0.25], focus=1.7, stop=5.6,
-        lantern=[lamp.x, lamp.y, top(*lamp) + 1.15, 7.0, 1.0, 0.72, 0.46, 0.05])
-    see("KAM_sapel_geri", on(20.5, 1.50, 1.64), on(17.8, -0.70, 0.60), 25, [12.0, 22.0, 4.0, 0.35], coffins=(2,),
-        lantern=hand_lamp(on(20.5, 1.50, 1.64), on(17.8, -0.70, 0.60), 900.0, 0.40, -0.45, 0.20))  # in the hand on the side of the near end
-    # the near end stands across the light: what its wet runs mirror for whoever looks from there is the lamp in the puddles beside it
-    box_ = bpy.data.objects["SAPEL_tabut_2"]
-    M, side = box_.matrix_world, -rests[1].toward
-    a, b = (M @ Vector((x, side * float(half_at(x)), HIGH * 0.55)) for x in (-0.92, -0.40))
-    out = (b - a).cross(M.to_3x3() @ Vector((0, 0, 1))).normalized()
-    out = out if out.dot(M.to_3x3() @ Vector((0, side, 0))) > 0 else -out
-    look = ((a + b) / 2 - Vector(on(20.5, 1.50, 1.64))).normalized()
-    L = bpy.data.lights.new("SAPEL_su_aksi", "POINT")
-    L.energy, L.color, L.shadow_soft_size, L.volume_factor, L.diffuse_factor = 80.0, (1.0, 0.62, 0.30), 0.10, 0.0, 0.0
-    L.use_shadow = False  # it lies in the puddle, under the edge of the ground
-    ob = bpy.data.objects.new(L.name, L)
-    ob.location = (a + b) / 2 + look.reflect(out) * 3.2
-    col.objects.link(ob)
-    light_only(ob, [o for o in bpy.data.objects if o.name in ("SAPEL_tabut_2", "SAPEL_tabut_2_su", "SAPEL_tabut_2_akan")], "INCLUDE")
-    see("KAM_sapel_son", on(52.5, -0.25, 1.62), on(48.0, 0.0, 0.98), 27, [36.0, 46.0, 5.0, 0.42], coffins=(8,),
-        lantern=hand_lamp(on(52.5, -0.25, 1.62), on(48.0, 0.0, 0.98), 880.0, 1.35, -0.25, -0.25))  # raised towards it, over the grass
-    for name, at in (("KAM_sapel_bas", 13.6), ("KAM_sapel_geri", 15.2)):  # the puddle whose mirror picture serves the view
-        bpy.data.objects[name]["ayna"] = on(at, 0.0, 0.03)
-    bpy.data.objects["KAM_sapel_son"]["gizle"] = ["D6_kirk_mezar", "YERALTI", "D3_mezarlik"]  # the headstones are still boxes of the rough build
+    see("KAM_sapel_tas_fener", (*eye, top(*eye) + 1.50), tuple(third.frame @ Vector((0.18, third.toward * 0.16, -0.10))), 30, focus=1.7, stop=5.6)
+    # he has put his lantern down on the stone's other end, to have both hands free
+    bpy.data.objects["KAM_sapel_tas_fener"]["konan"] = json.dumps([*(third.frame @ Vector((0.70, 0.02, 0.0))).xy, "SAPEL_tas_3"])
+    see("KAM_sapel_geri", on(20.5, 1.50, 1.64), on(17.8, -0.70, 0.60), 25, coffins=(2,))
+    see("KAM_sapel_son", on(52.5, -0.25, 1.62), on(48.0, 0.0, 0.98), 27, coffins=(8,))

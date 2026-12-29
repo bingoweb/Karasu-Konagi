@@ -23,10 +23,13 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import delaunay_2d_cdt
 from mathutils.kdtree import KDTree
 
 KOK = Path(globals().get("KABA_KOK") or Path(__file__).resolve().parent)
 sys.path.insert(0, str(KOK.parent))
+from kaba import bugu, dusur, fener, otur, sis, su, yatik
+from kaba.denge import HOLD, Rest
 from sahne.ortak import blur, fbm, smooth_step
 
 from sahne import ayakkabilar as ay
@@ -37,13 +40,44 @@ GOL_Z = -5.6  # WATER_Z of dis.py
 GOL_ORTA, GOL_R = (-140.0, -140.0), 88.0  # farther out no point of the land lies under the water
 YAKIN = (-22.0, 22.0, -14.0, 26.0)  # x0, x1, y0, y1: laid anew, fine enough to walk on
 INCE = 0.025
-FAR = (-0.55, -10.5, 0.78)
+FAR = tuple(ay.LAMP)
 AGIZ = (9.5, -1.5)
+# what must stay in sight: the trunk, the fallen tree, the mouth and the way his eye takes to it. From one place to another, and so far on both sides
+ACIK = (((5.6, -2.4), (8.4, -4.4), 0.7), ((-10.3, -5.9), (-6.9, -0.7), 0.6), ((4.6, -0.6), AGIZ, 1.25), ((AGIZ[0] + 1.0, AGIZ[1] + 0.3), (AGIZ[0] + 3.0, AGIZ[1] + 0.7), 2.1),
+        ((6.6, -2.5), (9.2, -2.0), 0.9))
 KAMIS = 330  # bunches of reed on both banks
-GERI = 240.0  # watts of the headlight that the mist gives back to the car
-GECE = 0.065  # the sky; over the wood gece.py gives it 0.11
+FLOTSAM, DROWNED = 6, 0.64  # bunches the lake has pushed against the car; so much of a soaked reed, half of whose chambers have filled, floats under water
+YAPRAK = 1500, 700  # leaves, twigs and crumbs that have come down on the lake, and those that crowd round the stone mouth
+DAMLALAR = ((2.284, -10.10, 0.55, 0.009), (0.62, -10.62, 1.9, 0.010), (3.07, -10.58, 3.1, 0.010))  # where fog has dripped into the lake, seconds ago, how large a hole
+HALKA = 2400, 0.0025  # the square of water that shows their rings: points along its side, metres between them
+PARLAK = ay.FAR / (4 * math.pi) / (math.pi * 0.07**2)  # how bright the glass of a burning headlight is to who looks into its middle: its whole beam out of a disc of fourteen centimetres
+CAM = 400.0  # and where wet mud or paint mirrors it: they have their glint from the lamp itself
+HALE = 0.6, 6.0  # the veil lens() lays round a lamp: so many times its light at the eye over the square of the angle in degrees; through a good lens, and through one the fog has wetted
+# One measure for every lamp and for the night: 78 W are one candela, so 1.0 is what a sixth of a lux lays on a leaf. The beam has 240 candela where a sound one
+# has a hundred times as many: rust has blinded the mirror behind the bulb, and the lake empties the battery.
+TAVAN = 9.0  # watts of the little lamp in its roof: a five watt bulb on what the headlight leaves of the battery. Stronger, it outshone the hands on the misted panes
+KUTUK_FENER = 85.0  # and of the lantern on the trunk: its wick is turned down
+AGIZ_FENER = 95.0  # the same lantern where he looks into the mouth: brighter it burnt its own stones white
+# Light of the headlight: a tungsten bulb for an eye that has got used to it, through the green film the lake has left on the glass; as much light in all as FAR says. Yellower,
+# the fog before it looked like a sunset (2026-12-28): it is a pale, sick light between the orange of the lanterns and the blue of the moon
+AMPUL = (0.905, 0.850, 0.480)
+# The lake's water: what it swallows of red, green and blue per metre (as brown as peat makes a lake: 19 per metre at 440 nm, less by e in every 67 nm, and
+# water's own red), and the share of the light from above that its fine silt sends back out of it
+TURBA, SUT = (1.8, 4.0, 13.2), (0.0030, 0.0013, 0.0004)
+SAKIN = 0.30  # how much of the measured waves is left on a pond that the wood keeps the wind from
+OT = 150  # bunches of water weed on it
+SIS_SAF, SIS_ADIM, SIS = 0.0042, 0.15, 4.0  # the fog where the first row stands, per metre; in how many metres it grows to 2.7 times that; and its most
+SIS_ETEK = 0.10, 0.36  # metres over the mud: its hem. The mud is warmer than the night and dries the air over it, so the shoes stand under the fog as under a curtain
+ESINTI = 2.2  # the air was reckoned with a breeze of a quarter of a metre a second (esinti.py); as slow as this it whirls alike at any speed, only sooner
+# The night against the lamp: the full moon stands behind the wood, 28 degrees high, and comes through the fog towards who looks from the lake: a cold light behind
+# everything the warm lamp lights from the front. Its blue is the eye's own, which in the dark takes the moon for bluer than it is.
+AY, AY_RENK = 1.5, (0.46, 0.68, 1.0)  # what it lays on a square metre that faces it: a quarter of a lux
+GECE, GECE_RENK = 0.39, (0.66, 0.85, 1.0)  # the sky, and what the same eye makes of its grey
+GOK_SISTE = 0.29  # how bright the clouds are over the fog on the whole (measured on the sky of gece.py)
 GOK = 1.5  # the brightest cloud as the eye sees it, in the same measure
 IZLER, SPUR = (6.4, 21.0), 0.76  # from where to where the scan of a flooded rut lies in the road, and half the car's track
+HAVA = KUTUP / "hava/kiyi_esintisi.npz"  # how the air moves over the shore (esinti.py)
+KEPT = {}  # what is worked out once for all pictures
 YOL_BAS = 7.0  # from here on the road's own ruts show, before that the lake has washed them away
 
 
@@ -114,16 +148,17 @@ def rows(mid):
 
 def road_line():
     """The middle of the old road in this frame."""
-    pts = [Vector(p) for p in ((-95, -108), (-72, -84), (-56, -58), (-46, -34))]
-    old = bpy.data.objects.get("YOL_eski_araba_yolu")
-    if old:
-        across = 151  # points from one shoulder to the other, yol.py: 2 * HALF / DU + 1
-        co = np.empty((len(old.data.vertices), 3), np.float32)
-        old.data.vertices.foreach_get("co", co.ravel())
-        mid = co[across // 2::across]
-        mid = mid[:rows(mid)]
-        return np.stack(local(mid[:, 0], mid[:, 1]), -1)
-    return np.array([[float(v) for v in local(*p)] for p in pts])
+    old = bpy.data.objects["YOL_eski_araba_yolu"].data
+    across = 151  # points from one shoulder to the other, yol.py: 2 * HALF / DU + 1
+    co = np.empty((len(old.vertices), 3), np.float32)
+    old.vertices.foreach_get("co", co.ravel())
+    mid = co[across // 2::across]
+    mid = mid[:rows(mid)]
+    return np.stack(local(mid[:, 0], mid[:, 1]), -1)
+
+
+def road_meshes():
+    return [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("YOL_eski_araba_yolu", "YOL_su_"))]
 
 
 def off_road(x, y, line):
@@ -135,14 +170,14 @@ def off_road(x, y, line):
 
 
 def lay_shore(col, land, line):
-    """Lake mud between the reeds, the wood's rotten leaves above it; under the road's ruts it is let down."""
+    """Lake mud between the reeds, the wood's rotten leaves above it; under the road's ruts it is let down. Gives back how high it lies at any points."""
     x0, x1, y0, y1 = YAKIN
     x, y = np.arange(x0, x1 + 1e-6, INCE), np.arange(y0, y1 + 1e-6, INCE)
     X, Y = np.meshgrid(x, y, indexing="ij")
     B, patch = land.base(X, Y), land.patch(X, Y)
     leaves = smooth_step(0.36, 0.62, B + 0.30 * (fbm(X * 0.55, Y * 0.55, 61, 4) - 0.5))
-    litter = ay.scan_height(KUTUP / "materials/decay_leaves/dry_decay_leaves_disp_4k.png", ay.LEAF)
-    Z = land.relief(X, Y, B, patch * (1 - leaves)) + leaves * (0.010 + 0.030 * litter(X, Y))
+    litter = ay.scan_height(KUTUP / "materials/decay_leaves", ay.LEAF)
+    Z = land.relief(X, Y, B, patch * (1 - leaves)) + leaves * (0.010 + 2.0 * litter(X, Y))
     way = off_road(X[::8, ::8], Y[::8, ::8], line).repeat(8, 0).repeat(8, 1)[:len(x), :len(y)]
     Z -= 0.42 * smooth_step(2.0, 1.5, blur(way, 4)) * smooth_step(YOL_BAS, YOL_BAS + 1.5, Y)
     rim = np.minimum(np.minimum(X - x0, x1 - X), np.minimum(Y - y0, y1 - Y))
@@ -150,36 +185,158 @@ def lay_shore(col, land, line):
     sheet = land.sheet(X, Y, B) - 0.02 * leaves
     into = ay.seam(X, Y)
     inside = into[:-1, :-1] > 0.5
-    ay.grid_mesh(col, "KIYI_toprak", X, Y, Z - 0.020 * smooth_step(0.20, 0.38, into), ay.mud_material(KUTUP),
-                 {"kesek": patch * (1 - leaves), "islak": land.wet(Z, B, sheet) * (1 - leaves), "yaprak": leaves}, ~inside)
+    high = Z - 0.020 * smooth_step(0.20, 0.38, into)
+    ay.grid_mesh(col, "KIYI_toprak", X, Y, high, ay.mud_material(KUTUP),
+                 {"kesek": patch * (1 - leaves), "islak": land.wet(Z, B, sheet) * (1 - leaves), "film": land.film(Z, sheet) * (1 - leaves), "yaprak": leaves, "kayma": np.stack([*land.aside(X, Y), np.zeros_like(X)], -1)}, ~inside)
     s = 2
-    low = ((sheet - Z) * smooth_step(0.26, 0.10, into))[::s, ::s]
+    low = ((sheet - Z) * smooth_step(0.26, 0.10, into) * (sheet > ay.LAKE_Z))[::s, ::s]  # under the lake's own skin it is the lake
     here = (low[:-1, :-1] > -0.02) & ~inside[::s, ::s][:low.shape[0] - 1, :low.shape[1] - 1] & (Y[::s, ::s][:-1, :-1] > -1.5)
     ay.grid_mesh(col, "KIYI_su_tabakasi_dis", X[::s, ::s], Y[::s, ::s], sheet[::s, ::s], ay.clear_water(), {"derin": low}, here)
     print("KIYI toprak", Z.size, "nokta", flush=True)
 
+    def ground(p):
+        a, b = (p[:, 0] - x0) / INCE, (p[:, 1] - y0) / INCE
+        i, j = np.clip(a.astype(int), 0, len(x) - 2), np.clip(b.astype(int), 0, len(y) - 2)
+        a, b = a - i, b - j
+        return (high[i, j] * (1 - a) + high[i + 1, j] * a) * (1 - b) + (high[i, j + 1] * (1 - a) + high[i + 1, j + 1] * a) * b
+
+    return ground
+
+
+def in_sight(x, y, reach=0.0):
+    """Whether something that stands there, and reaches so far, would hide what must be seen."""
+    for (ax, ay_), (bx, by), wide in ACIK:
+        t = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay_) * (by - ay_)) / ((bx - ax) ** 2 + (by - ay_) ** 2)))
+        if math.hypot(x - ax - t * (bx - ax), y - ay_ - t * (by - ay_)) < wide + reach:
+            return True
+    return False
+
+
+def of_the_wood(wood, line, ground):
+    """What was set on the wood's own floor here before the lake washed it out stands on the shore's ground now; what the water has taken is gone."""
+    x0, x1, y0, y1 = YAKIN
+    roots = {o["agaci"]: o for o in bpy.data.objects if o.get("agaci", "") in bpy.data.objects}  # the plate of soil a fallen tree has torn out goes where the tree goes
+    moved, gone = [], 0
+    for name in ("YOL_taban", "YOL_otlar", "ORMAN"):
+        for o in [o for o in bpy.data.collections[name].objects if o.get("agaci") not in roots] if name in bpy.data.collections else ():
+            u, v = (float(k) for k in local(*o.location[:2]))
+            if o.type != "MESH" or not (x0 + 0.1 < u < x1 - 0.1 and y0 + 0.1 < v < y1 - 0.1) or o.name.startswith(("SURUNME", "yolot_")) and np.hypot(*(line - (u, v)).T).min() < 2.4:
+                continue  # on the road itself it lies on the road
+            whole = [o, roots[o.name]] if o.name in roots else [o]
+            reach = max(o.scale) * float(np.ptp(np.array(o.bound_box)[:, :2], axis=0).max()) / 2
+            if ay.STRIP[0] - reach < u < ay.STRIP[1] + reach and v < ay.STRIP[3] + reach or in_sight(u, v, 0.5 * reach):
+                gone += len(whole)
+                bpy.data.batch_remove(whole)  # where the congregation stands the lake has left nothing of the wood, nor where the mouth pours over the bank
+                continue
+            here, was = float(ground(np.array([[u, v]]))[0]), wood.floor.ray_cast(Vector((*o.location[:2], 60.0)), Vector((0, 0, -1)))[0].z - GOL_Z + ay.LAKE_Z
+            if here < ay.LAKE_Z - 0.04:
+                gone += len(whole)
+                bpy.data.batch_remove(whole)
+            else:
+                for p in whole:
+                    p["kiyidan_once"] = [w for row in p.matrix_basis for w in row]  # clear_away() puts it back there before the next shore is built
+                    p.location.z += here - was
+                moved += whole
+    print("KIYI ormandan kalan", len(moved), "parça kıyının toprağına oturdu,", gone, "parça göle gitti", flush=True)
+    return moved
+
+
+def field(name, *channels):
+    """Numbers as a picture that travels inside the scene file."""
+    im = bpy.data.images.new(name, *channels[0].shape[::-1], float_buffer=True, is_data=True)
+    px = np.ones((*channels[0].shape, 4), np.float32)
+    for k, c in enumerate(channels):
+        px[..., k] = c
+    im.pixels.foreach_set(px.ravel())
+    im.pack()
+    return im
+
+
+def passing(node, name, *channels):
+    """Numbers as a picture for this moment only, in place of the one the node shows: a file, for Cycles sees a new path, but not new pixels."""
+    import OpenImageIO as oiio
+    folder = sis.workshop()
+    turn = sum(1 for _ in folder.glob(f"{name}_*.exr"))
+    path = folder / f"{name}_{turn}.exr"
+    px = np.stack([*channels, *[np.ones_like(channels[0])] * (3 - len(channels))], -1).astype(np.float32)[::-1]
+    out = oiio.ImageOutput.create(str(path))
+    if not out or not out.open(str(path), oiio.ImageSpec(px.shape[1], px.shape[0], 3, "half")) or not out.write_image(np.ascontiguousarray(px)):
+        raise SystemExit(f"KIYI: {path} yazılamadı")
+    out.close()
+    if node.image.source == "FILE" and not node.image.packed_file:
+        node.image.filepath = str(path)
+    else:  # the scene's own, still one: it lies packed in its file
+        node.image = bpy.data.images.load(str(path))
+        node.image.name, node.image.colorspace_settings.name = name, "Non-Color"
+    if turn > 1:
+        (folder / f"{name}_{turn - 2}.exr").write_bytes(b"")
+
+
+def let(thing, **so):
+    """Sets only what is not so already: a thing told to be as it is counts as changed, and Blender would read the whole wood again."""
+    for k, v in so.items():
+        old = getattr(thing, k)
+        if not (math.isclose(old, v, rel_tol=1e-6) if isinstance(v, float) else old == v):
+            setattr(thing, k, v)
+
+
+def round_the_drops():
+    """The corner of the square of water in which the fog's drops fall."""
+    x, y = zip(*(d[:2] for d in DAMLALAR), strict=True)
+    half = HALKA[0] * HALKA[1] / 2
+    return (min(x) + max(x)) / 2 - half, (min(y) + max(y)) / 2 - half
+
+
+# By so much the breaths of air on the lake are shifted that one lies wherever a picture sees the lamp mirrored: before the car, on the way to it from the bank and in the look back.
+# On still water its image is a hard white disc.
+ESEN = 22.25, -15.0, 0.0
+
 
 def lake_water():
-    """Black from the peat of the wood: after a hand's depth nothing comes back out of it. Almost still."""
+    """Its skin leans as a real water was measured to lean in the least of winds, and in rings where drops have fallen (su.py). It mirrors what Fresnel has
+    it mirror; the rest goes in, bent, and there the peat swallows it (`peat`). A lamp's light is asked for straight, but weighed as the bent light it is (`let_in`)."""
     m, n = ay.fresh("KIYI_gol")
-    deep = n.attribute("derin")
-    swell = n.add("Bump", Height=n.noise(0.9, 2.0), Distance=0.010, Strength=0.30).outputs[0]
-    wave = n.add("Bump", Height=n.noise(6.0, 3.0), Distance=0.0025, Strength=0.35, Normal=swell).outputs[0]
-    edge = n.ramp(deep, 0.0, 0.004)
-    clear = n.calc("POWER", 2.718, n.calc("MULTIPLY", deep, -30.0))
-    through = n.mix(edge, (1.0, 1.0, 1.0), n.mix(clear, (0.0, 0.0, 0.0), (0.72, 0.70, 0.58)))
-    mix = n.add("MixShader", Fac=n.calc("MULTIPLY", edge, n.add("Fresnel", IOR=1.33, Normal=wave).outputs[0]))
-    n.put(mix.inputs[1], n.add("BsdfTransparent", Color=through).outputs[0])
-    n.put(mix.inputs[2], n.add("BsdfAnisotropic", Color=(1.0, 1.0, 1.0), Roughness=0.02, Normal=wave).outputs[0])
-    n.put(n.add("OutputMaterial").inputs[0], mix.outputs[0])
+    deep, here = n.attribute("derin"), n.here()
+    corner, wide = round_the_drops(), 512 * su.KARE
+    breath = n.add("VectorMath", Vector=here)
+    breath.inputs[1].default_value = ESEN
+    air = n.ramp(n.noise(0.32, 3.0, breath.outputs[0]), 0.42, 0.64, 0.9, 2.6)  # here and there a breath of air lies on it and roughens it
+    waves, circles = field("KIYI_dalga", *su.measured(KUTUP / "su/asit2019_kosu188.npz")), field("KIYI_halka", *su.rings(DAMLALAR, *corner, *HALKA))
+    lean = [0.0, 0.0]
+    for im, at, size, strong, beyond in ((waves, (0.0, 0.0), wide, n.calc("MULTIPLY", n.ramp(deep, 0.0, 0.20, 0.3 * SAKIN, SAKIN), air), "REPEAT"), (circles, corner, HALKA[0] * HALKA[1], 1.0, "CLIP")):
+        x = n.add("TexImage", Vector=n.add("Mapping", Vector=here, Location=(-at[0] / size, -at[1] / size, 0.0), Scale=(1 / size, 1 / size, 1.0)).outputs[0])
+        x.image, x.interpolation, x.extension = im, "Cubic", beyond
+        lean = [n.calc("ADD", a, n.calc("MULTIPLY", b, strong)) for a, b in zip(lean, n.add("SeparateColor", Color=x.outputs[0]).outputs, strict=False)]
+    up = n.add("VectorTransform", Vector=n.add("CombineXYZ", X=n.calc("MULTIPLY", lean[0], -1.0), Y=n.calc("MULTIPLY", lean[1], -1.0), Z=1.0).outputs[0])
+    up.vector_type, up.convert_from, up.convert_to = "NORMAL", "OBJECT", "WORLD"
+    wave = n.add("VectorMath", Vector=up.outputs[0])
+    wave.operation = "NORMALIZE"
+    wave = wave.outputs[0]
+    inside = n.add("AddShader")
+    n.put(inside.inputs[0], n.add("BsdfRefraction", Color=n.mix(n.ramp(deep, 1.0, 1.8), (1.0, 1.0, 1.0), (0.0, 0.0, 0.0)), Roughness=0.0, IOR=1.33, Normal=wave).outputs[0])
+    n.put(inside.inputs[1], n.add("BsdfDiffuse", Color=n.mix(n.ramp(deep, 0.0, 0.5), (0.0, 0.0, 0.0), SUT)).outputs[0])
+    skin = n.add("MixShader", Fac=n.add("Fresnel", IOR=1.33, Normal=wave).outputs[0])
+    n.put(skin.inputs[1], inside.outputs[0])
+    n.put(skin.inputs[2], n.add("BsdfAnisotropic", Color=(1.0, 1.0, 1.0), Roughness=0.02, Normal=wave).outputs[0])
+    whole = n.add("MixShader", Fac=n.add("LightPath").outputs["Is Shadow Ray"])
+    n.put(whole.inputs[1], skin.outputs[0])
+    n.put(whole.inputs[2], n.add("BsdfTransparent", Color=ay.let_in(n, TURBA)).outputs[0])
+    n.put(n.add("OutputMaterial").inputs[0], whole.outputs[0])
     return m
+
+
+def peat(col):
+    """The body of the water down to its bed: what it swallows of the light on every metre of its way."""
+    me = box("KIYI_turba", YAKIN[1], YAKIN[2], 10.0, ay.LAKE_Z - 3.0, ay.LAKE_Z - 0.0005)
+    m, n = ay.fresh("KIYI_turba")
+    swallows = n.calc("MULTIPLY", max(TURBA), n.calc("SUBTRACT", 1.0, n.add("LightPath").outputs["Is Shadow Ray"]))  # what a lamp's light loses the skin has reckoned already
+    n.put(n.add("OutputMaterial").inputs["Volume"], n.add("VolumeAbsorption", Color=tuple(1.0 - a / max(TURBA) for a in TURBA), Density=swallows).outputs[0])
+    me.materials.append(m)
+    col.objects.link(bpy.data.objects.new(me.name, me))
 
 
 def lay_lake(col, land):
     """A disc that runs under the land: the ground itself draws the shoreline."""
-    old = bpy.data.objects.get("GOL_karasu")
-    if old:
-        bpy.data.objects.remove(old)
     m = lake_water()
     x0, x1, y0, y1 = YAKIN[0], YAKIN[1], YAKIN[2], 10.0
     s = 0.05
@@ -198,8 +355,10 @@ def lay_lake(col, land):
 def cut_road(line):
     """Below YOL_BAS the lake has washed the ruts out: road, water and weeds begin above it. The wood's floor sinks under the new shore."""
     x0, x1, y0, y1 = YAKIN
-    for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("YOL_eski_araba_yolu", "YOL_su_"))]:
+    for ob in road_meshes():
         me = ob.data
+        raw = me.copy()  # clear_away() gives it back before the next shore is cut
+        raw.name, raw.use_fake_user, me["kiyi_ham"] = f"KIYI_ham_{ob.name}", True, ob.name
         co = np.empty((len(me.vertices), 3), np.float32)
         me.vertices.foreach_get("co", co.ravel())
         u, v = local(co[:, 0], co[:, 1])
@@ -235,6 +394,17 @@ def cut_road(line):
     print("KIYI yoldan kalkan", gone, flush=True)
 
 
+def running_water():
+    """Black water that creeps down a rut: drawn out along its way, it mirrors what stands over the lake as two long ribbons."""
+    m, n = ay.fresh("KIYI_kosan_su")
+    way = n.add("CombineXYZ", X=n.calc("MULTIPLY", n.attribute("boy"), 0.30), Y=n.attribute("en")).outputs[0]
+    wave = n.add("Bump", Height=n.calc("ADD", n.noise(9.0, 3.0, way), n.calc("MULTIPLY", n.noise(34.0, 2.0, way), 0.25)), Distance=0.004, Strength=0.5)
+    b = n.add("BsdfPrincipled", Base_Color=(0.004, 0.005, 0.005), Roughness=0.03, Normal=wave.outputs[0])
+    b.inputs["IOR"].default_value = 1.33
+    n.put(n.add("OutputMaterial").inputs[0], b.outputs[0])
+    return m
+
+
 def wheel_tracks(col):
     """The last fifteen metres to the lake are the scan of a flooded wheel rut, bent along the road's two ruts; a film of black water creeps
     down them to the lake."""
@@ -257,7 +427,7 @@ def wheel_tracks(col):
     shape = np.empty((len(scan.vertices), 3), np.float32)
     scan.vertices.foreach_get("co", shape.ravel())
     long = float(np.ptp(shape[:, 0]))
-    water, pieces = ay.black_water(), 0
+    water, pieces = running_water(), 0
     for k in (-1, 1):
         near = np.abs(across - k * SPUR) < 0.55
         lie = np.array([np.median(z[m]) for z, m in zip(road[:, :, 2], near, strict=True)])
@@ -291,15 +461,15 @@ def wheel_tracks(col):
         many = np.bincount(i[ok] * A.shape[1] + j[ok], minlength=A.size).reshape(A.shape)
         high = np.bincount(i[ok] * A.shape[1] + j[ok], weights=all_[ok, 2], minlength=A.size).reshape(A.shape)
         high = np.where(many > 0, high / np.maximum(many, 1), bed(A))
-        level = bed(A) + 0.014 + 0.006 * (fbm(A * 0.8, T * 0.8 + 3 * k, 33, 2) - 0.5)
+        # running water has one even fall, whatever the ground does under it: every fold in it mirrored like the edge of a board
+        even = np.arange(s[0], s[-1], 0.05)
+        fall = np.convolve(np.pad(np.interp(even, s, lie), 30, "edge"), np.hanning(61) / np.hanning(61).sum(), "valid")
+        level = np.interp(A, even, fall) - 0.035 + 0.042
         X, Y = (np.interp(A, s, mid[:, q]) + np.interp(A, s, side[:, q]) * (k * SPUR + T) for q in (0, 1))
         low = level - high
-        ay.grid_mesh(col, f"KIYI_yol_su_{k}", X, Y, level, water, {"derin": low}, np.maximum.reduce([low[:-1, :-1], low[1:, :-1], low[:-1, 1:], low[1:, 1:]]) > 0)
+        ay.grid_mesh(col, f"KIYI_yol_su_{k}", X, Y, level, water, {"derin": low, "boy": A, "en": T}, np.maximum.reduce([low[:-1, :-1], low[1:, :-1], low[:-1, 1:], low[1:, 1:]]) > 0)
     # what the scan covers sinks: the old ruts and the water that stood in them
-    for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("YOL_eski_araba_yolu", "YOL_su_"))]:
-        if ob.data.get("kiyi_izler"):
-            continue
-        ob.data["kiyi_izler"] = True
+    for ob in road_meshes():
         co = np.empty((len(ob.data.vertices), 3), np.float32)
         ob.data.vertices.foreach_get("co", co.ravel())
         u, v = local(co[:, 0], co[:, 1])
@@ -311,11 +481,33 @@ def wheel_tracks(col):
         at = np.array([tree.find((a, b, 0))[1] for a, b in zip(u[over], v[over], strict=True)], int)
         if len(at):
             t = (u[over] - mid[at, 0]) * side[at, 0] + (v[over] - mid[at, 1]) * side[at, 1]
-            down = 0.30 * smooth_step(0.60, 0.46, np.abs(np.abs(t) - SPUR)) * smooth_step(end + 0.1, end - 0.4, s[at])
+            down = 0.30 * smooth_step(0.55, 0.42, np.abs(np.abs(t) - SPUR)) * smooth_step(end + 0.1, end - 0.4, s[at])
             co[over, 2] -= down if ob.name.startswith("YOL_eski") else 0.4 * smooth_step(end + 0.1, end - 0.4, s[at])
             ob.data.vertices.foreach_set("co", co.ravel())
             ob.data.update()
     print("KIYI yol izi", pieces, "parca", flush=True)
+
+
+def thick_ears():
+    """With a lamp behind it an ear of grass stays dark and only its fringe glows; the road's grass let the light through like a leaf. Forty
+    metres round the shore the mist has soaked it."""
+    m = bpy.data.materials.get("kuru_ot_basak")
+    if not m or m.get("kiyi_kalin"):
+        return
+    m["kiyi_kalin"] = True
+    n = ay.Nodes(m.node_tree)
+    leaf = next(k for k in n.t.nodes if k.type == "MIX_SHADER" and any(w.from_node.type == "BSDF_TRANSLUCENT" for w in k.inputs[2].links))
+    seen = n.add("TexImage")
+    seen.image = ay.picture(KUTUP / "materials/foliage_002/kalinlik.png", True)
+    n.put(leaf.inputs[0], n.ramp(seen.outputs[0], 0.25, 0.75, 0.50, 0.02))
+    off = n.add("VectorMath", Vector=n.add("NewGeometry").outputs["Position"])
+    off.operation, off.inputs[1].default_value = "DISTANCE", (*KIYI_AT, GOL_Z)
+    wet = n.add("MixRGB", Fac=n.ramp(off.outputs["Value"], 30.0, 48.0, 1.0, 0.0), Color2=(0.40, 0.36, 0.31, 1.0))
+    wet.blend_type = "MULTIPLY"
+    dry = next(k for k in n.t.nodes if k.type == "BSDF_DIFFUSE").inputs["Color"]
+    n.put(wet.inputs[1], dry.links[0].from_socket)
+    for k in [k for k in n.t.nodes if k.type in ("BSDF_DIFFUSE", "BSDF_TRANSLUCENT")]:
+        n.put(k.inputs["Color"], wet.outputs[0])
 
 
 def soak(materials, shade=(0.30, 0.29, 0.28)):
@@ -344,10 +536,12 @@ def drowned(name):
 
 
 def scanned(name, wanted="", shade=(0.30, 0.29, 0.28), middle=True):
-    """The scans of one library file as meshes at their real size, middle over the origin; wet through, as everything is here."""
-    have = [m for m in bpy.data.meshes if m.get("kiyi_tarama") == name]
-    if have:
-        return sorted(have, key=lambda m: m.name)
+    """The scans of one library file as meshes at their real size, middle over the origin; wet through, as everything is here (shade None: dry)."""
+    have = sorted((m for m in bpy.data.meshes if m.get("kiyi_tarama") == name), key=lambda m: m["sira"])
+    if have and len(have) == have[0].get("kac"):
+        return have
+    for m in have:  # only a part of the scan has come along into this file
+        del m["kiyi_tarama"]
     file = next((KUTUP / "models" / name).glob("*.blend"), None)
     if file:
         with bpy.data.libraries.load(str(file)) as (src, dst):
@@ -369,8 +563,15 @@ def scanned(name, wanted="", shade=(0.30, 0.29, 0.28), middle=True):
             me.name, me["kiyi_tarama"], me.use_fake_user = f"KIYI_{me.name}", name, True
             out.append(me)
         bpy.data.objects.remove(o)
-    soak([m for me in out for m in me.materials], shade)
-    return sorted(out, key=lambda m: m.name)
+    if shade:
+        soak([m for me in out for m in me.materials], shade)
+    out.sort(key=lambda m: m.name)
+    for k, me in enumerate(out):
+        me["sira"], me["kac"] = k, len(out)
+    return out
+
+
+SOAKED = 700.0  # kg/m3 of wood that has long been in the lake and has not sunk yet
 
 
 def driftwood(col, land):
@@ -385,29 +586,41 @@ def driftwood(col, land):
         o = bpy.data.objects.new("KIYI_suruntu", me)
         o.matrix_world = Matrix.LocRotScale(Vector((x, y, z)), Matrix.Rotation(turn, 3, "Z") @ Matrix.Rotation(tilt, 3, "Y") @ Matrix.Rotation(roll, 3, "X"), (size, size, size))
         col.objects.link(o)
+        return o
 
-    # the lake has risen since these trees stood on land; one of them holds its last branch out over the shoes
-    tall, forked = drowned("Aset_tree_L_rlthg_LOD0"), drowned("Aset_tree_stump_L_qlEtl_LOD0")
+    # the lake has risen since these trees stood on land, and their roots still hold them; one of them holds its last branch out over the shoes
+    tall, forked, rooted = drowned("Aset_tree_L_rlthg_LOD0"), drowned("Aset_tree_stump_L_qlEtl_LOD0"), []
     for me, x, y, turn, size in ((tall, -6.0, 1.4, -0.15, 0.80), (forked, 8.2, -7.6, 1.1, 0.95), (tall, -14.5, -9.0, 2.2, 1.0), (forked, 15.5, -3.5, 4.0, 1.1), (forked, -10.5, -13.0, 5.2, 0.8)):
-        lay(me, x, y, ground(x, y) - 0.10, turn, 0.05, -0.04, size)
+        o = lay(me, x, y, ground(x, y) - 0.10, turn, 0.05, -0.04, size)
+        foot = otur.foot(me, 1.2 / size, 0.45) @ np.array(o.matrix_world.to_3x3()).T
+        o.location.z = min(o.location.z, -otur.how_deep(foot, land.base(foot[:, 0] + x, foot[:, 1] + y)))
+        o["koklu"] = True
+        rooted.append(o)
     # three things a real shore has given (kiyi_yap.py): a trunk the waves have rounded, a tree that fell in, and the crumbling edge of a swamp
     log = scanned("kiyi_kutuk_envirest", shade=(0.13, 0.13, 0.13))[0]
     fallen = scanned("kiyi_agac_cihiris", shade=(0.22, 0.21, 0.20))[0]
     edge = scanned("bataklik_kenari_emcderm", shade=(0.24, 0.22, 0.20))[0]
-    lay(log, 7.0, -3.4, ay.LAKE_Z - 0.20, 2.5, 0.04, 0.3, 0.95)
-    lay(fallen, -8.6, -3.2, ay.LAKE_Z - 0.16, 0.95, -0.07, 0.15, 1.0)
+    big = [lay(log, 7.0, -3.4, ay.LAKE_Z - 0.20, 2.5, 0.04, 0.3, 0.95), lay(fallen, -8.6, -3.2, ay.LAKE_Z - 0.16, 0.95, -0.07, 0.15, 1.0)]
+    for o in big:
+        o["kutuk"] = True
+        print("KIYI", o.data.name, "karaya oturdu, dibe binen yük", round(otur.run_aground(o, ["KIYI_toprak"], SOAKED, ay.LAKE_Z)), "N", flush=True)
     for x, y, turn, size in ((-5.7, -0.5, 0.3, 1.15), (-8.0, 0.3, 2.6, 1.4), (-11.6, 0.2, 0.5, 1.5)):
-        lay(edge, x, y, ground(x, y) - 0.11 * size, turn, rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04), size)
+        big.append(lay(edge, x, y, ground(x, y) - 0.11 * size, turn, rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04), size))
     twigs = scanned("dry_branches_medium_01")
     bark = scanned("bark_debris_01", "LOD2")
     roots = scanned("single_root", "LOD2")
     x0, x1, y0, y1 = ay.STRIP
-    done = 0
+
+    def kept_free(x, y):
+        """The strip of the shoes, and before the mouth."""
+        return x0 - 0.5 < x < x1 + 0.5 and y0 - 0.6 < y < y1 + 0.4 or math.hypot(x - AGIZ[0], y - AGIZ[1]) < 1.3
+
+    small = []
     for _ in range(60000):
-        if done >= 230:
+        if len(small) >= 230:
             break
         x, y = rnd.uniform(-17, 17), rnd.uniform(-9, 7)
-        if x0 - 0.5 < x < x1 + 0.5 and y0 - 0.6 < y < y1 + 0.4 or math.hypot(x - AGIZ[0], y - AGIZ[1]) < 1.3:
+        if kept_free(x, y):
             continue
         h = ground(x, y) - ay.LAKE_Z
         if rnd.random() > math.exp(-((h - 0.15) / 0.05) ** 2) * float(smooth_step(0.42, 0.62, fbm(np.array([x * 0.45]), np.array([y * 0.45]), 81, 2))[0]):
@@ -415,15 +628,21 @@ def driftwood(col, land):
         slope = math.atan2(ground(x, y + 0.3) - ground(x, y - 0.3), ground(x + 0.3, y) - ground(x - 0.3, y))  # uphill: what floats comes to lie across it
         kind = rnd.random()
         me = rnd.choice(twigs if kind < 0.62 else bark if kind < 0.92 else roots)
-        lay(me, x, y, h + ay.LAKE_Z + rnd.uniform(-0.03, 0.0), slope + rnd.gauss(0, 0.45), rnd.uniform(-0.06, 0.06), rnd.uniform(-0.3, 0.3), rnd.uniform(0.55, 1.15))
-        done += 1
-    print("KIYI suruntu", done, flush=True)
+        small.append(lay(me, x, y, h + ay.LAKE_Z, slope + rnd.gauss(0, 0.45), rnd.uniform(-0.06, 0.06), rnd.uniform(-0.3, 0.3), rnd.uniform(0.55, 1.15)))
+    lost = dusur.settle(small, [(bpy.data.objects["KIYI_toprak"], 0.015), *((o, 0.0) for o in [*rooted, *big])], weigh=SOAKED, rub=0.7,
+                        stays=lambda o: not kept_free(*o.matrix_world.translation.xy))
+    print("KIYI suruntu", len(small) - len(lost), "parça düşüp durdu,", len(lost), "kaldırıldı", flush=True)
+    for o in lost:
+        bpy.data.objects.remove(o)
 
 
 # --- The mouth of the water channel -------------------------------------------------------------------------
 
 ESIK = -0.12  # its sill under the lake: the black water goes on inside
+COKUK = 0.30, 0.80  # behind the sill the floor has broken in: how deep, and how far in
 BAKIS = 193.0  # where it looks, degrees from the frame's +x
+WAY_IN = -0.80, 0.42, 1.40  # what stands out of the lake here is in the way of his eye: from one side to the other, so far out of it
+STAND = 0.74, 0.74  # where he puts his lantern down to look in: so far to the right of the mouth's middle, so far out of it, at the water's edge
 
 
 def mouth_frame():
@@ -459,34 +678,64 @@ def weathered(m):
     n.put(skin.inputs["Base Color"], colour)
     rough = skin.inputs["Roughness"]
     dry = rough.links[0].from_socket if rough.links else rough.default_value
-    n.put(rough, n.mix(wet, n.mix(grown, dry, 0.85), 0.20))
+    # from as near as he bends the scan is smooth: the grain of a real rock lies over it and breaks the shine along its edges
+    rock = ay.mud_maps(n, KUTUP, 0.55, "rock_wall_05")
+    n.put(rough, n.mix(wet, n.mix(grown, dry, 0.85), n.ramp(rock["rough"], 0.35, 0.85, 0.24, 0.62)))
+    grain = n.add("Bump", Height=n.calc("ADD", rock["disp"], n.calc("MULTIPLY", n.calc("MULTIPLY", moss["disp"], grown), 0.8)), Distance=0.006, Strength=0.8)
+    for k in skin.inputs["Normal"].links:
+        n.put(grain.inputs["Normal"], k.from_socket)
+    n.put(skin.inputs["Normal"], grain.outputs[0])
 
 
-def crumbled(pile, where, clod, earth):
-    """A scanned pile of earth where it lies, twice its real size: the clods that this has blurred come back from the scan of the mud."""
+def washed(co, back):
+    """How deep the water that comes and goes at the mouth has taken the earth away before it; what stood on the left has slid after it. `back` leads into the
+    frame of the mouth."""
+    u, v = (co @ back[k, :3] + back[k, 3] for k in (0, 1))
+    return 0.55 * smooth_step(-0.60, -0.36, v + 0.12 * (fbm(u * 5, v * 5, 97, 3) - 0.5)) * smooth_step(0.34, 0.14, v)
+
+
+FINE_EARTH, LUMPS_GO = 0.011, 0.024  # metres: the mesh of a heap; how far the scan's own lumps are smoothed out, for a heap of its real size
+
+
+def crumbled(pile, where, clod, earth, back):
+    """A scanned pile of earth where it lies, larger than it was: of its form only the heap is kept (its lumps, blown up with it, hung in folds like leather), and the clods on
+    it are those of the scanned mud, as high as they are there."""
     bm = bmesh.new()
     bm.from_mesh(pile)
     bm.transform(where)
     for _ in range(3):
-        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > 0.015], cuts=1)
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > FINE_EARTH], cuts=1)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     me = bpy.data.meshes.new("KIYI_agiz_toprak")
-    bm.normal_update()
     bm.to_mesh(me)
     bm.free()
     co, no = np.empty((len(me.vertices), 3), np.float32), np.empty((len(me.vertices), 3), np.float32)
     me.vertices.foreach_get("co", co.ravel())
+    ends, sides = np.empty((len(me.edges), 2), np.int32), np.empty(len(me.loops), np.int32)
+    me.edges.foreach_get("vertices", ends.ravel())
+    me.loops.foreach_get("edge_index", sides)
+    inner = np.ones(len(co), bool)
+    inner[ends[np.bincount(sides, minlength=len(ends)) < 2].ravel()] = False
+    far = np.linalg.norm(co[ends[:, 0]] - co[ends[:, 1]], axis=1).mean()
+    many = np.maximum(np.bincount(ends.ravel(), minlength=len(co)), 1)
+    for _ in range(round(2 * (LUMPS_GO * where.to_scale().x / far) ** 2)):
+        mean = np.stack([(np.bincount(ends[:, 0], co[ends[:, 1], k], len(co)) + np.bincount(ends[:, 1], co[ends[:, 0], k], len(co))) / many for k in range(3)], 1)
+        co[inner] = mean[inner]
+    co[:, 2] -= washed(co, back)
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
     me.vertices.foreach_get("normal", no.ravel())
     side = np.abs(no) ** 4 + 1e-6
     side /= side.sum(1, keepdims=True)
     out = 0.0
-    for size, high in ((1.0, 0.060), (2.6, 0.026)):
+    for size in (1.0, 2.6):  # as high as they were scanned, and once more, smaller, on their backs
         x, y, z = (co * size).T
-        out = out + high * (side[:, 0] * clod(y, z) + side[:, 1] * clod(x, z) + side[:, 2] * clod(x, y))
+        out = out + (side[:, 0] * clod(y, z, 0.012 * size) + side[:, 1] * clod(x, z, 0.012 * size) + side[:, 2] * clod(x, y, 0.012 * size)) / size
     co += no * out[:, None]
     me.vertices.foreach_set("co", co.ravel())
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
-    for key, value in (("kesek", np.ones(len(co))), ("yaprak", np.zeros(len(co))), ("islak", 1.0 * smooth_step(ay.LAKE_Z + 0.05, ay.LAKE_Z, co[:, 2]) - 0.45)):
+    leaves = smooth_step(0.45, 0.80, no[:, 2]) * smooth_step(ay.LAKE_Z + 0.01, ay.LAKE_Z + 0.07, co[:, 2]) * (0.10 + 0.95 * smooth_step(0.36, 0.60, fbm(co[:, 0] * 3.2, co[:, 1] * 3.2, 99, 3)))
+    for key, value in (("kesek", np.ones(len(co))), ("yaprak", leaves), ("islak", 1.0 * smooth_step(ay.LAKE_Z + 0.05, ay.LAKE_Z, co[:, 2]) - 0.45)):
         me.attributes.new(key, "FLOAT", "POINT").data.foreach_set("value", value.astype(np.float32))
     me.materials.clear()
     me.materials.append(earth)
@@ -494,7 +743,94 @@ def crumbled(pile, where, clod, earth):
     return me
 
 
-EL = (0.075, -0.315, 0.585)  # where the wrist lies on the edge of the opening, in the mouth's frame
+def pressed(heaps, spot):
+    """Where he puts his lantern down, he has pressed the loose earth flat with his hand. The heap gives way, its clods stay; only under the foot they are crushed."""
+    co = []
+    for o in heaps:
+        co.append(np.empty((len(o.data.vertices), 3), np.float32))
+        o.data.vertices.foreach_get("co", co[-1].ravel())
+    off = [np.hypot(*(p[:, :2] - spot).T) for p in co]
+    bm = bmesh.new()
+    for o in heaps:
+        bm.from_mesh(o.data)
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    seen = [tree.ray_cast(Vector((spot[0] + r * math.cos(k), spot[1] + r * math.sin(k), 9.0)), Vector((0, 0, -1)))[0] for r in np.arange(0.02, 0.44, 0.03) for k in range(12)]
+    seen = np.array([(q.x - spot[0], q.y - spot[1], q.z) for q in seen if q])
+    flat = float(np.median(seen[np.hypot(seen[:, 0], seen[:, 1]) < 0.09, 2]))
+    form = lambda x, y: np.stack([x**i * y**j for i in range(4) for j in range(4 - i)], 1)
+    fit = np.linalg.lstsq(form(seen[:, 0], seen[:, 1]), seen[:, 2] - flat, rcond=None)[0]
+    for o, p, d in zip(heaps, co, off, strict=True):
+        near = d < 0.40
+        p[near, 2] -= smooth_step(0.34, 0.15, d[near]) * (form(*(p[near, :2] - spot).T) @ fit)
+        p[near, 2] -= 0.90 * smooth_step(0.115, 0.070, d[near]) * (p[near, 2] - flat)
+        o.data.vertices.foreach_set("co", p.ravel())
+        o.data.update()
+    return flat
+
+
+def drowned_skin(me):
+    """The hand in the mouth and its arm: a photograph of living skin close by, on the forearm with the tones of the scanned one, the blood gone out of it and
+    sunk into the finger tips; mud of the bed in every fold and round the nails, and down the arm in the paths of a photographed leak, water running over
+    it. The scans themselves bring wrinkles, sinews and nails."""
+    m, n = ay.fresh("KIYI_agiz_el")
+
+    def three(name):
+        k = n.add("Attribute")
+        k.attribute_name = name
+        return k.outputs["Vector"]
+
+    at = three("yer")  # its place on the open hand, in metres, and which way it looks there
+    x, y, z = n.add("SeparateXYZ", Vector=at).outputs
+    side, end, back = (n.calc("POWER", n.calc("ABSOLUTE", k), 4.0) for k in n.add("SeparateXYZ", Vector=three("yon")).outputs)
+    flat, both = n.calc("DIVIDE", end, n.calc("ADD", n.calc("ADD", side, end), 1e-6)), n.calc("DIVIDE", back, n.calc("ADD", n.calc("ADD", side, end), back))
+
+    def photo(file, wide, data=True, high=None, moved=0.0):
+        """A photograph so many metres wide (and high), laid on from three sides, upright along the arm."""
+        seen, up = [], (n.calc("MULTIPLY_ADD", k, 1 / (high or wide), moved) for k in (y, z, y))
+        for u, v in zip((z, x, x), up, strict=True):
+            k = n.add("TexImage", Vector=n.add("CombineXYZ", X=n.calc("MULTIPLY_ADD", u, 1 / wide, moved), Y=v).outputs[0])
+            k.image = ay.picture(KUTUP / "materials" / file, data)
+            seen.append(k.outputs[0])
+        return n.mix(both, n.mix(flat, seen[0], seen[1]), seen[2])
+
+    hand, twice = n.ramp(y, -0.045, 0.010), n.ramp(n.noise(13.0, 3.0, at), 0.44, 0.56)  # twice, or it would show that it repeats along the arm
+    folds, tips, nail = (n.attribute(k) for k in ("kiris", "uc", "tirnak"))
+    folds = n.calc("MULTIPLY", folds, hand)  # on the forearm only the seam and gaps of the scan are as deep: mud drew a line and a square there
+    skins = [n.mix(twice, photo(file, 0.055, data), photo(file, 0.073, data, moved=0.37)) for file, data in (("human_materials_1/ten_ince.png", True), ("human_materials_1/ten_renk.png", False))]
+    grain = n.add("RGBToBW", Color=skins[0]).outputs[0]
+    pale = n.mix(1.0, n.add("HueSaturation", Color=skins[1], Saturation=0.18).outputs[0], (0.78, 1.00, 1.06), "MULTIPLY")
+    pale = n.mix(1.0, n.mix(1.0, pale, three("ton"), "MULTIPLY"), n.ramp(grain, 0.22, 0.62, 0.45, 1.25), "MULTIPLY")  # its pores and fine lines
+    blotch = n.noise(38.0, 5.0, at)
+    livid = n.calc("MULTIPLY", n.ramp(n.calc("ADD", tips, n.calc("MULTIPLY", n.calc("SUBTRACT", blotch, 0.5), 1.6)), 0.15, 0.80), 0.85)
+    skin = n.mix(livid, pale, n.mix(1.0, pale, (0.42, 0.33, 0.46), "MULTIPLY"))
+    skin = n.mix(n.calc("MULTIPLY", nail, 0.85), skin, n.mix(1.0, pale, (0.72, 0.60, 0.55), "MULTIPLY"))
+    skin = n.mix(n.calc("MULTIPLY", folds, 0.55), skin, n.mix(1.0, skin, (0.40, 0.30, 0.27), "MULTIPLY"))
+    mud = ay.mud_maps(n, KUTUP, 0.35)
+    rough = n.calc("MULTIPLY", n.calc("SUBTRACT", mud["disp"], 0.5), 0.45)
+    lies = n.calc("ADD", n.calc("ADD", n.noise(26.0, 6.0, at), rough), n.calc("ADD", n.calc("MULTIPLY", folds, 0.18), n.calc("MULTIPLY", tips, 0.07)))
+    soil = n.calc("MULTIPLY", n.ramp(lies, 0.56, 0.78, 0.0, 0.80), n.calc("SUBTRACT", hand, n.calc("MULTIPLY", nail, 0.6)))
+    runs = photo("leakage/Tileable_Leakage_tc1fdi2c_4K_Opacity.jpg", 0.30, high=0.42, moved=0.96)  # from the wrist into the water: begun anew at the elbow it read as a sleeve
+    soil = n.calc("MAXIMUM", soil, n.calc("MULTIPLY", n.ramp(n.calc("ADD", runs, n.calc("MULTIPLY", n.calc("SUBTRACT", blotch, 0.5), 0.5)), 0.35, 1.00, 0.0, 0.34), n.calc("SUBTRACT", 1.0, hand)))
+    earth = n.mix(1.0, mud["diff"], (0.20, 0.18, 0.155), "MULTIPLY")
+    film = n.ramp(photo("leakage/Tileable_Leakage_tc1fdi2c_4K_Opacity.jpg", 0.16), 0.08, 0.40)  # the water it came out of
+    film = n.calc("MAXIMUM", film, n.ramp(n.add("SeparateXYZ", Vector=n.here()).outputs[2], ay.LAKE_Z + 0.09, ay.LAKE_Z + 0.03))
+    dull = n.mix(soil, n.mix(nail, n.ramp(grain, 0.30, 0.70, 0.46, 0.30), 0.20), n.calc("ADD", 0.35, n.calc("MULTIPLY", mud["rough"], 0.3)))
+    b = n.add("BsdfPrincipled", Base_Color=n.mix(soil, skin, earth))
+    n.put(b.inputs["Roughness"], n.mix(film, dull, 0.12))
+    b.inputs["Subsurface Weight"].default_value, b.inputs["Subsurface Scale"].default_value = 0.12, 0.004
+    high = n.calc("ADD", n.calc("MULTIPLY", grain, 0.35), n.calc("ADD", n.calc("MULTIPLY", soil, 0.9), n.calc("MULTIPLY", film, 0.35)))
+    n.put(b.inputs["Normal"], n.add("Bump", Height=high, Distance=0.0010, Strength=1.0).outputs[0])
+    n.put(n.add("OutputMaterial").inputs[0], b.outputs[0])
+    me.materials.clear()
+    me.materials.append(m)
+    return me
+
+
+# where scanned piles of earth lie before the wall: along it, out of it, how high, how large, how they are turned and lean
+HEAPS = ((-0.96, 0.36, 0.06, 1.6, 1.45, 0.10), (-1.55, 0.42, 0.00, 1.7, 0.06, 0.20), (-1.90, 1.00, 0.02, 1.6, 0.25, 0.10), (-1.45, 1.25, -0.16, 1.5, 0.2, 0.0),
+         (1.62, 0.36, 0.10, 2.4, 1.35, 0.0), (1.42, 0.98, -0.08, 2.0, 1.95, 0.0), (2.25, 1.15, -0.04, 1.8, 0.1, 0.0), (-2.45, 1.45, 0.02, 1.8, 0.3, 0.0), (-3.30, 1.60, 0.05, 2.0, -0.2, 0.0),
+         (-2.90, 2.05, 0.02, 1.5, 0.5, 0.0), (3.2, 1.35, 0.0, 1.9, -0.3, 0.0), (*STAND, 0.10, 1.0, -2.97, 0.0))
 
 
 def mouth(col, land):
@@ -505,6 +841,19 @@ def mouth(col, land):
     stone = scanned("su_agzi_landofiron", shade=(0.40, 0.40, 0.38), middle=False)[0]
     for m in stone.materials:
         weathered(m)
+    bm = bmesh.new()  # its lowest stones stand in the water; the scan ends three centimetres above it
+    bm.from_mesh(stone)
+    foot = bmesh.ops.extrude_edge_only(bm, edges=[e for e in bm.edges if e.is_boundary and max(k.co.z for k in e.verts) < 0.25])["geom"]
+    for k in foot:
+        if isinstance(k, bmesh.types.BMVert):
+            k.co.z -= 0.40
+    # whoever holds on to its edge hangs in the water: there has to be room under the arm (the scan's floor lay in its way)
+    for k in bm.verts:
+        u, v, z = k.co
+        if z < 0.08 and -0.37 < v < 0.44:
+            k.co.z -= COKUK[0] * float(smooth_step(-0.03, -0.07, u) * smooth_step(-COKUK[1] - 0.04, -COKUK[1] + 0.02, u))
+    bm.to_mesh(stone)
+    bm.free()
     ob = bpy.data.objects.new("KIYI_agiz", stone)
     ob.matrix_world = place
     col.objects.link(ob)
@@ -524,10 +873,11 @@ def mouth(col, land):
     for m in bank.materials:
         skin = next(k for k in m.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
         n = ay.Nodes(m.node_tree)
-        # where it broke away its own photograph is drawn long: there the scan of the clods lies on it
-        gone, clods = n.attribute("koptu"), ay.mud_maps(n, KUTUP, ay.CLOD)
-        fresh_ = n.mix(1.0, n.add("HueSaturation", Color=clods["diff"], Saturation=0.6).outputs[0], (0.36, 0.28, 0.22), "MULTIPLY")
-        n.put(skin.inputs["Base Color"], n.mix(gone, n.add("HueSaturation", Color=skin.inputs["Base Color"].links[0].from_socket, Saturation=0.55).outputs[0], fresh_))
+        # where it broke away its own photograph is drawn long: there, and in patches all over it, lies the scan of a dug wall of earth
+        clods = laid(n, "excavated_soil_wall", 1.6)
+        gone = n.calc("MAXIMUM", n.attribute("koptu"), n.ramp(n.noise(2.6, 5.0), 0.42, 0.62, 0.0, 0.75))
+        fresh_ = n.mix(1.0, n.add("HueSaturation", Color=clods["diff"], Saturation=0.45).outputs[0], (0.19, 0.18, 0.165), "MULTIPLY")
+        n.put(skin.inputs["Base Color"], n.mix(gone, n.add("HueSaturation", Color=skin.inputs["Base Color"].links[0].from_socket, Saturation=0.45, Value=0.8).outputs[0], fresh_))
         rough_ = n.add("Bump", Height=clods["disp"], Distance=0.025, Strength=gone)
         for k in skin.inputs["Normal"].links:
             n.put(rough_.inputs["Normal"], k.from_socket)
@@ -536,6 +886,7 @@ def mouth(col, land):
         for k in m.node_tree.nodes:
             if k.type == "NORMAL_MAP":
                 k.inputs["Strength"].default_value = 0.5
+        strewn(m)
     banks = []
     for v, u, z, size, side in ((-3.05, 0.26, 0.02, 1.0, 1), (3.05, 0.30, -0.12, 0.86, -1)):
         o = bpy.data.objects.new("KIYI_agiz_kokler", bank)
@@ -584,10 +935,10 @@ def mouth(col, land):
     wander = 1.2 * (fbm(X * 0.6, Y * 0.6, 91, 3) - 0.5)
     rise = np.where(have, np.clip(fill - B, 0, None), 0) * smooth_step(4.2, 0.0, away + wander * smooth_step(0, 1.0, away))
     lump = (0.24 * (fbm(X * 1.3, Y * 1.3, 92, 4) - 0.5) + 0.05 * (fbm(X * 5, Y * 5, 93, 3) - 0.5)) * smooth_step(0.0, 0.6, away) * smooth_step(0.0, 0.5, rise)
-    litter = ay.scan_height(KUTUP / "materials/decay_leaves/dry_decay_leaves_disp_4k.png", ay.LEAF)
+    litter = ay.scan_height(KUTUP / "materials/decay_leaves", ay.LEAF)
     steep = blur(np.hypot(*np.gradient(np.where(have, B + rise, B), s)), 3)
     leaves = smooth_step(0.12, 0.40, rise) * smooth_step(0.75, 0.40, steep + 0.5 * (fbm(X * 2.2, Y * 2.2, 94, 4) - 0.5))  # on a steep place none stay lying
-    Z = B - 0.05 * smooth_step(0.10, 0.0, rise) + rise + lump + leaves * 0.030 * litter(X, Y)
+    Z = B - 0.05 * smooth_step(0.10, 0.0, rise) + rise + lump + leaves * 2.0 * litter(X, Y)
     goes, known = np.where(hit, 0.0, Z), ~hit
     for r in (2, 4, 8):
         weight = blur(known.astype(np.float32), r)
@@ -602,7 +953,9 @@ def mouth(col, land):
         for axis in (0, 1):
             for by in (1, -1):
                 heap = np.maximum(heap, np.roll(heap, by, axis) - s * (0.4 if k < 4 else 2.0))
-    heap += -0.60 + 0.16 * (fbm(X * 3.0, Y * 3.0, 95, 4) - 0.5) + 0.07 * (fbm(X * 9.0, Y * 9.0, 96, 3) - 0.5) + 0.07 * land.clod(X * 1.6, Y * 1.6)
+    # and towards him it runs out as steep as damp earth lies
+    heap = np.minimum(heap - 0.60, B - 0.04 + np.clip(0.16 + U, 0, None))
+    heap += 0.16 * (fbm(X * 3.0, Y * 3.0, 95, 4) - 0.5) + 0.07 * (fbm(X * 9.0, Y * 9.0, 96, 3) - 0.5) + 1.7 * land.clod(X * 1.6, Y * 1.6)
     Z = np.where(front, heap, Z)
     goes, hit = np.where(front, heap, goes), hit & ~front
     leaves = np.where(front, 0.0, leaves)
@@ -617,55 +970,48 @@ def mouth(col, land):
     n = ay.Nodes(earth.node_tree)
     skin = next(k for k in earth.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
     n.put(skin.inputs["Base Color"], n.mix(1.0, skin.inputs["Base Color"].links[0].from_socket, (0.62, 0.50, 0.42), "MULTIPLY"))
-    ay.grid_mesh(col, "KIYI_agiz_tumsek", X, Y, Z, earth, {"kesek": 1 - leaves, "islak": np.where(front, 1.5 * smooth_step(ay.LAKE_Z + 0.10, ay.LAKE_Z + 0.01, Z) - 0.6, 0.35 + 0.65 * smooth_step(0.25, 0.05, rise)), "yaprak": leaves}, there)
+    hump = ay.grid_mesh(col, "KIYI_agiz_tumsek", X, Y, Z, earth, {"kesek": 1 - leaves, "islak": np.where(front, 1.5 * smooth_step(ay.LAKE_Z + 0.10, ay.LAKE_Z + 0.01, Z) - 0.6, 0.35 + 0.65 * smooth_step(0.25, 0.05, rise)), "yaprak": leaves}, there)
     # on a slope no water stands: what crumbled is damp and dull, only the lake's own edge on it shines
     fallen = earth.copy()
     fallen.name = "KIYI_agiz_kesek"
     n = ay.Nodes(fallen.node_tree)
     skin = next(k for k in fallen.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
     high = n.calc("SUBTRACT", n.add("SeparateXYZ", Vector=n.here()).outputs[2], ay.LAKE_Z)
-    n.put(skin.inputs["Roughness"], n.calc("MAXIMUM", skin.inputs["Roughness"].links[0].from_socket, n.ramp(n.calc("ADD", high, n.calc("MULTIPLY", n.noise(14.0), 0.03)), 0.015, 0.05, 0.22, 0.58)))
-    skin.inputs["Specular IOR Level"].default_value = 0.35
-    clods, grain = ay.mud_maps(n, KUTUP, ay.CLOD)["disp"], ay.mud_maps(n, KUTUP, 0.55, "damp_sand")
-    dark = n.mix(1.0, skin.inputs["Base Color"].links[0].from_socket, n.mix(n.ramp(clods, 0.30, 0.62), (0.34, 0.33, 0.31), (0.78, 0.76, 0.72)), "MULTIPLY")
-    n.put(skin.inputs["Base Color"], n.mix(0.35, dark, n.mix(1.0, dark, n.mix(1.0, grain["diff"], (2.6, 2.6, 2.6), "MULTIPLY"), "MULTIPLY")))
-    n.put(skin.inputs["Normal"], n.add("Bump", Height=grain["disp"], Distance=0.005, Strength=0.8, Normal=skin.inputs["Normal"].links[0].from_socket).outputs[0])
+    n.put(skin.inputs["Roughness"], n.calc("MAXIMUM", skin.inputs["Roughness"].links[0].from_socket, n.ramp(n.calc("ADD", high, n.calc("MULTIPLY", n.noise(14.0), 0.03)), 0.012, 0.03, 0.25, 0.78)))
+    n.put(skin.inputs["Specular IOR Level"], n.calc("MULTIPLY", skin.inputs["Specular IOR Level"].links[0].from_socket, 0.56))
+    clods, grain, dug = ay.mud_maps(n, KUTUP, ay.CLOD)["disp"], ay.mud_maps(n, KUTUP, 0.55, "damp_sand"), ay.mud_maps(n, KUTUP, 0.9, "excavated_soil_wall")
+    earthy = n.mix(1.0, n.add("HueSaturation", Color=dug["diff"], Saturation=0.35).outputs[0], (0.150, 0.142, 0.130), "MULTIPLY")
+    n.put(skin.inputs["Base Color"], n.mix(1.0, n.mix(0.75, skin.inputs["Base Color"].links[0].from_socket, earthy), n.mix(n.ramp(clods, 0.30, 0.62), (0.40, 0.39, 0.38), (1.0, 1.0, 1.0)), "MULTIPLY"))
+    coarse = n.add("Bump", Height=dug["disp"], Distance=0.022, Strength=1.0, Normal=skin.inputs["Normal"].links[0].from_socket).outputs[0]
+    n.put(skin.inputs["Normal"], n.add("Bump", Height=grain["disp"], Distance=0.005, Strength=0.8, Normal=coarse).outputs[0])
+    strewn(fallen)
     pile = scanned("dirt_pile_coozy")[0]
-    clod = ay.scan_height(KUTUP / "materials/brown_mud_03/brown_mud_03_disp_4k.png", ay.CLOD, 128)
+    clod = ay.scan_height(KUTUP / "materials/brown_mud_03", ay.CLOD)
     heaps = []
-    for v, u, z, size, turned, lean in ((-1.12, 0.55, 0.22, 1.5, 0.06, 0.42), (-1.34, 1.00, 0.06, 1.5, 0.25, 0.22), (-1.02, 0.34, 0.12, 2.3, 1.75, 0.0), (-0.92, 0.95, -0.06, 1.9, 1.25, 0.0), (-1.60, 1.30, -0.02, 1.7, 0.2, 0.0),
-                                        (1.62, 0.36, 0.10, 2.4, 1.35, 0.0), (1.42, 0.98, -0.08, 2.0, 1.95, 0.0), (2.25, 1.15, -0.04, 1.8, 0.1, 0.0), (-2.45, 1.45, 0.02, 1.8, 0.3, 0.0), (-3.30, 1.60, 0.05, 2.0, -0.2, 0.0),
-                                        (-2.90, 2.05, 0.02, 1.5, 0.5, 0.0), (3.2, 1.35, 0.0, 1.9, -0.3, 0.0)):
+    for v, u, z, size, turned, lean in HEAPS:
         way = place @ Matrix.LocRotScale(Vector((u, v, z - 0.09)), Matrix.Rotation(lean, 3, "Y") @ Matrix.Rotation(turned, 3, "Z"), (size, size * 0.9, size * 1.05))
-        heaps.append(bpy.data.objects.new("KIYI_agiz_toprak", crumbled(pile, way, clod, fallen)))
+        heaps.append(bpy.data.objects.new("KIYI_agiz_toprak", crumbled(pile, way, clod, fallen, np.array(place.inverted()))))
         col.objects.link(heaps[-1])
-    # from inside, somebody holds on to the stone: a scanned arm, bled white by the lake, wet to the nails
-    arm = scanned("kol_just8", shade=(1.0, 1.0, 1.0), middle=False)[0]
-    hand = bpy.data.objects.new("KIYI_agiz_el", arm)
-    hand.matrix_world = place @ Matrix.LocRotScale(Vector(EL), Matrix.Rotation(math.radians(-14), 3, "X"), (1.0, 1.0, 1.0))
+    spot = np.array(AGIZ) + STAND[1] * out + STAND[0] * left
+    print("KIYI agiz: fenerin yeri suyun", round(1000 * (pressed(heaps, spot) - ay.LAKE_Z)), "mm üstünde", flush=True)
+    # from inside, somebody holds on to the stone: a left hand scanned as it grasps, its pads on the scanned edge (kiyi_yap.py), bled white
+    # by the lake; its arm comes up out of the black water
+    hand = bpy.data.objects.new("KIYI_agiz_el", drowned_skin(scanned("el_kavrayan_thunk3d", middle=False)[0]))
+    hand.matrix_world = place
     col.objects.link(hand)
-    for m in arm.materials:
-        skin = next(k for k in m.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
-        n = ay.Nodes(m.node_tree)
-        pale = n.mix(1.0, n.add("HueSaturation", Color=skin.inputs["Base Color"].links[0].from_socket, Saturation=0.45).outputs[0], (0.34, 0.39, 0.38), "MULTIPLY")
-        soil = n.ramp(n.noise(38.0, 6.0), 0.50, 0.66)
-        tips = n.ramp(n.add("SeparateXYZ", Vector=n.add("TexCoord").outputs["Object"]).outputs[1], -0.06, -0.17)
-        n.put(skin.inputs["Base Color"], n.mix(n.calc("MULTIPLY", soil, n.calc("ADD", 0.35, n.calc("MULTIPLY", tips, 0.6))), pale, (0.020, 0.016, 0.011)))
-        n.put(skin.inputs["Roughness"], n.ramp(n.noise(60.0, 4.0), 0.35, 0.65, 0.26, 0.52))
-        skin.inputs["Subsurface Weight"].default_value, skin.inputs["Subsurface Scale"].default_value = 0.12, 0.006
     for m in stone.materials:  # the water that ran from it down the stone
         skin = next(k for k in m.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
         n = ay.Nodes(m.node_tree)
         at = n.add("TexCoord")
         at.object = hand
-        x, y, z = n.add("SeparateXYZ", Vector=at.outputs["Object"]).outputs
+        x, y, z = n.add("SeparateXYZ", Vector=n.add("Mapping", Vector=at.outputs["Object"], Location=(0.0, 0.385, -0.495)).outputs[0]).outputs
         run = n.noise(1.0, 4.0, n.add("Mapping", Vector=at.outputs["Object"], Scale=(3.0, 24.0, 3.2)).outputs[0])
-        beside = n.calc("ABSOLUTE", n.calc("ADD", y, 0.085))
+        beside = n.calc("ABSOLUTE", y)
         under = n.calc("MULTIPLY", n.ramp(z, 0.075, 0.01), n.ramp(n.calc("ADD", beside, n.calc("MULTIPLY", n.calc("SUBTRACT", run, 0.5), 0.16)), 0.115, 0.080))
-        wet = n.calc("MULTIPLY", n.calc("MULTIPLY", under, n.ramp(x, -0.12, -0.07)), n.ramp(n.calc("ADD", run, n.calc("MULTIPLY", z, 0.45)), 0.26, 0.52))
+        wet = n.calc("MULTIPLY", n.calc("MULTIPLY", under, n.ramp(x, -0.05, 0.0)), n.ramp(n.calc("ADD", run, n.calc("MULTIPLY", z, 0.45)), 0.26, 0.52))
         n.put(skin.inputs["Base Color"], n.mix(wet, skin.inputs["Base Color"].links[0].from_socket, n.mix(1.0, skin.inputs["Base Color"].links[0].from_socket, (0.42, 0.42, 0.40), "MULTIPLY")))
         n.put(skin.inputs["Roughness"], n.mix(wet, skin.inputs["Roughness"].links[0].from_socket, 0.14))
-    # after two metres and a half of stone comes nothing
+    # after a metre and three quarters of stone comes nothing
     end = bpy.data.meshes.new("KIYI_agiz_dip")
     end.from_pydata([(-1.75, -0.9, -0.4), (-1.75, 0.9, -0.4), (-1.75, 0.9, 1.1), (-1.75, -0.9, 1.1)], [], [(0, 1, 2, 3)])
     m, n = ay.fresh("KIYI_agiz_dip")
@@ -698,29 +1044,35 @@ def mouth(col, land):
         if grid(rise, x, y) < 0.25 and not on_stone or z < ay.LAKE_Z + 0.30 or on_stone and (grid(steep, x, y) > 1.6 or rnd.random() < 0.4):
             continue
         wood_ = rnd.random() < 0.10 and not on_stone
-        o = bpy.data.objects.new("KIYI_agiz_ot", rnd.choice(litter_ if wood_ else grass))
+        o = bpy.data.objects.new("KIYI_agiz_dal" if wood_ else "KIYI_agiz_ot", rnd.choice(litter_ if wood_ else grass))
         lean = 0.0 if wood_ else (0.75 if -0.1 < u < 0.7 else 0.20) + rnd.gauss(0, 0.15)
         size = rnd.uniform(0.35, 0.6) if wood_ else rnd.uniform(0.6, 1.25)
         o.matrix_world = Matrix.LocRotScale(Vector((x, y, z - 0.02)), Matrix.Rotation(turn + rnd.gauss(0, 0.5), 3, "Z") @ Matrix.Rotation(lean, 3, "Y") @ Matrix.Rotation(rnd.uniform(0, 6.28), 3, "Z"), (size, size, size))
         col.objects.link(o)
         n_ += 1
-    # stones that have fallen out of it lie half sunk in what came down before them
+    # stones that have fallen out of it lie in what came down before them
     rocks = [r for k in ("rock_moss_set_01", "rock_moss_set_02") for r in scanned(k, shade=(0.23, 0.22, 0.20))]
     for m in {m for r in rocks for m in r.materials}:
         weathered(m)
+        strewn(m)
     bm = bmesh.new()
     for o in heaps:
         bm.from_mesh(o.data)
     under = BVHTree.FromBMesh(bm)
     bm.free()
     span = {r.name: np.ptp(np.array([c.co for c in r.vertices]), axis=0) for r in rocks}
-    lies = []
+    lies, mud = [], bpy.data.objects["KIYI_toprak"]
+
+    def bottom(x, y):
+        """How high the bed of the lake is there."""
+        hit, over = mud.ray_cast(Vector((x, y, 9.0)), Vector((0, 0, -1)))[:2]
+        return over.z if hit else -9.0
 
     def lay_stone(v, u, wide, limit):
-        """Drops one on whatever lies there already; over the limit nothing stays lying."""
+        """Holds one over what lies there already; over the limit nothing stays lying."""
         x, y = AGIZ[0] + u * out[0] + v * left[0], AGIZ[1] + u * out[1] + v * left[1]
         top = under.ray_cast(Vector((x, y, 4.0)), Vector((0, 0, -1)))[0]
-        z = max(top.z if top else -9.0, grid(np.fmax(Z, np.nan_to_num(slopes, nan=-9.0)), x, y),
+        z = max(top.z if top else -9.0, bottom(x, y), grid(np.fmax(Z, np.nan_to_num(slopes, nan=-9.0)), x, y),
                 *(q[3] + 0.42 * math.sqrt(max(q[2] ** 2 - (2 * math.hypot(v - q[0], u - q[1])) ** 2, 0.0)) if math.hypot(v - q[0], u - q[1]) < q[2] / 2 else -9.0 for q in lies))
         if z > ay.LAKE_Z + limit:
             return
@@ -729,7 +1081,7 @@ def mouth(col, land):
         o = bpy.data.objects.new("KIYI_agiz_tas", rock)
         o.matrix_world = Matrix.LocRotScale(Vector((x, y, z - 0.14 * wide)), Matrix.Rotation(rnd.uniform(0, 6.28), 3, "Z") @ Matrix.Rotation(rnd.gauss(0, 0.45), 3, "X") @ Matrix.Rotation(rnd.gauss(0, 0.45), 3, "Y"), (size, size, size))
         col.objects.link(o)
-        lies.append((v, u, wide, z))
+        lies.append((v, u, wide, z, o))
 
     for _ in range(20000):
         if len(lies) >= 190:
@@ -742,7 +1094,33 @@ def mouth(col, land):
     # in the corner between the wall and the broken bank they lie on each other
     for k in range(90):
         v, u = -1.16 + rnd.gauss(0, 0.17), 0.10 + abs(rnd.gauss(0, 0.22))
-        lay_stone(v, u, rnd.triangular(0.16, 0.44, 0.26) if k < 45 else rnd.triangular(0.07, 0.20, 0.12), 0.86 - 0.9 * abs(v + 1.16) - 0.7 * u)
+        lay_stone(v, u, rnd.triangular(0.16, 0.44, 0.26) if k < 45 else rnd.triangular(0.07, 0.20, 0.12), 1.02 - 1.1 * abs(v + 1.16) - 0.8 * u)
+    # let go, they fall, roll and lean on each other until they lie still; what would block the way in, the lake has long since taken
+
+    def skin_of(o):
+        return otur.skin(o.data)[0] @ np.array(o.matrix_world.to_3x3()).T + np.array(o.matrix_world.translation)
+
+    def clear_of_it(o):
+        """Whether it leaves him the place for his lantern."""
+        q = skin_of(o)
+        return not ((np.hypot(q[:, 0] - spot[0], q[:, 1] - spot[1]) < 0.12) & (q[:, 2] > ay.LAKE_Z)).any()
+
+    def open_way(o):
+        """Whether nothing of it stands out of the water between him who kneels there and the hand: there the lake lies open and black."""
+        q = skin_of(o)
+        q = q[q[:, 2] > ay.LAKE_Z - 0.01]
+        u, v = ((q[:, 0] - AGIZ[0]) * k[0] + (q[:, 1] - AGIZ[1]) * k[1] for k in (out, left))
+        return not ((v > WAY_IN[0]) & (v < WAY_IN[1]) & (u < WAY_IN[2])).any()
+
+    def beside(o):
+        return open_way(o) and clear_of_it(o)
+
+    bed = [(hump, 0.02), (ob, 0.0), (mud, 0.04), *((o, 0.03) for o in heaps), *((o, 0.0) for o in [*banks, *(o for o in col.objects if o.get("kutuk"))])]
+    gone = dusur.settle([q[4] for q in lies], bed, weigh=2500.0, rub=0.8, stays=beside)
+    stones = [q[4] for q in lies if q[4] not in gone]
+    for o in gone:
+        bpy.data.objects.remove(o)
+    print("KIYI agiz", len(stones), "taş düşüp durdu,", len(gone), "kaldırıldı: ya yolu kapatıyordu ya durmuyordu", flush=True)
     # and between them, crumbs of the earth itself
     crumbs = []
     for r in rocks:
@@ -761,50 +1139,298 @@ def mouth(col, land):
             continue
         rock, wide = rnd.choice(crumbs), 0.012 + 0.05 * rnd.random() ** 2.5
         size = wide / max(span[rock.name])
+        if math.hypot(x - spot[0], y - spot[1]) < 0.09 + wide:
+            continue
         o = bpy.data.objects.new("KIYI_agiz_kesek", rock)
         o.matrix_world = Matrix.LocRotScale(Vector((x, y, top.z - 0.1 * wide)), Matrix.Rotation(rnd.uniform(0, 6.28), 3, "Z") @ Matrix.Rotation(rnd.uniform(0, 6.28), 3, "X"), (size, size, size * 0.8))
         col.objects.link(o)
-    print("KIYI agiz", len(lies), "taş", flush=True)
-    k = 0
+    k, twigs = 0, [o for o in col.objects if o.name.startswith("KIYI_agiz_dal")]
     while k < 110:  # tufts, twigs and bark that came down with the earth
         v, u = rnd.choice((-1, 1)) * rnd.uniform(0.55, 1.5) + 0.15, rnd.uniform(0.02, 1.1)
         x, y = AGIZ[0] + u * out[0] + v * left[0], AGIZ[1] + u * out[1] + v * left[1]
         z = grid(np.fmax(Z, np.nan_to_num(slopes, nan=-9.0)), x, y)
         k += 1
-        if z < ay.LAKE_Z + 0.03:
+        if z < ay.LAKE_Z + 0.03 or math.hypot(x - spot[0], y - spot[1]) < 0.25:
             continue
         dead = rnd.random() < 0.6
-        o = bpy.data.objects.new("KIYI_agiz_ot", rnd.choice(litter_ if dead else grass))
+        o = bpy.data.objects.new("KIYI_agiz_dal" if dead else "KIYI_agiz_ot", rnd.choice(litter_ if dead else grass))
         size = rnd.uniform(0.18, 0.45) if dead else rnd.uniform(0.35, 0.8)
         o.matrix_world = Matrix.LocRotScale(Vector((x, y, z - 0.01)), Matrix.Rotation(turn + rnd.gauss(0, 0.6), 3, "Z") @ Matrix.Rotation(rnd.uniform(0.3, 0.9), 3, "Y") @ Matrix.Rotation(rnd.uniform(0, 6.28), 3, "Z"), (size, size, size))
         col.objects.link(o)
-    for _ in range(70):  # what floats is drawn into it, thicker towards the hole
+        if dead:
+            twigs.append(o)
+
+    def highest(o):
+        q = skin_of(o)
+        return q[q[:, 2].argmax()].tolist()
+
+    def buried(o):
+        x, y, z = highest(o)
+        return bottom(x, y) > z
+
+    gone = dusur.settle(twigs, [*bed, *((o, 0.0) for o in stones)], weigh=SOAKED, rub=0.7, stays=lambda o: highest(o)[2] > ay.LAKE_Z and not buried(o) and clear_of_it(o) and open_way(o))
+    twigs = [o for o in twigs if o not in gone]
+    gone += [o for o in stones if buried(o)]  # over the smallest stones the mud of the bed has closed; wood under water has long since floated away
+    stones = [o for o in stones if o not in gone]
+    for o in gone:
+        bpy.data.objects.remove(o)
+    print("KIYI agiz", len(twigs), "dal ve kabuk düşüp durdu,", len(gone), "parça suya ya da çamura gitti ya da durmadı", flush=True)
+    # what floats is drawn into it, thicker towards the hole, and turns its end to it; soaked, it lies with four fifths of it under water, and nothing
+    # goes through anything
+    shape = {m.name: otur.skin(m) for m in litter_}
+    around = [surface(o) for o in (ob, hump, hand, *heaps, *stones)]
+    n, floats = 0, 0
+    while floats < 46 and n < 2000:
+        n += 1
         u = 2.6 * rnd.random() ** 1.5 - 0.15
         v = 0.12 + rnd.gauss(0, 0.16 + 0.22 * max(u, 0))
-        o = bpy.data.objects.new("KIYI_agiz_yuzen", rnd.choice(litter_))
-        size = rnd.uniform(0.10, 0.34)
-        o.matrix_world = Matrix.LocRotScale(Vector((AGIZ[0] + u * out[0] + v * left[0], AGIZ[1] + u * out[1] + v * left[1], ay.LAKE_Z - 0.002)), Matrix.Rotation(turn + rnd.gauss(0, 0.5), 3, "Z"), (size, size, size * 0.7))
+        me = rnd.choice(litter_)
+        co, size = shape[me.name][0], rnd.uniform(0.10, 0.34)
+        along = turn + math.atan2(v - 0.10, u + 0.35) + (math.pi / 2 if np.ptp(co[:, 1]) > np.ptp(co[:, 0]) else 0.0) + rnd.gauss(0, 0.30)
+        o = bpy.data.objects.new("KIYI_agiz_yuzen", me)
+        o.matrix_world = Matrix.LocRotScale(Vector((AGIZ[0] + u * out[0] + v * left[0], AGIZ[1] + u * out[1] + v * left[1], ay.LAKE_Z - size * float(np.quantile(co[:, 2], 0.8)))), Matrix.Rotation(along, 3, "Z"), (size, size, size))
+        mine = surface(o)
+        if any(mine.overlap(k) for k in around):
+            bpy.data.objects.remove(o)
+            continue
+        around.append(mine)
         col.objects.link(o)
-    print("KIYI agiz", int(there.sum()), "tumsek yüzü,", n_, "ot", [(g.name, len(g.polygons)) for g in grass][:6], flush=True)
+        floats += 1
+    print("KIYI agiz", int(there.sum()), "tumsek yüzü,", floats, "yüzen dal ve kabuk,", n_, "ot", [(g.name, len(g.polygons)) for g in grass][:6], flush=True)
+
+
+def leaves_of(n, way):
+    """The scan of dead leaves with its cut-out, wet: colour, cut-out, roughness, height."""
+    maps = {}
+    for k in ("BaseColor", "Opacity", "Roughness", "Bump"):
+        x = n.add("TexImage", Vector=way)
+        x.image = ay.picture(KUTUP / f"materials/leaves/Dead_Leaves_sk4namn_4K_{k}.jpg", k != "BaseColor")
+        maps[k] = x.outputs[0]
+    colour = n.mix(1.0, n.add("HueSaturation", Color=maps["BaseColor"], Saturation=0.7).outputs[0], (0.30, 0.28, 0.25), "MULTIPLY")
+    return colour, n.ramp(maps["Opacity"], 0.4, 0.6), n.calc("MULTIPLY", maps["Roughness"], 0.55), maps["Bump"]
+
+
+def strewn(m):
+    """The autumn's leaves lie wherever something is flat enough to hold them, seen from above."""
+    n = ay.Nodes(m.node_tree)
+    skin = next(k for k in m.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
+    colour, cut, rough, high = leaves_of(n, n.add("Mapping", Vector=n.here(), Location=(0.17, 0.53, 0.0), Rotation=(0.0, 0.0, 1.1), Scale=(0.6, 0.6, 1.0)).outputs[0])
+    up = n.add("SeparateXYZ", Vector=n.add("NewGeometry").outputs["Normal"]).outputs[2]
+    over = n.calc("SUBTRACT", n.add("SeparateXYZ", Vector=n.here()).outputs[2], ay.LAKE_Z)
+    flat = n.ramp(n.calc("ADD", up, n.calc("MULTIPLY", n.calc("SUBTRACT", n.noise(2.3, 4.0), 0.5), 0.7)), 0.50, 0.66)
+    lies = n.calc("MULTIPLY", n.calc("MULTIPLY", cut, flat), n.ramp(over, 0.015, 0.03))
+    for name, new in (("Base Color", colour), ("Roughness", rough)):
+        socket = skin.inputs[name]
+        n.put(socket, n.mix(lies, socket.links[0].from_socket if socket.links else socket.default_value, new))
+    relief = n.add("Bump", Height=n.calc("MULTIPLY", n.calc("ADD", 0.5, high), lies), Distance=0.006, Strength=0.8)
+    for k in skin.inputs["Normal"].links:
+        n.put(relief.inputs["Normal"], k.from_socket)
+    n.put(skin.inputs["Normal"], relief.outputs[0])
+
+
+def piece(line, box, risen, m):
+    """One leaf, twig or crumb of the scan as a thing of its own, with the outline and the shape it had there: a leaf is soaked, half its curl has gone out of it,
+    and where it hangs lowest it lies on the water; a twig is round, and half in it. Also gives back its points in centimetres, for the way it drifts."""
+    mid = (line.min(0) + line.max(0)) / 2
+    p = 2.0 * (line - mid)  # the scan is two metres wide
+    across = np.linalg.eigh(np.cov(p.T))[1][:, 0]
+    long, wide = np.ptp(p @ (-across[1], across[0])), np.ptp(p @ across)
+    a, b = p, np.roll(p, -1, 0)
+
+    def to_rim(q):
+        t = np.clip(((q[:, None] - a) * (b - a)).sum(-1) / np.maximum(((b - a) ** 2).sum(-1), 1e-12), 0, 1)
+        return np.linalg.norm(q[:, None] - a - t[..., None] * (b - a), axis=-1).min(1)
+
+    def within(step, off):
+        q = np.stack(np.meshgrid(*(np.arange(p[:, k].min() + step / 2, p[:, k].max(), step) for k in (0, 1)), indexing="ij"), -1).reshape(-1, 2)
+        side = (a[:, 1] > q[:, 1:]) != (b[:, 1] > q[:, 1:])
+        rise = np.where(np.abs(b[:, 1] - a[:, 1]) < 1e-9, 1e-9, b[:, 1] - a[:, 1])
+        q = q[(side & (q[:, :1] < a[:, 0] + (q[:, 1:] - a[:, 1]) * (b[:, 0] - a[:, 0]) / rise)).sum(1) % 2 == 1]
+        return q[to_rim(q) > off] if len(q) else q
+
+    step = max(0.0022, long / 60)
+    co, _, faces, *_ = delaunay_2d_cdt([Vector(q) for q in np.concatenate([p, within(step, 0.35 * step)])], [(k, (k + 1) % len(p)) for k in range(len(p))], [], 1, 1e-7)
+    co = np.array(co)
+    off = to_rim(co)
+    if wide < 0.28 * long:
+        r = off.max()
+        high = np.sqrt(np.maximum(r * r - (r - off) ** 2, 0))
+    else:
+        q = (co / 2 + mid) * 2048 - 0.5 - box[:2]
+        i, j = (np.clip(q[:, k].astype(int), 0, box[2 + k] - 2) for k in (0, 1))
+        s, t = q[:, 0] - i, q[:, 1] - j
+        high = (risen[j, i] * (1 - s) + risen[j, i + 1] * s) * (1 - t) + (risen[j + 1, i] * (1 - s) + risen[j + 1, i + 1] * s) * t
+        high = 0.5 * (high - np.percentile(high, 30))
+    me = bpy.data.meshes.new("KIYI_yaprak")
+    me.from_pydata([(*q, h) for q, h in zip(co, np.maximum(high, 0), strict=True)], [], faces)
+    uv = (co / 2 + mid)[[v for f in faces for v in f]]
+    me.uv_layers.new(name="tarama").data.foreach_set("uv", uv.astype(np.float32).ravel())
+    me.shade_smooth()
+    me.materials.append(m)
+    return me, 100 * np.concatenate([p, within(0.01, 0.0)])
+
+
+def standing_in_it(col, free, x0, y0):
+    """Takes from a map of the water, a centimetre a point, all that something stands in."""
+    bpy.context.view_layer.update()
+    rng, known = np.random.default_rng(8), {}
+    size = np.array(free.shape) / 100
+    for o in col.objects:
+        if o.type != "MESH" or o.name.startswith(("KIYI_toprak", "KIYI_su_", "KIYI_turba", "KIYI_golge", "KIYI_ziyaretci", "GOL_")):
+            continue
+        m = np.array(o.matrix_world)
+        corner = np.array(o.bound_box) @ m[:3, :3].T + m[:3, 3] - (x0, y0, ay.LAKE_Z)
+        if (corner.max(0) < (0, 0, -0.02)).any() or (corner.min(0) > (*size, 0.02)).any():
+            continue
+        if o.data.name not in known:
+            known[o.data.name] = otur.skin(o.data)
+        v, t = known[o.data.name]
+        t = (v @ m[:3, :3].T + m[:3, 3] - (x0, y0, ay.LAKE_Z))[t]
+        t = t[(t[..., 2].min(1) < 0.02) & (t[..., 2].max(1) > -0.02)]
+        area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2
+        k = np.repeat(np.arange(len(t)), np.clip(area * 3e4, 3, 5000).astype(int))
+        a, b = rng.random((2, len(k), 1))
+        a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+        q = t[k, 0] + a * (t[k, 1] - t[k, 0]) + b * (t[k, 2] - t[k, 0])
+        i, j = (100 * q[np.abs(q[:, 2]) < 0.025, :2]).astype(int).T
+        there = (i >= 0) & (i < free.shape[0]) & (j >= 0) & (j < free.shape[1])
+        free[i[there], j[there]] = False
+
+
+def drifting(col, land):
+    """What the autumn has thrown on the lake, cut one by one out of a scan of the floor of a wood (su_yap.py). The lake creeps into the stone mouth and
+    takes it along; it stays where something holds it: at the trunk, along the car, in the reeds, and in a raft before the mouth itself (su.py)."""
+    x0, y0, wide, high = -14.0, -14.0, 27.0, 15.0
+    X, Y = np.meshgrid(np.arange(x0 + 0.025, x0 + wide, 0.05), np.arange(y0 + 0.025, y0 + high, 0.05), indexing="ij")
+    B = land.base(X, Y)
+    free = (ay.LAKE_Z - land.relief(X, Y, B, land.patch(X, Y)) > 0.012).repeat(5, 0).repeat(5, 1)
+    standing_in_it(col, free, x0, y0)
+    coarse = free.reshape(free.shape[0] // 10, 10, -1, 10).all((1, 3))
+    _, out, _ = mouth_frame()
+    X, Y = np.meshgrid(x0 + 0.05 + 0.1 * np.arange(coarse.shape[0]), y0 + 0.05 + 0.1 * np.arange(coarse.shape[1]), indexing="ij")
+    sink = np.hypot(X - AGIZ[0] + 0.25 * out[0], Y - AGIZ[1] + 0.25 * out[1]) < 0.30
+    way, reached = su.stream(coarse | sink, sink)
+    m, n = ay.fresh("KIYI_yaprak")
+    colour, _, rough, relief = leaves_of(n, n.add("UVMap").outputs[0])
+    n.put(n.add("OutputMaterial").inputs[0], n.add("BsdfPrincipled", Base_Color=colour, Roughness=rough, Normal=n.add("Bump", Height=relief, Distance=0.0015, Strength=0.8).outputs[0]).outputs[0])
+    z, rng = np.load(KUTUP / "su/yapraklar.npz"), np.random.default_rng(12)
+    risen = np.split(z["boy"], np.cumsum(z["kutu"][:-1, 2] * z["kutu"][:-1, 3]))
+    kinds = [piece(line.astype(float), box, h.reshape(box[3], box[2]), m) for line, box, h in zip(np.split(z["kenar"], z["son"][:-1]), z["kutu"], risen, strict=True)]
+    big = np.array([np.ptp(points, axis=0).max() > 5.0 for _, points in kinds])
+    off, to = 4.0 * np.sqrt(rng.random(YAPRAK[1])), rng.uniform(0, 6.283, YAPRAK[1])
+    start = np.concatenate([rng.uniform((0, 0), (wide, high), (YAPRAK[0], 2)), np.stack([AGIZ[0] - x0 + off * np.cos(to), AGIZ[1] - y0 + off * np.sin(to)], -1)])
+    start = start[(start > 0).all(1) & (start < (wide, high)).all(1)]
+    start = start[reached[tuple((10 * start).astype(int).T)]]
+    which = [int(rng.choice(np.flatnonzero(big == (rng.random() < 0.5)))) for _ in start]
+    lies = su.adrift(free, way, 100 * start, [kinds[k][1] for k in which], 220)
+    for i, x, y, turn, under in lies:
+        o = bpy.data.objects.new("KIYI_yaprak", kinds[which[i]][0])
+        o.matrix_world = Matrix.Translation((x0 + x, y0 + y, ay.LAKE_Z + 0.0004 + 0.0012 * under)) @ Matrix.Rotation(turn, 4, "Z")
+        col.objects.link(o)
+    print("KIYI suda yüzen", len(lies), "parça,", sum(under > 0 for *_, under in lies), "tanesi ötekinin kenarında; ağza giden yol", round(100 * reached.mean()), "% su", flush=True)
+
+
+def left_alone(col):
+    """Her hair lies on the lake and reaches before the empty place; what floats there has kept away from it."""
+    hair = col.objects["KIYI_sac"].data
+    at = np.empty((len(hair.points), 3), np.float32)
+    hair.points.foreach_get("position", at.ravel())
+    at = at[::70, :2]
+    near = [o for o in col.objects if o.name.startswith("KIYI_yaprak") and np.hypot(*(at - np.array(o.location.xy)).T).min() < 0.60]
+    bpy.data.batch_remove(near)
+    print("KIYI saçın çevresinden çekilen yaprak", len(near), flush=True)
 
 
 def lantern(col):
-    """What he holds up when he bends down to the mouth; only that view has it."""
-    light = bpy.data.lights.new("D1_fener", "POINT")
-    light.energy, light.color, light.shadow_soft_size = 420.0, (1.0, 0.74, 0.50), 0.03
-    ob = bpy.data.objects.new("D1_fener", light)
-    ob.location = (6.3, -0.05, 1.25)
-    ob.hide_render = True
-    col.objects.link(ob)
+    """The visitor has put his lantern down beside the mouth to look in, and turned its wick up: low at the water's edge, so that it rakes over the wall and throws
+    the hand's shadow up the stone. It stands as its weight lets it stand on the earth he has pressed flat. Only the view into the mouth has it: in all the others
+    it still hangs on the trunk, or he carries it."""
+    _, out, left = mouth_frame()
+    spot = np.array(AGIZ) + STAND[1] * out + STAND[0] * left
+    scans = scanned("Lantern_01", shade=None, middle=False)
+    near = [o for o in col.objects if o.name.startswith(("KIYI_agiz_to", "KIYI_agiz_ta", "KIYI_agiz_tu"))]  # earth, stones, hump
+    # its pipes beside the flame for him who looks, and their shadows beside the hand
+    place, tilt = fener.stands(scans, spot, (95, 85, 105, 75, 115), otur.Ground([o.name for o in near], spot[None], 0.2))
+    v, t = otur.skin(fener.brass(scans))
+    stands = BVHTree.FromPolygons([place @ Vector(p) for p in v.tolist()], t[v[t][..., 2].min(1) > 0.015].tolist(), all_triangles=True)
+    clash = [o.name for o in col.objects if o.type == "MESH" and o.name.startswith("KIYI_agiz") and stands.overlap(surface(o))]
+    print("DENGE fener ağzın yanında", round(tilt, 1), "derece eğik, tabanı suyun", round(1000 * (place.translation.z - ay.LAKE_Z)), "mm üstünde, dokunduğu", clash, flush=True)
+    if clash:
+        raise SystemExit("KIYI: fener ağzın yanında bir şeyin içinde")
+    there = set(col.objects)
+    fener.lit(col, "D1_agiz", place, "alevi titrer, elin gölgesi taşın üstünde onunla oynar; ziyaretçi fenerini alınca ağız kararır", scans, AGIZ_FENER, 2.0)
+    for o in set(col.objects) - there:
+        o.hide_render = True
 
 
 # --- The car ------------------------------------------------------------------------------------------------
 
-EGIM, YATIK = 15.0, -5.0  # how far its nose stands up, how far it leans to its left, in degrees
+# Where the calculation of its rest begins (denge.py), so that it is there in a few turns: pitch and roll in radians, the four springs, the trunk's
+# height, tilt, place, thickness and roll. Free to choose are only the trunk's middle across the car and its turn.
+DURUS = (0.3421, -0.0543, -0.0437, 0.0059, -0.0014, -0.0334, 0.2997, 0.0396, -11.0094, 1.2352, 2.6809)
+KUTUK_X, KUTUK_YON = 1.05, 3.32
+KUTUK_DAL = (2.267, -10.16, 0.35)  # where on the trunk's thin arm the lantern hangs, and its turn: there a handle lies lowest, it neither slides nor swings round
+
+
+def laid(n, folder, size, shift=(0.0, 0.0, 0.0)):
+    """A photograph of a surface on a thing, in that thing's own frame: colour, height, roughness."""
+    at = n.add("Mapping", Vector=n.add("TexCoord").outputs["Object"], Location=shift, Scale=(1 / size, 1 / size, 1 / size)).outputs[0]
+    out = {}
+    for k in ("diff", "disp", "rough"):
+        x = n.add("TexImage", Vector=at)
+        x.image, x.projection, x.projection_blend = ay.picture(next((KUTUP / "materials" / folder).glob(f"*_{k}_2k.*")), k != "diff"), "BOX", 0.25
+        out[k] = x.outputs[0]
+    return out
+
+
+# where such a car goes first, in its own frame, both sides alike: behind the front wheel, the feet of the doors, under the lamps
+ZAYIF = (((0.78, -0.80, 0.34), 0.24), ((0.79, -0.44, 0.30), 0.20), ((0.70, -1.90, 0.36), 0.20), ((0.79, 0.30, 0.50), 0.22))
+
+
+def rotten(m):
+    """Forty years in the lake. The paint has come off in plates down to a red sheet: where, is taken from the photograph of such a sheet
+    (rusty_metal_04), what is left of it keeps the wreck's own picture. Low down hardly any is left (rusty_metal_05), and where the car is
+    weakest the sheet itself is gone."""
+    nt = m.node_tree
+    n = ay.Nodes(nt)
+    skin = next(k for k in nt.nodes if k.type == "BSDF_PRINCIPLED")
+    paint = skin.inputs["Base Color"].links[0].from_socket
+    x, y, z = n.add("SeparateXYZ", Vector=n.add("TexCoord").outputs["Object"]).outputs
+    plates, bare = laid(n, "rusty_metal_04", 2.0, (0.13, 0.41, 0.30)), laid(n, "rusty_metal_05", 0.8, (0.2, 0.0, 0.1))
+
+    def red(colour):
+        r, _g, b = n.add("SeparateColor", Color=colour).outputs
+        return n.ramp(n.calc("DIVIDE", r, n.calc("ADD", b, 0.004)), 1.3, 2.4)
+
+    deep = n.ramp(bare["disp"], 0.425, 0.395)
+    aside = n.add("CombineXYZ", X=n.calc("ABSOLUTE", x), Y=y, Z=z).outputs[0]
+    ring = n.calc("ABSOLUTE", n.calc("SUBTRACT", n.calc("SQRT", n.calc("ADD", n.calc("POWER", n.calc("ADD", y, 1.26), 2.0), n.calc("POWER", n.calc("SUBTRACT", z, 0.30), 2.0))), 0.36))
+    weak = n.calc("MULTIPLY", n.ramp(ring, 0.09, 0.0, 0.0, 0.62), n.ramp(n.calc("ABSOLUTE", x), 0.55, 0.65))
+    for at, r in ZAYIF:
+        off = n.add("VectorMath", Vector=aside)
+        off.operation, off.inputs[1].default_value = "DISTANCE", at
+        weak = n.calc("MAXIMUM", weak, n.ramp(off.outputs["Value"], r, 0.2 * r))
+    low = n.ramp(n.calc("ADD", n.calc("ADD", z, n.calc("MULTIPLY", weak, -0.35)), n.calc("MULTIPLY", n.calc("SUBTRACT", plates["disp"], 0.49), 2.2)), 0.40, 0.46, 1.0, 0.0)
+    rust = n.mix(low, red(plates["diff"]), red(bare["diff"]))
+    stained = n.mix(1.0, paint, n.mix(1.0, plates["diff"], (3.6, 3.7, 3.9), "MULTIPLY"), "MULTIPLY")
+    eaten = n.mix(low, n.mix(1.0, plates["diff"], (0.85, 0.72, 0.66), "MULTIPLY"), n.mix(1.0, bare["diff"], (0.42, 0.36, 0.36), "MULTIPLY"))
+    n.put(skin.inputs["Base Color"], n.mix(rust, stained, eaten))
+    n.put(skin.inputs["Roughness"], n.mix(rust, 0.34, n.ramp(n.mix(low, plates["rough"], bare["rough"]), 0.4, 0.9, 0.42, 0.85)))
+    n.put(skin.inputs["Coat Weight"], n.mix(rust, 0.45, 0.22))
+    skin.inputs["Coat Roughness"].default_value = 0.16
+    high = n.calc("ADD", n.mix(low, n.ramp(plates["disp"], 0.44, 0.56), n.ramp(bare["disp"], 0.39, 0.44)), n.calc("MULTIPLY", rust, -0.45))
+    relief = n.add("Bump", Height=high, Distance=0.0045, Strength=1.0).outputs[0]
+    n.put(skin.inputs["Normal"], relief)
+    n.put(skin.inputs["Coat Normal"], relief)
+    gone = n.add("MixShader", Fac=n.ramp(n.calc("ADD", n.calc("MULTIPLY", weak, 0.7), n.calc("ADD", n.calc("MULTIPLY", deep, 0.45), n.calc("MULTIPLY", n.noise(13.0, 6.0), 0.9))), 1.16, 1.19))
+    n.put(gone.inputs[1], skin.outputs[0])
+    n.put(gone.inputs[2], n.add("BsdfTransparent").outputs[0])
+    n.put(next(k for k in nt.nodes if k.type == "OUTPUT_MATERIAL").inputs[0], gone.outputs[0])
 
 
 def muddied(m):
-    """What the lake has left on it: up to the waterline the mud of its floor, above it a thin film that has run down."""
+    """What the lake has left on it: up to the waterline the mud of its floor, above it a thin film that has run down, silt on all that
+    looks up."""
     nt = m.node_tree
     skin = next((k for k in nt.nodes if k.type == "BSDF_PRINCIPLED"), None)
     if not skin:
@@ -815,20 +1441,27 @@ def muddied(m):
     torn = n.calc("MULTIPLY", n.calc("SUBTRACT", n.noise(5.0, 6.0), 0.5), 0.34)
     thick = n.ramp(n.calc("ADD", high, torn), 0.03, 0.15, 1.0, 0.0)
     film = n.calc("MULTIPLY", n.ramp(n.calc("ADD", high, n.calc("MULTIPLY", torn, 2.2)), 0.10, 0.75, 0.75, 0.0), n.ramp(mud["disp"], 0.35, 0.65, 0.25, 1.0))
-    on = n.calc("MAXIMUM", thick, film)
+    silt = n.calc("MULTIPLY", n.ramp(n.add("SeparateXYZ", Vector=n.add("NewGeometry").outputs["Normal"]).outputs[2], 0.55, 0.92), n.ramp(n.calc("ADD", mud["disp"], torn), 0.38, 0.60, 0.15, 0.9))
+    on = n.calc("MAXIMUM", n.calc("MAXIMUM", thick, film), silt)
     dark = n.mix(1.0, mud["diff"], (0.20, 0.21, 0.17), "MULTIPLY")
-    # the hand's breadth the ripples keep wet: black and shining, a thread of pale scum on its upper edge
-    line = n.calc("ADD", high, n.calc("MULTIPLY", torn, 0.22))
-    wet, scum = n.ramp(line, 0.035, 0.065, 1.0, 0.0), n.calc("MULTIPLY", n.ramp(line, 0.045, 0.062), n.ramp(line, 0.066, 0.090, 1.0, 0.0))
+    # two hands' breadth of black slime the ripples keep wet, its upper edge run down in tongues; here and there a crust of dried scum on it
+    runs = n.noise(1.0, 4.0, n.add("Mapping", Vector=n.here(), Scale=(26.0, 26.0, 2.5)).outputs[0])
+    line = n.calc("ADD", high, n.calc("ADD", n.calc("MULTIPLY", torn, 0.35), n.calc("MULTIPLY", n.calc("SUBTRACT", runs, 0.5), 0.16)))
+    wet = n.ramp(line, 0.085, 0.120, 1.0, 0.0)
+    scum = n.calc("MULTIPLY", n.calc("MULTIPLY", n.ramp(line, 0.105, 0.125), n.ramp(line, 0.130, 0.165, 1.0, 0.0)), n.ramp(n.noise(9.0, 4.0), 0.52, 0.66))
     for name, over, soaked, left in (("Base Color", dark, (0.010, 0.011, 0.009), (0.16, 0.16, 0.12)), ("Metallic", 0.0, 0.0, 0.0), ("Roughness", 0.30, 0.10, 0.7)):
         s = skin.inputs[name]
         was = s.links[0].from_socket if s.links else tuple(s.default_value)[:3] if s.type == "RGBA" else s.default_value
         n.put(s, n.mix(n.calc("MULTIPLY", scum, 0.6), n.mix(wet, n.mix(on, was, over), soaked), left))
 
 
-def pressed_from_inside(pane, into):
-    """Its windows are pale with breath, and water has run down in it (a photograph of stained glass). Two hands have lain on the windscreen,
-    from inside, the left one slipping: there the fog is wiped off and the dark looks out."""
+YAN_EL = (-0.66, -0.40, 1.02)  # in the car's own frame: where a hand has slid down the window of the seat beside the driver
+
+
+def breathed_on(pane, into):
+    """Someone breathes behind its windscreen: only there the glass is blind, and the little lamp in the car's roof lets it glow; towards the
+    edges it clears (a photograph of stained glass), and one looks into the dark of the car. Water has run down in the breath, in the ways of a
+    scanned leak. Two hands have lain on it from inside, the left one slipping; and another has slid down the window beside the lantern."""
     bm = bmesh.new()
     bm.from_mesh(pane.data)
     tree = BVHTree.FromBMesh(bm)
@@ -841,35 +1474,421 @@ def pressed_from_inside(pane, into):
     size.operation, size.inputs["Scale"].default_value = "SCALE", 1 / 0.30
     ran = n.add("TexImage", Vector=size.outputs[0])
     ran.image, ran.projection = ay.picture(KUTUP / "materials/surfaceimperfections_011/SurfaceImperfections011_2K-JPG_Opacity.jpg", data=True), "BOX"
-    breath = wiped.inputs[2].links[0].from_node.inputs["Base Color"]
-    n.put(breath, n.mix(1.0, breath.links[0].from_socket, (2.1, 2.2, 2.2), "MULTIPLY"))
-    for x, z, tilt, side in ((-0.13, 1.00, 0.16, 1), (-0.46, 0.94, -0.30, -1)):
-        at, out, _face, _far = tree.find_nearest(into @ Vector((x, -11.70, z)))
-        out = out if out.y < 0 else -out  # the car looks along its own -y
+    drops = n.add("MixShader", Fac=0.6)  # fine drops throw most of the light on, into the eye that looks against it
+    n.put(drops.inputs[1], wiped.inputs[2].links[0].from_socket)
+    mist = n.add("MixShader", Fac=0.45)  # and nearly half of that hardly turned aside: round the little lamp behind it the pane is brightest
+    n.put(mist.inputs[1], n.add("BsdfTranslucent", Color=(0.62, 0.64, 0.62)).outputs[0])
+    n.put(mist.inputs[2], n.add("BsdfRefraction", Color=(0.62, 0.64, 0.62), Roughness=0.55, IOR=1.12).outputs[0])
+    n.put(drops.inputs[2], mist.outputs[0])
+    n.put(wiped.inputs[2], drops.outputs[0])
+    for spot, tilt, side, name in ((into @ Vector((-0.13, -11.70, 1.00)), 0.16, 1, "avuc"), (into @ Vector((-0.46, -11.70, 0.94)), -0.30, -1, "avuc_kayan"), (Vector(YAN_EL), 0.22, 1, "avuc_kayan")):
+        at, out, _face, _far = tree.find_nearest(spot)
+        out = out if min(out.x, out.y, key=lambda c: -abs(c)) < 0 else -out  # the car looks along its own -y, and its other side along -x
         up = (Vector((0, 0, 1)) - out * out.z).normalized()
         turn = Matrix((up.cross(out), up, out)).transposed() @ Matrix.Rotation(tilt, 3, "Z")
-        flat = n.add("Mapping", Vector=here, Location=at, Rotation=turn.to_euler(), Scale=(0.26 * side, 0.40, 1.0))
+        flat = n.add("Mapping", Vector=here, Location=at, Rotation=turn.to_euler(), Scale=(0.335 * side, 0.515, 1.0))  # her hand is seventeen centimetres long
         flat.vector_type = "TEXTURE"
         moved = n.add("VectorMath")
         n.put(moved.inputs[0], flat.outputs[0])
         moved.inputs[1].default_value = (0.5, 0.60, 0.0)
         im = n.add("TexImage", Vector=moved.outputs[0])
-        im.image, im.extension = ay.picture(KUTUP / "models/kol_just8/avuc.png", data=True), "CLIP"
-        print_ = im.outputs[0] if print_ is None else n.calc("MAXIMUM", print_, im.outputs[0])
-    n.put(wiped.inputs[0], n.calc("MULTIPLY", n.ramp(ran.outputs[0], 0.10, 0.80, 0.90, 0.45), n.calc("SUBTRACT", 1.0, n.calc("MULTIPLY", print_, 0.97))))
+        im.image, im.extension = ay.picture(KUTUP / f"models/kol_just8/{name}.png", data=True), "CLIP"
+        mine = n.calc("MULTIPLY", im.outputs[0], n.ramp(n.calc("ABSOLUTE", n.add("SeparateXYZ", Vector=flat.outputs[0]).outputs[2]), 0.12, 0.08))  # not on the pane across from it as well
+        print_ = mine if print_ is None else n.calc("MAXIMUM", print_, mine)
+    x, y, z = n.add("SeparateXYZ", Vector=here).outputs
+    aside = n.ramp(n.calc("ABSOLUTE", n.add("SeparateXYZ", Vector=n.add("TexCoord").outputs["Normal"]).outputs[0]), 0.55, 0.60)
+    runs = n.add("TexImage", Vector=n.add("CombineXYZ", X=n.calc("DIVIDE", n.mix(aside, x, y), 0.80), Y=n.calc("DIVIDE", n.calc("SUBTRACT", z, 0.87), 0.42)).outputs[0])
+    runs.image = ay.picture(KUTUP / "materials/leakage/Tileable_Leakage_tc1fdi2c_4K_Opacity.jpg", data=True)
+    stain = n.ramp(ran.outputs[0], 0.05, 0.60)
+    face = n.add("VectorMath", Vector=here)
+    face.operation, face.inputs[1].default_value = "DISTANCE", tree.find_nearest(into @ Vector((-0.28, -11.70, 1.0)))[0]
+    breath = n.ramp(n.calc("ADD", face.outputs["Value"], n.calc("ADD", n.calc("MULTIPLY", stain, 0.10), n.calc("MULTIPLY", n.calc("SUBTRACT", n.noise(4.0, 5.0, here), 0.5), 0.30))), 0.20, 0.62, 0.96, 0.10)
+    breath = n.mix(aside, breath, n.ramp(n.noise(3.2, 5.0, here), 0.35, 0.70, 0.12, 0.55))
+    dry = n.calc("SUBTRACT", 1.0, n.calc("MAXIMUM", n.calc("MULTIPLY", print_, 0.95), n.calc("MULTIPLY", n.ramp(runs.outputs[0], 0.15, 0.60), 0.80)))
+    n.put(wiped.inputs[0], n.calc("MULTIPLY", breath, dry))
+
+
+def roof_lamp(col, place):
+    """The little lamp in the car's roof, alight on the battery that feeds the headlight: whoever looks at the misted panes sees where their glow comes from."""
+    lamp = bpy.data.lights.new("D1_araba_tavan", "POINT")
+    lamp.energy, lamp.color, lamp.shadow_soft_size = TAVAN, (1.0, 0.74, 0.44), 0.05
+    ob = bpy.data.objects.new(lamp.name, lamp)
+    ob.location, ob.visible_glossy = place @ Vector((0.0, -0.28, 1.17)), False
+    col.objects.link(ob)
+    long, wide = 0.080, 0.040  # its opal cover
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.18, segments=4, affect="EDGES")
+    me = bpy.data.meshes.new("D1_araba_tavan_cam")
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+    m, n = ay.fresh(me.name)
+    n.put(n.add("OutputMaterial").inputs[0], n.add("Emission", Color=tuple(lamp.color), Strength=TAVAN / (4 * math.pi) / (long * wide)).outputs[0])
+    me.materials.append(m)
+    ob = bpy.data.objects.new(me.name, me)
+    ob.matrix_world = place @ Matrix.Translation((0.0, -0.28, 1.185)) @ Matrix.Diagonal((long, wide, 0.018, 1))
+    ob.visible_diffuse = ob.visible_glossy = ob.visible_shadow = ob.visible_volume_scatter = False  # its light is the lamp's
+    col.objects.link(ob)
+
+
+def weed(col, parts):
+    """Water weed on every edge that could hold it: blades of a photograph (foliage_006), dark and slimy, laid over it and let down."""
+    V, F, k = [], [], 0
+    for kind in ("boya", "krom", "ayna", "fitil", "far", "cam"):
+        o = parts[kind]
+        v = np.empty((len(o.data.vertices), 3), np.float32)
+        o.data.vertices.foreach_get("co", v.ravel())
+        o.data.calc_loop_triangles()
+        f = np.empty((len(o.data.loop_triangles), 3), np.int32)
+        o.data.loop_triangles.foreach_get("vertices", f.ravel())
+        m = np.array(o.matrix_world)
+        V.append(v @ m[:3, :3].T + m[:3, 3])
+        F.append(f + k)
+        k += len(v)
+    skin = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True)
+    down = Vector((0, 0, -1))
+
+    def top(x, y, z=3.0):
+        hit = skin.ray_cast(Vector((x, y, z)), down)[0]
+        return hit.z if hit else -9.0
+
+    def laid(at, away, step, long, most, sway):
+        """A wet blade from `at` on. Each piece of it goes down as steeply as the metal lets it and slides over what is in its way, `most` degrees from straight
+        down at the most; where it cannot go on it ends. sway: how far it lies aside after so many metres."""
+        way = []
+        for k in range(math.ceil(long / step)):
+            for turn in range(0, most + 1, 15):
+                go = (away * math.sin(math.radians(turn)) + down * math.cos(math.radians(turn))) * step + sway((k + 1) * step) - sway(k * step)
+                if not skin.ray_cast(at, go.normalized(), go.length + 0.004)[0]:
+                    break
+            else:
+                break
+            at = at + go
+            if at.z < ay.LAKE_Z - 0.03:
+                break
+            way.append(at)
+        return way
+
+    s = 0.02
+    X, Y = np.arange(-1.0, 1.0, s), np.arange(-13.6, -10.0, s)
+    H = np.array([[top(float(x), float(y)) for y in Y] for x in X])
+    edges = []
+    for i in range(3, len(X) - 3):
+        for j in range(3, len(Y) - 3):
+            falls = [(H[i, j] - H[i + 2 * a, j + 2 * b], a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
+            fall, a, b = max(falls)
+            p = Vector((float(X[i]), float(Y[j]), float(H[i, j])))
+            if fall > 0.12 and p.z > ay.LAKE_Z + 0.16 and (Vector((p.x, p.z)) - Vector((FAR[0], FAR[2]))).length > 0.17:
+                edges.append((p, Vector((a, b, 0)).normalized()))
+    rnd = random.Random(23)
+    blades = ((431, 495, 14, 885), (1085, 1131, 31, 943), (782, 843, 42, 917), (160, 227, 110, 1963), (455, 530, 995, 2033), (787, 849, 1036, 1996), (1036, 1140, 1063, 2009))
+    co, quads, uv, shade = [], [], [], []
+    nose = [e for e in edges if e[0].y > FAR[1] - 0.45]
+    for p, out in [*rnd.sample(nose, OT // 2), *rnd.sample(edges, OT - OT // 2)]:
+        side, long = out.cross(Vector((0, 0, 1))), rnd.choice((0.10, 0.16, 0.24, 0.40, 0.55)) * rnd.uniform(0.7, 1.3)
+        for _ in range(rnd.randint(4, 11)):
+            u0, u1, v0, v1 = rnd.choice(blades)
+            foot = p + side * rnd.gauss(0, 0.022)
+            back, reach, wide = rnd.uniform(0.02, 0.12), long * rnd.uniform(0.45, 1.0), rnd.uniform(0.0022, 0.0050)
+            wave, bend = rnd.uniform(0, 6.28), rnd.uniform(-0.10, 0.10)
+            over = Vector((foot.x, foot.y, max(top(foot.x, foot.y), p.z - 0.03) + 0.006))
+
+            def sway(d, side=side, wave=wave, bend=bend):
+                return side * (0.010 * math.sin(11 * d + wave) + bend * d)
+
+            hangs = laid(over, out, 0.022, reach, 90, sway)
+            way = [*laid(over, -out, 0.015, back, 135, sway)[::-1], over, *hangs]
+            if len(hangs) < 4 or over.z - way[-1].z < 0.03:
+                continue
+            turn, first, tint = rnd.uniform(-0.5, 0.5), len(co), rnd.random()
+            for q, at in enumerate(way):
+                g = q / (len(way) - 1)
+                ahead = (way[min(q + 1, len(way) - 1)] - way[max(q - 1, 0)]).normalized()
+                turn += rnd.gauss(0, 0.16)
+                over = (side - ahead * side.dot(ahead)).normalized()
+                over = over * math.cos(turn) + ahead.cross(over) * math.sin(turn)
+                half = wide * (0.55 + 0.45 * math.sin(math.pi * min(1.0, 0.15 + g))) * (1.0 if g < 0.8 else 1.0 - 3.5 * (g - 0.8))
+                co += [at - over * half, at + over * half]
+                uv += [(u0 / 2048, 1 - (v1 + (v0 - v1) * g) / 2048), (u1 / 2048, 1 - (v1 + (v0 - v1) * g) / 2048)]
+                shade += [tint, tint]
+            quads += [(first + 2 * q, first + 2 * q + 1, first + 2 * q + 3, first + 2 * q + 2) for q in range(len(way) - 1)]
+    me = bpy.data.meshes.new("D1_araba_ot")
+    me.from_pydata([tuple(c) for c in co], [], quads)
+    layer = me.uv_layers.new(name="UVMap")
+    loops = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", loops)
+    layer.data.foreach_set("uv", np.array(uv, np.float32)[loops].ravel())
+    me.attributes.new("ton", "FLOAT", "POINT").data.foreach_set("value", np.array(shade, np.float32))
+    me.shade_smooth()
+    m, n = ay.fresh("D1_su_otu")
+    folder = KUTUP / "materials/foliage_006"
+    colour, there = n.add("TexImage"), n.add("TexImage")
+    colour.image, there.image = ay.picture(folder / "Foliage006_2K-JPG_Color.jpg"), ay.picture(folder / "Foliage006_2K-JPG_Opacity.jpg", data=True)
+    dull = n.add("HueSaturation", Saturation=0.45, Color=colour.outputs[0]).outputs[0]
+    b = n.add("BsdfPrincipled", Base_Color=n.mix(1.0, dull, n.mix(n.attribute("ton"), (0.11, 0.075, 0.035), (0.10, 0.11, 0.045)), "MULTIPLY"), Roughness=0.32, Coat_Weight=0.6, Coat_Roughness=0.12)
+    alpha = n.add("MixShader", Fac=n.ramp(there.outputs[0], 0.3, 0.6))
+    n.put(alpha.inputs[1], n.add("BsdfTransparent").outputs[0])
+    n.put(alpha.inputs[2], b.outputs[0])
+    n.put(n.add("OutputMaterial").inputs[0], alpha.outputs[0])
+    me.materials.append(m)
+    col.objects.link(bpy.data.objects.new("D1_araba_ot", me))
+    print("KIYI su otu", len(edges), "kenar", len(quads), "yüz", flush=True)
+
+
+def surface(ob):
+    """The surface of a thing where it stands."""
+    v, t = otur.skin(ob.data)
+    m = np.array(ob.matrix_world)
+    return BVHTree.FromPolygons((v @ m[:3, :3].T + m[:3, 3]).tolist(), t.tolist(), all_triangles=True)
+
+
+def of_wheels(me, hubs):
+    """To which wheel each point belongs, -1 to none: whole pieces of the mesh that lie inside a wheel's own cylinder."""
+    v = otur.skin(me)[0]
+    e = np.empty((len(me.edges), 2), np.int32)
+    me.edges.foreach_get("vertices", e.ravel())
+    piece = np.arange(len(v))
+    while True:
+        low = np.minimum(piece[e[:, 0]], piece[e[:, 1]])
+        new = piece.copy()
+        np.minimum.at(new, piece[e[:, 0]], low)
+        np.minimum.at(new, piece[e[:, 1]], low)
+        new = new[new]
+        if (new == piece).all():
+            break
+        piece = new
+    out = np.full(len(v), -1)
+    for k, hub in enumerate(hubs):
+        stray = (np.hypot(v[:, 1] - hub[1], v[:, 2] - hub[2]) > 0.302) | (np.abs(v[:, 0] - hub[0]) > 0.13)
+        bad = np.zeros(len(v), bool)
+        bad[piece[stray]] = True
+        out[~bad[piece]] = k
+    return out
+
+
+def come_to_rest(parts, log, land):
+    """The car on the trunk and in the mud as weight, springs, water and ground will have it: its place, the trunk's; its wheels go up into
+    their arches and its tyres give way to the wood."""
+    x, y = np.arange(-6.0, 6.01, 0.05), np.arange(-17.0, -8.0, 0.05)
+    X, Y = np.meshgrid(x, y, indexing="ij")
+    B = land.base(X, Y)
+    Z = land.relief(X, Y, B, land.patch(X, Y))
+
+    def bed(a, b):
+        u, v = np.clip((a - x[0]) / 0.05, 0, len(x) - 1.001), np.clip((b - y[0]) / 0.05, 0, len(y) - 1.001)
+        i, j = u.astype(int), v.astype(int)
+        u, v = u - i, v - j
+        return (Z[i, j] * (1 - u) + Z[i + 1, j] * u) * (1 - v) + (Z[i, j + 1] * (1 - u) + Z[i + 1, j + 1] * u) * v
+
+    body, k = [], 0
+    for kind in ("boya", "krom", "ic"):
+        v, t = otur.skin(parts[kind].data)
+        body.append((v, t + k))
+        k += len(v)
+    car = np.concatenate([v for v, _ in body]), np.concatenate([t for _, t in body])
+    rest = Rest(car, otur.skin(log), bed, ay.LAKE_Z, (FAR[0], FAR[1] - 0.03, FAR[2]), (0.574, -1.912, 0.627), KUTUK_X, KUTUK_YON)
+    q, left, turns = rest.settle(DURUS)
+    _, wheels, more = rest.forces(q, True)
+    print("DENGE", turns, "adım; artan kuvvet", left.round().astype(int).tolist(), "N; eğim", round(math.degrees(q[0]), 1), "yatıklık", round(math.degrees(q[1]), 1), more, q.round(4).tolist(), flush=True)
+    for name, w in zip(("ön sol", "ön sağ", "arka sol", "arka sağ"), wheels, strict=True):
+        print("DENGE tekerlek", name, w, flush=True)
+    back = rest.comes_back(q)
+    print("DENGE itilince geri gelir mi:", round(back, 4), "(sıfırın altı devrilir)", flush=True)
+    if np.abs(left[:9]).max() > 25 or (np.abs(left[9:]) > HOLD).any() or min(w["yuk_N"] for w in wheels) < 300:
+        raise SystemExit("KIYI: araba dengede değil, bir tekerleği boşta ya da kuvvetleri artıyor")
+    if back <= 0 or any(more[a] > more[b] for a, b in (("yana_N", "yana_tutar_N"), ("donme_Nm", "donmeyi_tutar_Nm"), ("kutuk_yana_N", "kutugu_tutar_N"), ("kutuk_donme_Nm", "kutuk_donmesini_tutar_Nm"))):
+        raise SystemExit("KIYI: araba ya da kütük durduğu yerde kalamaz: kayar, döner ya da devrilir")
+    turn, at = rest.car(q)
+    bent, lies, thick = rest.trunk(q)
+    place = Matrix.LocRotScale(Vector(at), Matrix(turn.tolist()), (1, 1, 1))
+    wood = Matrix.LocRotScale(Vector(lies), Matrix(bent.tolist()), (thick,) * 3)
+    v, t = otur.skin(log)
+    m = np.array(place.inverted() @ wood)
+    tree = BVHTree.FromPolygons((v @ m[:3, :3].T + m[:3, 3]).tolist(), t.tolist(), all_triangles=True)
+    for kind, o in parts.items():
+        me = o.data
+        v = otur.skin(me)[0]
+        wheel = of_wheels(me, rest.hubs)
+        for k in range(4):
+            v[wheel == k, 2] += q[2 + k]
+        front = np.nonzero((wheel == 0) | (wheel == 1))[0]
+        gave = 0
+        for i in front:
+            on, out, _face, far = tree.find_nearest(Vector(v[i]), 0.12)
+            if on is not None and (Vector(v[i]) - on).dot(out) < 0:
+                v[i], gave = on, max(gave, far)
+        me.vertices.foreach_set("co", v.astype(np.float32).ravel())
+        me.update()
+        clash = tree.overlap(BVHTree.FromPolygons(v.tolist(), otur.skin(me)[1].tolist(), all_triangles=True)) if kind != "lastik" else []
+        print("DENGE parça", kind, "tekerlekten", int((wheel >= 0).sum()), "nokta, ezilme", round(gave * 1000), "mm, kütüğe değen yüz", len(clash), flush=True)
+    return place, wood
+
+
+CAM_ORTA = Vector((0.574, -1.912, 0.627))  # the middle of the left headlight's glass, in the car's frame
+
+
+def beam(n, aside, up, wide, high):
+    """How strong a headlight of the seventies is to each side: a bright middle, more to the sides than upward, and what dirt and drops on its glass
+    throw everywhere."""
+    a, u = n.calc("DIVIDE", aside, wide), n.calc("DIVIDE", up, high)
+    return n.calc("ADD", n.calc("POWER", 2.718, n.calc("MULTIPLY", n.calc("ADD", n.calc("MULTIPLY", a, a), n.calc("MULTIPLY", u, u)), -0.5)), 0.012)
+
+
+def burning_glass(o, axis, side, wide, high, colour):
+    """The glass of a lamp that burns: as bright to each eye as its beam is on the way to that eye."""
+    m = o.data.materials[0].copy()
+    m.name = f"{o.name}_yanan"
+    o.data.materials[0] = m
+    n = ay.Nodes(m.node_tree)
+    skin = next(k for k in m.node_tree.nodes if k.type == "BSDF_PRINCIPLED")
+    old = skin.inputs["Emission Strength"]
+    turn = frame().to_3x3()
+    axis, side = (turn @ v for v in (axis, side))
+    to_eye = n.add("NewGeometry").outputs["Incoming"]
+    parts = []
+    for way in (axis, side, axis.cross(side)):
+        k = n.add("VectorMath", Vector=to_eye)
+        k.operation, k.inputs[1].default_value = "DOT_PRODUCT", way
+        parts.append(k.outputs["Value"])
+    ahead = n.calc("MAXIMUM", parts[0], 0.05)
+    for link in list(old.links):
+        m.node_tree.links.remove(link)
+    n.put(skin.inputs["Emission Color"], colour)
+    seen = n.calc("MULTIPLY", beam(n, n.calc("DIVIDE", parts[1], ahead), n.calc("DIVIDE", parts[2], ahead), wide, high), n.calc("GREATER_THAN", parts[0], 0.05))
+    # its flutes run down the glass and gather the light in bright lines; a diffuse bounce must not count the lamp a second time
+    x = n.add("SeparateXYZ", Vector=n.add("TexCoord").outputs["Object"]).outputs[0]
+    flute = n.calc("ADD", 0.72, n.calc("MULTIPLY", n.calc("SINE", n.calc("MULTIPLY", x, 620.0)), 0.28))
+    ray, at = n.add("LightPath").outputs, n.add("NewGeometry").outputs
+    back = n.add("VectorMath", Vector=at["Incoming"])
+    back.operation = "MULTIPLY_ADD"
+    for socket, v in zip(back.inputs[1:3], (ray["Ray Length"], at["Position"]), strict=True):
+        n.put(socket, v)
+    over = n.calc("ABSOLUTE", n.calc("SUBTRACT", n.add("SeparateXYZ", Vector=back.outputs[0]).outputs[2], GOL_Z))
+    whole = n.calc("MAXIMUM", ray["Is Camera Ray"], n.calc("LESS_THAN", over, 0.002))  # a look that starts on the lake comes out of its mirror
+    n.put(old, n.calc("MULTIPLY", n.calc("MULTIPLY", n.calc("MULTIPLY", seen, flute), n.mix(whole, CAM, PARLAK)), n.calc("SUBTRACT", 1.0, ray["Is Diffuse Ray"])))
+    m.cycles.emission_sampling = "NONE"
+
+
+def bulb(name, wide, high, colour):
+    light = bpy.data.lights.new(name, "SPOT")
+    light.energy, light.color, light.shadow_soft_size, light.spot_size, light.spot_blend = ay.FAR, colour, 0.030, math.radians(110), 1.0
+    light.use_nodes = True
+    n = ay.Nodes(light.node_tree)
+    way = n.add("SeparateXYZ", Vector=n.add("TexCoord").outputs["Normal"]).outputs
+    ahead = n.calc("MAXIMUM", n.calc("ABSOLUTE", way[2]), 0.05)
+    n.put(next(k for k in light.node_tree.nodes if k.type == "EMISSION").inputs["Strength"], beam(n, n.calc("DIVIDE", way[0], ahead), n.calc("DIVIDE", way[1], ahead), wide, high))
+    return light
+
+
+def burning_lamp(glass, place):
+    """The car's nose points some eighteen degrees up (come_to_rest), and so would its beam. But the upper screw of this lamp has rusted through: it has tipped forward between
+    the two at its sides until it looks along the water. Gives back the way it shines."""
+    turn = place.to_3x3()
+    tip = math.atan2(-turn[2][1], turn[2][2]) + 0.006
+    glass.data.transform(Matrix.Translation(CAM_ORTA) @ Matrix.Rotation(tip, 4, "X") @ Matrix.Translation(-CAM_ORTA))
+    aim, side = turn @ Vector((0, -math.cos(tip), -math.sin(tip))), turn @ Vector((1, 0, 0))
+    burning_glass(glass, aim, side, 0.36, 0.17, AMPUL)
+    print("KIYI yanan far", round(math.degrees(tip), 1), "derece öne düşmüş, bakışı", [round(v, 3) for v in aim], flush=True)
+    return aim
+
+
+def torn_cable(col, parts, place, log, wood, land):
+    """The other headlight has been torn out of its socket and lies dead somewhere in the black. Its cable is left: over the bumper and plumb into the lake."""
+    out = place @ Vector((-CAM_ORTA.x, CAM_ORTA.y + 0.11, CAM_ORTA.z))
+    thick, m, cuts, bowl = 0.0045, np.array(place), [], None
+    for kind in ("krom", "boya"):  # where the plane it hangs in cuts the car
+        v, t = otur.skin(parts[kind].data)
+        v = v @ m[:3, :3].T + m[:3, 3]
+        bowl = bowl or BVHTree.FromPolygons(v.tolist(), t.tolist(), all_triangles=True)  # the bowl the lamp sat in is chrome
+        p = v[t]
+        for x in (out.x - thick, out.x, out.x + thick):
+            for i in range(3):
+                a, b = p[:, i], p[:, (i + 1) % 3]
+                k = (a[:, 0] - x) * (b[:, 0] - x) < 0
+                a, b = a[k], b[k]
+                cuts.append((a + (b - a) * ((x - a[:, 0]) / (b[:, 0] - a[:, 0]))[:, None])[:, 1:])
+    turn = np.linspace(0, 2 * math.pi, 16, endpoint=False)
+    on = (np.concatenate(cuts)[:, None] + (thick + 0.0005) * np.stack([np.cos(turn), np.sin(turn)], -1)).reshape(-1, 2)  # its own thickness off the skin
+    on = on[(on[:, 0] > out.y) & (on[:, 1] < out.z) & (on[:, 1] > ay.LAKE_Z)]
+    # over the bumper: from the socket always to the point that stands out highest, until nothing stands out any more
+    edge, here = [], np.array((out.y, out.z))
+    while len(on := on[on[:, 0] > here[0] + 0.0002]):
+        here = on[np.argmax((on[:, 1] - here[1]) / (on[:, 0] - here[0]))]
+        edge.append(here)
+    top = Vector((out.x, *edge[-1]))
+    bed = float(land.base(np.array([top.x]), np.array([top.y]))[0])
+    line = [out, *(Vector((out.x, *k)) for k in edge), *(Vector((top.x, top.y, z)) for z in np.linspace(top.z, max(bed + 0.01, ay.LAKE_Z - 0.40), 13)[1:])]
+    m = np.array(wood)
+    v, t = otur.skin(log)
+    tree = BVHTree.FromPolygons((v @ m[:3, :3].T + m[:3, 3]).tolist(), t.tolist(), all_triangles=True)
+    near = [(at, way, far, p) for p in line[1:] for at, way, _face, far in (tree.find_nearest(p),)]
+    free = min(far if (p - at).dot(way) > 0 else -far for at, way, far, p in near)
+    print("DENGE kopuk farın kablosu suya", round(1000 * (edge[-1][1] - ay.LAKE_Z)), "mm yukarıdan sarkıyor, kütüğe", round(1000 * free), "mm", flush=True)
+    if free < 0.004:
+        raise SystemExit("KIYI: kopuk farın kablosu kütüğün içinde")
+    cu = bpy.data.curves.new("D1_far_kablo", "CURVE")
+    cu.dimensions, cu.bevel_depth = "3D", thick
+    s = cu.splines.new("POLY")
+    s.points.add(len(line) - 1)
+    for p, w in zip(s.points, line, strict=True):
+        p.co = (*w, 1)
+    through, way, _face, _far = bowl.ray_cast(out, line[1] - out, 0.2)
+    if through:  # a ring of rubber keeps the edge of the hole off it
+        a = way.orthogonal().normalized()
+        b, s = way.cross(a), cu.splines.new("POLY")
+        s.points.add(23)
+        s.use_cyclic_u = True
+        for k, p in enumerate(s.points):
+            p.co = (*(through + 2 * thick * (math.cos(k * math.pi / 12) * a + math.sin(k * math.pi / 12) * b)), 1)
+    print("DENGE kabloyu yuvanın dibinde lastik halka", "tutuyor" if through else "TUTMUYOR", flush=True)
+    cu.materials.append(parts["fitil"].data.materials[0])
+    col.objects.link(bpy.data.objects.new("D1_far_kablo", cu))
+
+
+def left_lantern(col, log, wood):
+    """One of those who stood in the road with lanterns has hung his on the trunk's thin arm, burning, for whoever comes out of the lake: the visitor carries
+    it all night. It hangs by its own handle: over the arm it slides to where it hangs lowest, and there it hangs plumb."""
+    scans = scanned("Lantern_01", shade=None, middle=False)
+    m = np.array(wood)
+    v, t = otur.skin(log)
+    arm = BVHTree.FromPolygons((v @ m[:3, :3].T + m[:3, 3]).tolist(), t.tolist(), all_triangles=True)
+    v, t = otur.skin(fener.brass(scans))
+    x, y, turn = KUTUK_DAL
+    side = Vector((math.cos(turn), math.sin(turn), 0))
+    used, handle = np.unique(t[v[t][..., 2].min(1) > 0.235], return_inverse=True)
+    grip, handle = v[used] @ np.array(Matrix.Rotation(turn, 3, "Z")).T + (x, y, 0), handle.reshape(-1, 3).tolist()
+    top = arm.ray_cast(Vector((x, y, ay.LAKE_Z + 0.62)), Vector((0, 0, -1)))[0].z
+
+    def rests(s):
+        """How far down the lantern comes, its middle s beside the arm's, before its handle lies on the wood."""
+        for down in np.arange(top - 0.264, top - 0.31, -0.0005):
+            if BVHTree.FromPolygons((grip + s * np.array(side) + (0, 0, down)).tolist(), handle, all_triangles=True).overlap(arm):
+                return down + 0.0005, s
+        raise SystemExit("KIYI: fenerin kulpu dala hiç değmiyor")
+
+    down, s = min(rests(s) for s in np.arange(-0.02, 0.0201, 0.001))
+    place = Matrix.Translation(Vector((x, y, down)) + side * s) @ Matrix.Rotation(turn, 4, "Z")
+    at = place.translation
+    hung = BVHTree.FromPolygons([place @ Vector(p) for p in v.tolist()], t.tolist(), all_triangles=True)
+    clash, foot = len(hung.overlap(arm)), at.z - ay.LAKE_Z
+    print("DENGE fener dalda", [round(k, 3) for k in at], "tabanı suyun", round(1000 * foot), "mm üstünde, dala giren yüz", clash, flush=True)
+    if clash or foot < 0.05:
+        raise SystemExit("KIYI: fener dalın içinde ya da suda")
+    fener.lit(col, "D1_kutuk", place, "kulpundan ağır ağır döner, dalgacıklar ışığını suda uzatıp kırar; ziyaretçi alınca kütük karanlıkta kalır", scans, KUTUK_FENER, 3.0)
 
 
 def drowned_car(col, land):
-    """It slid in backwards an hour ago: the front wheels on a sunken trunk, the tail in the deep, water up to its doors."""
+    """It slid in backwards an hour ago: the front wheels on a sunken trunk, the tail in the deep, water up to its doors. How it stands is not
+    drawn but calculated (come_to_rest)."""
     with bpy.data.libraries.load(str(KUTUP / "models/murat124/murat124.blend")) as (src, dst):
         dst.objects = [o for o in src.objects if o.startswith("MURAT_")]
     parts = {o.name.split("MURAT_")[1].split(".")[0]: o for o in dst.objects}
-    turn = Matrix.Rotation(math.radians(EGIM), 3, "X") @ Matrix.Rotation(math.radians(YATIK), 3, "Y") @ Matrix.Rotation(math.pi, 3, "Z")
-    glass = Vector((0.574, -1.912, 0.627))
-    at = Vector((FAR[0], FAR[1] - 0.03, FAR[2])) - turn @ glass
-    place = Matrix.LocRotScale(at, turn, (1, 1, 1))
+    log = scanned("dead_tree_trunk_02", "LOD0")[0]  # what it lies on: a trunk that was there before the lake
+    place, wood = come_to_rest(parts, log, land)
     names = {"boya": "D1_araba", "silecek_sol": "D1_silecek_sol", "silecek_sag": "D1_silecek_sag"}
     pivots = {"silecek_sol": Vector((0.325, -1.03, 0.90)), "silecek_sag": Vector((-0.185, -1.03, 0.91))}
+    rotten(parts["boya"].data.materials[0])
     for m in {m for o in parts.values() for m in o.data.materials}:
         muddied(m)
     for kind, o in parts.items():
@@ -881,45 +1900,26 @@ def drowned_car(col, land):
         o.data.transform(Matrix.Translation(-turns))
         o.matrix_world = place @ Matrix.Translation(turns)
         col.objects.link(o)
-    pressed_from_inside(parts["cam"], place.inverted())
-    # the other headlight has been torn out of its socket: a cable runs from it over the bumper into the water
-    out = place @ Vector((-0.574, -1.80, 0.62))
-    down = [out, place @ Vector((-0.60, -1.95, 0.56)), place @ Vector((-0.63, -2.04, 0.47)), Vector((0.80, FAR[1] + 0.10, 0.12)), Vector((0.83, FAR[1] + 0.16, ay.LAKE_Z - 0.35))]
-    cu = bpy.data.curves.new("D1_far_kablo", "CURVE")
-    cu.dimensions, cu.bevel_depth, cu.resolution_u = "3D", 0.0045, 12
-    s = cu.splines.new("NURBS")
-    s.points.add(len(down) - 1)
-    for p, v in zip(s.points, down, strict=True):
-        p.co = (*v, 1)
-    s.use_endpoint_u, s.order_u = True, 4
-    cu.materials.append(parts["fitil"].data.materials[0])
-    col.objects.link(bpy.data.objects.new("D1_far_kablo", cu))
-    # what it lies on: a trunk that was there before the lake
-    log = scanned("dead_tree_trunk_02", "LOD0")[0]
+    weed(col, parts)
+    breathed_on(parts["cam"], place.inverted())
+    next(k for k in parts["ic"].data.materials[0].node_tree.nodes if k.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (0.055, 0.048, 0.040, 1)
+    roof_lamp(col, place)
+    aim = burning_lamp(parts["far"], place)
+    torn_cable(col, parts, place, log, wood, land)
     ob = bpy.data.objects.new("KIYI_batik_kutuk", log)
-    ob.matrix_world = Matrix.LocRotScale(Vector((0.55, FAR[1] - 0.72, -0.47)), Matrix.Rotation(0.18, 3, "Z") @ Matrix.Rotation(-0.215, 3, "Y"), (1.25, 1.25, 1.25))
+    ob.matrix_world = wood
     col.objects.link(ob)
-    wheels = [(place @ Vector((x, y, 0.0))).z for x in (-0.65, 0.65) for y in (-1.26, 1.15)]
-    print("KIYI araba: tekerlek altları", [round(z, 2) for z in wheels], "kapı kolu", round((place @ Vector((0.77, 0.02, 0.74))).z, 2), flush=True)
+    left_lantern(col, log, wood)
+    return aim
 
 
-def reeds(col, land):
+def reeds(col, land, ground):
     """Two banks of last year's reed, thickest where the water is a hand to a knee deep; they leave the light its way to the strip, and stand
     apart where something lies in them."""
     with bpy.data.libraries.load(str(KUTUP / "models/kamis/kamis.blend")) as (src, dst):
         dst.meshes = [m for m in src.meshes if m.startswith("KAMIS_") and m[6:].isdigit()]
     kinds = sorted(dst.meshes, key=lambda m: m.name)
     rnd = random.Random(61)
-    # what must stay in sight: the trunk, the fallen tree, the mouth and the way his eye takes to it
-    open_ = [((5.6, -2.4), (8.4, -4.4), 0.7), ((-10.3, -5.9), (-6.9, -0.7), 0.6), ((4.6, -0.6), AGIZ, 1.25), ((AGIZ[0] + 1.0, AGIZ[1] + 0.3), (AGIZ[0] + 3.0, AGIZ[1] + 0.7), 2.1)]
-
-    def free(x, y):
-        for (ax, ay_), (bx, by), r in open_:
-            t = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay_) * (by - ay_)) / ((bx - ax) ** 2 + (by - ay_) ** 2)))
-            if math.hypot(x - ax - t * (bx - ax), y - ay_ - t * (by - ay_)) < r:
-                return False
-        return True
-
     set_, k = [], 0
     for _ in range(40000):
         if len(set_) >= KAMIS:
@@ -930,25 +1930,90 @@ def reeds(col, land):
         deep = ay.LAKE_Z - z
         want = float(smooth_step(-0.22, 0.03, np.array([deep]))[0] * smooth_step(0.75, 0.30, np.array([deep]))[0])
         want *= float(smooth_step(0.36, 0.60, fbm(a * 0.33, b * 0.33, 17, 3))[0]) * float(smooth_step(4.7, 6.6, np.abs(a))[0])
-        if rnd.random() > want or not free(x, y) or any((x - p) ** 2 + (y - q) ** 2 < 0.26 ** 2 for p, q in set_[-400:]):
+        if rnd.random() > want or in_sight(x, y) or any((x - p) ** 2 + (y - q) ** 2 < 0.26 ** 2 for p, q in set_[-400:]):
             continue
         set_.append((x, y))
         o = bpy.data.objects.new("KIYI_kamis", kinds[k % len(kinds)])
         k += 1
         size = rnd.uniform(0.72, 1.05) * (0.8 + 0.2 * want)
         o.matrix_world = Matrix.LocRotScale(Vector((x, y, z)), Matrix.Rotation(rnd.gauss(0, 0.05), 3, "X") @ Matrix.Rotation(rnd.gauss(0.03, 0.05), 3, "Y") @ Matrix.Rotation(rnd.uniform(0, 6.28), 3, "Z"), (size, size, size))
-        col.objects.link(o)
-    # storms have laid some of it flat along the drowned line
-    for _ in range(34):
-        x = rnd.choice((-1, 1)) * rnd.uniform(4.9, 14.0)
-        y = next((v for v in np.arange(-2.5, 4.0, 0.05) if float(land.base(np.array([x]), np.array([v]))[0]) > ay.LAKE_Z + rnd.uniform(-0.02, 0.12)), 0.0)
-        if not free(x, y):
+        if abs(x) < 4.9 + 0.45 * (y + 3.0):  # in the beam straw is as bright as the lit fog behind it: only its dark heads would be seen, hanging in the air
+            bpy.data.objects.remove(o)
             continue
-        o = bpy.data.objects.new("KIYI_kamis_yatik", rnd.choice(kinds))
-        z = float(land.base(np.array([x]), np.array([y]))[0])
-        o.matrix_world = Matrix.LocRotScale(Vector((x, y, z + 0.03)), Matrix.Rotation(rnd.choice((0, math.pi)) + rnd.gauss(0, 0.5), 3, "Z") @ Matrix.Rotation(math.pi / 2 - 0.02, 3, "Y") @ Matrix.Rotation(rnd.uniform(0, 6.28), 3, "Z"), (0.22, 0.8, 0.75))
         col.objects.link(o)
-    print("KIYI kamis", len(set_), "demet", flush=True)
+    # a storm has laid some of it flat along the drowned line, all of it one way: on the ground, on the water, on the driftwood and on each other (yatik.py)
+    pile, trees = yatik.Pile(-17.0, 17.0, -5.0, 10.0, lambda p: np.maximum(ground(p), ay.LAKE_Z - 0.002)), set()
+    for o in [o for o in col.objects if o.name.startswith("KIYI_suruntu")]:
+        m = np.array(o.matrix_world)
+        v = otur.skin(o.data)[0] @ m[:3, :3].T + m[:3, 3]
+        long, v = np.ptp(v, axis=0).max(), v[(v[:, 0] > -17) & (v[:, 0] < 17) & (v[:, 1] > -5) & (v[:, 1] < 10)]
+        if long < 2.0:
+            pile.put(v[:, :2], v[:, 2])
+        elif len(v):  # they do not climb a tree
+            high = v[:, 2] - pile.below(v[:, :2])
+            trees |= set(map(tuple, np.floor(10 * v[(high > 0.02) & (high < 1.2), :2]).astype(int).tolist()))
+    x0, x1, y0, y1 = ay.STRIP
+    fallen = 0
+    for _ in range(900):
+        if fallen >= 26:
+            break
+        x, way = rnd.choice((-1, 1)) * rnd.uniform(4.9, 14.0), math.radians(58) + rnd.gauss(0, 0.24)
+        y = next((v for v in np.arange(-2.5, 4.0, 0.05) if float(land.base(np.array([x]), np.array([v]))[0]) > ay.LAKE_Z + rnd.uniform(-0.06, 0.10)), 0.0)
+        over = [(x + s * math.cos(way) - e * math.sin(way), y + s * math.sin(way) + e * math.cos(way)) for s in np.arange(-0.3, 2.7, 0.08) for e in np.arange(-0.4, 0.41, 0.08)]
+        if any(x0 - 0.2 < p < x1 + 0.2 and y0 - 0.2 < q < y1 + 0.2 or (math.floor(10 * p), math.floor(10 * q)) in trees for p, q in over) or any(in_sight(p, q) for p, q in over[::12]):
+            continue
+        me = yatik.felled(rnd.choice(kinds), (x, y), way, 0.77, pile, rnd)
+        me.name = "KIYI_kamis_yatik"
+        col.objects.link(bpy.data.objects.new(me.name, me))
+        fallen += 1
+    print("KIYI kamis", sum(o.name.startswith("KIYI_kamis") for o in col.objects) - fallen, "demet ayakta,", fallen, "demet yatmış", flush=True)
+
+
+def flotsam(col, land=None):
+    """The lake creeps towards the stone mouth (`drifting`). The broken reed it takes along has piled up on the car's far side, from the sill to the wheel,
+    and floats there: soaked as it is, two thirds of it lie under the water, or it has run aground."""
+    with bpy.data.libraries.load(str(KUTUP / "models/kamis/kamis.blend")) as (src, dst):
+        dst.meshes = [m for m in src.meshes if m.startswith("KAMIS_") and m[6:].isdigit()]
+    kinds, rnd = sorted(dst.meshes, key=lambda m: m.name), random.Random(77)
+    V, F, k = [], [], 0
+    for o in col.objects:
+        if o.name.startswith("D1_araba") and o.type == "MESH" and not o.name.startswith(("D1_araba_ot", "D1_araba_cam")):
+            v, f = otur.skin(o.data)
+            m = np.array(o.matrix_basis)
+            V.append(v @ m[:3, :3].T + m[:3, 3])
+            F.append(f + k)
+            k += len(v)
+    skin = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True)
+    along = np.arange(-13.9, -9.1, 0.02)
+    stops = [min([hit.x for z in (0.03, 0.06, 0.10, 0.16) if (hit := skin.ray_cast(Vector((-3.0, float(y), z)), Vector((1, 0, 0)), 3.6)[0])], default=0.6) for y in along]
+    stops = np.array([min(stops[max(0, i - 2): i + 3]) for i in range(len(stops))])
+    pile, raft, reed = yatik.Pile(-3.2, 0.6, -14.4, -8.6, lambda p: np.full(len(p), ay.LAKE_Z - 0.004)), [], []
+    for _ in range(300):
+        if len(raft) == FLOTSAM:
+            break
+        before = pile.top.copy()
+        me = yatik.felled(rnd.choice(kinds), (rnd.uniform(-1.24, -0.98), rnd.uniform(-13.3, -12.1)), math.radians(91) + rnd.gauss(0, 0.07), rnd.uniform(0.55, 0.80), pile, rnd)
+        v = otur.skin(me)[0]
+        if (v[:, 0] > np.interp(v[:, 1], along, stops) - 0.004).any():
+            pile.top = before
+            bpy.data.meshes.remove(me)
+            continue
+        me.name = "KIYI_kamis_yigin"
+        raft.append(bpy.data.objects.new(me.name, me))
+        col.objects.link(raft[-1])
+        for stalk, _, _ in yatik.plants(me):
+            ring = v[stalk].reshape(-1, 6, 3)
+            c = ring[:, :5].mean(1)
+            wide = np.linalg.norm(ring[:, 0] - c, axis=1)
+            reed.append(np.concatenate([c[1:], (wide[1:] ** 2 * np.linalg.norm(np.diff(c, axis=0), axis=1))[:, None]], 1))
+    reed = np.concatenate(reed)
+    reed = reed[np.argsort(reed[:, 2])]
+    down = reed[np.searchsorted(np.cumsum(reed[:, 3]), DROWNED * reed[:, 3].sum()), 2] - ay.LAKE_Z
+    if land:
+        down = min(down, float((reed[:, 2] - land.base(reed[:, 0], reed[:, 1])).min()))
+    for o in raft:
+        o.location.z = -down
+    print("KIYI arabaya yığılan saz", len(raft), "demet,", round(1000 * down), "mm battı, en yüksek yeri suyun", round(1000 * (float(np.nanmax(pile.top)) - down - ay.LAKE_Z)), "mm üstünde", flush=True)
 
 
 def far_bank(col, wood):
@@ -982,11 +2047,17 @@ def far_bank(col, wood):
     # sheets of mist one over the other: dense on the water, gone at the height of a man
     for k, (top, dense) in enumerate(((0.7, 0.010), (1.5, 0.007), (2.8, 0.004), (4.6, 0.002))):
         m, n = ay.fresh(f"KIYI_gol_sisi_{k}")
-        n.put(n.add("OutputMaterial").inputs["Volume"], n.add("VolumeScatter", Color=(1.0, 1.0, 1.0), Density=dense, Anisotropy=0.0).outputs[0])
+        # it is lit by the sky as it is, seen before a sky that is dimmed: half of the light stays in it, or it shone by itself
+        v = n.add("AddShader")
+        n.put(v.inputs[0], n.add("VolumeScatter", Color=(1.0, 1.0, 1.0), Density=0.48 * dense, Anisotropy=0.0).outputs[0])
+        n.put(v.inputs[1], n.add("VolumeAbsorption", Color=(0.0, 0.0, 0.0), Density=0.52 * dense).outputs[0])
+        n.put(n.add("OutputMaterial").inputs["Volume"], v.outputs[0])
         z0, (x0, x1, y0, y1) = ay.LAKE_Z + 0.004 + 0.002 * k, (-190.0, 110.0, -170.0, -13.2 - 1.6 * k)
-        # its back rises and falls in long slow humps, and it runs out flat towards the shore
-        X, Y = np.meshgrid(np.linspace(x0, x1, 121), np.linspace(y0, y1, 71), indexing="ij")
-        T = z0 + top * (0.10 + 3.4 * np.clip(fbm(X / 17 + 5 * k, Y / 30, 90 + k, 4) - 0.34, 0, 1)) * smooth_step(0.0, 5.0 + 4 * k, y1 - Y)
+        # its back rises and falls in long folds that run away from the shore: across them, over a hundred metres, all humps together made one
+        # straight edge. It runs out flat towards the shore, and here and there the far bank stands free
+        X, Y = np.meshgrid(np.linspace(x0, x1, 241), np.linspace(y0, y1, 121), indexing="ij")
+        turn, away = np.arctan2(X, 6.0 - Y), np.hypot(X, 6.0 - Y)
+        T = z0 + top * (0.05 + 5.5 * np.clip(fbm(turn * 5.0 + 5 * k, away / 70, 90 + k, 4) - 0.42, 0, 1)) * smooth_step(0.0, 5.0 + 4 * k, y1 - Y)
         T = np.maximum(T, z0 + 0.01)
         r, c = X.shape
         idx = np.arange(r * c).reshape(r, c)
@@ -1003,56 +2074,20 @@ def far_bank(col, wood):
 
 # --- Night, headlight, fog ----------------------------------------------------------------------------------
 
-def headlight(col):
+def headlight(col, aim):
     """One headlight still burns, just above the water; the lake runs down its glass and breaks the light."""
-    shoes = [o for o in col.objects if o.name.startswith("KIYI_ayakkabi")]
-    dead = [o for o in col.objects if o.name.startswith("KIYI_golge")]
-    reed = [o for o in col.objects if o.name.startswith("KIYI_kamis")]
-    # The dead only take a part of the light away: fog goes on through them. The shoes get a little more of it, they are the ones to be seen.
-    # Seen against the lamp every wet bank of the road mirrors it and turns to tin: the road takes its light without the glare.
-    road = [o for o in bpy.data.objects if o.name.startswith(("YOL_eski_araba_yolu", "KIYI_yol_izi"))]
-    parts = [("D1_far_0", FAR[0], 0.70, None, False), ("D1_far_0_sizan", FAR[0], 0.30, None, True), ("D1_far_0_ayak", FAR[0], 0.45, shoes, True), ("D1_far_0_sonuk", 0.75, 0.05, None, False)]
-    for name, x, share, only_on, thin in [*(parts if shoes else [("D1_far_0", FAR[0], 1.0, None, False)]), *([("D1_far_0_yol", FAR[0], 1.0, road, False)] if road else [])]:
-        light = bpy.data.lights.new(name, "SPOT")
-        light.energy, light.color, light.shadow_soft_size, light.spot_size, light.spot_blend = share * ay.FAR, (0.80, 1.0, 0.80), 0.045, math.radians(110), 1.0
-        light.use_nodes = True
-        n = ay.Nodes(light.node_tree)
-        glow = next(k for k in light.node_tree.nodes if k.type == "EMISSION")
-        at = n.add("TexCoord").outputs["Normal"]
-        # a lamp of the seventies: a bright middle that runs out sideways, little of it upward, no round edge anywhere
-        way = n.add("SeparateXYZ", Vector=at).outputs
-        aside, up = n.calc("DIVIDE", way[0], 0.36), n.calc("DIVIDE", way[1], 0.17)
-        beam = n.calc("POWER", 2.718, n.calc("MULTIPLY", n.calc("ADD", n.calc("MULTIPLY", aside, aside), n.calc("MULTIPLY", up, up)), -0.5))
-        # drops and the grooves of its glass: streaks that run down, soft enough to be light and not a picture
-        run = n.add("Mapping", Vector=at, Scale=(1.0, 0.55, 1.0)).outputs[0]
-        glass = n.ramp(n.noise(22.0, 2.0, run), 0.30, 0.70, 0.97, 1.03)  # stronger, one streak stood in the fog as a straight edge
-        n.put(glow.inputs["Strength"], n.calc("MULTIPLY", n.calc("ADD", beam, 0.012), glass))
-        ob = bpy.data.objects.new(name, light)
-        ob.location = (x, FAR[1], FAR[2])
-        ob.rotation_euler = Vector((0.04, 1, -0.006)).to_track_quat("-Z", "Y").to_euler()
-        if name.endswith("_sonuk"):  # it only softens the shadows; the lake must not show a second lamp
-            ob.visible_glossy = False
-        if only_on:
-            ob.light_linking.receiver_collection = ay.only(name + "_alan", only_on, "INCLUDE")
-            ob.visible_glossy = only_on is not road
-        elif road:
-            ob.light_linking.receiver_collection = ay.only(name + "_alan", road, "EXCLUDE")
-        # reed is thinner than its shadow would say: its banks had cut the fog off to both sides like a wall
-        ob.light_linking.blocker_collection = ay.only(name + "_tutan", (dead if thin else []) + reed, "EXCLUDE")
+    reed = [o for o in col.objects if o.name.startswith("KIYI_kamis") and "yatik" not in o.name]
+    # Seen against the lamp every wet bank of the road mirrors it and turns to tin: the road takes its light without the glare. The lake mirrors its glass.
+    road = [o for o in bpy.data.objects if o.name.startswith(("YOL_eski_araba_yolu", "KIYI_yol_izi", "GOL_karasu"))]
+    for name, only_on in [("D1_far_0", None), *([("D1_far_0_yol", road)] if road else [])]:
+        ob = bpy.data.objects.new(name, bulb(name, 0.36, 0.17, AMPUL))
+        ob.location, ob.rotation_euler = FAR, aim.to_track_quat("-Z", "Y").to_euler()
+        ob.visible_glossy = not only_on
+        if road:
+            ob.light_linking.receiver_collection = ay.only(name + "_alan", road, "INCLUDE" if only_on else "EXCLUDE")
+        # its own glass has already been reckoned in its beam; reed is thinner than its shadow would say: its banks had cut the fog off to both sides like a wall
+        ob.light_linking.blocker_collection = ay.only(name + "_tutan", [*reed, bpy.data.objects["D1_araba_far"]], "EXCLUDE")
         col.objects.link(ob)
-
-
-def given_back(col):
-    """The headlight stands in mist: a little of its light comes back from there and lies on the car and the trunk under it."""
-    lit = [o for o in col.objects if o.name.startswith(("D1_araba", "D1_silecek", "D1_far_kablo", "KIYI_batik_kutuk"))]
-    light = bpy.data.lights.new("D1_far_geri", "AREA")
-    light.shape, light.size, light.size_y, light.energy, light.color = "ELLIPSE", 5.0, 2.2, GERI, (0.80, 1.0, 0.84)
-    ob = bpy.data.objects.new("D1_far_geri", light)
-    ob.location = (-4.4, FAR[1] + 4.0, 1.7)
-    ob.rotation_euler = (Vector((0, FAR[1] - 1.0, 0.5)) - ob.location).to_track_quat("-Z", "Y").to_euler()
-    ob.visible_camera = False
-    ob.light_linking.receiver_collection = ay.only("D1_far_geri_alan", lit, "INCLUDE")
-    col.objects.link(ob)
 
 
 def box(name, x, y0, y1, z0, z1):
@@ -1062,85 +2097,308 @@ def box(name, x, y0, y1, z0, z1):
     return me
 
 
-def lake_breath(col):
-    """Torn mist that walks on the water between the car and the shore: in it the headlight can be seen, not only what it falls on (`yogun`, set
-    by each view: from the shore it is a glow, close to the car it must not hide it)."""
-    me = box("KIYI_su_sisi", 9, -16.0, -1.6, 0.03, 1.5)
-    m, n = ay.fresh("KIYI_su_sisi")
-    here = n.here()
-    at = n.add("SeparateXYZ", Vector=here).outputs
-    torn = n.ramp(n.noise(1.1, 5.0, n.add("Mapping", Vector=here, Scale=(0.5, 0.5, 1.6)).outputs[0]), 0.36, 0.72, 0.15, 1.6)
-    off = n.add("VectorMath", Vector=here)
-    off.operation, off.inputs[1].default_value = "DISTANCE", FAR
-    near = n.calc("POWER", 2.718, n.calc("MULTIPLY", n.calc("POWER", n.calc("DIVIDE", off.outputs["Value"], 0.75), 2.0), -1.0))
-    low = n.calc("ADD", n.calc("MULTIPLY", n.calc("POWER", 2.718, n.calc("MULTIPLY", at[2], -1.3)), 0.55), n.calc("MULTIPLY", near, 4.0))  # its brightest place is the lens itself
-    rim = n.calc("MULTIPLY", n.ramp(n.calc("ABSOLUTE", at[0]), 4.5, 9.0, 1.0, 0.0), n.calc("MULTIPLY", n.ramp(at[1], -5.0, -1.8, 1.0, 0.0), n.ramp(at[2], 0.8, 1.5, 1.0, 0.0)))
-    much = n.add("Value")
-    much.name = much.label = "yogun"
-    thick = n.calc("MULTIPLY", n.calc("MULTIPLY", torn, low), n.calc("MULTIPLY", rim, much.outputs[0]))
-    n.put(n.add("OutputMaterial").inputs["Volume"], n.add("VolumeScatter", Color=(1.0, 1.0, 1.0), Density=thick, Anisotropy=0.35).outputs[0])
-    me.materials.append(m)
-    col.objects.link(bpy.data.objects.new("KIYI_su_sisi", me))
+def moonlight(sc, mark):
+    """The way to the moon in the frame of KIYI, its strength, and what the crowns leave of it and of the sky: asked once, nothing in the wood moves."""
+    moon = (mark.matrix_world.to_3x3().inverted() @ bpy.data.objects["AY"].matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
+    if "gece" not in KEPT:
+        KEPT["gece"] = moon, AY, GOK_SISTE, sis.seen_from(sc, mark, moon, 1.0), sis.seen_from(sc, mark, (0.0, 0.02, 1.0), 4.0)
+    return KEPT["gece"]
 
 
-def fog(col):
-    """It stands behind the strip like a wall with a ragged face, thick enough to take shadows; when he has gone in, it sinks to his knees
-    (`duvar`, 1 to 0, set by each view)."""
-    me = box("KIYI_sis", 18, 1.6, 17, -0.3, 7)
-    m, n = ay.fresh("KIYI_sis")
-    here = n.here()
-    at = n.add("SeparateXYZ", Vector=here).outputs
-    above = n.calc("SUBTRACT", at[2], n.calc("MULTIPLY", at[1], ay.SLOPE))
-    drift = n.add("Mapping", Vector=here, Scale=(0.55, 0.55, 1.3)).outputs[0]
-    torn = n.ramp(n.noise(1.0, 4.0, drift), 0.32, 0.68, 0.35, 1.5)
-    # deep fog would smear the shadows: behind the shoes it stands close, to both sides it draws back between the trunks
-    beside = n.ramp(n.calc("ADD", n.calc("ABSOLUTE", at[0]), n.calc("MULTIPLY", n.calc("SUBTRACT", n.noise(0.7, 3.0, drift), 0.5), 5.0)), 2.6, 12.0)
-    fold = n.calc("SUBTRACT", n.noise(0.42, 3.0, drift), 0.5)
-    edge = n.calc("ADD", at[1], n.calc("ADD", n.calc("MULTIPLY", n.calc("SUBTRACT", n.noise(0.9, 3.0, drift), 0.5), 1.0), n.calc("MULTIPLY", beside, n.calc("ADD", -1.6, n.calc("MULTIPLY", fold, 6.0)))))
-    wall = n.add("Value")
-    wall.name = wall.label = "duvar"
-    wall.outputs[0].default_value = 1.0
-    bank = n.calc("MULTIPLY", n.calc("MULTIPLY", n.ramp(edge, 4.2, 5.0), n.mix(beside, ay.FOG, 0.9)), wall.outputs[0])
-    creep = n.calc("MULTIPLY", n.ramp(at[1], 2.9, 4.4, 0.0, 0.55), n.ramp(above, 0.02, 0.42, 1.0, 0.0))  # low, over the edge where mud and fog meet
-    top = n.calc("ADD", above, n.calc("MULTIPLY", n.calc("SUBTRACT", n.noise(0.34, 3.0, drift), 0.5), 7.0))  # over it stand the trees, black
-    thick = n.calc("MULTIPLY", n.calc("ADD", n.calc("MULTIPLY", bank, n.calc("POWER", n.ramp(top, 0.7, 4.6, 1.0, 0.0), 3.5)), creep), torn)
-    # the same thickness for every colour, or the shadows get a brown seam; under half of the light comes back out of it
-    v = n.add("AddShader")
-    n.put(v.inputs[0], n.add("VolumeScatter", Color=(1.0, 1.0, 1.0), Density=n.calc("MULTIPLY", thick, 0.42), Anisotropy=0.0).outputs[0])
-    n.put(v.inputs[1], n.add("VolumeAbsorption", Color=(0.0, 0.0, 0.0), Density=n.calc("MULTIPLY", thick, 0.58)).outputs[0])
-    n.put(n.add("OutputMaterial").inputs["Volume"], v.outputs[0])
-    me.materials.append(m)
-    col.objects.link(bpy.data.objects.new("KIYI_sis", me))
+def behind_the_eye(sc):
+    """The visitor himself, whom the lamp throws onto the fog: his eyes are where the picture is taken from; both stand in the frame of KIYI."""
+    him = bpy.data.objects.get("KIYI_ziyaretci")
+    if him:
+        look = sc.camera.rotation_euler.to_matrix() @ Vector((0, 0, -1))
+        away = Vector((look.x, look.y, 0)).normalized()
+        him.location = sc.camera.location - 0.10 * away - Vector((0, 0, 1.66))
+        him.rotation_euler = (0, 0, math.atan2(away.y, away.x) + math.pi / 2)
+        held = him.get(sc.camera.get("kolu", "uzak"))
+        if held:
+            let(him, data=held)
+
+
+def heads(raised):
+    """Nobody sees them raise their heads, or bow them: they have done it."""
+    for o in bpy.data.objects:
+        if o.name.startswith("KIYI_golge"):
+            let(o, hide_render=o.name.endswith("_kalkik") != raised)
+
+
+def in_the_beam():
+    """Who stands before the lamp, row by row: how far off, how finely his shadow is drawn, his body and its place."""
+    stand = [o for o in bpy.data.objects["D1_far_0"].users_collection[0].objects if o.name.startswith("KIYI_golge") and not o.hide_render]
+    groups = [(y - FAR[1], 2600, [(o.data, o.matrix_basis.copy()) for o in stand if min(ay.ROWS, key=lambda v: abs(v - o.location.y)) == y]) for y in ay.ROWS]
+    him = bpy.data.objects.get("KIYI_ziyaretci")
+    if him and him.location.y > FAR[1] + 0.3:
+        groups.insert(0, (him.location.y - FAR[1], 1200, [(him.data, him.matrix_basis.copy())]))
+    return [g for g in groups if g[2]]
+
+
+def shadows(percent):
+    """What the lamp sees of them, half as fine for a small picture. Whoever stands as before is not drawn again."""
+    return sis.masks(FAR, [(off, width // (2 if percent <= 60 else 1), people) for off, width, people in in_the_beam()], sis.workshop())
+
+
+def steam(sc, col, mark, night, t):
+    """What the lake smokes before the stone mouth is drawn into it (bugu.py). Only who kneels there with the lantern sees it."""
+    looks_in = sc.camera.name.endswith("_fener")
+    if looks_in:
+        if "agiz" not in KEPT:
+            place = mouth_frame()[0]
+            place.translation.z = ay.LAKE_Z
+            here = bpy.data.objects.new("D1_agiz_yeri", None)
+            here.parent, here.matrix_basis = mark, place
+            col.objects.link(here)
+            m, n = ay.fresh("KIYI_sis_agiz")
+            parts = [n.add("VolumeAbsorption", Color=(0.0, 0.0, 0.0), Density=n.attribute("density")), n.add("Emission", Color=fener.RENK, Strength=n.attribute("isik")),
+                     n.add("Emission", Color=AY_RENK, Strength=n.attribute("gece"))]
+            n.put(n.add("OutputMaterial").inputs["Volume"], added(n, parts))
+            back, corners, faces, count = place.inverted(), [], [], 0
+            for o in col.objects:
+                if o.type == "MESH" and o.name.startswith(("KIYI_agiz", "D1_agiz_fener_govde")) and not o.name.startswith(("KIYI_agiz_dip", "KIYI_agiz_ot", "KIYI_agiz_yuzen")):
+                    v, f = otur.skin(o.data)
+                    turn = np.array(back @ o.matrix_basis)
+                    v = v @ turn[:3, :3].T + turn[:3, 3]
+                    near = (v[:, 0] < 3.5) & (np.abs(v[:, 1]) < 2.8) & (v[:, 2] < 1.4) & (v[:, 2] > -0.10)
+                    f = f[near[f].any(1)]
+                    if len(f):
+                        used, f = np.unique(f, return_inverse=True)
+                        corners.append(v[used])
+                        faces.append(f.reshape(-1, 3) + count)
+                        count += len(used)
+            KEPT["agiz"] = here, m, back, BVHTree.FromPolygons(np.concatenate(corners).tolist(), np.concatenate(faces).tolist(), all_triangles=True)
+        here, m, back, things = KEPT["agiz"]
+        flame = bpy.data.objects["D1_agiz_isik"]
+        sky = night[2] * float(night[4](*(np.full((1, 1, 1), v, np.float32) for v in (*AGIZ, 1.0)))[0, 0, 0])
+        bugu.lay(col, here, m, things, tuple(back @ flame.matrix_basis.translation), flame.data.energy, tuple(back @ sc.camera.location), sky, t)
+    smoke = bpy.data.objects.get("KIYI_sis_agiz")
+    if smoke:
+        let(smoke, hide_render=not looks_in)
+
+
+def added(n, shaders):
+    """All of these shaders together."""
+    whole = shaders[0].outputs[0]
+    for s in shaders[1:]:
+        both = n.add("AddShader")
+        n.put(both.inputs[0], whole)
+        n.put(both.inputs[1], s.outputs[0])
+        whole = both.outputs[0]
+    return whole
+
+
+def fog(sc, percent, t=0.0, carried=None):
+    """It has come out of the wood and stands among them, thicker with every step: the first row stands dark before it, the second fades in it, the last is all
+    but lost. When he has gone in, it sinks to his knees (`duvar`, 1 to 0, set by each view). sis.py works out the headlight's light in it: past those who stand
+    there when the picture is taken, and past him who takes it. The night's air carries it on (esinti.py): t, in seconds. carried: the flame in his hand and its watts."""
+    m = bpy.data.materials.get("KIYI_sis")
+    if not m:
+        m, n = ay.fresh("KIYI_sis")
+        thick = n.attribute("density")
+        # what a drop does not let pass it sends elsewhere, and that is in `isik` already, the lamp's, and in `gece`, the moon's and the sky's
+        parts = [n.add("VolumeAbsorption", Color=(0.0, 0.0, 0.0), Density=thick), n.add("Emission", Color=AMPUL, Strength=n.attribute("isik")), n.add("Emission", Color=AY_RENK, Strength=n.attribute("gece")),
+                 n.add("Emission", Color=fener.RENK, Strength=n.attribute("elde"))]
+        n.put(n.add("OutputMaterial").inputs["Volume"], added(n, parts))
+    if "far" in KEPT:
+        next(k for k in m.node_tree.nodes if k.type == "EMISSION" and k.inputs["Strength"].links[0].from_node.attribute_name == "isik").inputs["Color"].default_value = (*KEPT["far"], 1)
+    lamp = bpy.data.objects["D1_far_0"]
+    aim = lamp.rotation_euler.to_matrix() @ Vector((0, 0, -1))
+    night = moonlight(sc, lamp.parent)
+    steam(sc, lamp.users_collection[0], lamp.parent, night, t)
+    eye = tuple(round(4 * v) / 4 for v in sc.camera.location)
+    if KEPT.get("pus") != eye:  # it stands still, and the moon in it is seen from here: a hand's breadth aside it looks the same
+        KEPT["pus"] = eye
+        sis.haze(lamp.users_collection[0], lamp.parent, m, eye, night)
+    sis.lay(lamp.users_collection[0], lamp.parent, m, FAR, tuple(aim), 0.36, 0.17, math.cos(lamp.data.spot_size / 2), ay.FAR, shadows(percent), tuple(sc.camera.location),
+            {"wall": sc.camera["duvar"], "slope": ay.SLOPE, "first": ay.ROWS[0], "near": SIS_SAF, "grows": SIS_ADIM, "most": SIS, "hem": SIS_ETEK}, night, HAVA, ESINTI * t, 2 if percent <= 60 else 1, bool(sc.camera.get("yandan")), carried)
+
+
+# --- Time ---------------------------------------------------------------------------------------------------
+
+def drops(t):
+    """Fog gathers on car and trunk and drips: from each of the three places again and again, never two within half a second. As the fog does, it all comes
+    round after 24 seconds."""
+    return [(x, y, max((old + t) % every, 0.04), size) for (x, y, old, size), every in zip(DAMLALAR, (6.0, 8.0, 8.0), strict=True)]
+
+
+def burns(t, out=(), left=1.0):
+    """What the lamp gives at the time t, against a full battery: strength and colour. The lake is emptying it, so it breathes, and now and then a wire
+    lets go for a blink; `out`: from when to when it is dark; `left`: what is left of the battery (1: a full one). A filament without current is black in a twentieth of a second, quicker than one picture
+    follows the other; with too little of it, it burns weaker and redder. Never more than three flashes in a second: more can bring on a fit."""
+    volts = left * (1 - 0.025 * (math.sin(7.1 * t) + math.sin(11.3 * t + 1.7) + math.sin(3.7 * t + 0.4)) / 3)
+    for a, b in out:
+        if a <= t < b:
+            volts = 0.0
+        elif b <= t < b + 0.45:  # it comes back weakly, and trembles
+            volts *= 0.80 + 0.18 * (t - b) / 0.45 + 0.04 * math.sin(17 * (t - b))
+        elif a - 0.62 < t < a - 0.54 or a - 0.27 < t < a - 0.16:
+            volts *= 0.86
+    if not volts:
+        return 0.0, AMPUL
+    return dying(volts)
+
+
+def dying(volts):
+    """The headlight on what is left of its battery (1: a full one): how strong it still is, and its colour."""
+    return volts ** 3.4, tuple(c * volts ** k for c, k in zip(AMPUL, (0.0, 0.9, 2.2), strict=True))
+
+
+def moment(sc, t, out=(), still=False):
+    """Everything that moves by itself, as it is at the time t: the lake runs on as it was measured, drops fall into it, and the lamp burns as it can.
+    The lamp has as much current as the view says. still: as the scene was built, with a lamp that does not breathe."""
+    KEPT["an"] = not still
+    tree = bpy.data.materials["KIYI_gol"].node_tree
+    for name, maps in (("KIYI_dalga", su.measured(KUTUP / "su/asit2019_kosu188.npz", later=10 * t)), ("KIYI_halka", su.rings(drops(t), *round_the_drops(), *HALKA))):
+        passing(next(k for k in tree.nodes if k.type == "TEX_IMAGE" and k.image and k.image.name.startswith(name)), name + "_an", *maps)
+    left = sc.camera.get("akim", 1.0)
+    strong, colour = dying(left) if still else burns(t, out, left)
+    for name in ("D1_far_0", "D1_far_0_yol"):
+        if name in bpy.data.objects:
+            lamp = bpy.data.objects[name].data
+            lamp.energy, lamp.color = ay.FAR * strong, colour
+    glass = next(k for k in bpy.data.objects["D1_araba_far"].data.materials[0].node_tree.nodes if k.type == "BSDF_PRINCIPLED")
+    glass.inputs["Emission Color"].default_value = (*(c * strong for c in colour), 1)
+    KEPT["far"] = tuple(c * strong for c in colour)
 
 
 # --- Views --------------------------------------------------------------------------------------------------
 
+# Eyes in this frame; with a height given over the ground there. The last number: which moment of the drifting fog a still is taken in, out of forty that were
+# drawn small; the one where the beam goes far through it and has a shape.
+# name, eye, to, lens, the fog behind the shoes, f-stop, focus in metres, exposure in stops, moment in seconds
+VIEWS = (
+    ("KAM_kiyi_su", (-1.90, -13.7, None), (1.22, 1.0, 0.80), 30.0, 1.0, 8.0, 14.6, -1.5, 11.0),  # to his chest in the water, along the car he has come out of: they stand with bowed heads
+    ("KAM_kiyi_saf", (-0.28, -5.2, None), (0.0, 1.0, 1.22), 31.0, 1.0, 8.0, 6.2, -1.3, 38.5),  # in the beam: every head is raised, and his own shadow stands in the empty place
+    # before the empty place: his own shadow fills it, the lantern hangs from its left hand, and the bride's arm reaches its right one: the row is whole
+    ("KAM_kiyi", (-0.13, -4.10, 1.41), (0.12, 1.35, 1.08), 33.0, 1.0, 8.0, 5.45, -0.7, 48.0),
+    # squatting at the water's edge while the headlight is out for a blink: his lantern, put down on the mud, is all the light there is, and black out of the bride's shoe her hair runs past it into the lake
+    ("KAM_kiyi_sac", (-0.02, 0.52, 0.56), (1.06, 0.74, 0.10), 26.0, 1.0, 8.0, 1.22, 0.1, 66.0),
+    ("KAM_kiyi_araba", (8.8, -1.0, 1.80), (-2.0, -4.6, 1.08), 20.0, 1.0, 5.6, 11.0, 0.0, 38.5),  # from the bank on the right: the car, its light over the black water, and what it shines on
+    ("KAM_kiyi_murat", (3.3, -7.3, 0.78), (0.3, -10.9, 0.36), 27.0, 1.0, 5.6, 4.6, -0.5, 63.0),  # from the front, over the trunk with his lantern: one lamp burns, one is dead, and all of it once more in the lake
+    ("KAM_kiyi_kutuk", (3.1, -8.35, 0.62), (1.67, -10.16, 0.24), 24.0, 1.0, 5.6, 2.02, -0.7, 60.0),  # the lantern on the trunk, and it and its flame once more, head down in the water
+    ("KAM_kiyi_agiz_fener", (7.03, -2.38, 0.42), (9.52, -1.60, 0.33), 40.0, 1.0, 5.6, 2.67, -0.8, 20.0),  # kneeling before it: the hand on the left, his lantern on the right, between them the hole that draws the lake's steam in
+    ("KAM_kiyi_geri", (0.25, 5.4, None), (0.05, 0.4, 0.61), 22.0, 0.0, 8.0, 3.8, 0.0, 63.0),  # he looks back from the edge of the wood
+)
+LATER = {"KAM_kiyi_geri": (0.52, 420.0)}  # views from after he has gone in: how far the battery still drives the lamp, the watts of the lantern in his hand
+PUT_DOWN = {"KAM_kiyi_sac": (1.12, 0.58, 85.0)}  # where he has put the lantern from the trunk down on the mud, to see; its watts. The headlight is out for a blink then
+
+
 def views(col, ground):
-    """Eyes in this frame; with a height given over the ground there."""
-    for name, eye, to, lens, wall, breath, stop, focus in (
-        ("KAM_kiyi", (0.10, -0.95, 0.82), (0.02, 3.0, 0.43), 19.4, 1.0, 0.0, 8.0, 2.4),
-        ("KAM_kiyi_su", (0.6, -6.5, 0.28 + ay.LAKE_Z), (0.0, 8.0, 0.9), 20.0, 1.0, 0.0010, 8.0, 7.0),
-        ("KAM_kiyi_araba", (1.6, 6.5, None), (-0.2, -11.0, -0.75), 27.0, 0.0, 0.0060, 5.6, 14.0),
-        ("KAM_kiyi_murat", (-2.9, -4.6, 1.05), (0.15, -11.4, 0.50), 40.0, 0.0, 0.0006, 5.6, 6.3),
-        ("KAM_kiyi_agiz_fener", (5.1, -0.7, None), (9.5, -1.30, 0.64), 34.0, 1.0, 0.0, 5.6, 4.0),
-        ("KAM_kiyi_geri", (0.8, 22.0, None), (0.0, -10.5, 0.6), 24.0, 0.0, 0.0060, 11.0, 14.0)):
+    for name, eye, *_ in VIEWS:
         cam = bpy.data.objects.new(name, bpy.data.cameras.new(name))
         cam.location = (eye[0], eye[1], ground(eye[0], eye[1]) + 1.62 if eye[2] is None else eye[2])
-        cam.rotation_euler = (Vector(to) - cam.location).to_track_quat("-Z", "Y").to_euler()
-        cam.data.lens, cam.data.clip_start, cam.data.clip_end = lens, 0.02, 1500
-        cam.data.dof.use_dof, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = True, focus, stop
-        cam["duvar"], cam["yogun"] = wall, breath
+        cam.data.clip_start, cam.data.clip_end, cam.data.dof.use_dof = 0.02, 1500, True
         col.objects.link(cam)
+        look(cam)
+
+
+def look(cam):
+    """How a view looks from where it stands. Asked again before each picture, so that its light can be changed without building the shore anew."""
+    row = next((v for v in VIEWS if v[0] == cam.name), None)
+    if row:
+        name, eye, to, lens, wall, stop, focus, light, when = row
+        if eye[2] is not None:
+            let(cam, location=Vector(eye))
+        let(cam, rotation_euler=(Vector(to) - cam.location).to_track_quat("-Z", "Y").to_euler())
+        let(cam.data, lens=lens)
+        let(cam.data.dof, focus_distance=focus, aperture_fstop=stop)
+        cam["duvar"], cam["poz"], cam["an"] = wall, light, when
+        cam["akim"], cam["elde"] = LATER.get(name, (float(name not in PUT_DOWN), 0.0))
+        cam["yerde"] = PUT_DOWN.get(name, (0.0, 0.0, 0.0))
+        cam["yandan"] = name in ("KAM_kiyi_sac", "KAM_kiyi_araba", "KAM_kiyi_murat", "KAM_kiyi_kutuk")  # the beam is seen from its side
+        cam["perde"] = HALE[name in ("KAM_kiyi_murat", "KAM_kiyi_kutuk")]  # a lamp that shines past the eye would else be a white hole in the night
+        cam["kalkik"] = name not in ("KAM_kiyi_su", "KAM_kiyi", "KAM_kiyi_sac")  # nobody sees them raise their heads, or bow them
+        cam["kolu"] = "yakin" if name == "KAM_kiyi" else "uzak"  # how he holds the lantern (golge_yap.py, REACHES)
 
 
 def clear_away():
-    """What an earlier build left, and the rough car of dis.py."""
+    """What an earlier build left, and the rough car of dis.py; the road gets back the shape it had, and the scans are read anew."""
+    for o in road_meshes():
+        cut, raw = o.data, bpy.data.meshes.get(f"KIYI_ham_{o.name}")
+        if cut.get("kiyi_ham") and raw:
+            name = cut.name
+            o.data, raw.use_fake_user = raw, False
+            bpy.data.meshes.remove(cut)
+            raw.name = name
+        elif cut.get("kiyi_ham") or cut.get("kiyi_izler"):
+            raise SystemExit(f"KIYI: {o.name} kesilmiş, ham hâli dosyada yok; sahne tabandan kurulmalı")
+    for o in [o for o in bpy.data.objects if o.get("kiyidan_once")]:
+        w = list(o["kiyidan_once"])
+        o.matrix_basis = Matrix([w[k:k + 4] for k in range(0, 16, 4)])
+        del o["kiyidan_once"]
+    for me in [m for m in bpy.data.meshes if m.name.startswith("KIYI_ham_")]:  # of a road that has been built anew since
+        bpy.data.meshes.remove(me)
+    for me in [m for m in bpy.data.meshes if m.get("kiyi_tarama")]:
+        worn = {m for m in me.materials if m}
+        bpy.data.meshes.remove(me)
+        for m in worn:
+            if not m.users:
+                bpy.data.materials.remove(m)
     for o in list(bpy.data.objects):
         if o.name.startswith(("KIYI", "D1_", "KAM_kiyi", "KAM_gol_kiyisi", "GOL_karasu")):
             bpy.data.objects.remove(o)
-    for data in (bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.hair_curves, bpy.data.collections):
-        for d in [d for d in data if d.name.startswith(("KIYI", "D1_", "KAM_kiyi", "GOL_karasu")) and (data is bpy.data.collections or not d.users)]:
+    for data in (bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.curves, bpy.data.hair_curves, bpy.data.images, bpy.data.collections):
+        for d in [d for d in data if d.name.startswith(("KIYI", "D1_", "KAM_kiyi", "GOL_karasu", "golge_")) and (data is bpy.data.collections or not d.users)]:
             data.remove(d)
+
+
+def the_empty_shoes(col, land):
+    """The strip of mud with everybody's shoes, twice: as he comes out of the water, and as he finds it when he looks back from the edge of the wood (`hal`). Then every pair
+    has turned to him, the bride's hair with it, and in the empty place stand his own boots. Nobody ever sees it happen; every view shows one of the two."""
+    places = ay.congregation()
+    shoes, steps = {k: ay.Shoe(k, KUTUP) for k in ay.SINK}, ay.steps_of_his()
+    for hal, name, who in (("once", "KIYI", places), ("sonra", "KIYI_don", ay.turned(places))):
+        there = set(col.objects)
+        level, top = ay.shore(col, KUTUP, shoes, who, land, steps, name)
+        standing = ay.stand(col, shoes, who, level, name, hal == "sonra")
+        ay.hair(col, next(o for o in standing if o.name.endswith("gelin")).matrix_world, top, f"{name}_sac", hal == "sonra")
+        for o in set(col.objects) - there:
+            o["hal"], o.hide_render = hal, hal == "sonra"
+    ay.those_who_stand(col, KUTUP, places, level)
+
+
+def as_he_finds_it(later, taken=False):
+    """Before he has gone into the wood, or after: the shoes have turned, and the lantern that hung on the trunk he carries himself. taken: he has it, but has not gone in yet."""
+    for o in bpy.data.objects:
+        if "hal" in o:
+            let(o, hide_render=(o["hal"] == "sonra") != later)
+        elif o.name.startswith("D1_kutuk_"):
+            let(o, hide_render=later or taken)
+
+
+def in_his_hand(sc):
+    """The lantern he has taken from the trunk: where the hand of whoever stands there would hold it (bakis.py), below the picture's edge; or where he has put it down
+    on the mud (`yerde`), as its own weight lets it stand. Gives back its flame and its watts."""
+    cam = sc.camera
+    x, y, put = cam.get("yerde", (0.0, 0.0, 0.0))
+    watts, whole = put or cam.get("elde"), cam.parent.matrix_world
+    if not watts:
+        if KEPT.pop("elde", None):
+            fener.put_out("ELDE")
+        return None
+    scans = scanned("Lantern_01", shade=None, middle=False)
+    if put:
+        spot = np.array((whole @ Vector((x, y, 0)))[:2])
+        toward = whole.to_3x3() @ (Vector((x, y, 0)) - cam.location)
+        across = round(math.degrees(math.atan2(toward.y, toward.x))) + 90  # it hung from his hand: its hoop stands across the way he looks
+        where, tilt = fener.stands(scans, spot, (across - 15, across, across + 15), otur.Ground(["KIYI_camur"], spot[None], 0.3), 9.0)
+        print("DENGE fener çamurda", round(tilt, 1), "derece eğik", flush=True)
+    else:
+        look_ = cam.rotation_euler.to_matrix() @ Vector((0, 0, -1))
+        ahead = Vector((look_.x, look_.y, 0)).normalized()
+        where = whole @ Matrix.Translation(cam.location + 0.55 * ahead + 0.42 * Vector((-ahead.y, ahead.x, 0)) - Vector((0, 0, 0.718))) @ Matrix.Rotation(math.atan2(ahead.x, -ahead.y), 4, "Z")
+    flame = whole.inverted() @ where @ Vector((0, 0, 0.098))
+    if KEPT.get("elde") != (*flame, watts):
+        KEPT["elde"] = (*flame, watts)
+        there = set(cam.users_collection[0].objects)
+        fener.lit(cam.users_collection[0], "ELDE", where, "çamurda durur, alevi titrer" if put else "ziyaretçinin elinde sallanır", scans, watts)
+        for o in set(cam.users_collection[0].objects) - there:
+            o.visible_camera = bool(put)
+        him = bpy.data.objects.get("KIYI_ziyaretci")
+        if him:  # that shape is there for the headlight alone
+            fener.light_only(bpy.data.objects["ELDE_isik"], [him], "EXCLUDE", "blocker")
+    return flame, watts
 
 
 def build_shore(parts=("ayakkabi",)):
@@ -1157,31 +2415,30 @@ def build_shore(parts=("ayakkabi",)):
     land = ay.Land(KUTUP, lambda x, y: wood.lie(x, y) - channel(x, y))
     cut_road(line)
     wheel_tracks(col)
-    lay_shore(col, land, line)
-    lay_lake(col, land)
+    thick_ears()
+    ground = lay_shore(col, land, line)
+    kept = of_the_wood(wood, line, ground)
     driftwood(col, land)
-    drowned_car(col, land)
+    aim = drowned_car(col, land)
+    lay_lake(col, land)
+    peat(col)
     mouth(col, land)
     lantern(col)
-    reeds(col, land)
+    reeds(col, land, ground)
+    flotsam(col, land)
+    drifting(col, land)
     far_bank(col, wood)
-    places = ay.congregation() if "ayakkabi" in parts else []
-    shoes = {k: ay.Shoe(k, KUTUP) for k in ay.SINK} if places else {}
-    if not places:
-        ay.steps_of_his = list
-    level, top = ay.shore(col, KUTUP, shoes, places, land)
-    if places:
-        standing = ay.stand(col, shoes, places, level)
-        ay.hair(col, next(o for o in standing if o.name.endswith("gelin")).matrix_world, top)
-        ay.those_who_stand(col, KUTUP, places, level)
-    headlight(col)
-    given_back(col)
-    lake_breath(col)
-    fog(col)
+    if "ayakkabi" in parts:
+        the_empty_shoes(col, land)
+        left_alone(col)
+    else:
+        ay.shore(col, KUTUP, {}, [], land, [])
+    headlight(col, aim)
     views(col, lambda a, b: float(land.base(np.array([a]), np.array([b]))[0]))
     for o in col.objects:  # the far trees hang in a collection of their own, in the world's frame
         if o is not mark:
             o.parent = mark
+    otur.seat_wood(kept)
     print("KIYI kuruldu", round(time.time() - t), "s", flush=True)
 
 
@@ -1191,58 +2448,191 @@ def night_of_the_shore(sc):
     if sc.world and sc.world.use_nodes and not sc.world.get("kiyi_gece"):
         sc.world["kiyi_gece"] = True
         n = ay.Nodes(sc.world.node_tree)
-        next(k for k in n.t.nodes if k.type == "BACKGROUND").inputs["Strength"].default_value = GECE
+        sky = next(k for k in n.t.nodes if k.type == "BACKGROUND").inputs
+        sky["Strength"].default_value = GECE
+        seen = n.add("VectorMath")
+        seen.operation = "MULTIPLY"
+        n.put(seen.inputs[0], sky["Color"].links[0].from_socket)
+        seen.inputs[1].default_value = GECE_RENK
+        n.put(sky["Color"], seen.outputs[0])
         clouds = next(k for k in n.t.nodes if k.type == "MATH" and k.operation == "POWER")
         after = [k.to_socket for k in clouds.outputs[0].links]
         cloud, ray = clouds.outputs[0], n.add("LightPath").outputs
+        # there is no sun in it to be found: a map of a thousand points, not of eight thousand, spares a gigabyte and eight seconds a picture (measured 2026-12-27)
+        sc.world.cycles.sampling_method, sc.world.cycles.sample_map_resolution = "MANUAL", 1024
         dim = n.calc("MULTIPLY", n.calc("DIVIDE", cloud, n.calc("ADD", cloud, 1.4)), GOK)
         for socket in after:
             n.put(socket, n.mix(n.calc("MAXIMUM", ray["Is Camera Ray"], ray["Is Glossy Ray"]), n.calc("MINIMUM", cloud, 9.0), n.calc("MULTIPLY", dim, n.mix(ray["Is Glossy Ray"], 1.0, 1.7))))
     moon = bpy.data.objects.get("AY")
     if moon:
-        moon.data.energy = 0.25
-        moon.visible_glossy = False  # behind such a sky it lights a little, but no ripple can mirror it: it scattered white crumbs over the puddles
-    for name in ("ORMAN_sis", "YOL_sis", "SIS_aydinligi", "FENER_ziyaretci", "SAPEL_sis"):
+        let(moon.data, energy=AY)
+        if tuple(round(v, 4) for v in moon.data.color) != AY_RENK:
+            moon.data.color = AY_RENK
+        let(moon, visible_glossy=False)  # behind such a sky it lights a little, but no ripple can mirror it: it scattered white crumbs over the puddles
+    for name in ("ORMAN_sis", "YOL_sis", "SIS_aydinligi", "FENER_ziyaretci", "SAPEL_sis"):  # what a scene built before 2026-12-28 still brings along
         ob = bpy.data.objects.get(name)
         if ob:
-            ob.hide_render = True
+            let(ob, hide_render=True)
 
 
-def shoot(folder, wanted, percent, samples, part=None):
-    sc = bpy.context.scene
-    sc.render.engine = "CYCLES"
-    cy = sc.cycles
-    cy.device, cy.samples, cy.use_adaptive_sampling, cy.adaptive_threshold = "CPU", samples, True, 0.02
-    cy.use_denoising, cy.denoiser = True, "OPENIMAGEDENOISE"
-    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transparent_max_bounces, cy.volume_bounces = 5, 2, 3, 24, 0
-    sc.cycles_curves.shape = "THICK"
-    sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure = "AgX", "None", 0.35
-    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1536, 640, percent
-    sc.render.image_settings.file_format, sc.render.image_settings.color_mode = "PNG", "RGB"
-    sc.render.use_persistent_data = True
-    if part:  # only a part of the frame, 0 to 1 from the lower left
-        r = sc.render
-        r.use_border = r.use_crop_to_border = True
-        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = part
+def lens(sc):
+    """What a lens makes of a lamp in the dark: a veil over everything round it, as strong as the lamp's own light at the eye and falling with the square of the
+    angle, as the CIE has measured it in people's eyes: ten times the light over the angle's square. The noise is taken out here as well: guided by what the picture
+    shows, but in the fog by the light alone. There the guide knows only the trees and the ground behind it, and drew their edges through it."""
+    here = round(2 * sc.camera.location.y) / 2, sc.camera["duvar"], sc.render.resolution_x * sc.render.resolution_percentage, sc.camera["perde"]
+    if KEPT.get("mercek") == here:
+        return
+    KEPT["mercek"] = here
+    ng = bpy.data.node_groups.new("KIYI_mercek", "CompositorNodeTree")
+    ng.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    layer = sc.view_layers[0]
+    layer.cycles.denoising_store_passes, layer.use_pass_z = True, True
+    seen, out = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("NodeGroupOutput")
+    seen.scene = sc
+    clean = seen.outputs["Image"]
+    if sc.camera["duvar"]:
+        guided, plain_, far, mix = ng.nodes.new("CompositorNodeDenoise"), ng.nodes.new("CompositorNodeDenoise"), ng.nodes.new("ShaderNodeMath"), ng.nodes.new("ShaderNodeMix")
+        for k in (guided, plain_):
+            ng.links.new(seen.outputs["Noisy Image"], k.inputs["Image"])
+        for k in ("Albedo", "Normal"):
+            ng.links.new(seen.outputs[f"Denoising {k}"], guided.inputs[k])
+        far.operation, far.inputs[1].default_value = "GREATER_THAN", 4.2 - here[0]
+        ng.links.new(seen.outputs["Depth"], far.inputs[0])
+        mix.data_type = "RGBA"
+        a, b = (k for k in mix.inputs if k.type == "RGBA" and k.enabled)
+        ng.links.new(far.outputs[0], next(k for k in mix.inputs if k.type == "VALUE" and k.enabled))
+        ng.links.new(guided.outputs[0], a)
+        ng.links.new(plain_.outputs[0], b)
+        clean = next(k for k in mix.outputs if k.type == "RGBA" and k.enabled)
+
+    def calc(op, a, b):
+        k = ng.nodes.new("ShaderNodeVectorMath")
+        k.operation = op
+        ng.links.new(a, k.inputs[0])
+        if isinstance(b, bpy.types.NodeSocket):
+            ng.links.new(b, k.inputs[1])
+        else:
+            next(s for s in k.inputs[1:] if s.enabled).default_value = b
+        return next(s for s in k.outputs if s.enabled)
+
+    lamps, whole = calc("MAXIMUM", calc("SUBTRACT", clean, (3.0, 3.0, 3.0)), (0.0, 0.0, 0.0)), clean
+    for k in range(8):  # blurs, each twice as wide as the last: together they fall as one over the square
+        blur = ng.nodes.new("CompositorNodeBlur")
+        blur.inputs["Type"].default_value = "Fast Gaussian"
+        blur.inputs["Size"].default_value = [3 * 0.0016 * 2**k * sc.render.resolution_x * sc.render.resolution_percentage / 100] * 2
+        ng.links.new(lamps, blur.inputs["Image"])
+        whole = calc("ADD", whole, calc("SCALE", blur.outputs["Image"], sc.camera["perde"] / 754))  # eight of them, each a part of the whole
+    ng.links.new(whole, out.inputs["Image"])
+    old = sc.compositing_node_group
+    sc.compositing_node_group, sc.render.use_compositing = ng, True
+    if old and old.name.startswith("KIYI_mercek"):
+        bpy.data.node_groups.remove(old)
+
+
+def drawing(sc, percent, samples, part=None):
+    """How every picture of the game is drawn, here and farther up the road (bakis.py)."""
+    let(sc.render, engine="CYCLES", use_persistent_data=True)  # naming the engine again, even the same one, throws the whole kept scene away
+    let(sc.cycles, device="CPU", samples=samples, use_adaptive_sampling=True, adaptive_threshold=0.02, use_denoising=True, denoiser="OPENIMAGEDENOISE",
+        max_bounces=5, diffuse_bounces=2, glossy_bounces=3, transparent_max_bounces=48, volume_bounces=0,
+        caustics_refractive=False)  # what a lamp sends into the lake is counted straight already
+    # the fog's light is worked out already (sis.py): one march through it is cleaner than ten throws of dice, and as the shadows run along the rays, steps of
+    # thirty-two cells show the same picture as steps of one (measured: two thousandths) in a tenth of the time
+    let(sc.cycles, volume_biased=True, volume_step_rate=32.0)
+    let(sc.cycles_curves, shape="THICK")
+    let(sc.view_settings, view_transform="AgX", look="None")
+    let(sc.render, resolution_x=1536, resolution_y=640, resolution_percentage=percent, use_simplify=True)
+    let(sc.cycles, texture_limit_render="2048")  # a frame of this width shows no more of them, and with all of their eight thousand it does not fit into the memory
+    let(sc.render.image_settings, file_format="PNG", color_mode="RGB")
+    x0, x1, y0, y1 = part or (0, 1, 0, 1)  # only a part of the frame, from the lower left; the whole one again after it
+    let(sc.render, use_border=bool(part), use_crop_to_border=bool(part), border_min_x=x0, border_max_x=x1, border_min_y=y0, border_max_y=y1)
     night_of_the_shore(sc)
     for c in bpy.data.collections:
-        c.hide_render = c.name in ("ORMAN_kutuphane", "AGAC_ornekleri")
-    for cam, name in wanted:
+        let(c, hide_render=c.name in ("ORMAN_kutuphane", "AGAC_ornekleri"))
+
+
+def develop(sc, folder, name):
+    """Draws it, and keeps it once more with its whole range of light: the grade is judged on that, without drawing it again."""
+    sc.render.filepath = str(Path(folder) / f"{name}.png")
+    bpy.ops.render.render(write_still=True)
+    kept = sc.render.image_settings
+    kept.file_format, kept.color_depth = "OPEN_EXR", "16"
+    bpy.data.images["Render Result"].save_render(str(Path(folder) / f"{name}.exr"), scene=sc)
+    kept.file_format, kept.color_depth = "PNG", "8"
+
+
+NEAR_BY, SEEN, SHADE = 12.0, 150.0, 60.0  # metres: what stays, seen or not; how far the night lets one see between trees, and twice as far over the open lake; how long a shadow the moon draws
+AWAY = []
+
+
+def out_of_sight(sc, cam, water=None):
+    """All of it together does not fit into the memory of one picture. What he cannot see from here, and what throws no shadow into what he sees, stays away for
+    as long as this view is drawn. water: how high the lake stands that shows him everything once more, head down."""
+    things = [o for o in sc.objects if o.type in {"MESH", "CURVE", "CURVES"} and not o.hide_render]
+    box, m = (np.array([k(o) for o in things], np.float32) for k in (lambda o: [tuple(c) for c in o.bound_box], lambda o: [tuple(r) for r in o.matrix_world]))
+    corners = np.einsum("nij,nkj->nki", m[:, :3, :3], box) + m[:, None, :3, 3]
+    mid = corners.mean(1)
+    size = np.linalg.norm(corners - mid[:, None], axis=2).max(1)
+    eye, turn = np.array(cam.matrix_world.translation), np.array(cam.matrix_world.to_3x3())
+    wide, high = np.abs([(p.x / p.z, p.y / p.z) for p in cam.data.view_frame(scene=sc)]).max(0)
+    moon = np.array(bpy.data.objects["AY"].matrix_world.to_3x3().col[2])
+    stays, far = np.linalg.norm(mid - eye, axis=1) - size < NEAR_BY, SEEN if water is None else 2 * SEEN
+    for k, low in [(k, False) for k in np.arange(0.0, SHADE + 1, 5.0)] + [(0.0, True)] * (water is not None):
+        seen = mid * (1, 1, -1) + (0, 0, 2 * water) if low else mid - k * moon
+        x, y, z = ((seen - eye) @ turn).T
+        stays |= (z < size) & (-z - size < far) & (np.abs(x) < wide * np.maximum(-z, 0) + size * math.hypot(1, wide)) & (np.abs(y) < high * np.maximum(-z, 0) + size * math.hypot(1, high))
+    for o in sc.objects:  # what stands round a flame, and in the way of the headlight
+        if o.type == "LIGHT" and o.data.type != "SUN" and not o.hide_render:
+            lamp, to = np.array(o.matrix_world.translation), eye - np.array(o.matrix_world.translation)
+            if np.linalg.norm(to) < SEEN:
+                on = np.clip((mid - lamp) @ to / (to @ to), 0, 1 if o.name.startswith("D1_far") else 0)[:, None]
+                stays |= np.linalg.norm(mid - lamp - on * to, axis=1) - size < 10
+    AWAY[:] = [o for o, s in zip(things, stays, strict=True) if not s]
+    for o in AWAY:
+        o.hide_render = True
+    print("KIYI görüşün dışında kalan", len(AWAY), "/", len(things), flush=True)
+
+
+def all_back():
+    while AWAY:
+        AWAY.pop().hide_render = False
+
+
+def shoot(folder, wanted, percent, samples, part=None, out=()):
+    """wanted: (camera, name), or for a picture out of a moving shot (camera, name, seconds, whether they have raised their heads)."""
+    sc = bpy.context.scene
+    drawing(sc, percent, samples, part)
+    for cam, name, *when in wanted:
         t = time.time()
-        sc.camera = bpy.data.objects[cam]
-        for material, node in (("KIYI_sis", "duvar"), ("KIYI_su_sisi", "yogun")):
-            bpy.data.materials[material].node_tree.nodes[node].outputs[0].default_value = sc.camera[node]
-        bpy.data.objects["KIYI_su_sisi"].hide_render = not sc.camera["yogun"]
-        bpy.data.objects["D1_fener"].hide_render = not cam.endswith("_fener")
-        sc.render.filepath = str(Path(folder) / f"{name}.png")
-        bpy.ops.render.render(write_still=True)
+        all_back()
+        let(sc, camera=bpy.data.objects[cam])
+        if not when:  # a moving shot leads the camera itself (cekim.py)
+            look(sc.camera)
+        now, raised = when or (sc.camera["an"], sc.camera["kalkik"])
+        if when:
+            moment(sc, now, out)
+        elif KEPT.get("an") or KEPT.get("akim", 1.0) != sc.camera.get("akim", 1.0):  # a picture out of a moving shot came before, or one with another lamp
+            moment(sc, 0.0, still=True)
+        KEPT["akim"] = sc.camera.get("akim", 1.0)
+        lens(sc)
+        let(sc.view_settings, exposure=sc.camera["poz"])
+        for o in bpy.data.objects:
+            if o.name.startswith("D1_agiz"):
+                let(o, hide_render=not cam.endswith("_fener"))
+        as_he_finds_it(bool(sc.camera.get("elde")), bool(sc.camera.get("yerde", (0, 0, 0))[2]))
+        carried = in_his_hand(sc)
+        heads(raised)
+        behind_the_eye(sc)
+        fog(sc, percent, now, carried)
+        bpy.context.view_layer.update()
+        out_of_sight(sc, sc.camera, bpy.data.objects["GOL_karasu"].matrix_world.translation.z + ay.LAKE_Z)
+        develop(sc, folder, name)
         print("CEKILDI", name, round(time.time() - t), "s", flush=True)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:]
     if args[0] == "kur":
-        build_shore(tuple(args[2:]))
+        build_shore(tuple(args[2:]) or ("ayakkabi",))
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args[1]).resolve()), copy=True)
     else:
         flags = dict(a[2:].split("=", 1) for a in args if a.startswith("--"))

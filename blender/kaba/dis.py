@@ -522,13 +522,6 @@ def light_and_cameras(sc, col):
     mo = bpy.data.objects.new("AY", moon)
     mo.rotation_euler = (math.radians(55), 0, math.radians(200))
     col.objects.link(mo)
-    candle = bpy.data.lights.new("YIKAMA_mum", "POINT")
-    candle.energy = 60
-    candle.color = (1.0, 0.55, 0.25)
-    candle.shadow_soft_size = 0.05
-    co = bpy.data.objects.new("YIKAMA_mum", candle)
-    co.location = (21.0, -11.5, TOP + 1.3)
-    col.objects.link(co)
     cams = {}
     for name, loc, target, lens in (
         ("KAM_yaklasma", (9.0, -36.0, ground_height(9, -36) + 1.62), (-1.0, 4.0, 10.0), 18),

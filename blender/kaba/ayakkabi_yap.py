@@ -1,8 +1,11 @@
-"""The shoes of the dead on the lake shore, from seven real scans (docs/KAYNAKLAR.md, "Ölülerin ayakkabıları").
+"""The shoes of the dead on the lake shore, from real scans (docs/KAYNAKLAR.md, "Ölülerin ayakkabıları"), and the
+bride's satin shoe, a model made from five pictures.
 
 Every shoe is brought to one measure: metres, its toe towards +y, its sole on z 0, the one foot that was scanned (the
-other is its mirror image, made where the pair is set down). The boot and the bride's shoe are cut out of the rubble of
-the house they were photographed in. Written as models/ayakkabilar/<name>.blend, the pictures in textures/ beside them.
+other is its mirror image, made where the pair is set down). The heeled boot is cut out of the rubble of the house it was
+photographed in. The visitor's own army boots were scanned as a pair: a left and a right one, each with a chart of its sole
+(taban_<name>.npz), which presses his prints into the mud. Written as models/ayakkabilar/<name>.blend, the pictures in
+textures/ beside them.
 
     blender -b --factory-startup -P blender/kaba/ayakkabi_yap.py -- <kaynak> [name ...]
 """
@@ -13,12 +16,14 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 KAYNAK, ONLY = Path(ARGS[0]), ARGS[1:]
 OUT = KAYNAK / "models/ayakkabilar"
 FACES = 60000
-# name: folder, the way the toe points in the scan (None: the long axis, towards the second vector), length in metres
+# name: folder, the way the toe points in the scan (aslant: along its own long axis, to that side; None: the end that the
+# shaft or the counter does not stand over), length in metres, and of a scanned pair the part that is meant
 SHOES = {
     "isci": ("ayakkabi_isci_filipmatlak", (1, 0), 0.290),
     "batik": ("ayakkabi_nikolai_museovirasto", (0, -1), 0.236),
@@ -26,22 +31,29 @@ SHOES = {
     "carik": ("ayakkabi_areni_arloopa", (0, 1), 0.250),
     "lastik": ("ayakkabi_mokasen_elaughli", (0, 1), 0.262),
     "bot": ("ayakkabi_bot_topuklu_3dog", (1, -1), 0.285),
-    "gelin": ("ayakkabi_bot_topuklu_3dog", (-1, 1), 0.238),
+    "gelin": ("ayakkabi_gelin_saten", None, 0.238),
+    "asker_sol": ("ayakkabi_asker_greenall", None, 0.305, "LEFT"),
+    "asker_sag": ("ayakkabi_asker_greenall", None, 0.305, "RIGHT"),
     "ziyaretci": ("ayakkabi_bot_inciprocal", (1, -1), 0.299),
+    "tokali": ("ayakkabi_tokali_scanimat", (1, 0), 0.182),
+    "iskarpin": ("ayakkabi_flamenko_jrodero", (1, -1), 0.236),
+    "kundura": ("ayakkabi_oxford_inciprocal", (1, -1), 0.302),
 }
-# the two shoes in the rubble, seen from above in the units of the scan
+WHOLE = {"gelin", "asker_sol", "asker_sag"}  # clean meshes: thinned later, for the game alone
+# the shoe in the rubble, seen from above in the units of the scan
 PLAN = {
-    "gelin": [(-0.9, 8.4), (1.7, 5.5), (2.8, 2.5), (3.8, -0.5), (3.6, -2.1), (2.7, -2.6), (1.5, -2.1), (0.3, -0.2), (-1.0, 2.1), (-1.7, 4.0), (-1.6, 6.6)],
     "bot": [(2.5, -7.0), (2.4, -8.2), (1.3, -9.0), (-0.8, -9.4), (-3.1, -9.2), (-6.8, -8.6), (-7.4, -7.0), (-7.6, -4.0), (-8.5, -1.5), (-8.0, 0.3),
             (-6.6, 0.6), (-4.8, 0.2), (-3.4, -1.2), (-2.3, -2.9), (-0.8, -4.0), (0.9, -4.7), (2.1, -5.7)],
 }
 
 
-def brought(folder):
-    """All the parts of a scan as one welded mesh in the axes of the world."""
+def brought(folder, part=""):
+    """All the parts of a scan as one mesh in the axes of the world; of a pair only the one whose name begins so."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     d = KAYNAK / "models" / folder
-    bpy.ops.import_scene.gltf(filepath=str(next(iter([*d.glob("scene.gltf"), *d.glob("source/*.glb")]))))
+    bpy.ops.import_scene.gltf(filepath=str(next(iter([*d.glob("scene.gltf"), *d.glob("source/*.glb"), *d.glob("*.glb")]))))
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith(part)]:
+        bpy.data.objects.remove(o)
     parts = [o for o in bpy.data.objects if o.type == "MESH"]
     for o in parts:
         m = o.matrix_world.copy()
@@ -132,7 +144,7 @@ def painted(me):
 
 
 def cut_out(ob, name):
-    """One of the two shoes out of the rubble: near its outline, not of the colour of the painted plaster and the tiles
+    """The shoe out of the rubble: near its outline, not of the colour of the painted plaster and the tiles
     it stands on, above the ground, in one piece."""
     me = ob.data
     ring = np.array(PLAN[name])
@@ -143,14 +155,21 @@ def cut_out(ob, name):
     drop(me, ((hue > 0.36) & (hue < 0.68) & (much > tint) & (co[:, 2] < c + 2.2)) | (co[:, 2] < a * co[:, 0] + b * co[:, 1] + c), one=True)
 
 
-GROUND = {"gelin": (0.0, 0.10, 0.10), "bot": (0.0, 0.0, 0.35)}  # z = a x + b y + c, a little above the plaster and the tiles
-TINT = {"gelin": 0.24, "bot": 0.24}
-TRIM = {"gelin": 0.0135, "bot": 0.0095}  # metres: the last crumbs of the rubble under the finished shoe
+GROUND = {"bot": (0.0, 0.0, 0.35)}  # z = a x + b y + c, a little above the plaster and the tiles
+TINT = {"bot": 0.24}
+TRIM = {"bot": 0.0095}  # metres: the last crumbs of the rubble under the finished shoe
 
 
 def upright(ob, toe, length):
     me = ob.data
     co = coords(me)
+    if toe is None:
+        top = co[:, 2].max()
+        low, high = co[co[:, 2] < 0.12 * top, :2], co[co[:, 2] > 0.62 * top, :2]
+        toe = np.linalg.eigh(np.cov(low.T))[1][:, 1]
+        toe = toe * -np.sign((high.mean(0) - low.mean(0)) @ toe)
+        me.transform(Matrix.Rotation(np.pi / 2 - np.arctan2(toe[1], toe[0]), 4, "Z"))
+        co, toe = coords(me), (0, 1)
     toe = np.array(toe, float)
     if toe.all():  # it lies aslant: along its own long axis
         flat = co[:, :2] - co[:, :2].mean(0)
@@ -174,6 +193,22 @@ def thinned(ob):
         bpy.ops.object.modifier_apply(modifier="az")
 
 
+def underside(ob, path):
+    """How far each point of a sole hangs over the level it stands on, a millimetre a point, seen from above, toe up."""
+    me = ob.data
+    co = coords(me)
+    tree = BVHTree.FromPolygons([Vector(p) for p in co], [tuple(p.vertices) for p in me.polygons])
+    lo, hi = co.min(0) - 0.004, co.max(0) + 0.004
+    xs, ys = np.arange(lo[0], hi[0], 0.001), np.arange(lo[1], hi[1], 0.001)
+    h = np.full((len(xs), len(ys)), 9.0, np.float32)
+    for i, x in enumerate(xs):
+        for j, y in enumerate(ys):
+            hit = tree.ray_cast(Vector((x, y, -0.05)), Vector((0, 0, 1)))[0]
+            if hit:
+                h[i, j] = hit.z
+    np.savez(path, h=h, x0=xs[0], y0=ys[0])
+
+
 def pictures(ob, name):
     """The pictures of its materials, none wider than 4096, saved beside the library."""
     for slot in ob.material_slots:
@@ -192,8 +227,8 @@ def pictures(ob, name):
 
 OUT.mkdir(parents=True, exist_ok=True)
 for name in ONLY or SHOES:
-    folder, toe, length = SHOES[name]
-    ob = brought(folder)
+    folder, toe, length, *part = SHOES[name]
+    ob = brought(folder, *part)
     if name in PLAN:
         cut_out(ob, name)
     upright(ob, toe, length)
@@ -202,13 +237,16 @@ for name in ONLY or SHOES:
     if name in TRIM:
         drop(me, coords(me)[:, 2] < TRIM[name], one=True)
         upright(ob, (0, 1), length)
-    thinned(ob)
+    if name not in WHOLE:
+        thinned(ob)
     me.shade_smooth()
     ob.name = me.name = f"ayak_{name}"
     used = {p.material_index for p in me.polygons}
     pictures(ob, name)
     for k, m in enumerate(me.materials):
         m.name = f"ayak_{name}_{k}"
+    if part:
+        underside(ob, OUT / f"taban_{name}.npz")
     co = coords(me)
     print("AYAKKABI", name, len(me.vertices), len(me.polygons), "boy", np.ptp(co, axis=0).round(3), "malzeme", sorted(used), flush=True)
     bpy.data.libraries.write(str(OUT / f"{name}.blend"), {ob}, fake_user=True, compress=True)

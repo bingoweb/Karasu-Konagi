@@ -2,6 +2,7 @@
 
 Seventy years of wishes on a leafless tree: torn rags that were really let fall (cloth simulation), ribbons,
 cut braids, and babies' bonnets. It stands at the origin, leans over +X (the road); the visitor comes from -Y.
+What hangs, hangs free: a thing is tied only where it goes through neither wood nor what hangs there already.
 Every hung thing turns about its own knot, its object origin, and carries for the game:
   asili    what it is (caput, kurdele, orgu, baslik)
   faz      where in the sway it is; all of them lean towards the visitor, against the wind
@@ -18,6 +19,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 LIB = Path(os.environ.get("KARASU_KAYNAK", Path(__file__).resolve().parents[2] / "kaynak"))
@@ -503,16 +505,44 @@ def hang():
     rest = [s for s in rest if not any((s[0].xy - q[0].xy).length < 0.13 for q in plaits)]
     # people tie theirs beside someone else's: thick bunches, and bare branch between them
     rest = [s for s in rest if noise.noise(s[0] * 1.15) > -0.16]
-    plan = [("baslik", s) for s in chosen] + [("orgu", s) for s in plaits] + list(zip([k for k in order if k != "orgu"], rest))
-    for n, (kind, (at, axis, r)) in enumerate(plan):
-        o = link(bpy.data.objects.new(f"DILEK_{kind}_{n:03d}", kinds[kind][n] if kind == "baslik" else rnd.choice(kinds[kind])))
-        o.location = at + Vector((0, 0, -r * 1.2))
-        turn = Matrix.Rotation(rnd.uniform(0, 6.283) if kind != "baslik" else rnd.gauss(0, 0.6) if n else 0.62, 4, "Z")  # the first looks at whoever comes
-        # against the wind: every one of them is drawn towards whoever comes
-        lean = Matrix.Rotation(-rnd.gauss(0.17, 0.10), 4, "X") @ Matrix.Rotation(rnd.gauss(0, 0.11), 4, "Y")
-        size = rnd.uniform(0.8, 1.25) if kind != "baslik" else rnd.uniform(0.95, 1.1)
-        o.rotation_euler = (lean @ turn).to_euler()
-        o.scale = (size,) * 3
+    wood, air, shapes = BVHTree.FromPolygons(v.tolist(), [f.vertices[:] for f in ob.data.polygons]), [], {}
+
+    def tied(kind, n, spot, tries):
+        """A shape, a turn and a lean with which it falls free from this place; nothing when there is none."""
+        at, _, r = spot
+        for _ in range(tries):
+            me = kinds[kind][n] if kind == "baslik" else rnd.choice(kinds[kind])
+            turn = Matrix.Rotation(rnd.uniform(0, 6.283) if kind != "baslik" else rnd.gauss(0, 0.6) if n else 0.62 + rnd.gauss(0, 0.05), 4, "Z")  # the first looks at whoever comes
+            # against the wind: every one of them is drawn towards whoever comes
+            lean = Matrix.Rotation(-rnd.gauss(0.17, 0.10), 4, "X") @ Matrix.Rotation(rnd.gauss(0, 0.11), 4, "Y")
+            size = rnd.uniform(0.8, 1.25) if kind != "baslik" else rnd.uniform(0.95, 1.1)
+            place = Matrix.LocRotScale(at + Vector((0, 0, -r * 1.2)), (lean @ turn).to_euler(), Vector((size,) * 3))
+            if me.name not in shapes:
+                q = np.array([p.co[:] for p in me.vertices])
+                shapes[me.name] = q, [f.vertices[:] for f in me.polygons], np.array([q[list(f.vertices)].mean(0) for f in me.polygons])
+            q, faces, mid = shapes[me.name]
+            m = np.array(place)
+            q, mid = q @ m[:3, :3].T + m[:3, 3], mid @ m[:3, :3].T + m[:3, 3]
+            free = np.linalg.norm(mid - np.array(at), axis=1) > 2.5 * r + 0.03  # at its knot it lies on the branch
+            low, high, skin = q.min(0), q.max(0), BVHTree.FromPolygons(q.tolist(), faces)
+            if any(free[i] for i, _ in skin.overlap(wood)):
+                continue
+            if not any(free[i] for lo, hi, other in air if (lo < high).all() and (hi > low).all() for i, _ in skin.overlap(other)):
+                air.append((low, high, skin))
+                return me, place
+        return None
+
+    plan, spare = [], iter(rest)
+    for kind, spots, tries in (("baslik", chosen, 400), ("orgu", plaits, 120)):
+        plan += [(kind, spot, got) for n, spot in enumerate(spots) if (got := tied(kind, n, spot, tries))]
+    for kind in (k for k in order if k != "orgu"):
+        for spot in spare:
+            if got := tied(kind, 0, spot, 25):
+                plan.append((kind, spot, got))
+                break
+    for n, (kind, (at, axis, r), (me, place)) in enumerate(plan):
+        o = link(bpy.data.objects.new(f"DILEK_{kind}_{n:03d}", me))
+        o.location, o.rotation_euler, o.scale = place.to_translation(), place.to_euler(), place.to_scale()
         if kind == "baslik":
             o.modifiers.new("kalinlik", "SOLIDIFY").thickness = 0.0004
         o["asili"], o["faz"] = kind, round(rnd.uniform(0, 6.283), 3)
@@ -526,7 +556,7 @@ def hang():
             x, y = -x, -y
         k.matrix_world = Matrix.Translation(at) @ Matrix((x, y, z)).transposed().to_4x4() @ Matrix.Diagonal((r, r, max(r, 0.009), 1))
         k.color = o.color if kind != "orgu" else (0.115, 0.014, 0.012, 1)
-    print("DILEK asili", {k: sum(1 for p, _ in plan if p == k) for k in HUNG}, flush=True)
+    print("DILEK asili", {k: sum(p == k for p, *_ in plan) for k in HUNG}, flush=True)
     print("DILEK baslik", [tuple(round(c, 2) for c in s[0]) for s in chosen], flush=True)
 
 

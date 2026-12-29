@@ -14,6 +14,7 @@ Built piece by piece at full detail (user, 2026-12-18): the forest is split into
 - Sky: kloppenheim_07_puresky, overcast, the moon behind cloud (user choice 2026-12-18).
 """
 import bpy, math, random
+import numpy as np
 from mathutils import noise as mnoise
 from mathutils import Matrix, Vector
 
@@ -181,9 +182,11 @@ def fab_model(folder, stem):
         o.matrix_world = Matrix.Identity(4)
         o.data.materials.clear()
         o.data.materials.append(m)
-        o["fab"] = folder
-        lib.objects.link(o)
-        out.append(o)
+        q = bpy.data.objects.new(folder, o.data)  # the imported one goes on giving its size in centimetres
+        bpy.data.objects.remove(o)
+        q["fab"] = folder
+        lib.objects.link(q)
+        out.append(q)
     return out
 
 
@@ -568,73 +571,6 @@ def layered_ground(name):
     return m
 
 
-def ground_fog(col):
-    """Low mist as a bounded volume (a world volume blacks out this machine's EEVEE frame)."""
-    ob = bpy.data.objects.get("ORMAN_sis")
-    if ob is None:
-        me = bpy.data.meshes.new("ORMAN_sis")
-        import bmesh
-        bm = bmesh.new()
-        bmesh.ops.create_cube(bm, size=1.0)
-        bm.to_mesh(me)
-        ob = bpy.data.objects.new("ORMAN_sis", me)
-        col.objects.link(ob)
-    ob.location = (0.0, 0.0, 0.0)
-    ob.scale = (600.0, 600.0, 13.0)  # above the highest bank: from the terrace its lid cut the fog off like a table
-    m = bpy.data.materials.get("orman_sis") or bpy.data.materials.new("orman_sis")
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    vol = nt.nodes.new("ShaderNodeVolumePrincipled")
-    vol.inputs["Color"].default_value = (0.55, 0.6, 0.68, 1)
-    # separate banks with clear air between them, each with a ragged top, torn inside by stretched wisps
-    geo = nt.nodes.new("ShaderNodeNewGeometry")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(geo.outputs["Position"], sep.inputs[0])
-
-    def noise(scale, detail, squash=1.0):
-        mp = nt.nodes.new("ShaderNodeMapping")
-        mp.inputs["Scale"].default_value = (1.0, 1.0, squash)
-        nt.links.new(geo.outputs["Position"], mp.inputs[0])
-        n = nt.nodes.new("ShaderNodeTexNoise")
-        n.inputs["Scale"].default_value = scale
-        n.inputs["Detail"].default_value = detail
-        nt.links.new(mp.outputs[0], n.inputs["Vector"])
-        return n.outputs["Fac"]
-
-    def span(src, lo, hi, a=0.0, b=1.0):
-        r = nt.nodes.new("ShaderNodeMapRange")
-        r.interpolation_type = "SMOOTHSTEP"
-        for k, v in (("From Min", lo), ("From Max", hi), ("To Min", a), ("To Max", b)):
-            r.inputs[k].default_value = v
-        nt.links.new(src, r.inputs["Value"])
-        return r.outputs[0]
-
-    def calc(op, x, y, z=None):
-        m_ = nt.nodes.new("ShaderNodeMath")
-        m_.operation = op
-        for i, v in enumerate((x, y, z)):
-            if v is None:
-                continue
-            if isinstance(v, (int, float)):
-                m_.inputs[i].default_value = v
-            else:
-                nt.links.new(v, m_.inputs[i])
-        return m_.outputs[0]
-
-    bank = span(noise(0.05, 2.0), 0.46, 0.64, 0.22, 1.0)  # thin even between the banks, so it runs through the grass
-    wisp = span(noise(0.32, 4.0, 2.5), 0.36, 0.66, 0.15, 1.0)
-    top = calc("MULTIPLY_ADD", noise(0.11, 3.0), -5.0, sep.outputs["Z"])  # the top of a bank rises and falls by metres
-    low = span(top, -2.6, 0.4, 1.0, 0.0)
-    thick = calc("MULTIPLY", calc("MULTIPLY", bank, wisp), low)
-    nt.links.new(calc("MULTIPLY_ADD", thick, 0.15, 0.006), vol.inputs["Density"])
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    nt.links.new(vol.outputs[0], out.inputs["Volume"])
-    ob.data.materials.clear()
-    ob.data.materials.append(m)
-    return ob
-
-
 def ground_and_sky(sc):
     floor = layered_ground("gercek_orman_zemini")
     for name in ("ZEMIN_orman", "SEKI_govde"):
@@ -824,20 +760,6 @@ def build_sector(name):
 DEEP = 95.0  # how far from the road trunks still show through the fog
 
 
-def fog_glow(col, energy=FOG_GLOW):
-    """Where the road goes into the trees the cloud is thin and the moon soaks into the fog: it touches only the
-    mist, so the trunks, and whoever stands between them, turn into silhouettes."""
-    ob = bpy.data.objects.get("SIS_aydinligi")
-    if ob is None:
-        ob = bpy.data.objects.new("SIS_aydinligi", bpy.data.lights.new("SIS_aydinligi", "POINT"))
-        col.objects.link(ob)
-    L = ob.data
-    L.energy, L.color, L.shadow_soft_size, L.use_shadow = energy, (0.62, 0.74, 0.9), 6.0, False
-    L.diffuse_factor = L.specular_factor = L.transmission_factor = 0.0
-    L.volume_factor = 1.0
-    ob.location = (-51.0, -46.0, ground_height(-51, -46) + 4.0)
-
-
 def wood_along(line, tag, reach, rough=False):
     """Sparse, deep wood on both sides of a line: tall trunks bare to above a man's head, air between them, rank
     behind rank into the fog, so that someone standing far off can be made out. With `rough` only the cones that are
@@ -887,8 +809,36 @@ def wood_along(line, tag, reach, rough=False):
 def road_forest():
     """The wood along the old road (user choice 2026-12-18)."""
     count = wood_along([q for q in ROAD if q[1] < SECTORS["2_yol"][3] + 30], "2_yol", DEEP)
-    fog_glow(bpy.data.collections["ISIK_KAMERA"])
     print("ORMAN yol agaclari:", count)
+
+
+def far_wood(col):
+    """Nobody who walks here sees where the wood ends: behind the trees along his ways stand others, most of them firs with their skirts down to the ground, so
+    close that no sky shows between their feet. All of them are copies of a few. Round the lake the far bank has its own (kiyi.py)."""
+    stands = bpy.data.collections.get("ORMAN_uzak") or bpy.data.collections.new("ORMAN_uzak")
+    if stands.name not in col.children:
+        col.children.link(stands)
+    for o in list(stands.objects):
+        bpy.data.objects.remove(o)
+    shelf = [(TERRACE[i], TERRACE[j]) for i, j in ((0, 2), (1, 2), (1, 3), (0, 3), (0, 2))]
+    lines = [np.array(k, float) for k in (ROAD, TRAIL, shelf, [(38.0, 28.0), (52.0, 50.0), (62.0, 84.0)])]  # the last one: the path to the chapel
+    ways = np.concatenate([a[:-1, None] + (a[1:, None] - a[:-1, None]) * np.linspace(0, 1, 13)[None, :, None] for a in lines]).reshape(-1, 2)
+    there = np.array([o.location[:2] for o in bpy.data.collections["ORMAN"].objects])
+    low, high = lib_meshes("fir_tree_01", "LOD2"), [bpy.data.meshes[f"pine_tree_01_{v}_LOD2_30000"] for v in "abc"]
+    rnd, count = random.Random(SEED + 41), 0
+    for x in range(-260, 260, 6):
+        for y in range(-260, 260, 6):
+            p = np.array((x + rnd.uniform(-2.6, 2.6), y + rnd.uniform(-2.6, 2.6)))
+            if not 58 < np.hypot(*(ways - p).T).min() < 125 or np.hypot(*(there - p).T).min() < 4.0 or (Vector(p) - LAKE).length < 125:
+                continue
+            fir, size = rnd.random() < 0.7, rnd.uniform(0.8, 1.35)
+            ob = bpy.data.objects.new("UZAK_agac", rnd.choice(low if fir else high))
+            sunk = 0.15 + (rnd.choice((0.0, 1.0, 2.5, 4.0)) * size if fir else 0.0)  # young firs: only their tops stand out of the ground
+            ob.location, ob.rotation_euler, ob.scale = (*p, soil(*p) - sunk), (0, 0, rnd.uniform(0, 6.28)), (size, size, size)
+            ob.display_type = "BOUNDS"
+            stands.objects.link(ob)
+            count += 1
+    print("ORMAN arkada", count, "agac")
 
 
 def far_hill(col):
@@ -919,8 +869,8 @@ def far_hill(col):
 
 def build_forest():
     ground_and_sky(bpy.context.scene)
-    ground_fog(bpy.data.collections["KABA_DIS"])
     far_hill(bpy.data.collections["KABA_DIS"])
     for name in globals().get("ORMAN_BITEN", ("1_acilik",)):
         build_sector(name)
     road_forest()
+    far_wood(bpy.data.collections["KABA_DIS"])

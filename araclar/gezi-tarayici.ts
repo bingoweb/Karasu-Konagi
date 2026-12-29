@@ -125,13 +125,16 @@ async function hataEkraniKaydet(oturum: Oturum, ad: string): Promise<string | nu
   }
 }
 
+/** The grey model of the house's plan; the site itself opens at the lake. */
+const ev = (): string => `${anaAdres}/?camera=opening`;
+
 // ---- a. desktop ----
 
 async function masaustu(tarayici: Browser): Promise<void> {
   await using oturum = await sayfaAc(tarayici, { width: 1280, height: 800 });
   const { page } = oturum;
   try {
-    await page.goto(`${anaAdres}/`, { waitUntil: 'networkidle0' });
+    await page.goto(ev(), { waitUntil: 'networkidle0' });
     await hazirBekle(oturum);
     const baslik = await page.$eval('h1', (e) => e.textContent);
     if (baslik !== 'Karasu Konağı') throw new Error(`h1 metni beklenen "Karasu Konağı" değil: ${JSON.stringify(baslik)}`);
@@ -186,7 +189,7 @@ async function dokunmatikMi(page: Page): Promise<boolean> {
 /** Opens the phone view in `oturum` and makes sure `(pointer: coarse)` is true; says which route did it. */
 async function telefonAc(oturum: Oturum): Promise<string> {
   const { page } = oturum;
-  await page.goto(`${anaAdres}/`, { waitUntil: 'networkidle0' });
+  await page.goto(ev(), { waitUntil: 'networkidle0' });
   if (await dokunmatikMi(page)) return 'setViewport(isMobile + hasTouch)';
   const cdp = await page.createCDPSession();
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -270,7 +273,7 @@ async function darEkran(tarayici: Browser): Promise<void> {
   await using oturum = await sayfaAc(tarayici, { width: 320, height: 640, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const { page } = oturum;
   try {
-    await page.goto(`${anaAdres}/`, { waitUntil: 'networkidle0' });
+    await page.goto(ev(), { waitUntil: 'networkidle0' });
     await page.waitForSelector('.acilis button.metin-dugme', { visible: true, timeout: 30000 });
     const olcu = await page.evaluate(() => ({ kaydirma: document.documentElement.scrollWidth, genislik: window.innerWidth }));
     if (olcu.kaydirma > olcu.genislik) {
@@ -285,7 +288,39 @@ async function darEkran(tarayici: Browser): Promise<void> {
   }
 }
 
-// ---- c. evidence frames ----
+// ---- c. the lake ----
+
+/** The site itself opens at the lake. Where its data or WebGPU is missing it has to say so and must not stay on its loading line; where both are there it has to open, and he has to get out of the car. */
+async function kiyi(tarayici: Browser): Promise<void> {
+  await using oturum = await sayfaAc(tarayici, { width: 960, height: 540 });
+  const { page } = oturum;
+  try {
+    await page.goto(`${anaAdres}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.documentElement.dataset.sceneReady !== undefined, { timeout: 120_000, polling: 200 });
+    const son = await page.evaluate(() => ({ hazir: document.documentElement.dataset.sceneReady, ariza: document.querySelector('.ariza')?.firstChild?.textContent ?? '', yukleniyor: document.querySelector('.yukleniyor') !== null }));
+    if (son.yukleniyor) throw new Error('Kıyının açılışında yükleniyor satırı kaldı');
+    if (son.hazir === 'true') {
+      await (await dugmeBul(page, 'Arabadan in')).evaluate((b) => { b.click(); });
+      await page.waitForFunction(() => document.documentElement.dataset.durum === 'gezi' && document.querySelector('.perde:not(.kapali)') !== null, { timeout: 60_000, polling: 200 });
+      await hataVarsaAt(oturum, 'Kıyı');
+      console.log('✓ Kıyı: göl açıldı, arabadan inildi');
+    } else {
+      if (!son.ariza) throw new Error('Kıyı açılamadı ama arıza ekranı da gelmedi');
+      const acilmali = await page.evaluate(async () => {
+        const kart = await (navigator as { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu?.requestAdapter().catch(() => null), veri = await fetch('varlik/kiyi/esya.json');
+        return Boolean(kart) && veri.ok && !veri.headers.get('content-type')?.startsWith('text/html');
+      });
+      if (acilmali) throw new Error(`Kıyı açılmalıydı: ${son.ariza}`);
+      console.log(`✓ Kıyı: açılamayınca arıza ekranı geldi ("${son.ariza}")`);
+    }
+  } catch (hata) {
+    const yol = await hataEkraniKaydet(oturum, 'kiyi');
+    if (yol) console.error(`Hata ekran görüntüsü: ${yol}`);
+    throw hata;
+  }
+}
+
+// ---- d. evidence frames ----
 
 async function jpegKaydet(page: Page, dosya: string): Promise<void> {
   mkdirSync(KANIT, { recursive: true });
@@ -355,6 +390,7 @@ try {
   await masaustu(tarayici);
   await telefon(tarayici);
   await darEkran(tarayici);
+  await kiyi(tarayici);
   if (kareModu) await kareler(tarayici);
 } catch (hata) {
   console.error(`✗ ${hata instanceof Error ? hata.message : String(hata)}`);

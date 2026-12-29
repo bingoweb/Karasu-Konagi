@@ -9,13 +9,15 @@ export interface Ayarlar {
   /** View speed multiplier, 0.4 … 2.5. */
   bakisHizi: number;
   hareketiAzalt: boolean;
+  /** What is heard and tells something also stands written. */
+  yaziliSes: boolean;
   kalite: Kalite;
 }
 
 export const ANAHTAR = 'karasu-konagi.ayarlar';
 
 export function varsayilanAyarlar(hareketAzaltIstegi = false): Ayarlar {
-  return { ses: 0.8, bakisHizi: 1, hareketiAzalt: hareketAzaltIstegi, kalite: 'orta' };
+  return { ses: 0.8, bakisHizi: 1, hareketiAzalt: hareketAzaltIstegi, yaziliSes: false, kalite: 'orta' };
 }
 
 const sinirla = (v: unknown, alt: number, ust: number, yedek: number): number =>
@@ -33,6 +35,7 @@ export function ayarlariOku(metin: string | null, hareketAzaltIstegi = false): A
     ses: sinirla(k.ses, 0, 1, v.ses),
     bakisHizi: sinirla(k.bakisHizi, 0.4, 2.5, v.bakisHizi),
     hareketiAzalt: typeof k.hareketiAzalt === 'boolean' ? k.hareketiAzalt : v.hareketiAzalt,
+    yaziliSes: typeof k.yaziliSes === 'boolean' ? k.yaziliSes : v.yaziliSes,
     kalite: k.kalite === 'dusuk' || k.kalite === 'orta' || k.kalite === 'yuksek' ? k.kalite : v.kalite,
   };
 }

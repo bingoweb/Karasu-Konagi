@@ -12,9 +12,13 @@ when the visitor sets it off, "tetik"; the site reads them later. Human figures 
 named KISI_*, replaced later by Claude's builders in blender/sahne/ (figures kept, user 2026-12-17).
 """
 import math
+import sys
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0, str(HERE.parent))
+from kaba import fener
 
 T = 0.6     # outer wall
 P = 0.18    # partition
@@ -431,8 +435,8 @@ def washing_house(col):
     floor("YIKAMA_tavan", w, x0 + 0.5, x1 - 0.5, y0 + 0.5, y1 - 0.5, top)
     gable_roof("YIKAMA_cati", col, x0, x1, y0, y1, top, axis="x", pitch=30, wall=w)
     box("YIKAMA_baca", w, x1 - 1.2, x1 - 0.6, y1 - 1.4, y1 - 0.8, top + 0.4, top + 2.6, M["stone"])
-    tag(box("YIKAMA_pen_isik", w, 20.75, 21.25, y0 + 0.2, y0 + 0.25, G + 1.4, G + 1.9, M["glow"]),
-        "evde yanan tek ışık; ziyaretçi yaklaştıkça bir kez söner, yeniden yanar")
+    wax = max(blend_objects("candle_scan"), key=lambda o: o.data["boy"]).data  # the longest of the real ones, burnt down on the sill
+    fener.candle(w, "YIKAMA_pencere", (20.93, y0 + 0.16, G + 1.4), wax, "yoldan görünen tek pencere ışığı; ziyaretçi yaklaştıkça bir kez söner, yeniden yanar")
     tag(box("YIKAMA_izgara", w, 20.6, 21.4, -11.4, -10.6, G - 0.02, G, M["iron"]), "altından su sesi, kimi zaman bir nefes", "kaldırılır: su yoluna iner")
     shell("YIKAMA_kuyu", w, 20.5, 21.5, -11.5, -10.5, -3.0, G - 0.2, 0.1, {"S": [door(21.0, -3.0, 0.8, 2.0)]})
 

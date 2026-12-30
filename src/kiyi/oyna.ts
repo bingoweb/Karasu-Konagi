@@ -3,7 +3,7 @@ import { Matrix4, Vector3 } from 'three/webgpu';
 import type { Girdiler } from '../giris/girdi.ts';
 import { tr } from '../metin/tr.ts';
 import { bedenKur, yaklas, yumusak } from './beden.ts';
-import { uzakliktanDunya } from './duvar.ts';
+import { dolasKur, uzakliktanDunya } from './duvar.ts';
 import { geziKur, ILK, type Durum, type Gezi, type Tutus } from './gezi.ts';
 import { KOK, ikili, json } from './kok.ts';
 
@@ -30,7 +30,7 @@ function dunyaKur(zemin: Zemin, { m, v }: Engel) {
 /** soyle: the one word under his eye, or nothing; girdiler: his keys, his mouse or his fingers. Whoever hears that he acts calls `yap`. sakin: he wishes less motion, so neither his steps nor his breath move the picture. */
 export function oynaKur(zemin: Zemin, dal: Matrix4, engel: Engel, soyle: (yazi: string) => void, girdiler: Pick<Girdiler, 'durum' | 'bakisAl'>, sakin: () => boolean = () => false) {
   const dunya = dunyaKur(zemin, engel), G: Gezi = { ...ILK, fener: [{ t: -1, sure: 0, nerede: 'dal', watt: 50 }], sonuk: [], kalkik: Infinity, sonra: Infinity };
-  const anlatilan = geziKur(G, zemin, dal), beden = bedenKur(dunya, { x: 3.55, y: -7.6, z: zemin(3.55, -7.6) }, Math.atan2(1.35 - 3.55, -10.7 + 7.6), -0.22, girdiler, sakin), { govde, goz, bakis } = beden;
+  const anlatilan = geziKur(G, zemin, dal), beden = bedenKur(dunya, { x: 3.55, y: -7.6, z: zemin(3.55, -7.6) }, Math.atan2(1.35 - 3.55, -10.7 + 7.6), -0.22, girdiler, sakin, dolasKur(dunya, (_x, y) => y > -4 && y < 5)), { govde, goz, bakis } = beden;  // where the fog's wall stands
   const kol = { var: true, gordu: 0, geri: NaN }, olay = { bas: NaN, don: NaN, cok: NaN, son: NaN }, el = { onde: 0, uzatir: 0, watt: 50, geri: 0 };
   let simdiki = 0;
   const son = () => G.fener.at(-1)!, durdu = (): boolean => simdiki > son().t + son().sure;

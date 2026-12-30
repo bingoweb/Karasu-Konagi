@@ -5,3 +5,4 @@ $U $D/kendi.py $D/parca.json $S/mezar/paket $M $S/canli/public/yol > /dev/null; 
 KARASU_CALISMA=$S $U $D/serpme.py | tail -4
 KARASU_CALISMA=$S $U $D/tuz.py | tail -1
 KARASU_CALISMA=$S $U $D/yamac.py | grep -E "KENAR|YAMAC"
+$U $D/ip_bag.py $M

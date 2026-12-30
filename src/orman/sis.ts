@@ -36,7 +36,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
   harita.minFilter = harita.magFilter = LinearFilter; harita.wrapS = harita.wrapT = ClampToEdgeWrapping; harita.colorSpace = NoColorSpace; harita.needsUpdate = true;
   const haritaOku = texture(harita), yeri = (q: any): any => haritaOku.sample(q.xy.sub(vec2(...G.kose)).div(G.adim).div(vec2(G.en, G.boy))).level(0);
 
-  const zaman = uniform(24), kare = uniform(0), renkler = uniform(new Vector3(1, 1, 0)), alevde = uniform(ALEVDE), ikincide = uniform(1), cekirdek = uniform(0), yigin = uniform(1), obur = uniform(new Vector3()), alisir = uniform(0), elkis = uniform(1), yaprakta = uniform(1), pay = [uniform(1), uniform(0)], yas = [uniform(0), uniform(0)], sicra = [uniform(0), uniform(0)], ikisi = uniform(1), golgesi = { far: undefined as ((r: any) => any) | undefined };
+  const zaman = uniform(24), kare = uniform(0), renkler = uniform(new Vector3(1, 1, 0)), alevde = uniform(ALEVDE), ikincide = uniform(1), bankada = uniform(1), gezerde = uniform(1), cekirdek = uniform(0), yigin = uniform(1), obur = uniform(new Vector3()), alisir = uniform(0), elkis = uniform(1), yaprakta = uniform(1), pay = [uniform(1), uniform(0)], yas = [uniform(0), uniform(0)], sicra = [uniform(0), uniform(0)], ikisi = uniform(1), golgesi = { far: undefined as ((r: any) => any) | undefined };
   /** The lumps of the fog there, round nought: x those one sees, y the slow ones that raise and lower the whole of it. */
   const topaklar = (q: any, inceler = true): any => {
     const at = q.sub(vec3(DRIFT).mul(zaman)).toVar(), top = float(0).toVar();
@@ -82,7 +82,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
       const tepe = max(DIZ.mul(t.y.mul(0.5).add(t.x.mul(0.25)).add(1)), 0.10).toVar(), golde2 = smoothstep(46, 18, q.y).toVar(), yatan = mix(YERDE.mul(golde2.mul(0.5).add(1)), GOLDE, golde).mul(float(1).sub(adim(0, 1, ust.div(tepe)))).toVar();
       if (uzaktaki) {  // a bank of it stands round the lantern that burns ahead, and a second one where the lantern has just been or is about to be
         const yaninda = (p: any): any => float(1).sub(adim(0.45, 1, length(q.xy.sub(p)).div(9.5).add(t.y.mul(0.16))));
-        yatan.addAssign(BANKA.mul(max(yigin.mul(yaninda(uzaktaki.yer.xy)), obur.z.mul(yaninda(obur.xy)))).mul(mix(float(1), GOLYANI, golde2)).mul(float(1).sub(adim(0.35, 1, ust.div(3.4).add(t.y.mul(0.22))))));
+        yatan.addAssign(BANKA.mul(bankada).mul(max(yigin.mul(yaninda(uzaktaki.yer.xy)), obur.z.mul(yaninda(obur.xy)))).mul(mix(float(1), GOLYANI, golde2)).mul(float(1).sub(adim(0.35, 1, ust.div(3.4).add(t.y.mul(0.22))))));
       }
       out.addAssign(yatan.mul(haritada)); out.mulAssign(exp(clamp(t.x, -2.5, 2).mul(TOPAK).sub(TOPAK.mul(TOPAK).mul(0.42))));
     });
@@ -94,7 +94,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
   /** The light that wanders in the fog there: x the headlight's, y the night's, z how much of the moon gets there, w how open the crowns are. */
   const gezen = (q: any): any => {
     const Y = yeri(q).toVar(), r = q.sub(vec3(lamba)).toVar(), i = max(dot(r, vec3(yon)), 0.5).toVar(), a = r.x.div(i), u = r.z.div(i).sub(0.02);
-    return vec4(exp(a.mul(a).div(0.42 ** 2).add(u.mul(u).div(0.24 ** 2)).mul(-0.5)).div(i.mul(i).add(40)).mul(sahne.lamba.guc).mul(GEZER).mul(exp(i.mul(-0.006))), GECEDE.mul(Y.z), AYDA.mul(Y.z), Y.z);
+    return vec4(exp(a.mul(a).div(0.42 ** 2).add(u.mul(u).div(0.24 ** 2)).mul(-0.5)).div(i.mul(i).add(40)).mul(sahne.lamba.guc).mul(GEZER).mul(gezerde).mul(exp(i.mul(-0.006))), GECEDE.mul(Y.z), AYDA.mul(Y.z), Y.z);
   };
   /** Red: what the headlight's light in the fog sends to the eye; green: the night's; blue: from how far on the average, as a power of two; alpha: how much of what is behind comes through. Into `ikinci` goes what the lanterns' light in it sends. */
   const yuru = (isin: () => { koken: any; yon: any; son: any; at?: any }, { ikinci = undefined as any } = {}) => Fn(() => {
@@ -130,5 +130,5 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
     for (const i of [0, 1]) { const at = t / TURN + i / 2, tur = Math.floor(at), a = at - tur; yas[i]!.value = a * TURN; pay[i]!.value = 1 - Math.abs(2 * a - 1); sicra[i]!.value = 3.7 * ((2 * tur + i) % 40); }
     ikisi.value = Math.hypot(pay[0]!.value, pay[1]!.value);
   };
-  return { ...goz, bakis, hazirla, yeri, gezen, gecilen, kalinlik, yuru, ilerle, dur: duran.dur, golgesiz: duran.golgesiz, elinde: duran.elinde, baslar: duran.baslar, huzme, gecen, lamba, yon, zaman, kare, renkler, alevde, ikincide, cekirdek, yigin, obur, alisir, elkis, yaprakta, golgesi, ONWARD, arka, yer };
+  return { ...goz, bakis, hazirla, yeri, gezen, gecilen, kalinlik, yuru, ilerle, dur: duran.dur, golgesiz: duran.golgesiz, elinde: duran.elinde, baslar: duran.baslar, huzme, gecen, lamba, yon, zaman, kare, renkler, alevde, ikincide, /** how much of its banks and of the light that wanders in it this place has */ bankada, gezerde, cekirdek, yigin, obur, alisir, elkis, yaprakta, golgesi, ONWARD, arka, yer };
 }

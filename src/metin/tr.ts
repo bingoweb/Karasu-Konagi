@@ -68,6 +68,16 @@ export const tr = {
       all: 'Önünde bir kalabalık, hep birlikte soluk alıyor.',
     },
   },
+  graves: {
+    heard: {
+      night: 'Rüzgâr evin arkasını dolanıyor.',
+      water: 'Sen basmadan, mezardaki suya bir damla düşüyor.',
+      cord: 'İp tahtadan tahtaya geriliyor.',
+      earth: 'Son mezarın duvarından ince ince toprak dökülüyor.',
+      closed: 'Arkanda kürek kürek toprak atılıyor.',
+      gone: 'Rüzgâr kesik. Önündeki çukura birkaç taş yuvarlanıyor.',
+    },
+  },
   loading: 'Konak hazırlanıyor…',
   webglMissing: 'Bu tarayıcı üç boyutlu görüntüyü açamıyor. Güncel bir tarayıcıyla yeniden dene.',
   startFailed: 'Konak açılamadı. Sayfayı yenileyip yeniden dene.',

@@ -1,7 +1,7 @@
 // The dead rooms behind the graves: eight cells in a row, a small window each. They are dark; in the fourth, counted from the corner of the house, a candle burns on the sill.
 import { BufferAttribute, BufferGeometry, Mesh, NodeMaterial } from 'three/webgpu';
 import { ayar } from '../goruntu/deneme.ts';
-import { Fn, attribute, cameraPosition, dot, float, max, mix, normalize, positionWorld, sin, smoothstep, varying, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Fn, attribute, cameraPosition, dot, float, max, mix, normalize, positionWorld, sin, smoothstep, uniform, varying, vec3, vec4 } from '../goruntu/tsl.ts';
 
 type Uc = readonly [number, number, number];
 export interface HucreIsi { isik: any; kutu: (i: number, p: any, n: any, m: number) => any; evde: (n: any) => any; at: readonly [number, number]; don: readonly [number, number]; saat: any; tas: number; tahta: number; metre: readonly number[] }
@@ -10,7 +10,8 @@ const YER = 6.6, SOL = 12.5, HUCRE = 2.375, DIP = 5.9, ICI = 0.5, MUMDA = ayar('
 const PENCERE = { en: 0.4, alt: 1.9, ust: 2.4 }, YANAN = 4, orta = (k: number): number => SOL + (k + 0.5) * HUCRE;
 const MUM: Uc = [orta(YANAN) + 0.05, 0.30, YER + PENCERE.alt + 0.125];
 
-export function hucreKur({ isik, kutu, evde, at, don: [ca, sa], saat, tas, tahta, metre }: HucreIsi): Mesh[] {
+/** `yanar`: whether the candle burns. */
+export function hucreKur({ isik, kutu, evde, at, don: [ca, sa], saat, tas, tahta, metre }: HucreIsi): { nesneler: Mesh[]; yanar: { value: number }; mum: Uc } {
   const DUVAR = at[1];  // from the shore's turned frame to the house's own y
   const kiyida = (x: number, y: number, z: number): Uc => { const X = x - at[0], Y = y - at[1]; return [X * ca - Y * sa, X * sa + Y * ca, z]; };
   const orgu = (ad: string, m: NodeMaterial): { yuz: (a: Uc, u: Uc, v: Uc, n: Uc, yanar: number) => void; bitir: () => Mesh } => {
@@ -21,7 +22,7 @@ export function hucreKur({ isik, kutu, evde, at, don: [ca, sa], saat, tas, tahta
     };
   };
   const yuzey = (): NodeMaterial => { const m = new NodeMaterial(); m.fog = false; m.lights = false; m.side = 2; return m; };
-  const yon = (): any => varying(attribute('yon', 'vec4') as any).toVar(), mum = vec3(...kiyida(...MUM)), titrer = sin(saat.mul(7.1)).mul(0.06).add(sin(saat.mul(11.3).add(sin(saat.mul(1.7)).mul(2))).mul(0.07)).add(0.90);  // it leans in the draught, it never flashes
+  const yon = (): any => varying(attribute('yon', 'vec4') as any).toVar(), mum = vec3(...kiyida(...MUM)), yanar = uniform(1), titrer = sin(saat.mul(7.1)).mul(0.06).add(sin(saat.mul(11.3).add(sin(saat.mul(1.7)).mul(2))).mul(0.07)).add(0.90).mul(yanar);  // it leans in the draught, it never flashes
   const SARI = vec3(1, 0.47, 0.145);
 
   /** The mist stays out of doors: what is seen through a window has only the mist before the wall in front of it. */
@@ -58,5 +59,5 @@ export function hucreKur({ isik, kutu, evde, at, don: [ca, sa], saat, tas, tahta
   }
   const donel = (o: typeof odalar, kesit: readonly (readonly [number, number])[]): void => { for (let i = 0; i + 1 < kesit.length; i++) for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, b = a + Math.PI / 4, [r, z] = kesit[i]!, [r2, z2] = kesit[i + 1]!, c = Math.max(r, r2), P: Uc = [MUM[0] + Math.cos(a) * c, MUM[1] + Math.sin(a) * c, MUM[2] + z]; o.yuz(P, [(Math.cos(b) - Math.cos(a)) * c, (Math.sin(b) - Math.sin(a)) * c, 0], [0, 0, z2 - z], [Math.cos(a), Math.sin(a), 0], 1); } };
   donel(alevi, [[0.004, -0.018], [0.008, -0.006], [0.0075, 0.006], [0.005, 0.016], [0.002, 0.028]]); donel(govdesi, [[0.013, -0.125], [0.013, -0.028]]);
-  return [odalar.bitir(), kasalar.bitir(), alevi.bitir(), govdesi.bitir()];
+  return { nesneler: [odalar.bitir(), kasalar.bitir(), alevi.bitir(), govdesi.bitir()], yanar, mum: kiyida(...MUM) };
 }

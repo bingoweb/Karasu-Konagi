@@ -3,6 +3,7 @@ import { float } from 'three/tsl';
 import { ayar } from '../goruntu/deneme.ts';
 import type { Bicim } from '../kiyi/esya.ts';
 import { ORTAK, YERDE } from '../orman/bitki.ts';
+import { kalkis } from './ip.ts';
 
 const IP: Bicim = { tur: 'igne', kabuk: 'oluip', cift: true, gecir: 0.02, ton: [ayar('ipr', 0.21), ayar('ipg', 0.033), ayar('ipb', 0.038)], esik: 1 };  // the photographed rope once more, dyed: wool that has hung in the wet for forty years
 const YERDEKIIP: Bicim = { ...IP, gecir: 0, ton: [ayar('ipyr', 0.074), ayar('ipyg', 0.016), ayar('ipyb', 0.016)] };  // it has fallen into wet earth
@@ -15,7 +16,7 @@ export const BICIMLER: Record<string, Bicim> = {
   ...ORTAK,
   ...Object.fromEntries(YERDE.filter(([ad]) => ad.startsWith('ot_') || ad.startsWith('cim_'))),
   ...Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`serpme_${k}`, SERPME])),
-  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ip_${k}`, IP])),
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ip_${k}`, { ...IP, kipirdar: kalkis }])),
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ipk_${k}`, YERDEKIIP])), ...Object.fromEntries([0, 2, 4].map((k) => [`cukurkesek_${k}`, { ...KESEK, gibi: `kesek_${k}`, kuru: float(0.8), ton: [ayar('cukurkesek', 0.3), ayar('cukurkesek', 0.3).mul(0.86), ayar('cukurkesek', 0.3).mul(0.74)] }])), ...Object.fromEntries([0, 2, 4].map((k) => [`kapakkesek_${k}`, { ...KESEK, gibi: `kesek_${k}`, kuru: float(0.94), ton: [ayar('tazekesek', 0.55), ayar('tazekesek', 0.55), ayar('tazekesek', 0.55)] }])),
   ipy_0: YERDEKIIP, kapakserpme_0: { ...SERPME, nemli: 0.12, esik: 1 },
   ...Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`tuz_${k}`, k === 0 ? TUZ : k < 9 ? ILKTUZ : ESKITUZ])),

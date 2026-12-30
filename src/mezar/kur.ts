@@ -1,5 +1,5 @@
 // The forty graves behind the house: their data comes in, all that stands there is made, and one moment after another is drawn. Fog, light, lanterns and plants are the forest road's and the shore's.
-import { Matrix4, Mesh, Scene, Vector3, type NodeMaterial, type WebGPURenderer } from 'three/webgpu';
+import { Matrix4, Mesh, Scene, Vector3, type Vector4, type NodeMaterial, type WebGPURenderer } from 'three/webgpu';
 import { Discard, Fn, If, float, interleavedGradientNoise, max, mix, positionWorld, screenCoordinate, smoothstep, texture, uniform, vec3 } from '../goruntu/tsl.ts';
 import { ayar, sayi, sordu } from '../goruntu/deneme.ts';
 import { agacKur } from '../kiyi/agac.ts';
@@ -17,11 +17,12 @@ import { isikKur } from '../orman/isik.ts';
 import { ALEVDE, sisKur } from '../orman/sis.ts';
 import { BICIMLER } from './bicim.ts';
 import { haleKur } from './hale.ts';
+import { cekilis } from './ip.ts';
 import { ilkSuda, zeminKur } from './zemin.ts';
 
 type Uc = [number, number, number];
 /** One moment there. `uzakta` is what the lantern burns that hangs in the last grave. */
-export type An = Omit<YolAn, 'volt' | 'sonuk'>;
+export type An = Omit<YolAn, 'volt' | 'sonuk'> & { kuyuda?: number; cukurda?: number; bankada?: number; gezerde?: number };  // how much light goes round in the last grave, how much its lantern's fog has of it; the rest as in gezi.ts
 const ESINTI = sayi('esinti', 1.8), GOKTE = ayar('gokte', 0.5), YAKINDA = 45;
 const parlaklik = (v: Vector3): number => 0.3 * v.x + 0.6 * v.y + 0.1 * v.z;
 /** Where the last grave lies, and how its lantern hangs in it (araclar/mezar/yer.py). */
@@ -34,7 +35,7 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   const ayna = aynaKur(sahne.gol), tasinan = tasinanKur(), poz = uniform(0), perde = ayar('perde', 0.08), onceki = texture(ayna.oku.value);
   const golge = golgeKur(sis.lamba as Vector3, 64, 64, 1), aydan = ayKaroKur(ay), isik = isikKur(sahne, sis, { far: golge.far, ay: aydan.golge }, fenerler, onceki, ilkSuda);
   const tane = (kare: any): any => interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))), onde = new Scene();
-  const [gok_, uzaklar, zemin, esya, kol] = await Promise.all([gokKur(), agacKur(isik, tane, () => float(0).greaterThan(1), MEZAR, KOK), zeminKur(isik, MEZAR), esyaKur(isik, BICIMLER, () => 0, sahne.gol, MEZAR, isik.sonra && { goz: onde }), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize())]);
+  const [gok_, uzaklar, zemin, esya, kol] = await Promise.all([gokKur(), agacKur(isik, tane, () => float(0).greaterThan(1), MEZAR, KOK), zeminKur(isik, MEZAR, yerler.mezarlar.at(-1)!), esyaKur(isik, BICIMLER, () => 0, sahne.gol, MEZAR, isik.sonra && { goz: onde }), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize())]);
   uzaklar.yakin.value = YAKINDA;
   const gokte = (d: any): any => gok_(vec3(d.xy, max(d.z, 0.035))).mul(mix(float(0.12), GOKTE, smoothstep(0.015, 0.20, d.z)));
 
@@ -68,6 +69,14 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
     fener.eskit(); asili.eskit();
   };
   kapat(false);
+  /** Spade and lantern are no longer there, and the last grave is dark; or they are again. */
+  let halkasi = 0;
+  const gitsin = (evet = true): void => { for (const ad of ['kurek', 'fener_ipi']) esya.sakla(ad, evet); zemin.kurekte.value = evet ? 0 : 1; if (evet) { M.makeTranslation(4000, 4000, 0); asili.koy(M); esya.tasi(M, 0, 1); } else salla(0, 0); fener.eskit(); asili.eskit(); };
+  /** The black water there trembles from now on. */
+  const halka = (x: number, y: number): void => { zemin.adimda[halkasi++ % 2]!.value.set(x, y, zemin.saat.value as number); };
+  /** Seconds since somebody drew at the cord, first at this board. */
+  const cekilsin = (sn: number, son: number): void => { cekilis.sn.value = sn; cekilis.son.value = son; };
+  const mumYansin = (evet: boolean): void => { zemin.mumYanar.value = evet ? 1 : 0; };
   /** For each lantern the ground itself stands in the light's way: what burns in a grave lights nothing beside it but through its mouth. */
   const yerleri = new Map<Scene, Mesh[]>(), yerGolgesi = (s: Scene, f: Vector3): void => {
     let q = yerleri.get(s); if (!q) { q = zemin.golgelik.map((o) => { const c = new Mesh(o.geometry, o.material); c.position.copy(o.position); c.scale.copy(o.scale); c.frustumCulled = false; c.updateMatrixWorld(); return c; }); yerleri.set(s, q); s.add(...q); }
@@ -84,7 +93,7 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
     poz.value = a.poz; onceki.value = cizim.hedef('isik').texture;
     cizim.bak({ yer: a.yer, sag, yukari, arka: a.arka, ax: a.ax, ay: a.ay }); sis.dur(a.yer, a.adim, a.pay, a.boy, a.salinim); sis.ilerle(24 + esinti * t, k, 24 + t);
     (isik.renk.value as Vector3).set(0, 0, 0); isik.gece.value = a.gece; fener.yan(a.watt, t); asili.yan(a.uzakta, t + 3.7); fener.kare.value = asili.kare.value = kare;
-    sis.alevde.value = a.alevde ?? ALEVDE; sis.ikincide.value = sayi('cukurda', 5); sis.yigin.value = a.yigin ?? 0; if (a.obur) sis.obur.value.set(a.obur.x, a.obur.y, a.obur.yigin); else sis.obur.value.set(0, 0, 0); sis.alisir.value = a.alisir ?? 0; sis.elkis.value = a.elkis ?? 1; sis.yaprakta.value = a.yaprakta ?? 1; isik.mat.value = a.mat ?? 0; sis.cekirdek.value = a.cekirdek ?? 0; sis.renkler.value.set(0, parlaklik(gece) * a.gece, parlaklik(fener.renk.value as Vector3));
+    sis.alevde.value = a.alevde ?? ALEVDE; sis.ikincide.value = a.cukurda ?? sayi('cukurda', 5); if (a.kuyuda !== undefined) (isik.kuyu.value as Vector4).w = a.kuyuda; sis.bankada.value = a.bankada ?? 1; sis.gezerde.value = a.gezerde ?? 1; sis.yigin.value = a.yigin ?? 0; if (a.obur) sis.obur.value.set(a.obur.x, a.obur.y, a.obur.yigin); else sis.obur.value.set(0, 0, 0); sis.alisir.value = a.alisir ?? 0; sis.elkis.value = a.elkis ?? 1; sis.yaprakta.value = a.yaprakta ?? 1; isik.mat.value = a.mat ?? 0; sis.cekirdek.value = a.cekirdek ?? 0; sis.renkler.value.set(0, parlaklik(gece) * a.gece, parlaklik(fener.renk.value as Vector3));
     for (const f of fenerler) f.alev.renderOrder = -a.yer.distanceTo(f.yer.value);
     cizer.info.reset(); sis.hazirla(cizer, k === 0 || eski);
     if (k === 0 || eski) golge.ciz(cizer, golgeler);
@@ -97,7 +106,7 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   };
   sis.golgesi.far = (q: any): any => golge.siste(q);
   return {
-    sahne, sis, isik, fener, asili, esya, kol, tasinan, dunya, yerden, yerler, ciz, birak, salla, kapat, golgesi: sis.elinde,
+    sahne, sis, isik, fener, asili, esya, kol, tasinan, dunya, yerden, yerler, ciz, birak, salla, kapat, gitsin, halka, cekilsin, dokulen: zemin.dokulen, mumYansin, mum: zemin.mum, golgesi: sis.elinde,
     /** The first picture: everything is drawn once, wherever it stands, so that no program is left to be made while he walks; to be followed by `tazele`. */
     isin: (t: number, a: An): void => { esya.isit(true); ciz(t, a); esya.isit(false); },
     bebek: (t: number, egik: number, siste: number): number => { if (cizim.dolu()) bebek.olc(cizim.hedef('isik').texture, cizim.kacinci()); return bebek.simdi(t, egik, siste); }, olcum: bebek.olcum,

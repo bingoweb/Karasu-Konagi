@@ -1,10 +1,11 @@
 // The ground behind the house: rotted leaves over earth, trodden mud where she walks every year, raw clay where she dug, rock salt round every mouth; the walls and floors of the forty pits,
 // the clay in the last one with the print of a body, and the black water that stands in the old ones. The look is blender/kaba/arka.py once more.
-import { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DoubleSide, Mesh, NodeMaterial, RepeatWrapping, Vector2, type Texture } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DoubleSide, Mesh, NodeMaterial, RepeatWrapping, Vector2, Vector3, type Texture } from 'three/webgpu';
 import { ayar } from '../goruntu/deneme.ts';
 import { Discard, If, cameraPosition, min, sign, dFdx, dFdy, select, Fn, attribute, cross, dot, exp, sin, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { ikili, json } from '../kiyi/kok.ts';
 import { hamResim } from '../kiyi/resim.ts';
+import { dokulenKur, type DokulenIsi } from './dokulen.ts';
 import { hucreKur } from './hucre.ts';
 import { karolar, type Karo } from './karo.ts';
 
@@ -14,17 +15,17 @@ const dalgali = (q: any): any => q.x.mul(1.7).add(q.y.mul(0.6)).sin().mul(q.y.mu
 const ILKDALGA = ayar('ilkdalga', 0.05), DAGIL = ayar('dagil', 0.13), GOKTEN = ayar('gokten', 0.45);
 /** The first graves' water, where it is lit: how far its ripples scatter what it shows, and how much of the fog's glare in it is held back. */
 export const ilkSuda = (p: any, zaman: any): { dagil: any; gokten: any; dalga2: any } => { const ilk = smoothstep(4, -4, p.x); return { dagil: mix(float(0.004), DAGIL, ilk), gokten: ilk.mul(GOKTEN), dalga2: vec2(dalgali(p.xy.mul(13).add(vec2(zaman.mul(0.31), 3))).sub(0.5), dalgali(p.yx.mul(15).add(vec2(8, zaman.mul(0.27)))).sub(0.5)).mul(ilk).mul(ILKDALGA) }; };
-const ILKBOYA = ayar('ilkboya', 0.85), DIKTE = ayar('dikte', 0.72), ILKMAT = ayar('ilkmat', 1), ILKTOPRAK = ayar('ilktoprak', 1), SUGOK = ayar('sugok', 0.55), KURUSU = ayar('kurusu', 1.1), TEKTON = ayar('tekton', 0.2), KIYISI = ayar('kiyisi', 1), KABARIK = ayar('kabarik', 1.2), PARLAK = ayar('parlak', 1), KOYU = ayar('koyu', 1), AYDA = ayar('ayli', 0.30), TUZ = ayar('tuz', 1.25), DILIM = ayar('dilim', 0.3), BULANIK = ayar('bulanik', 80), SUDUZ = ayar('suduz', 0), IZDE = ayar('izde', 0.5), DUVAR = ayar('duvarda', 0.75), HALKADA = ayar('halkada', 0.07), KILTON = ayar('kilton', 0.5), AYNASU = ayar('aynasu', 2.4), TITREK = ayar('titrek', 0.022), DUVARTON = ayar('duvarton', 0.75), BEL = ayar('bel', 1), KAYIK = ayar('kayik', 0), ISLAK = ayar('islak', 1), ACIK = ayar('acik', 1), TASTA = ayar('tasta', 1.7), OYUK = ayar('oyuk', 1.1);
+const ILKBOYA = ayar('ilkboya', 0.85), DIKTE = ayar('dikte', 0.72), ILKMAT = ayar('ilkmat', 1), ILKTOPRAK = ayar('ilktoprak', 1), SUGOK = ayar('sugok', 0.55), KURUSU = ayar('kurusu', 1.1), TEKTON = ayar('tekton', 0.2), KIYISI = ayar('kiyisi', 1), KABARIK = ayar('kabarik', 1.2), PARLAK = ayar('parlak', 1), KOYU = ayar('koyu', 1), AYDA = ayar('ayli', 0.30), TUZ = ayar('tuz', 1.25), DILIM = ayar('dilim', 0.3), BULANIK = ayar('bulanik', 80), SUDUZ = ayar('suduz', 0), IZDE = ayar('izde', 0.5), DUVAR = ayar('duvarda', 0.75), HALKADA = ayar('halkada', 0.07), ADIMDA = ayar('adimda', 0.10), KILTON = ayar('kilton', 0.5), AYNASU = ayar('aynasu', 2.4), TITREK = ayar('titrek', 0.022), DUVARTON = ayar('duvarton', 0.75), BEL = ayar('bel', 1), KAYIK = ayar('kayik', 0), ISLAK = ayar('islak', 1), ACIK = ayar('acik', 1), TASTA = ayar('tasta', 1.7), OYUK = ayar('oyuk', 1.1);
 
 const KUREK = { yer: [21.1137, 143.4125, 6.6287], uzun: [0.98216, -0.15321, -0.10904], yan: [0.1491, 0.9878, -0.04495] } as const;  // where the spade lies, along its shaft and across its blade
 const HALKA = [[21.262, 144.06, 0.3], [21.05, 143.05, 1.9]] as const;  // where the seeping walls let their drops fall into the print: over the breast and by the left shin
-export async function zeminKur(isik: any, v: string) {
+export async function zeminKur(isik: any, v: string, sonuncu: DokulenIsi['mezar']) {
   const say = await json<{ en: number; boy: number; x0: number; y0: number; adim: number; don: [[number, number], [number, number]]; at: [number, number] }>(`${v}yer.json`);
   const [zemin, zeminHam, cukur, cukurHam, kil, kilHam, ev, evHam, cati, catiHam, orman, ormanHam, kalas, kalasHam, yatik, yatikHam, kapak, kapakHam, sular] = await Promise.all([json<Karo[]>(`${v}zemin.json`), ikili(`${v}zemin.bin`), json<Karo[]>(`${v}cukur.json`), ikili(`${v}cukur.bin`), json<Karo[]>(`${v}kil.json`), ikili(`${v}kil.bin`), json<Karo[]>(`${v}tas_ev.json`), ikili(`${v}tas_ev.bin`), json<Karo[]>(`${v}cati.json`), ikili(`${v}cati.bin`), json<Karo[]>(`${v}orman.json`), ikili(`${v}orman.bin`), json<Karo[]>(`${v}tahta.json`), ikili(`${v}tahta.bin`), json<Karo[]>(`${v}yatik.json`), ikili(`${v}yatik.bin`), json<Karo[]>(`${v}kapak.json`), ikili(`${v}kapak.bin`), json<{ su: [number, number, number, number, number, number, number][] }>(`${v}su.json`)]);
   const levha = async (ad: string): Promise<Texture> => { const t = await hamResim(v + ad, say.en, say.boy, 1, false); t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 16; return t; };
   const tarama = async (ad: string, renk: boolean): Promise<Texture> => { const t = await hamResim(v + ad, BOY, BOY, KAT, renk); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 16; return t; };
   const [a, b, renkler, bicimler] = await Promise.all([levha('yer_a.bin'), levha('yer_b.bin'), tarama('zemin_renk.bin', true), tarama('zemin_bicim.bin', false)]);
-  const A = texture(a), B = texture(b), R = texture(renkler), S = texture(bicimler), kare = uniform(0), saat = uniform(0);
+  const A = texture(a), B = texture(b), R = texture(renkler), S = texture(bicimler), kare = uniform(0), saat = uniform(0), kurekte = uniform(1), adimda = [uniform(new Vector3(0, 0, -99)), uniform(new Vector3(0, 0, -99))];
   // a drop falls, and a train of rings four centimetres long runs out from it and dies
   const halka = (at: any, h: readonly [number, number, number]): any => { const d = at.sub(vec2(h[0], h[1])).toVar(), r = length(d).max(1e-3).toVar(), t = fract(saat.div(2.9).add(h[2] / 2.9)).mul(2.9).toVar(), on = t.mul(0.24); return d.div(r).mul(sin(r.sub(on).mul(157))).mul(smoothstep(on.add(0.012), on.sub(0.01), r)).mul(exp(r.sub(on).abs().div(-0.10))).mul(exp(t.mul(-0.75))).mul(HALKADA); };
   /** One of the scans as it lies there: its colour, which way its grain faces, how high it stands, how dull it is. */
@@ -75,7 +76,7 @@ export async function zeminKur(isik: any, v: string) {
     // between leaves that lie on each other it is dark, and their upper edges catch the light
     renk.mulAssign(mix(smoothstep(0.05, 0.85, boyu).mul(OYUK).add(float(1.1).sub(OYUK.mul(0.5))), float(1), t.mul(0.6)));
     // under the spade's blade and close round it no light comes in
-    const kr = p.sub(vec3(...KUREK.yer)).toVar(), boyda = dot(kr, vec3(...KUREK.uzun)), ende = dot(kr, vec3(...KUREK.yan)).abs(), disi = length(vec2(max(max(boyda.sub(-0.24), float(-0.504).sub(boyda)), 0), max(ende.sub(0.0865), 0))), golgede = exp(disi.div(-0.016)).mul(0.78).oneMinus().toVar(); renk.mulAssign(golgede);
+    const kr = p.sub(vec3(...KUREK.yer)).toVar(), boyda = dot(kr, vec3(...KUREK.uzun)), ende = dot(kr, vec3(...KUREK.yan)).abs(), disi = length(vec2(max(max(boyda.sub(-0.24), float(-0.504).sub(boyda)), 0), max(ende.sub(0.0865), 0))), golgede = exp(disi.div(-0.016)).mul(0.78).mul(kurekte).oneMinus().toVar(); renk.mulAssign(golgede);
     const tuz = tuzlu(p, tuzu, boyu).toVar(); renk.assign(mix(renk, vec3(0.30, 0.29, 0.275), tuz)); mat.assign(mix(mat, float(0.85), tuz));
     return isik.yere({ p, n: normalize(duz.add(egim.mul(KABARIK))), duz, renk: renk.mul(KOYU), puruz: mat.mul(PARLAK).clamp(mix(float(0.3), ILKMAT, eskide), 1), f0: vec3(0.025), gok: mix(float(1), x.z, var_).mul(boyu.mul(0.5).add(0.6)).clamp(0, 1).pow(ACIK), ay: AYDA }, [0.4, 0.4]);
   })());
@@ -125,6 +126,10 @@ export async function zeminKur(isik: any, v: string) {
     const yol = min(max(icinde.z.sub(icinde.x.mul(sign(rx))), 0).div(max(rx.abs(), 1e-4)), max(icinde.w.sub(icinde.y.mul(sign(ry))), 0).div(max(ry.abs(), 1e-4))).toVar(), kirik = dalgali(positionWorld.xy.mul(21)).sub(0.5).mul(0.05).add(dalgali(positionWorld.xy.mul(57).add(5)).sub(0.5).mul(0.03)), kiyi = smoothstep(0.012, -0.022, yol.mul(g_.z.negate()).sub(yonu.z).add(kirik)).mul(KIYISI).toVar();
     const p = positionWorld.toVar();
     const egik = vec2(dalgali(p.xy.mul(13).add(vec2(saat.mul(0.31), 3))).sub(0.5), dalgali(p.yx.mul(15).add(vec2(8, saat.mul(0.27)))).sub(0.5)).mul(TITREK.mul(9)).toVar();  // the drops from its walls never let it lie quite still
+    for (const h of adimda) {  // his step: three rings run out from where nobody has touched it
+      const d = p.xy.sub(h.xy).toVar(), r = length(d).max(1e-3).toVar(), t = saat.sub(h.z).toVar(), on = t.mul(0.26);
+      egik.addAssign(d.div(r).mul(sin(r.sub(on).mul(105))).mul(smoothstep(on.add(0.02), on.sub(0.01), r)).mul(exp(r.sub(on).abs().div(-0.14))).mul(exp(t.max(0).mul(-0.9))).mul(select(t.greaterThan(0).and(t.lessThan(6)), ADIMDA, 0)));
+    }
     return isik.yere({ p, n: normalize(vec3(egik, 1)), duz: vec3(0, 0, 1), renk: vec3(0.006, 0.006, 0.005), puruz: float(0.06), f0: vec3(0.02), gok: kiyi.mul(-0.94).add(1).mul(mix(float(0.85), SUGOK, smoothstep(4, -4, p.x))), su: kiyi.mul(-0.94).add(1), ayna: AYNASU.mul(2.5), dalgali: egik, ay: float(1) }, [0.4, 1], float(1));
   })());
 
@@ -177,6 +182,6 @@ export async function zeminKur(isik: any, v: string) {
   const nokta: number[] = [], icinde: number[] = [], yonu: number[] = [], PAY = 0.0847, ucgen: number[] = [], k = new Vector2();
   for (const [, x, y, z, aci, yu, yv] of sular.su) { const bas = nokta.length / 3; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { k.set(i * yu, j * yv).rotateAround(new Vector2(), aci); nokta.push(x + k.x, y + k.y, z); icinde.push(i * yu, j * yv, yu - PAY, yv - PAY); yonu.push(Math.cos(aci), Math.sin(aci), 6.62 - z); } ucgen.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3); }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(nokta), 3)); g.setAttribute('icinde', new BufferAttribute(new Float32Array(icinde), 4)); g.setAttribute('yonu', new BufferAttribute(new Float32Array(yonu), 3)); g.setIndex(ucgen); const suyu = new Mesh(g, su); suyu.frustumCulled = false; suyu.renderOrder = 2; suyu.name = 'su';
-  const hucreler = hucreKur({ isik, kutu, evde: (n) => evde(n), at: say.at as unknown as [number, number], don: [ca, sa], saat, tas: MOLOZ, tahta: 7, metre: [...METRE, 1, 1] });
-  return { nesneler: [...hepsi.flatMap((h) => h.nesneler), suyu, ...hucreler], kapat, var: hepsi.flatMap((h) => h.golgelik.map(() => () => gorunur(h))), golgelik: hepsi.flatMap((h) => h.golgelik), ortalar: hepsi.flatMap((h) => h.parcalar.map((x) => x.orta)), sec: (...q: Parameters<typeof usttekiler.sec>): void => { for (const h of hepsi) if (gorunur(h)) h.sec(...q); else for (const o of h.nesneler) o.visible = false; }, kare, saat };
+  const hucreler = hucreKur({ isik, kutu, evde: (n) => evde(n), at: say.at as unknown as [number, number], don: [ca, sa], saat, tas: MOLOZ, tahta: 7, metre: [...METRE, 1, 1] }), dokulen = dokulenKur({ isik, kutu, kil: KIL, mezar: sonuncu });
+  return { nesneler: [...hepsi.flatMap((h) => h.nesneler), suyu, ...hucreler.nesneler, dokulen.nesne], dokulen, mum: hucreler.mum, mumYanar: hucreler.yanar, kurekte, adimda, kapat, var: hepsi.flatMap((h) => h.golgelik.map(() => () => gorunur(h))), golgelik: hepsi.flatMap((h) => h.golgelik), ortalar: hepsi.flatMap((h) => h.parcalar.map((x) => x.orta)), sec: (...q: Parameters<typeof usttekiler.sec>): void => { for (const h of hepsi) if (gorunur(h)) h.sec(...q); else for (const o of h.nesneler) o.visible = false; }, kare, saat };
 }

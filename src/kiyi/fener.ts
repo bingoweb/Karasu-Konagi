@@ -147,6 +147,8 @@ export async function fenerKur(v = KOK, YUZ = 512) {
       zaman.value = t; yanar.value = watt > 0 ? k : 0; guc.value = watt * k / (4 * Math.PI) ** 2; alev.visible = watt > 0;
     },
     /** Something beside it has gone: its shadows are drawn anew; with places given only the views that look there, for what merely moves. */
+    /** All of it has grown old, but nobody sees it now: one side after the other is drawn anew. */
+    solsun: (): void => { for (const y of yuzler) y.once.x += 0.01; },
     eskit: (...nerede: Vector3[]): void => {
       if (!nerede.length) for (const y of yuzler) y.once.x = NaN;
       for (const q of nerede) { const d = q.clone().sub(yer.value).toArray(), eksen = d.reduce((en, v, i) => Math.abs(v) > Math.abs(d[en]!) ? i : en, 0); yuzler[2 * eksen + (d[eksen]! < 0 ? 1 : 0)]!.once.x += 0.01; }

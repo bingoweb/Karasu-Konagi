@@ -18,7 +18,7 @@ for (const r of liste) {
     let idx = ilk, hata = 0;
     if (k || r.ilk) {
       [idx, hata] = MeshoptSimplifier.simplifyWithAttributes(ilk, p, 3, ek, 5, [0.5, 0.5, 0.5, 1, 1], null, hedef * 3, 0.12, ['Permissive']);
-      if (idx.length > hedef * 3 * 1.6) [idx, hata] = MeshoptSimplifier.simplifySloppy(ilk, p, 3, null, hedef * 3, 1);
+      if (idx.length > hedef * 3 * 1.6) { [idx, hata] = MeshoptSimplifier.simplifySloppy(ilk, p, 3, null, hedef * 3, 1); hata = Math.max(hata, 2.2 * duzeyler.at(-1).hata); }  // the rough way tells too small a fault
     }
     idx = new Uint32Array(idx);
     const [yeni, kac] = MeshoptEncoder.reorderMesh(idx, true, true), nokta = new Uint16Array(kac * 6);

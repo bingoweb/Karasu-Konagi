@@ -13,9 +13,6 @@ def tane(yer, buyuk, sade, alt=None):
     uv = np.repeat(np.stack([r.uniform(0.02, 0.98, n), np.full(n, 0.8) if alt is None else alt], 1)[:, None], 8, 1);  # its own paleness, and how deep in the heap it lies
     f = YUZ if not sade else YUZ[[2, 3, 4, 6, 8, 10]]
     return p.reshape(-1, 3), no.reshape(-1, 3), np.clip(uv.reshape(-1, 2), 0, 1), (f[None] + np.arange(n)[:, None, None] * 8).reshape(-1, 3)
-def kirik(p, no, uv, f):
-    """Broken crystal: every face flat, its edges sharp."""
-    q = p[f]; n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); d = np.sign((n * no[f].sum(1)).sum(1, keepdims=True)); return q.reshape(-1, 3), np.repeat(n * d, 3, 0), uv[f].reshape(-1, 2), np.arange(3 * len(f)).reshape(-1, 3)
 top = 0
 for no, (m, yas) in enumerate([(mz[-1], 1.0), (mz[-2], 0.34), (mz[-3], 0.22), (mz[-4], 0.16), (mz[-5], 0.12), (mz[-6], 0.10), (mz[0], 0.04), (mz[1], 0.03), (mz[2], 0.03), *((m_, 0.03) for m_ in mz[3:-6])]):
     o = np.array(m["yer"][:2]); u = np.array(m["u"][:2], float); u /= np.linalg.norm(u); v = np.array([-u[1], u[0]]); a, b = m["boy"] / 2 + 0.20, m["en"] / 2 + 0.24; k = 0.22
@@ -27,7 +24,7 @@ for no, (m, yas) in enumerate([(mz[-1], 1.0), (mz[-2], 0.34), (mz[-3], 0.22), (m
     x = np.c_[np.interp(tt, t, yol[:, 0]), np.interp(tt, t, yol[:, 1])]; dal = 0.035 * np.c_[np.sin(tt * 3.1 + no), np.sin(tt * 4.3 + 2 + no)]; yay = np.where(r.uniform(size=n) < 0.88, 0.014 + 0.011 * ak, 0.07); sap = r.normal(size=(n, 2)) * yay[:, None]; x = x + dal + sap
     xy = o + x[:, :1] * u + x[:, 1:] * v; buy = np.clip(r.lognormal(np.log(0.0023), 0.42, n), 0.0012, 0.0070) if no == 0 else np.clip(r.lognormal(np.log(0.0038), 0.55, n), 0.0016, 0.016); dd, ii = cKDTree(P[:, :2]).query(xy, k=4); w = 1 / (dd + 1e-4); w /= w.sum(1, keepdims=True); z = (P[ii, 2] * w).sum(1); egim = Nn[ii[:, 0], 2]
     yig = np.exp(-(np.linalg.norm(sap, axis=1) / 0.024) ** 2) * ((0.019 * ak + 0.005) if yas == 1 else (0.013 * ak + 0.003) * 0.25); z = z + yig * r.uniform(0, 1, n) + buy * (0.18 if yas == 1 else -0.12); dolu = (dd[:, 0] < 0.05) & (egim > 0.55) & ((P[ii, 2].max(1) - P[ii, 2].min(1)) < 0.08); ust = z - (P[ii, 2] * w).sum(1); yer = np.c_[xy, z][dolu]; derin = np.clip(ust[dolu] / 0.013, 0, 1); buy = buy[dolu]
-    az = r.permutation(len(yer))[: max(len(yer) // 3, 4)]; H.paketle(f"tuz_{no}", [kirik(*tane(yer, buy, False, derin)) if no == 0 else tane(yer, buy, False, derin), tane(yer[az], buy[az] * 1.7, True, derin[az])], [0, 0.006 if no == 0 else 0.0025]); Yr[f"tuz_{no}"] = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]]; top += len(yer)
+    az = r.permutation(len(yer))[: max(len(yer) // 3, 4)]; H.paketle(f"tuz_{no}", [tane(yer, buy, False, derin), tane(yer[az], buy[az] * 1.7, True, derin[az])], [0, 0.006 if no == 0 else 0.0025]); Yr[f"tuz_{no}"] = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]]; top += len(yer)
 # hair roots that the spade has cut through hang out of the walls
 [Yr.pop(a) for a in list(Yr) if a.startswith("kilkok_")]
 for k in range(31, 41):

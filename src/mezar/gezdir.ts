@@ -51,7 +51,7 @@ export function mezarligiGez(K: Mezarlik, girdiler: Pick<Girdiler, 'durum' | 'ba
       const fist = YANDA.map((q, i) => q + (YERE[i]! - q) * yumusak(yere)) as Tutus;
       fist[2] = Math.min(fist[2], goz.z - el.z - 0.36);  // never so low that the lantern touches the ground
       an.salinim = elde.simdi(t, K.kacinci(), an.yer, an.arka, fist, null).salinim;
-      if (yol.hal !== 'gitti') { const c = 0.75 + 0.25 * Math.sin(t * 0.21); K.salla(0.045 * c * Math.sin(SARKAC * t), 0.026 * c * Math.sin(SARKAC * t * 0.985 + 1.1)); }  // slowly, along the grave more than across it, and never twice the same
+      if (yol.hal !== 'gitti' && Math.hypot(sonu.yer[0] - goz.x, sonu.yer[1] - goz.y) < 25) { const c = 0.75 + 0.25 * Math.sin(t * 0.21); K.salla(0.045 * c * Math.sin(SARKAC * t), 0.026 * c * Math.sin(SARKAC * t * 0.985 + 1.1)); }  // slowly, along the grave more than across it, and never twice the same
       const { siradan: _s, yigini: _y, ...isik } = yol.isik; Object.assign(an, isik);
       an.alevde = sayi('yolalev', 0.12);
       if (yol.hal === 'gitti') an.uzakta = 0;

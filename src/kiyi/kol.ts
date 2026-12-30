@@ -21,21 +21,23 @@ const BUKULUR = dene('bilek', 0.50), KALKAR = dene('elkalkar', 0.25);  // radian
 const BUKUK = sayi('bukuk', 0.20);  // an arm that holds a lantern out is never quite straight: so much shorter it reaches, and he leans after it
 const GOVDE = [0.15, 0.24, 0.08] as const;     // his body as a post that keeps a far lamp from his arm: all dark within, all light beyond, and how far behind his eyes it stands
 
+/** How the lantern lights his own arm in a place. watt: his eye is set for what the lantern shows him farther off, so the hand beside it takes no more than about so much; ten: the tone of his skin; dolgu, sarar: how much comes back to it and reaches round it. */
+export interface Tende { watt?: number; ten: [number, number, number]; dolgu: number; sarar: number }
 const KABARIR = sayi('kabarir', 0.08);  // worn soft: its threads are seen by their shade more than by their relief
 const TUTAR = [0, 0, sayi('tutar', 0.013)] as const;  // where in his fist the wire lies, metres from the middle of its scan: between the thumb and the fingers, so that it comes out under the thumb
-const KIRISIK = sayi('kirisik', 0.75), TENI = (sayilar('teni') ?? [0.70, 1.10, 1.46]) as [number, number, number];
+const KIRISIK = sayi('kirisik', 0.75), TENDE: Tende = { ten: (sayilar('teni') ?? [0.70, 1.10, 1.46]) as [number, number, number], dolgu: 0.10, sarar: 0.15 };
 const BEZ = 0.25, IPLIK = sayi('iplik', 0.55);  // so many metres of cloth lie in its picture; how much of its threads is seen
 
 const V = (a: readonly number[]): Vector3 => new Vector3(a[0], a[1], a[2]);
 
 const pow4 = (a: any): any => a.mul(a).mul(a.mul(a));
 
-export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
+export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK, tende = TENDE) {
   const [k, dizin] = await Promise.all([json(`${v}kol.json`) as Promise<Kemik>, json(`${v}esya.json`) as Promise<Record<string, Kayit>>]);
   const bez = await hamResim(`${v}kumas_ince.bin`, 1024, 1024, 1, false);
   bez.wrapS = bez.wrapT = MirroredRepeatWrapping; bez.anisotropy = 8;
   const bezOku = texture(bez), kare = uniform(0);
-  const M = { el: uniform(new Matrix4()), kolda: uniform(new Matrix4()), ust: uniform(new Matrix4()), on: uniform(new Matrix4()) }, govde = uniform(new Vector2());
+  const M = { el: uniform(new Matrix4()), kolda: uniform(new Matrix4()), ust: uniform(new Matrix4()), on: uniform(new Matrix4()) }, govde = uniform(new Vector2()), geride = uniform(new Vector3());
   const rS = V(k.omuz), rE = V(k.dirsek), rM = V(k.manset), ru = rE.clone().sub(rS).normalize(), rf = rM.clone().sub(rE).normalize(), rh = ru.clone().cross(rf).normalize(), kat = ru.clone().add(rf).normalize();
 
   /** How much of a far lamp's light gets past his own body to his arm. */
@@ -57,7 +59,9 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
     const w = yen ? smoothstep(-0.07, 0.07, dot(q.sub(vec3(rE)), vec3(kat))).toVar() : smoothstep(0.030, -0.022, dot(q.sub(vec3(V(k.el_bilek))), vec3(V(k.el_yon)))).toVar(), a = yen ? M.ust : M.el, b = yen ? M.on : M.kolda;
     m.fog = false; m.lights = false; m.side = yen ? DoubleSide : FrontSide;
     const yerde = (a as any).mul(vec4(q, 1)).xyz;
-    m.positionNode = mix(yerde, (b as any).mul(vec4(q, 1)).xyz, w);
+    // where he bends over something the open end of the sleeve would come into sight: there the cloth goes on backwards, over the shoulder he does not see
+    const omzunda = yen ? smoothstep(0.33, -0.03, dot(q.sub(vec3(rS)), vec3(ru))) : float(0);
+    m.positionNode = mix(yerde, (b as any).mul(vec4(q, 1)).xyz, w).add((geride as any).mul(omzunda.mul(0.8)));
     const agirlik = varying(w), Q = varying(q), yanKat = rf.clone().cross(rh).normalize(), yon_ = V(k.el_yon).normalize();
     m.fragmentNode = (isik.cikti ?? ((x: any) => x))(Fn(() => {
       const cevir = (n: any): any => { const e = (a as any).mul(vec4(n, 0)).xyz; return normalize(mix(e, (b as any).mul(vec4(n, 0)).xyz, agirlik)); };
@@ -76,7 +80,7 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
       }
       const n = cevir(ham_).toVar();
       if (yen) { const yuzu = cross(dFdx(P), dFdy(P)).toVar(), ters = select(dot(duz, yuzu).mul(dot(yuzu, cameraPosition.sub(P))).lessThan(0), float(-1), float(1)); duz.mulAssign(ters); n.mulAssign(ters); boya_.mulAssign(select(ters.lessThan(0), float(0.25), float(1))); }  // one looks into the cuff as well; which side it is the triangle's own face says: on a fold's crest the smoothed normal looks away and left black dashes
-      return isik.boya({ p: P, n, duz, renk: boya_.mul(yen ? vec3(1) : vec3(...TENI)), puruz: yen ? max(s.x, 0.86) : s.x, f0: vec3(yen ? 0.020 : 0.028), gok: s.y, far: gecen(P, vec3(lamba)), ay: gecen(P, P.add(vec3(aya).mul(10))), yone: 0.7, yakin: yen ? YAKINDA * 1.35 : YAKINDA, sarar: yen ? 0.45 : 0.15, egik: yen ? 0.06 : 0.5, dolgu: yen ? 0.03 : 0.10 });
+      return isik.boya({ p: P, n, duz, renk: boya_.mul(yen ? vec3(1) : vec3(...tende.ten)), puruz: yen ? max(s.x, 0.86) : s.x, f0: vec3(yen ? 0.020 : 0.028), gok: s.y, far: gecen(P, vec3(lamba)), ay: gecen(P, P.add(vec3(aya).mul(10))), yone: 0.7, yakin: yen ? YAKINDA * 1.35 : YAKINDA, encok: tende.watt, sarar: yen ? 0.45 : tende.sarar, egik: yen ? 0.06 : 0.5, dolgu: yen ? 0.03 : tende.dolgu });
     })());
     return { geo, m };
   };
@@ -96,7 +100,7 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
     kare.value = (kare.value + 1) % 64;
     const c = Math.cos(bas), s = Math.sin(bas);
     dunya.set(s, c, 0, goz.x, -c, s, 0, goz.y, 0, 0, 1, goz.z, 0, 0, 0, 1); ters.copy(dunya).invert(); G.copy(tut).applyMatrix4(ters);
-    govde.value.set(goz.x - c * GOVDE[2], goz.y - s * GOVDE[2]);
+    geride.value.set(-c, -s, 0.25); govde.value.set(goz.x - c * GOVDE[2], goz.y - s * GOVDE[2]);
     S0.set(...OMUZ); f.copy(G).sub(S0).normalize();
     for (let i = 0; i < 12; i++) {
       h.set(f.x, f.y, 0).normalize().applyAxisAngle(z, BUKULUR.value); Xh.set(h.y, -h.x, 0); const th = Math.asin(Math.min(Math.max(f.z, -1), 1)) - egik + KALKAR.value;

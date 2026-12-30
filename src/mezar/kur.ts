@@ -35,7 +35,7 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   const ayna = aynaKur(sahne.gol), tasinan = tasinanKur(), poz = uniform(0), perde = ayar('perde', 0.08), onceki = texture(ayna.oku.value);
   const golge = golgeKur(sis.lamba as Vector3, 64, 64, 1), aydan = ayKaroKur(ay), isik = isikKur(sahne, sis, { far: golge.far, ay: aydan.golge }, fenerler, onceki, ilkSuda);
   const tane = (kare: any): any => interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))), onde = new Scene();
-  const [gok_, uzaklar, zemin, esya, kol] = await Promise.all([gokKur(), agacKur(isik, tane, () => float(0).greaterThan(1), MEZAR, KOK), zeminKur(isik, MEZAR, yerler.mezarlar.at(-1)!), esyaKur(isik, BICIMLER, () => 0, sahne.gol, MEZAR, isik.sonra && { goz: onde }), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize())]);
+  const [gok_, uzaklar, zemin, esya, kol] = await Promise.all([gokKur(), agacKur(isik, tane, () => float(0).greaterThan(1), MEZAR, KOK), zeminKur(isik, MEZAR, yerler.mezarlar.at(-1)!), esyaKur(isik, BICIMLER, null, sahne.gol, MEZAR, isik.sonra && { goz: onde }), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize(), undefined, { watt: 100, ten: [0.74, 0.98, 1.20], dolgu: 0.07, sarar: 0.10 })]);
   uzaklar.yakin.value = YAKINDA;
   const gokte = (d: any): any => gok_(vec3(d.xy, max(d.z, 0.035))).mul(mix(float(0.12), GOKTE, smoothstep(0.015, 0.20, d.z)));
 
@@ -66,12 +66,12 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   const kapat = (evet: boolean): void => {
     zemin.kapat(evet); for (let k = 0; k < 8; k++) { esya.sakla(`ip_${k}`, evet); esya.sakla(`ipk_${k}`, !evet); }
     for (const ad of ['kapakkesek_0', 'kapakkesek_2', 'kapakkesek_4', 'ipy_0', 'kapakserpme_0']) esya.sakla(ad, !evet); for (let n = 1; n < 40; n++) esya.sakla(`kilkok_${n}`, evet); for (const n of [0, 2, 4]) esya.sakla(`cukurkesek_${n}`, evet);
-    fener.eskit(); asili.eskit();
+    fener.solsun(); asili.solsun();
   };
   kapat(false);
   /** Spade and lantern are no longer there, and the last grave is dark; or they are again. */
   let halkasi = 0;
-  const gitsin = (evet = true): void => { for (const ad of ['kurek', 'fener_ipi']) esya.sakla(ad, evet); zemin.kurekte.value = evet ? 0 : 1; if (evet) { M.makeTranslation(4000, 4000, 0); asili.koy(M); esya.tasi(M, 0, 1); } else salla(0, 0); fener.eskit(); asili.eskit(); };
+  const gitsin = (evet = true): void => { for (const ad of ['kurek', 'fener_ipi']) esya.sakla(ad, evet); zemin.kurekte.value = evet ? 0 : 1; if (evet) { M.makeTranslation(4000, 4000, 0); asili.koy(M); esya.tasi(M, 0, 1); } else salla(0, 0); fener.solsun(); asili.solsun(); };
   /** The black water there trembles from now on. */
   const halka = (x: number, y: number): void => { zemin.adimda[halkasi++ % 2]!.value.set(x, y, zemin.saat.value as number); };
   /** Seconds since somebody drew at the cord, first at this board. */
@@ -80,11 +80,11 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   /** For each lantern the ground itself stands in the light's way: what burns in a grave lights nothing beside it but through its mouth. */
   const yerleri = new Map<Scene, Mesh[]>(), yerGolgesi = (s: Scene, f: Vector3): void => {
     let q = yerleri.get(s); if (!q) { q = zemin.golgelik.map((o) => { const c = new Mesh(o.geometry, o.material); c.position.copy(o.position); c.scale.copy(o.scale); c.frustumCulled = false; c.updateMatrixWorld(); return c; }); yerleri.set(s, q); s.add(...q); }
-    for (const [i, c] of q.entries()) c.visible = zemin.var[i]!() && zemin.ortalar[i]!.distanceToPoint(f) < 7;
+    for (const [i, c] of q.entries()) c.visible = isinir || zemin.var[i]!() && zemin.ortalar[i]!.distanceToPoint(f) < 7;
   };
 
   const parcalar = { sahne, sis, isik, fener, gokte, agx, ayna, tasinan, poz, perde, aynasiz: true, onde }, gece = new Vector3(...(sahne.gece_renk as Uc)), yukari = new Vector3(), bakilan = new Vector3();
-  let esinti = ESINTI, cizim = cizimKur(cizer, olculer, parcalar), eski = true;
+  let isinir = false, esinti = ESINTI, cizim = cizimKur(cizer, olculer, parcalar), eski = true;
   const bebek = bebekKur(cizer);
 
   const ciz = (t: number, a: An): void => {
@@ -102,13 +102,13 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
     eski = false;
     fener.ciz(cizer, (_ad, s, kam, boy) => { esya.sec('fener', s, kam, boy); yerGolgesi(s, fener.yer.value); }); asili.ciz(cizer, (_ad, s, kam, boy) => { esya.sec('fenerB', s, kam, boy); yerGolgesi(s, asili.yer.value); });
     isik.kare.value = golge.kare.value = aydan.kare.value = esya.kare.value = uzaklar.kare.value = zemin.kare.value = kare; esya.zaman.value = zemin.saat.value = t; esya.gozu.value.copy(a.yer);
-    cizim.ciz(dunya, bos, () => {}, (kamera, boy) => { hale.bak(kamera); esya.sec('goz', dunya, kamera, boy); uzaklar.sec(orman, kamera); zemin.sec(kamera, boy, a.arka); });
+    cizim.ciz(dunya, bos, () => {}, (kamera, boy) => { hale.bak(kamera); esya.sec('goz', dunya, kamera, boy); uzaklar.sec(orman, kamera); if (isinir) for (const o of zemin.nesneler) o.visible = true; else zemin.sec(kamera, boy, a.arka); });
   };
   sis.golgesi.far = (q: any): any => golge.siste(q);
   return {
     sahne, sis, isik, fener, asili, esya, kol, tasinan, dunya, yerden, yerler, ciz, birak, salla, kapat, gitsin, halka, cekilsin, dokulen: zemin.dokulen, mumYansin, mum: zemin.mum, golgesi: sis.elinde,
     /** The first picture: everything is drawn once, wherever it stands, so that no program is left to be made while he walks; to be followed by `tazele`. */
-    isin: (t: number, a: An): void => { esya.isit(true); ciz(t, a); esya.isit(false); },
+    isin: (t: number, a: An): void => { esya.isit(isinir = true); ciz(t, a); esya.isit(isinir = false); },
     bebek: (t: number, egik: number, siste: number): number => { if (cizim.dolu()) bebek.olc(cizim.hedef('isik').texture, cizim.kacinci()); return bebek.simdi(t, egik, siste); }, olcum: bebek.olcum,
     boyutla: (o: Olculer): void => { const { en, boy } = cizim.olculer; if (o.en === en && o.boy === boy) cizim.olcekle(o.olcek); else { cizim.birak(); cizim = cizimKur(cizer, o, parcalar); } },
     tazele: (): void => { cizim.unut(); fener.eskit(); asili.eskit(); eski = true; },

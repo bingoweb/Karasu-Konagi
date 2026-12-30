@@ -4,12 +4,13 @@ import {
   UnsignedByteType, Vector3, NoColorSpace, type Texture,
 } from 'three/webgpu';
 import { hacimYap } from '../goruntu/doku.ts';
-import { abs, atan, Break, ceil, clamp, dot, exp, float, floor, Fn, fract, If, instanceIndex, int, length, log, log2, Loop, max, min, mix, normalize, screenCoordinate, select, sqrt, tan, texture, texture3D, textureStore, uint, uniform, uvec3, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { abs, atan, Break, ceil, clamp, dot, exp, float, floor, Fn, fract, If, instanceIndex, int, length, log, log2, Loop, max, min, mix, normalize, pow, screenCoordinate, select, smoothstep, sqrt, tan, texture, texture3D, textureStore, uint, uniform, uvec3, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { gozKur } from '../goruntu/goz.ts';
 import { duranKur } from './duranlar.ts';
+import { DURUR, kalir, ORMANDA } from './duvar.ts';
 import { ONWARD, adim, huzmeKur } from './huzme.ts';
 import { KOK, ikili, json } from './kok.ts';
-import { sayi, sordu } from '../goruntu/deneme.ts';
+import { ayar, sayi, sordu } from '../goruntu/deneme.ts';
 
 export interface Maske { dosya: string; uzak: number; genis: number; yuksek: number; en: number; boy: number }
 export interface Goz { yer: number[]; sag: number[]; yukari: number[]; arka: number[]; mercek: number; sensor: number; duvar: number; poz: number; maske: Record<string, Maske[]> }
@@ -34,6 +35,7 @@ const OWN = { a: new Vector3(-13, -12, -0.3), c: 0.3, n: [87, 97, 26] as const }
 const KUTU = { a: new Vector3(-40, -13, -0.3), b: new Vector3(40, 17, 6.6) } as const;
 const PAY = [0.42, sayi('payi', 0.55)] as const;  // how much fog one step may hold: near the burning lamp, where the light falls steeply, a fresh look every time a third of it is gone; elsewhere, where it is even, every time four tenths of it are
 const ENCOK = 44;  // steps
+const ORMANDA_W = 240, SACAR = 0.35, YAYILIR = 0.15;  // the first of the lanterns on the road (src/orman/gezi.ts): it burns there in the fog before he comes to it
 const KEZ = sayi('kez', 16), HUZ_KEZ = sayi('huzkez', 8);  // in so many pictures the whole grid of the lumps is new, and the light's way through them: meanwhile they drift less than one of its places is wide
 const GEZER = 0.70;  // how much of the light that wanders in the fog reaches the eye
 const KIVRIM = sayi('kivrim', 0.85);  // how much darker the light that wanders in the fog is behind a lump
@@ -153,14 +155,16 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
     If(sec.lessThan(pay[0]!), () => { at.addAssign(tasinanOku[0]!.sample(kendi).level(0).xyz); at.addAssign(sicra[0]!); }).Else(() => { at.addAssign(tasinanOku[1]!.sample(kendi).level(0).xyz); at.addAssign(sicra[1]!); });
     return gurultu.sample(at.mul(vec3(1, 1, 1.4)).div(2.1)).level(0).z.sub(0.5).mul(2 * hava.gurultu.tepe[2]!);
   };
+  const ormanda = float(ayar('ormanda', ORMANDA_W)).div((4 * Math.PI) ** 2);
   const buharda = uniform(sayi('buhar', 1));  // how much of the lake's steam still stands
+  const kalani = (y: any): any => mix(duvar, float(1), adim(DURUR[0], DURUR[1], y));  // before the wood the wall stays
   /** How thick the fog is there, per metre; sec: a number that wanders from picture to picture; uzak: how far off the eye is. */
   const kalinligi = (ince: boolean): any => Fn(([q, sec, uzak]: any) => {
     const f = sahne.sis, t = topagi(q).toVar(), topak = t.x, yavas = t.y;
     const ust = q.z.sub(max(q.y, 0).mul(f.slope)).toVar();
     const tepe = float(1).sub(adim(0.6, 4.6, ust.add(yavas.mul(1.1))));
     const yatar = adim(4, 6, q.y.add(yavas.mul(0.5))).toVar();
-    const perde_ = min(exp(clamp(q.y.add(yavas.mul(0.3)).sub(f.first).div(f.grows), -20, 8)).mul(f.near), f.most).mul(duvar).mul(tepe).mul(tepe)
+    const perde_ = min(exp(clamp(q.y.add(yavas.mul(0.3)).sub(f.first).div(f.grows), -20, 8)).mul(f.near), f.most).mul(kalani(q.y)).mul(tepe).mul(tepe)
       .mul(yatar.add(float(1).sub(yatar).mul(adim(f.hem[0]!, f.hem[1]!, ust.add(topak.mul(0.05))))));
     const surunen = yatar.mul(0.9).mul(float(1).sub(adim(0.02, 0.5, ust)));
     const out = perde_.add(surunen).mul(exp(topak.mul(select(topak.lessThan(0), float(LUMPS * INCELIR), float(LUMPS))).sub(LUMPS * LUMPS * 0.40))).mul(adim(-0.12, -0.02, ust)).toVar();
@@ -203,7 +207,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
    *  their noise and gather at two or three places: a shadow then stands in the fog twice. */
   const duz = (q: any): any => {
     const f = sahne.sis, ust = q.z.sub(max(q.y, 0).mul(f.slope)).toVar(), tepe = float(1).sub(adim(0.6, 4.6, ust)).toVar(), yatar = adim(4, 6, q.y).toVar();
-    return min(exp(clamp(q.y.sub(f.first).div(f.grows), -20, 8)).mul(f.near), f.most).mul(duvar).mul(tepe).mul(tepe).mul(yatar.add(float(1).sub(yatar).mul(adim(f.hem[0]!, f.hem[1]!, ust))))
+    return min(exp(clamp(q.y.sub(f.first).div(f.grows), -20, 8)).mul(f.near), f.most).mul(kalani(q.y)).mul(tepe).mul(tepe).mul(yatar.add(float(1).sub(yatar).mul(adim(f.hem[0]!, f.hem[1]!, ust))))
       .add(yatar.mul(0.9).mul(float(1).sub(adim(0.02, 0.5, ust)))).mul(adim(-0.12, -0.02, ust));
   };
 
@@ -220,14 +224,14 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
   /** How much fog of the wall, without its lumps, lies on the straight way from one place to another: thicker than 7 and nothing comes through. */
   const arada = (a: Vector3, bx: number, by: number, bz: number): number => {
     const f = sahne.sis, D = duvar.value as number, ad = (lo: number, hi: number, v: number): number => { const t = Math.min(Math.max((v - lo) / (hi - lo), 0), 1); return t * t * (3 - 2 * t); };
-    if (D < 0.02 || Math.max(a.y, by) < 1) return 0;
+    if (Math.max(a.y, by) < (D < 0.02 ? DURUR[0] : 1)) return 0;
     const boy = Math.hypot(bx - a.x, by - a.y, bz - a.z), dy = by - a.y, s0 = a.y < 1 ? (1 - a.y) / dy : 0, s1 = by < 1 ? (1 - a.y) / dy : 1, n = 10;
     let out = 0;
     for (let i = 0; i < n; i++) {
       const s = s0 + (s1 - s0) * (i + 0.5) / n, y = a.y + dy * s, ust = Math.abs(a.z + (bz - a.z) * s) - Math.max(y, 0) * f.slope, tepe = 1 - ad(0.6, 4.6, ust), yatar = ad(4, 6, y);
-      out += Math.min(Math.exp(Math.min(Math.max((y - f.first) / f.grows, -20), 8)) * f.near, f.most) * tepe * tepe * (yatar + (1 - yatar) * ad(f.hem[0]!, f.hem[1]!, ust));
+      out += Math.min(Math.exp(Math.min(Math.max((y - f.first) / f.grows, -20), 8)) * f.near, f.most) * kalir(D, y) * tepe * tepe * (yatar + (1 - yatar) * ad(f.hem[0]!, f.hem[1]!, ust));
     }
-    return out * D * boy * (s1 - s0) / n;
+    return out * boy * (s1 - s0) / n;
   };
 
   // ---- the lumps stand in each other's light: how much fog the lamp's light has gone through on its way, along every one of its rays, some of the rays anew for every picture.
@@ -302,6 +306,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
       const t = gir.toVar(), k = float(0.004).toVar(), buyur = max(max(d.y, 0).div(sahne.sis.grows), max(abs(d.z).div(0.3), 0.5)).toVar();
       // and the lantern: over each piece of the way the square of its distance is summed up exactly, by the angle under which it sees the piece
       const fk = fener.yer.sub(o).toVar(), fy = dot(fk, d).toVar(), fa = sqrt(max(dot(fk, fk).sub(fy.mul(fy)), 1e-4)).toVar();
+      const ok_ = vec3(...ORMANDA).sub(o).toVar(), oy = dot(ok_, d).toVar(), oa = sqrt(max(dot(ok_, ok_).sub(oy.mul(oy)), 0.01)).toVar();
       const agizGir = float(1e9).toVar(), agizCik = float(-1).toVar(), agizO = agzaYon(o.sub(vec3(AGIZDA))).toVar(), agizD = agzaYon(d).toVar();  // the piece of the way that lies in the steam before the mouth
       If(agizda.greaterThan(0.5), () => {
         const a = vec3(...(AG.kutu.map((v) => v[0]) as [number, number, number])).sub(agizO).div(agizD), b = vec3(...(AG.kutu.map((v) => v[1]) as [number, number, number])).sub(agizO).div(agizD), e = min(a, b).toVar(), c = max(a, b).toVar();
@@ -346,6 +351,13 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
           // the steam is no wall: his lantern shows it as strongly as it is, and what its own drops, the water and the lit stones throw on once more
           fe.mulAssign(k.add(ince.r).mul(dam).mul(gelen).mul(float(1).sub(exp(fd.mul(fd).div(-(KURUR[0] ** 2))).mul(KURUR[1]))).mul(FENER_SISTE).add(bu.mul(dam.mul(gelen).mul(1 - ONWARD).add(0.12))).mul(exp(k.add(bu).mul(fd).negate())).mul(w));
           fenerden.addAssign(fe);
+        });
+        If(duvar.lessThan(0.99).and(q.y.greaterThan(DURUR[0] - 0.5)), () => {
+          const r_ = q.sub(vec3(...ORMANDA)).toVar(), od = length(r_).toVar(), K_ = kat(hepsi, son_dt, kalan).mul(k).mul(ormanda).mul(float(1).sub(duvar)).toVar();
+          // so far through the fog its light comes thrown on many times: part of it still from where the lantern stands, part of it from everywhere, the more the nearer it is
+          const dogru = atan(t1.sub(oy).div(oa)).sub(atan(t.sub(oy).div(oa))).div(oa.mul(son_dt)).mul(damla(r_, bak).mul(0.5).add(0.5)).mul(pow(T, SACAR)).mul(smoothstep(0.004, 0.04, T)).mul(exp(duz(q).mul(od).mul(-SACAR)));
+          const oe = K_.mul(dogru.add(T.mul(ayar('yayilan', 0.10)).div(max(od, 0.5)).mul(exp(od.mul(-YAYILIR))))).toVar();
+          fe.addAssign(oe); fenerden.addAssign(oe);
         });
         const ne = isik.mul(renkler.x).add(soguk.mul(renkler.y)).mul(w).add(fe.mul(renkler.z)).toVar();
         nereden.addAssign(vec2(ne.mul(s_), ne));

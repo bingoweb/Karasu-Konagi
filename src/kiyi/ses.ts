@@ -2,6 +2,7 @@
 // lamp, his own steps and breath; and when all is dark, from very far, somebody beats washing.
 import { tr } from '../metin/tr.ts';
 import { ara, calgiKur, db, type Tablo } from './calgi.ts';
+import { kalir } from './duvar.ts';
 import { KOK, ikili, json } from './kok.ts';
 
 /** All that the ears need to know of a moment. */
@@ -30,7 +31,7 @@ export async function sesKur() {
   /** The ears at a moment. */
   const guncelle = (d: Duyulan): void => {
     if (B.state !== 'running') return;
-    const kapali = Math.min(Math.max((d.y - 1.2) / 1.6, 0), 1) * d.duvar, karanlik = d.far < 0.004;
+    const kapali = Math.min(Math.max((d.y - 1.2) / 1.6, 0), 1) * kalir(d.duvar, d.y), karanlik = d.far < 0.004;
     calgi.kulak(d, kapali);
     // from the moment the lamp went out until he walks again the lake holds its breath
     if (karanlik && durum.far >= 0.004) { cal('tik', -34, { yer: LAMBA, pay: 0.5, hiz: 0.6 }); durum.tuttu = 9; if (!d.sondu) calgi.yaz(tr.shore.heard.out); }

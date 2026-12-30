@@ -47,7 +47,7 @@ export async function duranKur(sahne: Sahne, lamba: Vector3, v = KOK, siraliMi =
       If(arkada.greaterThan(0).and(q.x.greaterThan(-0.80)).and(q.x.lessThan(0.45)).and(q.y.lessThan(0.25)), () => {
         If(q.y.greaterThan(belKayar.y.mul(-0.93)), () => {  // head, body and arms: over his swaying hips; the lantern swings from his fist
           const z = q.y.div(belKayar.y).toVar(), fener_ = clamp(q.x.negate().sub(0.455).div(0.015), 0, 1).mul(clamp(z.add(0.385).div(-0.03), 0, 1));
-          const oteki = elinde.lessThan(0.5).and(q.x.lessThan(-0.05)).and(z.lessThan(-0.20)), x_ = select(oteki, q.x.negate().mul(clamp(z.add(0.32).div(-0.35), 0, 1).mul(YAPISIR).add(1)), q.x.add(fener_.mul(belKayar.z).mul(z.add(0.33)))).toVar();
+          const oteki = elinde.lessThan(0.5).and(q.x.lessThan(-0.05)).and(z.lessThan(-0.20)), x_ = select(oteki, q.x.negate().mul(clamp(z.add(0.32).div(-0.35), 0, 1).mul(YAPISIR).add(1)).mul(float(1).sub(clamp(z.add(0.42).div(0.22), 0, 1).mul(0.078))), q.x.add(fener_.mul(belKayar.z).mul(z.add(0.33)))).toVar();
           acik.assign(resimde(vec2(x_.sub(belKayar.x.mul(clamp(z.div(-0.75), 0, 1))), z)));
         });
         If(q.y.lessThan(belKayar.y.mul(-0.74)), () => {

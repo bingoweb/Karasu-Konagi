@@ -17,7 +17,7 @@ import { sesKur, type Ses } from './ses.ts';
 
 type Durum = 'acilis' | 'gezi' | 'durak';
 const ACILIS = { yer: [-2.2, -17.5, 1.9], hedef: [0.7, 0, 0.7], dar: 25 / 40 } as const;  // behind the opening one looks from over the drowned car along its light, through a longer lens
-const SON = 9.0;                                          // metres inland: from here on the wood takes him
+const SON = 7.0;                                          // metres inland: from here on the wood takes him; sooner beside the beam, where the fog shows him nothing
 const NOKTA = { dusuk: 1280 * 720, orta: 1600 * 900, yuksek: 1920 * 1080 };  // so many points a picture has at most; finer screens show it a little larger
 const YOLDA = 3;                                          // so many pictures may wait for the card at once: behind the closed curtain nothing shows them, and unasked they would pile up for seconds
 const SINIR = { karar: 0.9, dur: 0.7, ac: 2.6, son: 3.2, yazi: 5.5, orman: 2.2, enaz: 7 } as const;  // seconds: into the dark, in the dark, out of it; into the dark at the end; how long its word stands; from the lake into the dark before the wood, and how long that lasts at least
@@ -260,7 +260,7 @@ async function ac(tuval: HTMLCanvasElement, ilkCizer: WebGPURenderer, kesici: Ab
     void kartBitsin(cizer).then(bitti, bitti);
     if (durum === 'gezi' && !gecis) {
       if (bitti_) void cik(tr.road.more).catch(bozuldu);
-      else if (kiyi && an.yer.y > SON && yol?.elinde(saat)) void yolaGec().catch(bozuldu);
+      else if (kiyi && an.yer.y > SON - Math.min(Math.max(Math.abs(an.yer.x) - 2.2, 0) * 0.6, 1.4) && yol?.elinde(saat)) void yolaGec().catch(bozuldu);
     }
     if (durum !== 'durak' && !gecis && olcek.kare(gecen, HEDEF[ayarlar.kalite]) !== null) boyutla();
     if (simdi - sonYazim >= 250) {

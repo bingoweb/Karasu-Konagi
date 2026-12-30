@@ -1,7 +1,8 @@
 // Whoever walks against something he cannot see in the fog is led round it, and nobody is moved who does not wish to go (docs/ODALAR.md, D1).
 import { describe, expect, test } from 'vitest';
 import { bedenKur } from '../../src/kiyi/beden.ts';
-import { dolasKur, uzakliktanDunya } from '../../src/kiyi/duvar.ts';
+import { dolasKur, DURUR, kalir, ORMANDA, uzakliktanDunya } from '../../src/kiyi/duvar.ts';
+import { DURAKLAR, ILK_METRE } from '../../src/orman/gezi.ts';
 
 // two rows of shoes with a gap in the middle, too close to one another to step between them
 const TANE = [1, 1.8].flatMap((y, k) => Array.from({ length: 17 }, (_, i) => [-3.6 + 0.45 * i + 0.2 * k, y] as const)).filter(([x]) => Math.abs(x) > 0.8);
@@ -30,4 +31,12 @@ describe('what he does not see in the fog', () => {
     const d = dolasKur(uzakliktanDunya(() => 0, uzak), () => true); let yol = null; for (let i = 0; i < 20; i++) yol = d(-2.2, 0.65, 0, 1, 0, 1 / 30);
     expect(yol).not.toBeNull(); expect(d(-2.2, 0.65, 0, -1, 0.6, 1 / 30)).toBeNull();
   });
+});
+
+describe('the fog that sinks', () => {
+  test('sinks behind him and stays before the wood', () => {
+    expect(kalir(0, 2)).toBe(0); expect(kalir(0, DURUR[0])).toBe(0); expect(kalir(0, DURUR[1])).toBe(1); expect(kalir(0, 9)).toBe(1); expect(kalir(1, 2)).toBe(1); expect(kalir(0.4, 2)).toBeCloseTo(0.4);
+    for (let y = 3; y < 8; y += 0.1) expect(kalir(0.2, y + 0.1)).toBeGreaterThanOrEqual(kalir(0.2, y));
+  });
+  test('hides the lantern that really stands first on the road', () => { const [s] = DURAKLAR[0]!.fener; expect(ORMANDA[1]).toBeCloseTo(s - 11.1, 1); expect(s).toBeGreaterThan(ILK_METRE); });
 });

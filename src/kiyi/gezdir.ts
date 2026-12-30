@@ -2,6 +2,7 @@
 import { Vector3 } from 'three/webgpu';
 import { sayi } from '../goruntu/deneme.ts';
 import { tr } from '../metin/tr.ts';
+import { kalir } from './duvar.ts';
 import { eldeKur } from './elde.ts';
 import type { Durum, Gezi, Tutus } from './gezi.ts';
 import type { An, Kiyi } from './kur.ts';
@@ -48,7 +49,7 @@ export function gezdirKur(K: Kiyi, yol: Yuruyen, mercek: { ax: number; ay: numbe
     simdi(t: number): An {
       const d = yol.simdi(t), s = kis((d.hiz - 0.06) / 0.4);
       an.yer.copy(d.goz); an.arka.copy(d.arka); an.adim = d.adim; an.pay = s * s * (3 - 2 * s); an.boy = d.boy; an.volt = d.volt; an.duvar = d.duvar;
-      const siste = kis((an.yer.y - 1.2) / 1.6) * d.duvar;
+      const siste = kis((an.yer.y - 1.2) / 1.6) * kalir(d.duvar, an.yer.y);
       an.poz = (oto ? K.bebek(t, (GOZ_BOYU - d.boy) / COKUNCE, siste) : d.poz) + sayi('poz', 0);
       const e = elde.simdi(t, K.kacinci(), an.yer, an.arka, yol.tutus(t), yol);
       if (e.watt !== null) an.watt = e.watt;

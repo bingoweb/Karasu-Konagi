@@ -3,13 +3,13 @@ import { Matrix4, Vector3 } from 'three/webgpu';
 import type { Girdiler } from '../giris/girdi.ts';
 import { tr } from '../metin/tr.ts';
 import { bedenKur, yaklas, yumusak } from './beden.ts';
-import { dolasKur, uzakliktanDunya } from './duvar.ts';
+import { dolasKur, kalir, uzakliktanDunya } from './duvar.ts';
 import { geziKur, ILK, type Durum, type Gezi, type Tutus } from './gezi.ts';
 import { KOK, ikili, json } from './kok.ts';
 
 type Zemin = (x: number, y: number) => number;
 const DERIN = 0.86;                                          // metres of water: farther out he does not wade
-const SINIR = { x: 9.4, y0: -12.9, y1: 10.5 } as const;      // so far the shore is built for one who stands on it
+const SINIR = { x: 9.4, y0: -12.9, y1: 8.1 } as const;      // so far the shore is built for one who stands on it
 const KOLU = new Vector3(9.364, -1.131, 0.30);                  // the arm that holds the left stone of the old mouth (kiyi.py, AGIZ)
 const AGIZ = [9.5, -1.5] as const, GELIN = [1.17, 1.0] as const, YANI: [number, number, number] = [1.41, 0.535, 93];  // the bride's shoe, and where the lantern stands beside her hair
 const BOS = [0.025, 1.0] as const, BOSTA: [number, number, number] = [0.50, 0.95, 140];  // the empty place, and where it stands there: between his own prints and her shoe
@@ -30,7 +30,7 @@ function dunyaKur(zemin: Zemin, { m, v }: Engel) {
 /** soyle: the one word under his eye, or nothing; girdiler: his keys, his mouse or his fingers. Whoever hears that he acts calls `yap`. sakin: he wishes less motion, so neither his steps nor his breath move the picture. */
 export function oynaKur(zemin: Zemin, dal: Matrix4, engel: Engel, soyle: (yazi: string) => void, girdiler: Pick<Girdiler, 'durum' | 'bakisAl'>, sakin: () => boolean = () => false) {
   const dunya = dunyaKur(zemin, engel), G: Gezi = { ...ILK, fener: [{ t: -1, sure: 0, nerede: 'dal', watt: 50 }], sonuk: [], kalkik: Infinity, sonra: Infinity };
-  const anlatilan = geziKur(G, zemin, dal), beden = bedenKur(dunya, { x: 3.55, y: -7.6, z: zemin(3.55, -7.6) }, Math.atan2(1.35 - 3.55, -10.7 + 7.6), -0.22, girdiler, sakin, dolasKur(dunya, (_x, y) => y > -4 && y < 5)), { govde, goz, bakis } = beden;  // where the fog's wall stands
+  const anlatilan = geziKur(G, zemin, dal), beden = bedenKur(dunya, { x: 3.55, y: -7.6, z: zemin(3.55, -7.6) }, Math.atan2(1.35 - 3.55, -10.7 + 7.6), -0.22, girdiler, sakin, dolasKur(dunya, (_x, y) => y > -4 && y < SINIR.y1)), { govde, goz, bakis } = beden;  // where the fog's wall stands
   const kol = { var: true, gordu: 0, geri: NaN }, olay = { bas: NaN, don: NaN, cok: NaN, son: NaN }, el = { onde: 0, uzatir: 0, watt: 50, geri: 0 };
   let simdiki = 0;
   const son = () => G.fener.at(-1)!, durdu = (): boolean => simdiki > son().t + son().sure;
@@ -62,7 +62,7 @@ export function oynaKur(zemin: Zemin, dal: Matrix4, engel: Engel, soyle: (yazi: 
     const { x, y } = govde.konum, f = son(), n = f.nerede, inland = bakis.y;
     if (Number.isNaN(olay.bas) && ((Array.isArray(n) && Math.hypot(n[0] - GELIN[0], n[1] - GELIN[1]) < 0.9 && t > f.t + 3.2) || (y > 0.45 && inland > 0.3 && bakis.z > -0.35) || y > 1.3)) { olay.bas = t; G.sonuk.push([t + 0.7, t + 2.2]); G.kalkik = t + 1.5; }  // the headlight blinks, and in the dark they raise their heads
     if (Number.isNaN(olay.don) && !Number.isNaN(olay.bas) && t > olay.bas + 3 && y > 3.0 && inland > 0.25) { olay.don = t; G.sonra = t; }  // behind his back all has turned to him
-    if (Number.isNaN(olay.cok) && !Number.isNaN(olay.don) && y > 3.5) olay.cok = t;  // and the wall of fog sinks
+    if (Number.isNaN(olay.cok) && !Number.isNaN(olay.don) && y > 3.2) olay.cok = t;  // and the wall of fog sinks behind him: before the wood it stays, and on it stands his own shadow
     if (!Number.isNaN(olay.cok) && Number.isNaN(olay.son)) {
       const dx = 0.05 - goz.x, dy = 0.4 - goz.y, d = Math.hypot(dx, dy) || 1;
       if (t > olay.cok + 3 && (dx * bakis.x + dy * bakis.y) / d > 0.80) el.geri += dt;
@@ -78,9 +78,9 @@ export function oynaKur(zemin: Zemin, dal: Matrix4, engel: Engel, soyle: (yazi: 
   const simdi = (t: number): Durum => {
     const dt = beden.simdi(t), { cok, z, hiz, adim } = beden.el; simdiki = t;
     cevapla(t, dt);
-    const gecti = Number.isNaN(olay.cok) ? 0 : (t - olay.cok) / 5, pil = Number.isNaN(olay.don) ? 0 : t - olay.don, duvar = 1 - yumusak(gecti);
+    const gecti = Number.isNaN(olay.cok) ? 0 : (t - olay.cok) / 2.6, pil = Number.isNaN(olay.don) ? 0 : t - olay.don, duvar = 1 - yumusak(gecti);
     // in the thick of the fog he turns the wick down, or the lantern's own light blinds him; when it has sunk he turns it up
-    el.watt = yaklas(el.watt, son().nerede === 'el' ? (agizda() < 3 ? 70 : duvar < 0.3 ? 260 : govde.konum.y > -4.4 && Math.abs(govde.konum.x) < 5 ? 110 : 240) : son().watt, dt, 1.0);
+    el.watt = yaklas(el.watt, son().nerede === 'el' ? (agizda() < 3 ? 70 : kalir(duvar, govde.konum.y + 0.8) < 0.3 ? 260 : govde.konum.y > -4.4 && Math.abs(govde.konum.x) < 5 ? 110 : 240) : son().watt, dt, 1.0);
     el.onde = yaklas(el.onde, son().nerede === 'el' && bakis.z < -0.42 ? 1 : 0, dt, 0.35);
     // squatting before the mouth he holds it up and out to see what is in there
     el.uzatir = yaklas(el.uzatir, son().nerede === 'el' && cok > 0.5 && agizda() < 2.4 && (AGIZ[0] - goz.x) * bakis.x + (AGIZ[1] - goz.y) * bakis.y > 0.7 * agizda() ? 1 : 0, dt, 0.5);

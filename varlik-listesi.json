@@ -1,8 +1,8 @@
 [
   {
-    "bytes": 6203934,
-    "path": "public/varlik/kiyi/00-f2ed1d786537.paket",
-    "sha256": "f2ed1d7865379071ca059bc18b302db23ac6e9c6480ad64f9f3bd8560e6207bf",
+    "bytes": 6204153,
+    "path": "public/varlik/kiyi/00-9020b1512bbc.paket",
+    "sha256": "9020b1512bbc69de15903f110a36febc4c9f7a4e7195a7fad0c547e674024414",
     "source": "Göl kıyısının paketi"
   },
   {
@@ -128,7 +128,7 @@
   {
     "bytes": 27967,
     "path": "public/varlik/kiyi/dizin.json",
-    "sha256": "6c8a199d19682450c89dbd66a940297db2c2c551850e559565aae11e9b6ae3df",
+    "sha256": "f1e506a5abc8e0632265c2d985ce5cf0eba06d65c7076bf16e5f868abaa61e05",
     "source": "Göl kıyısının paketi"
   },
   {

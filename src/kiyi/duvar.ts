@@ -21,6 +21,13 @@ export function uzakliktanDunya(destek: (x: number, y: number, ust: number) => n
   };
 }
 
+/** The wall of fog sinks behind him only: before the wood it stays. Metres inland, from where on it does. */
+/** The first of the lanterns on the road (src/orman/gezi.ts), in the shore's metres. */
+export const ORMANDA = [0.40, 12.5, 1.55] as const;
+export const DURUR = [4.9, 6.6] as const;
+/** How much of the wall is left at a place, `duvar` being what is left of it over the shore. */
+export const kalir = (duvar: number, y: number): number => { const s = Math.min(Math.max((y - DURUR[0]) / (DURUR[1] - DURUR[0]), 0), 1); return duvar + (1 - duvar) * s * s * (3 - 2 * s); };
+
 const HER = 0.1, YARI = 60, EN = 2 * YARI + 1, KOMSU = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 /** In the fog he does not see what holds him. Whoever has walked against something there for a third of a second is led round it, at an easy pace and by the shortest way, until what he wished lies open again.
  *  nerede: where this holds. Asked at every picture with where he is, where he wishes to go (1 = his full pace) and how fast he was; gives back where he is led, or null while he walks by himself. */

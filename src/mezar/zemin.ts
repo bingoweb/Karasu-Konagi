@@ -5,6 +5,7 @@ import { ayar } from '../goruntu/deneme.ts';
 import { dFdx, dFdy, select, Fn, attribute, cross, dot, exp, sin, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { ikili, json } from '../kiyi/kok.ts';
 import { hamResim } from '../kiyi/resim.ts';
+import { hucreKur } from './hucre.ts';
 import { karolar, type Karo } from './karo.ts';
 
 const YAPRAK = 0, CAMUR = 1, KIL = 2, KESIK = 3, TEK = 4, MOLOZ = 5, BOY = 2048, KAT = 8;  // the scans in the stack: rotted leaves, trodden mud, dug earth, a cut wall, whole leaves lying one by one, the rubble wall; then roof tiles and boards
@@ -149,5 +150,6 @@ export async function zeminKur(isik: any, v: string) {
   const nokta: number[] = [], ucgen: number[] = [], k = new Vector2();
   for (const [, x, y, z, aci, yu, yv] of sular.su) { const bas = nokta.length / 3; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { k.set(i * yu, j * yv).rotateAround(new Vector2(), aci); nokta.push(x + k.x, y + k.y, z); } ucgen.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3); }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(nokta), 3)); g.setIndex(ucgen); const suyu = new Mesh(g, su); suyu.frustumCulled = false; suyu.renderOrder = 2; suyu.name = 'su';
-  return { nesneler: [...hepsi.flatMap((h) => h.nesneler), suyu], golgelik: hepsi.flatMap((h) => h.golgelik), ortalar: hepsi.flatMap((h) => h.parcalar.map((x) => x.orta)), sec: (...q: Parameters<typeof usttekiler.sec>): void => { for (const h of hepsi) h.sec(...q); }, kare, saat };
+  const hucreler = hucreKur({ isik, kutu, evde: (n) => evde(n), at: say.at as unknown as [number, number], don: [ca, sa], saat, tas: MOLOZ, tahta: 7, metre: [...METRE, 1, 1] });
+  return { nesneler: [...hepsi.flatMap((h) => h.nesneler), suyu, ...hucreler], golgelik: hepsi.flatMap((h) => h.golgelik), ortalar: hepsi.flatMap((h) => h.parcalar.map((x) => x.orta)), sec: (...q: Parameters<typeof usttekiler.sec>): void => { for (const h of hepsi) h.sec(...q); }, kare, saat };
 }

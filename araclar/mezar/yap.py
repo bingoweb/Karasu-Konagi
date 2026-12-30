@@ -57,6 +57,12 @@ gok = acik(X, Y, Z.ravel() + 0.004, n[..., 0].ravel(), n[..., 1].ravel(), n[...,
 b8 = lambda x: np.clip(np.rint(np.asarray(x) * 255), 0, 255).astype(np.uint8)
 kenar = distance_transform_edt(var) * F; var_ = np.clip(kenar / 0.20, 0, 1)
 np.dstack([b8(nk[..., 0] * 0.5 + 0.5), b8(nk[..., 1] * 0.5 + 0.5), b8(gok), b8(var_)]).tofile(f"{out}/yer_a.bin")
+# round the first graves the earth that was thrown out has been trodden in: bare clay at the brim, mud a step further, then the leaves begin
+q_ = kiyi(X + x0, Y + y0); dal_ = (np.sin(q_[:, 0] * 5.3 + 1.7 * np.sin(q_[:, 1] * 3.9)) * np.sin(q_[:, 1] * 6.1 + 1.3 * np.sin(q_[:, 0] * 4.7)) * 0.5 + 0.5)
+for m_ in json.load(open(sys.argv[3] + "/mezar.json"))["mezarlar"][:14]:
+    u_ = np.array(m_["u"][:2], float); u_ /= np.linalg.norm(u_); f_ = q_ - np.array(m_["yer"][:2]); a_, b_ = np.abs(f_ @ u_) - m_["boy"] / 2, np.abs(f_ @ np.array([-u_[1], u_[0]])) - m_["en"] / 2
+    d_ = np.hypot(np.maximum(a_, 0), np.maximum(b_, 0)); kil_ = np.clip((0.16 + 0.30 * dal_ - d_) / 0.14, 0, 1); cam_ = np.clip((0.45 + 0.60 * dal_ - d_) / 0.30, 0, 1)
+    M["taze"] = np.maximum(M["taze"], (0.85 * kil_).reshape(boy, en)); M["camur"] = np.maximum(M["camur"], cam_.reshape(boy, en))
 np.dstack([b8(M["camur"]), b8(M["taze"]), b8(M["tuz"] / 1.2), np.full((boy, en), 255, np.uint8)]).tofile(f"{out}/yer_b.bin")
 json.dump({"en": en, "boy": boy, "x0": x0, "y0": y0, "adim": F, "don": R.tolist(), "at": T.tolist()}, open(f"{out}/yer.json", "w"))
 
@@ -84,9 +90,11 @@ from PIL import Image
 from scipy.ndimage import map_coordinates, gaussian_filter
 import os
 _t = np.asarray(Image.open(os.environ["KARASU_KAYNAK"] + "/materials/brown_mud_dry/brown_mud_dry_disp_2k.png")).astype(np.float64); _t = _t.reshape(_t.shape[0], _t.shape[1], -1)[..., 0]; _t = _t[:2048, :2048].reshape(256, 8, 256, 8).mean((1, 3)); _t = gaussian_filter(_t, 1.2, mode="wrap") - gaussian_filter(_t, 40, mode="wrap"); _t /= _t.std()
-def tarama(a, b, m):
+_tk = gaussian_filter(_t, 5.5, mode="wrap"); _tk /= _tk.std()
+def tarama(a, b, m, _t=_t):
     """The scanned dry mud's height at a, b metres on a wall, one scan every m metres; in shares of its own spread."""
     return np.clip(map_coordinates(_t, [(b / m % 1) * 256, (a / m % 1) * 256], order=1, mode="grid-wrap"), -2.2, 2.2)
+sular_ = {int(q[0]): q[3] for q in json.load(open(f"{out}/su.json"))["su"]}
 mezarlar_ = {m["n"]: m for m in json.load(open(f"{out}/mezar.json"))["mezarlar"]}
 def kesikler(p, n, derin, t, tur, no=40, pay=1.0):
     """Cut tonight with a spade: each thrust took a slab a blade wide and as deep, hollowed like the blade, never quite in line with the one beside it; its foot broke off in a ledge."""
@@ -98,25 +106,37 @@ def kesikler(p, n, derin, t, tur, no=40, pay=1.0):
     dudak = np.clip(1 - np.abs(derin - 0.09) / 0.09, 0, 1) * (dalga(p[:, :2] * 1.0, 0.16) * 0.012 + dalga(p[:, :2], 0.06) * 0.006) * 0.35
     if no != 40:  # forty winters have washed the spade's cuts out: what stands there now is the relief of real broken clay, laid on from the side
         ust = np.where(uzun, yer, yer + 5.3); tar = 0.95 * tarama(ust * 0.55, p[:, 2] + 0.37 * taraf, 1.0) + 0.65 * tarama(ust * 0.7 + 0.6 * no, p[:, 2] - 0.21 * taraf, 0.47)
-        oyuk = oyuk * 0.08 + tar * 0.0125; dudak = tar * 0.006 * np.clip(derin / 0.03, 0, 1) * np.clip(1 - derin / 0.12, 0, 1) * np.clip((dik - 0.5) / 0.3, 0, 1)
+        if no < 25: tar = 0.8 * tarama(ust * 0.7 + 0.6 * no, p[:, 2] - 0.21 * taraf, 1.0, _tk)  # so small a wall has no room for the coarse scan's teeth: only its lumps, the grain is the picture's
+        oyuk = oyuk * (0.5 if no < 25 else 0.08) + tar * 0.0125; dudak = tar * 0.006 * np.clip(derin / 0.03, 0, 1) * np.clip(1 - derin / 0.12, 0, 1) * np.clip((dik - 0.5) / 0.3, 0, 1)
     q = p.copy(); q[:, :2] += n[:, :2] / np.maximum(dik, 1e-6)[:, None] * ((oyuk * w + dudak) * pay)[:, None]; return yumusat(q, t, 1)
+def dikles(p, derin, su, no):
+    """An old small pit is not a trough: the turf's edge stands broken off and upright, and what fell from it lies as a bank of silt at the water's edge."""
+    agz = p[derin < 0.004]; d, j = cKDTree(agz[:, :2]).query(p[:, :2]); yon = (agz[j, :2] - p[:, :2]) / np.maximum(d, 1e-9)[:, None]
+    ust = np.clip((p[:, 2] - su - 0.012 - 0.022 * (dalga(p[:, :2], 0.24) * 0.5 + 0.5)) / 0.055, 0, 1); ust = ust * ust * (3 - 2 * ust); dis = 0.004 + 0.010 * np.clip(dalga(p[:, :2], 0.11) * 0.6 + 0.4, 0, 1.2) + 0.012 * np.clip(dalga(p[:, :2], 0.045), 0, 1.5)
+    q = p.copy(); q[:, :2] += yon * (np.clip(d - dis, 0, 0.13) * ust * (derin >= 0.004))[:, None]; return q
 uvz = lambda p: (dunya(p.astype(np.float64)) - [x0, y0]) / F / [en, boy] + 0.5 / np.array([en, boy])
+from scipy.spatial import cKDTree
 bos4 = lambda n_: np.zeros((n_, 4), np.uint8)
+# along the old graves' brims some of the ground's corners faced into the pit and stood there as black scraps: they face where the ground round them does
+g = {a_: g[a_] for a_ in g}; gn_ = g["n"].astype(np.float64); kotu_ = (gn_[:, 2] < 0.75) & (g["p"][:, 0] < 0); iyi_ = np.flatnonzero(gn_[:, 2] > 0.85); yak_ = cKDTree(g["p"][iyi_]).query(g["p"][kotu_], k=12)[1]
+mb_ = np.min([np.hypot(*(g["p"][kotu_][:, :2] - np.array(mezarlar_[k_]["yer"][:2])).T) - mezarlar_[k_]["boy"] / 2 for k_ in range(1, 25)], axis=0); ye_ = gn_[iyi_][yak_].mean(1); ye_ /= np.linalg.norm(ye_, axis=1, keepdims=True); gn_[np.flatnonzero(kotu_)[mb_ < 0.06]] = ye_[mb_ < 0.06]; g["n"] = gn_.astype(np.float32); say("YON", int((mb_ < 0.06).sum()))
 bol("zemin", "ince", g, uvz(g["p"]), bos4(len(g["p"])), 4.0)
 s = np.load(f"{ham}/seki.npz"); bol("zemin", "seki", s, np.clip(uvz(s["p"]), 0, 1), bos4(len(s["p"])), 9.0, (s["p"][s["t"]][:, :, 2].min(1) > 4))
 from scipy.spatial import cKDTree
 yerde_ = cKDTree(g["p"][:, :2])
 for k, c, q in P:
-    c = {a: c[a] for a in c}; yeni_ = yumusat(c["p"], c["t"], 60 if 24 < k < 40 else 10); yon_ = np.sign((dikler(c["p"].astype(float), c["t"]) * c["n"]).sum(1).mean()); 
+    c = {a: c[a] for a in c}; yeni_ = yumusat(c["p"], c["t"], 60 if 24 < k < 40 else 24 if k < 25 else 10); yon_ = np.sign((dikler(c["p"].astype(float), c["t"]) * c["n"]).sum(1).mean()); 
+    if k < 25: sakla_, rs = rs, np.random.default_rng(400 + k); yeni_ = dikles(yeni_, c["derin"].astype(float), sular_[k], k); yeni_ = kesikler(yeni_, dikler(yeni_, c["t"]) * yon_, c["derin"].astype(float), c["t"], c["k"], k, 0.7 + 0.45 * k / 25); rs = sakla_  # the small and oldest ones too have crumbled in
     if 24 < k < 40: yeni_ = kesikler(yeni_, dikler(yeni_, c["t"]) * yon_, c["derin"].astype(float), c["t"], c["k"], k, 1.15)
     if k == 40: yeni_ = kesikler(yeni_, dikler(yeni_, c["t"]) * yon_, c["derin"].astype(float), c["t"], c["k"])
-    c["p"] = yeni_.astype(np.float32); n_ = dikler(yeni_, c["t"]) * yon_; ust_ = np.clip(1 - c["derin"].astype(float) / 0.06, 0, 1)[:, None]  # at its brim it is the same ground as round about
+    c["p"] = yeni_.astype(np.float32); n_ = dikler(yeni_, c["t"]) * yon_; ust_ = np.clip(1 - c["derin"].astype(float) / (0.012 if k < 25 else 0.06), 0, 1)[:, None]  # at its brim it is the same ground as round about
     n_ = n_ * (1 - ust_) + g["n"][yerde_.query(yeni_[:, :2])[1]] * ust_; c["n"] = (n_ / np.maximum(np.linalg.norm(n_, axis=1, keepdims=True), 1e-9)).astype(np.float32); q = dunya(yeni_)
     pn = c["n"].astype(np.float64); wn = pn.copy(); wn[:, :2] = pn[:, :2] @ R.T; o = 0.016
     G = acik(q[:, 0] - x0 + wn[:, 0] * o, q[:, 1] - y0 + wn[:, 1] * o, c["p"][:, 2].astype(np.float64) + wn[:, 2] * o, wn[:, 0], wn[:, 1], wn[:, 2], H, F, 16, 6, 2.6)
     uv = c["uv"] - np.floor(c["uv"].min(0)); dip = np.zeros(len(pn)); dip[:] = 0.5 if k == 40 else 0; dip[np.unique(c["t"][c["k"] == 1])] = 1
+    if k in sular_: c["su_kenari"] = np.maximum(c["su_kenari"], np.clip(1.15 - (yeni_[:, 2] - sular_[k] + 0.012 * dalga(yeni_[:, :2] + yeni_[:, 2:], 0.12)) / 0.075, 0, 1) * (k < 40))  # the clay has drunk a hand's breadth above the water
     if k in (1, 40): say("cukur", k, "uv", uv.max(0), "gok", G.min(), G.mean(), "ucgen", len(c["t"]))
-    parca("cukur", f"cukur_{k:02d}", c["p"], c["n"], uv / 8, np.stack([b8(c["derin"] / 1.6), b8(G), b8(dip), b8(c["su_kenari"])], -1), c["t"])
+    parca("cukur", f"cukur_{k:02d}", c["p"], c["n"], uv / 8, np.stack([b8((c["derin"] + (0.05 * np.clip(c["derin"] / 0.02, 0, 1) if k < 25 else 0)) / 1.6), b8(G), b8(dip), b8(c["su_kenari"])], -1), c["t"])
 c = dict(np.load(f"{ham}/taban.npz")); SU = 5.0620; bo_ = (c["p"][:, :2] - np.array([21.2, 143.65])) @ (np.array([-0.150, -0.989]) / np.hypot(0.150, 0.989)); c["p"][:, 2] -= (0.022 + 0.020 * np.clip((-0.55 - bo_) / 0.08, 0, 1) + 0.007 * np.clip((bo_ - 0.1) / 0.2, 0, 1) + 0.011 * np.exp(-((bo_ - 0.66) / 0.13) ** 2)) * c["iz"]  # the back of the head and the heels went deepest
 # wet clay does not keep a clean edge: it has crept back into the hollow here, torn away there; where he lay lightest the bottom stands out of the water
 xy = c["p"][:, :2].astype(np.float64); yon_ = np.sign((dikler(c["p"].astype(float), c["t"]) * c["n"]).sum(1).mean())

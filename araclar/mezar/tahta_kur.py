@@ -19,13 +19,28 @@ def tahta(k, no):
     y = birim(y - z * (y @ z)); x = np.cross(y, z); bas = (dip[0] + dip[1]) / 2; o = m + bas; a, c, t = (q - bas) @ z, (q - bas) @ x, (q - bas) @ y; t = t - (t.max() + t.min()) / 2; o = o + y * float(((q - bas) @ y).max() + ((q - bas) @ y).min()) / 2
     KAL = np.quantile(np.abs(t), 0.6); on = t > 0
     W = float(np.abs(c[a < 0.05]).mean()); tepe = a.max(); kenar = [on & (s * c > 0.42 * W) for s in (1, -1)]; omuz = [a[h & (s * c > 0.86 * W)].max() for h, s in zip(kenar, (1, -1))]
-    ken = [cizgi(a[h & (a <= u + 1e-6)], (s * c)[h & (a <= u + 1e-6)]) for h, u, s in zip(kenar, omuz, (1, -1))]; E = lambda i, at: np.interp(at, *ken[i])
+    ken = [cizgi(a[h & (a <= u + 1e-6)], (s * c)[h & (a <= u + 1e-6)]) for h, u, s in zip(kenar, omuz, (1, -1))]; Eski = lambda i, at: np.interp(at, *ken[i])
+    ince = np.linspace(0, tepe, 1200); son_, dar_, uc_ = [9.0, 9.0], [9.0, 9.0], [0.985 * W] * 2  # a cut so near the top that the corner above it would hang by a splinter: the corner is gone, and the cut has become the top's own outline
+    if no < 24:
+        for i, s_ in ((0, 1), (1, -1)):
+            ue = float(np.median(a[on & (s_ * c > 0.70 * W) & (a > omuz[i] - 0.03)])) if (on & (s_ * c > 0.70 * W) & (a > omuz[i] - 0.03)).any() else omuz[i]; ue = max(ue, omuz[i]); w_ = (ince > ue - 0.11) & (ince <= ue); ei = np.where(w_, Eski(i, ince), 9.0); dar = float(ince[ei.argmin()]); gen = ince[(ince < dar) & (Eski(i, ince) >= 0.93 * W)]
+            if ei.min() < 0.88 * W and len(gen) and ue - dar < 0.06:
+                if dar - gen.max() > 0.10: son_[i], uc_[i] = dar, float(Eski(i, dar))  # narrowing all the way up: it simply ends that narrow
+                else: son_[i], dar_[i] = float(gen.max()), dar
+    E = (lambda i, at: np.where(np.asarray(at) > son_[i], uc_[i], np.clip(Eski(i, at), 0, 1.02 * W))) if no < 24 else Eski
     ust = on & (((c > 0) & (a >= omuz[0] - 1e-6)) | ((c <= 0) & (a >= omuz[1] - 1e-6))); tx, ta = cizgi(c[ust], a[ust])
     # the weather has rounded what the saw left straight, and eaten between the hard rings
     X = np.linspace(-W * 1.15, W * 1.15, 461); h = np.interp(X, tx, ta); e_ = 0.013 / (X[1] - X[0]); g = np.exp(-0.5 * (np.arange(-90, 91) / e_) ** 2); g /= g.sum(); h = np.convolve(np.pad(h, 90, mode="edge"), g, "valid")
+    if no < 24:  # a splinter as thin as a finger does not stand forty winters: what is narrower than three fingers has broken off
+        for i, s_ in ((0, 1), (1, -1)):
+            if dar_[i] > 8: continue
+            yol = ince[(ince >= son_[i]) & (ince <= dar_[i])]; ey = np.minimum.accumulate(Eski(i, yol))
+            for j_ in np.where(s_ * X > ey[-1])[0]: ola = yol[ey >= abs(X[j_])]; h[j_] = min(h[j_], float(ola.max()) if len(ola) else son_[i])
+        n3 = int(0.022 / (X[1] - X[0])); hp = np.pad(h, n3, mode="edge"); alt3 = np.array([hp[i:i + 2 * n3 + 1].min() for i in range(len(h))]); hp = np.pad(alt3, n3, mode="edge"); h = np.array([hp[i:i + 2 * n3 + 1].max() for i in range(len(h))]); h = np.minimum(h, np.interp(np.clip(X, -W + 0.03, W - 0.03), X, h) + 0.004); tepe = float(h.max()) + 0.004
     yas = 1 - no / 39; pr = np.convolve(r.normal(0, 1, 461 + 6), np.ones(7) / 7, "valid"); pr2 = np.convolve(r.normal(0, 1, 461 + 40), np.ones(41) / 41, "valid"); h = h + (0.0022 + 0.004 * yas) * pr / pr.std() * 0.6 + (0.002 + 0.006 * yas) * pr2 / pr2.std() * 0.6
     yarik = [(float(r.uniform(-0.62, 0.62) * W), float(r.uniform(0.10, 0.34)), float(r.uniform(0.0014, 0.0032)), float(r.uniform(0.006, 0.016))) for _ in range(2 + (r.random() < 0.6))]  # where, how far down, half as wide, how deep at the top
-    for u, _, w, _ in yarik: h = h - 0.011 * np.exp(-0.5 * ((X - u) / 0.0035) ** 2)
+    if no < 24: uc4 = np.abs(X) > 0.80 * W; hs = np.convolve(np.pad(h, 30, mode="edge"), np.ones(61) / 61, "valid"); h = np.where(uc4, hs - 0.10 * np.clip(np.abs(X) - 0.90 * W, 0, None), h)  # worn round at the corners
+    for u, _, w, _ in yarik: h = h - (0.005 if no < 24 else 0.011) * np.exp(-0.5 * ((X - u) / 0.0035) ** 2)
     toprakta = float(T_[agac.query((o + z * 0.35)[:2], k=6)[1], 2].mean()); a0 = (toprakta - o[2]) / z[2]
     # columns: close to either edge, at every split, evenly between; rows: fine where one sees it
     R, L = (lambda at: E(0, at)), (lambda at: E(1, at)); ic = np.linspace(-1, 1, 25) * (W - 0.007); ek = np.array([u + s * w for u, _, w, _ in yarik for s in (-2.4, -1, 0, 1, 2.4)]); ic = np.unique(np.round(np.r_[ic[[abs(i - ek).min() > 0.0035 for i in ic]], ek], 5)); PAY = np.array([0.006, 0.003, 0.0012, 0.0])
@@ -36,7 +51,7 @@ def tahta(k, no):
     G = np.array(sat); ny, nx = G.shape[:2]; xx, aa = G[..., 0], G[..., 1]; uz = np.minimum(np.minimum(R(aa) - xx, xx + L(aa)), H_(xx) - aa).clip(0); yu = 0.0055 + 0.002 * yas; yuv = yu * (1 - np.sqrt(1 - (1 - np.clip(uz / yu, 0, 1)) ** 2))
     canak = 0.0025 * (1 - (xx / W) ** 2) * r.choice((-1, 1)) + 0.004 * np.sin(aa * r.uniform(1.5, 3) + r.uniform(0, 6)) * xx / W  # cupped and a little wound, as a plank dries
     oyuk = np.zeros_like(xx)
-    for u, de, w, der in yarik: oyuk = np.maximum(oyuk, der * np.clip(1 - (tepe - aa) / de, 0, 1) ** 0.6 * np.clip(1.25 - np.abs(xx - u) / (w * 1.15), 0, 1))
+    for u, de, w, der in yarik: oyuk = np.maximum(oyuk, (min(der, 0.5 * KAL) if no < 24 else der) * np.clip(1 - (tepe - aa) / de, 0, 1) ** 0.6 * np.clip(1.25 - np.abs(xx - u) / (w * 1.15), 0, 1))
     PP, UU, EE, FF, k0 = [], [], [], [], 0; kalas = r.permutation(5); ba, bb = r.uniform(0, 1, 2); kor = [np.mean(KALAS[j]) / 2048 for j in kalas[:2]]; vi = np.arange(ny * nx).reshape(ny, nx)
     ko = np.r_[[0.0]]; kesik = lambda at, i: np.clip((W * (1 + 0) - np.where(i == 0, R(at), L(at))) / 0.012, 0, 1)
     def koy(P, U, C, F): nonlocal k0; PP.append(P); UU.append(U); EE.append(C); FF.append(F + k0); k0 += len(P)

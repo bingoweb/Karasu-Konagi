@@ -1,4 +1,4 @@
-"""serpme.py: single dead leaves lying loose in the graveyard, from the graves to the house and the garden wall; none hangs over an open pit; each is cut out of the scanned litter."""
+"""serpme.py: single dead leaves and twigs lying loose on the wood's floor along the crawl trace and on both verges of the road: each one cut out of the scanned litter's own photograph, curled, leaning, touching the ground with its lowest point."""
 import os
 import json,sys,numpy as np
 from PIL import Image
@@ -42,6 +42,31 @@ for k_ in r.permutation(len(q_)):
     if len(sec_)>=5: break
 sec_=[]; YUZEN_=len(sec_); yer=yer if not sec_ else np.vstack([yer,np.c_[q_[sec_,:2],np.full(len(sec_),5.0715)]])
 kim=r.choice(len(L),len(yer),p=np.array([0.45 if l["cop"] else 1.0 for l in L])/sum(0.45 if l["cop"] else 1.0 for l in L)); aci=r.uniform(0,6.283,len(yer)); kivrik=np.minimum(r.gamma(1.8,0.10,len(yer)),0.36); yat=np.minimum(np.abs(r.normal(0,0.07,len(yer))),0.16); yon=r.uniform(0,6.283,len(yer)); ol=r.uniform(0.40,0.68,len(yer)); ust_=slice(len(yer)-YUZEN_,None); kivrik[ust_]*=0.5; yat[ust_]=0
+# round the first, small graves one stands close: there they lie one on the other, dried and curled up, and have drifted against the feet of the boards
+from scipy.interpolate import LinearNDInterpolator
+SEKI=os.environ["KARASU_CALISMA"]+"/mezar/ham/seki.npz"
+r2=np.random.default_rng(317); ek_=[]; G2=cKDTree(p[:,:2])
+for m in mz[:7]:
+    u_=np.array(m["u"][:2],float); u_/=np.linalg.norm(u_); v_=np.array([-u_[1],u_[0]]); c_=np.array(m["yer"][:2],float); n1=4600 if m["n"]<4 else 1100; q1=np.vstack([c_+r2.normal(0,1.5,(n1,2)),c_-u_*(m["boy"]/2+0.24)+u_*(r2.choice((-1,1),110)*(0.045+np.abs(r2.normal(0,0.05,110))))[:,None]+v_*r2.normal(0,0.13,110)[:,None]])
+    icte=np.zeros(len(q1),bool)
+    for o_ in mz[:9]: w_=np.array(o_["u"][:2],float); w_/=np.linalg.norm(w_); f_=q1-np.array(o_["yer"][:2]); tas_=r2.uniform(-0.022,0.03,len(q1)); icte|=(np.abs(f_@w_)<o_["boy"]/2+tas_)&(np.abs(f_@np.array([-w_[1],w_[0]]))<o_["en"]/2+tas_)
+    q1=q1[~icte]; d1,j1=G2.query(q1); tut=(d1<0.05)&(g["n"][j1,2]>0.72)&(r2.uniform(size=len(q1))<0.25+0.75*(np.sin(q1[:,0]*2.6+np.sin(q1[:,1]*1.7)*2)*0.5+0.5)); ek_.append(np.c_[q1[tut],p[j1[tut],2]+r2.uniform(0,0.012,int(tut.sum()))])
+# and to the right of the way in, as far as the lantern reaches
+q1=np.array([-17.4,138.1])+r2.normal(0,1,(21000,2))*[2.3,2.0]; icte=np.zeros(len(q1),bool)
+for o_ in mz[:9]: w_=np.array(o_["u"][:2],float); w_/=np.linalg.norm(w_); f_=q1-np.array(o_["yer"][:2]); icte|=(np.abs(f_@w_)<o_["boy"]/2+0.02)&(np.abs(f_@np.array([-w_[1],w_[0]]))<o_["en"]/2+0.02)
+q1=q1[~icte]; sk=np.load(SEKI)["p"]; sk=sk[(sk[:,2]>6)&(np.hypot(sk[:,0]+17.4,sk[:,1]-138.1)<14)]; yk=p[np.hypot(p[:,0]+17.4,p[:,1]-138.1)<9]; yk=yk[::3]; zem=LinearNDInterpolator(np.vstack([yk[:,:2],sk[:,:2]]),np.r_[yk[:,2],sk[:,2]])(q1); tut=np.isfinite(zem)&(r2.uniform(size=len(q1))<0.40+0.60*(np.sin(q1[:,0]*2.1+np.sin(q1[:,1]*1.5)*2)*0.5+0.5)); ek_.append(np.c_[q1[tut],zem[tut]+r2.uniform(0,0.012,int(tut.sum()))]); print("SAGDA",int(tut.sum()))
+q1=np.array([-23.0,138.8])+r2.normal(0,1,(13000,2))*[1.9,1.9]; q1=q1[np.abs(q1[:,0]+23.0)<3.2]; icte=np.zeros(len(q1),bool)
+for o_ in mz[:9]: w_=np.array(o_["u"][:2],float); w_/=np.linalg.norm(w_); f_=q1-np.array(o_["yer"][:2]); icte|=(np.abs(f_@w_)<o_["boy"]/2+0.02)&(np.abs(f_@np.array([-w_[1],w_[0]]))<o_["en"]/2+0.02)
+q1=q1[~icte]; zem=LinearNDInterpolator(np.vstack([p[::3,:2],sk[:,:2]]),np.r_[p[::3,2],sk[:,2]])(q1); tut=np.isfinite(zem)&(r2.uniform(size=len(q1))<0.40+0.60*(np.sin(q1[:,0]*2.1+np.sin(q1[:,1]*1.5)*2)*0.5+0.5)); ek_.append(np.c_[q1[tut],zem[tut]+r2.uniform(0,0.012,int(tut.sum()))])
+for m in mz[:8]:  # and they hang over every brim
+    u_=np.array(m["u"][:2],float); u_/=np.linalg.norm(u_); v_=np.array([-u_[1],u_[0]]); a_,b_=m["boy"]/2,m["en"]/2; n5=int(150*(a_+b_)); t5=r2.uniform(-1,1,n5); yan5=r2.uniform(size=n5)<a_/(a_+b_); d5=r2.uniform(-0.028,0.045,n5); s5=r2.choice((-1,1),n5); x5=np.where(yan5,t5*a_,s5*(a_+d5)); y5=np.where(yan5,s5*(b_+d5),t5*b_); q1=np.array(m["yer"][:2])+u_*x5[:,None]+v_*y5[:,None]; d1,j1=G2.query(q1); tut=d1<0.06; ek_.append(np.c_[q1[tut],p[j1[tut],2]+r2.uniform(0.002,0.012,int(tut.sum()))])
+r3=np.random.default_rng(334)
+for m in mz[:6]:  # the wind has heaped them against the foot of each board: highest at the wood, thinning out within a hand's breadth
+    u_=np.array(m["u"][:2],float); u_/=np.linalg.norm(u_); v_=np.array([-u_[1],u_[0]]); n6=260; d6=r3.gamma(1.4,0.035,n6); y6=np.clip(r3.normal(0,0.10,n6),-0.2,0.2); q1=np.array(m["yer"][:2],float)-u_*(m["boy"]/2+0.24)+u_*(r3.choice((-1,1),n6,p=(0.3,0.7))*(0.02+d6))[:,None]+v_*y6[:,None]; d1,j1=G2.query(q1); tut=d1<0.06; ek_.append(np.c_[q1[tut],p[j1[tut],2]+(r3.uniform(0.1,1,n6)*0.055*np.exp(-d6/0.06))[tut]])
+ek_=np.vstack(ek_); uz_=np.full(len(ek_),9.0)
+for m in mz[:14]: w_=np.array(m["u"][:2],float); w_/=np.linalg.norm(w_); f_=ek_[:,:2]-np.array(m["yer"][:2]); uz_=np.minimum(uz_,np.hypot(np.maximum(np.abs(f_@w_)-m["boy"]/2,0),np.maximum(np.abs(f_@np.array([-w_[1],w_[0]]))-m["en"]/2,0)))
+# bare trodden earth round the graves, a leaf here and there
+dal_=np.sin(ek_[:,0]*5.3+1.7*np.sin(ek_[:,1]*3.9))*np.sin(ek_[:,1]*6.1+1.3*np.sin(ek_[:,0]*4.7))*0.5+0.5; ek_=ek_[r3.uniform(size=len(ek_))<0.09+0.91*np.clip((uz_-0.22-0.45*dal_)/0.45,0,1)*np.maximum(0.35+0.65*dal_,np.clip((uz_-0.6)/0.5,0,1))]; n2=len(ek_); pay_=np.array([0.3 if l["cop"] else 1.0 for l in L]); yer=np.vstack([yer,ek_]); kim=np.r_[kim,r2.choice(len(L),n2,p=pay_/pay_.sum())]; aci=np.r_[aci,r2.uniform(0,6.283,n2)]; kivrik=np.r_[kivrik,np.minimum(0.06+r2.gamma(1.8,0.06,n2),0.27)]; yat=np.r_[yat,np.minimum(np.abs(r2.normal(0,0.075,n2)),0.17)]; yon=np.r_[yon,r2.uniform(0,6.283,n2)]; ol=np.r_[ol,r2.uniform(0.40,0.70,n2)]; print("YAKINDA",n2); onde_=yer[:,0]<-10; kivrik[onde_]=np.minimum(kivrik[onde_],0.20)
 def orgu(sec,m):
     a,b=np.meshgrid(np.linspace(-.5,.5,m+1),np.linspace(-.5,.5,m+1)); a,b=a.ravel(),b.ravel(); k=np.arange((m+1)**2).reshape(m+1,m+1); t0=np.stack([k[:-1,:-1],k[:-1,1:],k[1:,1:],k[:-1,:-1],k[1:,1:],k[1:,:-1]],-1).reshape(-1,3); P,Q,U=[],[],[]
     for j in sec:
@@ -57,4 +82,4 @@ for kk in np.unique(kare):
     sec=np.flatnonzero(kare==kk)
     if len(sec)<60 or no>39: continue
     H.paketle(f"serpme_{no}",[orgu(sec,3),orgu(sec,1)],[0,0.006]); Yr[f"serpme_{no}"]=[[1,0,0,0,0,1,0,0,0,0,1,0]]; no+=1
-json.dump(Yr,open(O+"yerler.json","w")); print("SERPME parca",no,"yaprak",len(yer))
+json.dump(Yr,open(O+"yerler.json","w")); print("SERPME parca",no,"yaprak",len(yer),"eklenen",n2)

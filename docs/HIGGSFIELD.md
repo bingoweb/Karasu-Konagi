@@ -1,6 +1,6 @@
 # Higgsfield nasıl kullanılır
 
-Önce her şeyi planın kredileriyle biz üretiriz; sitede elle üretime ancak krediler bitince dönülür. Krediler tutumlu harcanır: aynı şey iki yapıcıdan birden istenmez, önce fiyat sorulur, önce eldeki resim ve modeller kullanılır. Kredi satın alınmaz, plan yükseltilmez, site programla tıklanmaz (sınırsız resim hakkı için de: kuralları otomatik kullanımı yasaklıyor). Gerçek taramalar temel kalır; çıkan her şey fizik, ağ, lisans ve bağımsız göz denetiminden geçer, [KAYNAKLAR](KAYNAKLAR.md)'a yazılır.
+Resimler önce kullanıcının sınırsız hakkıyla, bizim yazdığımız metinle üretilir; geri kalanını planın kredileriyle biz üretiriz. Krediler tutumlu harcanır: aynı şey iki yapıcıdan birden istenmez, önce fiyat sorulur, önce eldeki resim ve modeller kullanılır. Kredi satın alınmaz, plan yükseltilmez, site programla tıklanmaz (sınırsız resim hakkı için de: kuralları otomatik kullanımı yasaklıyor). Gerçek taramalar temel kalır; çıkan her şey fizik, ağ, lisans ve bağımsız göz denetiminden geçer, [KAYNAKLAR](KAYNAKLAR.md)'a yazılır.
 
 Fiyatlar 2026-12-29'da `generate cost` ile ölçüldü (Plus planı). Fiyat değişebilir: her yeni hizmette önce sorulur.
 
@@ -31,7 +31,7 @@ Fiyatlar 2026-12-29'da `generate cost` ile ölçüldü (Plus planı). Fiyat değ
 
 ## Yolda ölçülen püf noktaları
 
-- **Kredisiz resim:** planın sınırsız hakkı komut aracında geçmez. Kullanıcı 29 Aralık'ta bunu kendi isteğiyle kendi sohbetinde açtı (seedream_v5_pro, 2k): resimler 0 krediyle çıktı, sonuçları komut aracıyla hesaptan alındı. Ondan yenisi istenmez; kendisi yine açarsa metni biz yazarız.
+- **Kredisiz resim:** planın sınırsız hakkı komut aracında geçmez. Kullanıcı 29 Aralık'ta bunu kendi isteğiyle kendi sohbetinde açtı (seedream_v5_pro, 2k): resimler 0 krediyle çıktı, sonuçları komut aracıyla hesaptan alındı. 30 Aralık'ta yeniden açtı ve sonuna kadar kullanılmasını istedi: metni biz yazarız, sonuçları hesaptan alırız; aynı resim krediyle yapılmaz.
 - Dördüncü yüz eksikse öteki yanın aynadaki görüntüsü yeter (yaşlı kadında kusursuz çıktı).
 - Yakından görünen bir yüz ya da baş ayrı, kendi resimlerinden modellenir ve elde duran gövdenin kesilen boynuna oturtulur; gövdeyi yeniden üretmek gerekmez. Resmin kenarı tepeyi kesmişse tepe elde boyanıp tamamlanır.
 - Yan resimlerde ön resmin kimliği örnek verilir ve hangi ayrıntının o yanda göründüğü açıkça yazılır; yazılmayan ayrıntı (baştaki delik gibi) yanlış yana gider.

@@ -17,7 +17,7 @@ import { isikKur } from '../orman/isik.ts';
 import { ALEVDE, sisKur } from '../orman/sis.ts';
 import { BICIMLER } from './bicim.ts';
 import { haleKur } from './hale.ts';
-import { zeminKur } from './zemin.ts';
+import { ilkSuda, zeminKur } from './zemin.ts';
 
 type Uc = [number, number, number];
 /** One moment there. `uzakta` is what the lantern burns that hangs in the last grave. */
@@ -32,7 +32,7 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   const sahne: Sahne = { ...ilk, gol: -99 };  // no lake lies here, and the car's headlight is a wood away
   const fener = await fenerKur(KOK, sayi('feneryuz', 1024)), asili = await fenerKur(KOK, sayi('asiliyuz', 1024)), fenerler = [fener, asili], sis = await sisKur(sahne, hava, fenerler, MEZAR), ay = new Vector3(...(sahne.ay as Uc));
   const ayna = aynaKur(sahne.gol), tasinan = tasinanKur(), poz = uniform(0), perde = ayar('perde', 0.08), onceki = texture(ayna.oku.value);
-  const golge = golgeKur(sis.lamba as Vector3, 64, 64, 1), aydan = ayKaroKur(ay), isik = isikKur(sahne, sis, { far: golge.far, ay: aydan.golge }, fenerler, onceki);
+  const golge = golgeKur(sis.lamba as Vector3, 64, 64, 1), aydan = ayKaroKur(ay), isik = isikKur(sahne, sis, { far: golge.far, ay: aydan.golge }, fenerler, onceki, ilkSuda);
   const tane = (kare: any): any => interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))), onde = new Scene();
   const [gok_, uzaklar, zemin, esya, kol] = await Promise.all([gokKur(), agacKur(isik, tane, () => float(0).greaterThan(1), MEZAR, KOK), zeminKur(isik, MEZAR), esyaKur(isik, BICIMLER, () => 0, sahne.gol, MEZAR, isik.sonra && { goz: onde }), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize())]);
   uzaklar.yakin.value = YAKINDA;

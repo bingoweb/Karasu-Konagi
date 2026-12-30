@@ -10,7 +10,9 @@ const GLASS = 0.07, YANKI = ayar('yanki', 0.075), GOK = ayar('gok', 0.10), CEVRE
 const ALEVI = ayar('alevi', 600), YANSIR = ayar('yansir', 0.3), DELEN = ayar('delen', 0.7), DIPTE = ayar('dipte', 0.25), DIBINDE = 6;  // so much of the sky still reaches the ground at the hem of one of the dead; for so many of them it is reckoned
 
 /** onceki: the last picture in the light of the scene, with how far one saw in it: what lies in the water is looked up there. */
-export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) => any; ay: (p: any, n: any) => any }, fenerler: readonly any[], onceki: any) {
+const DORT = [[0.31, 0.09], [-0.09, 0.31], [-0.31, -0.09], [0.09, -0.31]] as const;  // four looks beside each other, so that a blurred mirror does not go to grains
+
+export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) => any; ay: (p: any, n: any) => any }, fenerler: readonly any[], onceki: any, suda?: (p: any, zaman: any) => { dagil: any; gokten: any; dalga2: any }) {
   const mat = uniform(0) as any;  // how dull the wet mud between the puddles is at this place (0 to 1): seen against a lamp every crumb of it would shine like foil
   const ayakta = Array.from({ length: DIBINDE }, () => uniform(new Vector4(4000, 4000, 0, 0.3)) as any);  // the nearest of those who stand here: where their feet are, and how wide the hem is
   const lamba = sis.lamba as Vector3, aya = new Vector3(...(sahne.ay as [number, number, number])).normalize(), renk = uniform(new Vector3(...(sahne.lamba.renk as [number, number, number]))), gece = uniform(1), kare = uniform(0), camTavan = uniform(6e4);
@@ -63,7 +65,7 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     if (y.su) If(y.su.greaterThan(0.01), () => {  // the ruts have filled with bog water: it shows the wood, the fog and whoever stands there, and trembles a little
       const ince = exp(length(goz.sub(p)).mul(-0.28)).toVar();  // what is finer than a picture point far off is not drawn there
       const dalga = vec2(sin(p.x.mul(5.3).add(p.y.mul(2.1)).add(sis.zaman.mul(0.7))).add(sin(p.x.mul(-31).add(p.y.mul(23)).add(sis.zaman.mul(1.9))).mul(ince)), sin(p.y.mul(4.7).sub(p.x.mul(1.9)).sub(sis.zaman.mul(0.6))).add(sin(p.y.mul(37).add(p.x.mul(19)).sub(sis.zaman.mul(1.6))).mul(ince))).mul(DALGA);
-      const m = normalize(vec3(y.dalgali ? dalga.add(y.dalgali) : dalga, 1)), geri = reflect(v.negate(), m).toVar(), g = gorunen(p.add(vec3(0, 0, 0.01)), geri, float(0.004)).toVar(), yok = vec3(...AY_RENK).mul(s.y.mul(0.5)).add(renk.mul(s.x.mul(0.5)).div(max(gece, 0.01))).mul(gece).toVar();
+      const m = normalize(vec3(y.dalgali ? dalga.add(y.dalgali) : y.dalga2 ? dalga.add(y.dalga2) : dalga, 1)), geri = reflect(v.negate(), m).toVar(), g = (y.dagil ? DORT.reduce((o, [a, b]) => o.add(gorunen(p.add(vec3(0, 0, 0.01)), geri.add(vec3(a, b, 0).mul(y.dagil)), float(y.dagil).mul(0.35).add(0.004))), vec4(0)).div(DORT.length) : gorunen(p.add(vec3(0, 0, 0.01)), geri, float(0.004))).toVar(), yok = vec3(...AY_RENK).mul(s.y.mul(0.5)).add(renk.mul(s.x.mul(0.5)).div(max(gece, 0.01))).mul(gece).toVar();
       // the water of the graves goes on showing the fog and the trees where the way back leaves the picture
       if (y.dalgali) { const uzakta = p.add(geri.mul(12)).sub(sis.yer).toVar(), u = clamp(sis.nerede(uzakta), 0.03, 0.97).toVar(); yok.assign(mix(yok, onceki.sample(u).level(0).xyz, select(dot(uzakta, sis.arka).lessThan(-0.05), float(1), float(0)).mul(cukurda.oneMinus()))); }
       const icte = fenerler[1];
@@ -73,7 +75,7 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
         const duvari = kesek_.mul(kesek_).mul(1.5).add(0.10).mul(kararan.mul(0.85).add(0.15)).mul(YANSIR).mul(icte.renk.mul(vec3(0.34, 0.25, 0.18)).mul(icte.guc.mul(4).div(dot(df, df).add(0.17))).mul(step(duvar_.z, kuyu.z))), alevi = icte.renk.mul(icte.guc).mul(ALEVI).mul(exp(yan2.max(0).div(-0.0011)));
         yok.assign(mix(yok, yok.mul(0.3).add(duvari).add(alevi), cukurda)); g.assign(mix(g, vec4(0), cukurda));
       });
-      out.assign(mix(out, mix(yok, g.xyz, g.w).mul(AYNASI), suyunAynasi(clamp(dot(v, m), 0, 1)).mul(y.ayna ?? 1).clamp(0, 1).mul(y.su).mul(AYNADA)));
+      out.assign(mix(out, mix(yok, g.xyz, g.w).mul(AYNASI).mul(y.gokten ? mix(float(1), float(0.12).div(dot(mix(yok, g.xyz, g.w), vec3(0.2126, 0.7152, 0.0722)).add(0.12)), y.gokten) : float(1)), suyunAynasi(clamp(dot(v, m), 0, 1)).mul(y.ayna ?? 1).clamp(0, 1).mul(y.su).mul(AYNADA)));
     });
     return vec4(out, uzagi ?? uzaklik(p));
   };
@@ -96,7 +98,7 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
   const dip = (p: any): any => ayakta.reduce((o, a) => o.mul(mix(DIPTE, float(1), max(smoothstep(0.7, 2.1, length(p.xy.sub(a.xy)).div(a.w)), smoothstep(0.12, 0.45, abs(p.z.sub(a.z)))))), float(1) as any);
   const sonra = okuyan(({ p, L, tur: t, n, duz, renk: renk_, puruz, f0, ucte, dortte }, goz) => {
     const yerde = t.w.greaterThan(0.5).toVar(), yolda = t.w.greaterThan(1.5).toVar(), su = select(yerde, floor(dortte).div(15), 0).toVar();
-    return isikla({ p, n, duz, renk: renk_, puruz, f0, gok: select(yerde, fract(dortte).div(0.97), dortte).mul(dip(p)), ardi: select(yerde, 0, ucte.div(ARDI)), gecir: select(yerde, 0, t.x), egik: t.y, sarar: t.z, kat: float(0), su, far: select(yolda, ucte.div(30), 1), ay: select(yolda, mix(float(1).sub(t.x), float(1), smoothstep(0.92, 1, su)), select(yerde, ucte.div(30), 1)) }, goz, L);
+    return isikla({ p, n, duz, renk: renk_, puruz, f0, gok: select(yerde, fract(dortte).div(0.97), dortte).mul(dip(p)), ardi: select(yerde, 0, ucte.div(ARDI)), gecir: select(yerde, 0, t.x), egik: t.y, sarar: t.z, kat: float(0), su, ...suda?.(p, sis.zaman), far: select(yolda, ucte.div(30), 1), ay: select(yolda, mix(float(1).sub(t.x), float(1), smoothstep(0.92, 1, su)), select(yerde, ucte.div(30), 1)) }, goz, L);
   });
   /** What a thing's shader gives, with the sheets beside it. */
   const cikti = (isigi: any): any => (ILERI ? isigi : yapraga(isigi));

@@ -2,7 +2,7 @@
 // the clay in the last one with the print of a body, and the black water that stands in the old ones. The look is blender/kaba/arka.py once more.
 import { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DoubleSide, Mesh, NodeMaterial, RepeatWrapping, Vector2, type Texture } from 'three/webgpu';
 import { ayar } from '../goruntu/deneme.ts';
-import { Discard, If, dFdx, dFdy, select, Fn, attribute, cross, dot, exp, sin, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Discard, If, cameraPosition, min, sign, dFdx, dFdy, select, Fn, attribute, cross, dot, exp, sin, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { ikili, json } from '../kiyi/kok.ts';
 import { hamResim } from '../kiyi/resim.ts';
 import { hucreKur } from './hucre.ts';
@@ -14,7 +14,7 @@ const dalgali = (q: any): any => q.x.mul(1.7).add(q.y.mul(0.6)).sin().mul(q.y.mu
 const ILKDALGA = ayar('ilkdalga', 0.05), DAGIL = ayar('dagil', 0.13), GOKTEN = ayar('gokten', 0.45);
 /** The first graves' water, where it is lit: how far its ripples scatter what it shows, and how much of the fog's glare in it is held back. */
 export const ilkSuda = (p: any, zaman: any): { dagil: any; gokten: any; dalga2: any } => { const ilk = smoothstep(4, -4, p.x); return { dagil: mix(float(0.004), DAGIL, ilk), gokten: ilk.mul(GOKTEN), dalga2: vec2(dalgali(p.xy.mul(13).add(vec2(zaman.mul(0.31), 3))).sub(0.5), dalgali(p.yx.mul(15).add(vec2(8, zaman.mul(0.27)))).sub(0.5)).mul(ilk).mul(ILKDALGA) }; };
-const KABARIK = ayar('kabarik', 1.2), PARLAK = ayar('parlak', 1), KOYU = ayar('koyu', 1), AYDA = ayar('ayli', 0.30), TUZ = ayar('tuz', 1.25), DILIM = ayar('dilim', 0.3), BULANIK = ayar('bulanik', 80), SUDUZ = ayar('suduz', 0), IZDE = ayar('izde', 0.5), DUVAR = ayar('duvarda', 0.75), HALKADA = ayar('halkada', 0.07), KILTON = ayar('kilton', 0.5), AYNASU = ayar('aynasu', 2.4), TITREK = ayar('titrek', 0.022), DUVARTON = ayar('duvarton', 0.75), BEL = ayar('bel', 1), KAYIK = ayar('kayik', 0), ISLAK = ayar('islak', 1), ACIK = ayar('acik', 1), TASTA = ayar('tasta', 1.7), OYUK = ayar('oyuk', 1.1);
+const ILKBOYA = ayar('ilkboya', 0.85), DIKTE = ayar('dikte', 0.72), ILKMAT = ayar('ilkmat', 1), ILKTOPRAK = ayar('ilktoprak', 1), SUGOK = ayar('sugok', 0.55), KURUSU = ayar('kurusu', 1.1), TEKTON = ayar('tekton', 0.2), KIYISI = ayar('kiyisi', 1), KABARIK = ayar('kabarik', 1.2), PARLAK = ayar('parlak', 1), KOYU = ayar('koyu', 1), AYDA = ayar('ayli', 0.30), TUZ = ayar('tuz', 1.25), DILIM = ayar('dilim', 0.3), BULANIK = ayar('bulanik', 80), SUDUZ = ayar('suduz', 0), IZDE = ayar('izde', 0.5), DUVAR = ayar('duvarda', 0.75), HALKADA = ayar('halkada', 0.07), KILTON = ayar('kilton', 0.5), AYNASU = ayar('aynasu', 2.4), TITREK = ayar('titrek', 0.022), DUVARTON = ayar('duvarton', 0.75), BEL = ayar('bel', 1), KAYIK = ayar('kayik', 0), ISLAK = ayar('islak', 1), ACIK = ayar('acik', 1), TASTA = ayar('tasta', 1.7), OYUK = ayar('oyuk', 1.1);
 
 const KUREK = { yer: [21.1137, 143.4125, 6.6287], uzun: [0.98216, -0.15321, -0.10904], yan: [0.1491, 0.9878, -0.04495] } as const;  // where the spade lies, along its shaft and across its blade
 const HALKA = [[21.262, 144.06, 0.3], [21.05, 143.05, 1.9]] as const;  // where the seeping walls let their drops fall into the print: over the breast and by the left shin
@@ -46,9 +46,9 @@ export async function zeminKur(isik: any, v: string) {
     return max(step(g, k.mul(0.95)).mul(step(0.01, k)).mul(yuvar).mul(g2.mul(0.45).add(0.55)), smoothstep(0.16, 0.80, k.mul(1.35).sub(boy.mul(0.42)).sub(g2.mul(0.16))).mul(tane(p.xy.mul(330)).mul(0.62).add(0.22))).mul(TUZ).clamp(0, 1);
   };
 
-  const YAPRAKALTI = ayar('yaprakalti', 0.55);  // where real leaves lie thick, the picture of leaves under them is only their dark bed
+  const YAPRAKALTI = ayar('yaprakalti', 0.35);  // where real leaves lie thick, the picture of leaves under them is only their dark bed
   const CIGTON = ayar('cigton', 0.5);
-  const ILKPURUZ = ayar('ilkpuruz', 0.8), ILKTON = ayar('ilkton', 0.48), ILKKABA = ayar('ilkkaba', 0.6), ILKYARIK = ayar('ilkyarik', 0.35);
+  const ILKPURUZ = ayar('ilkpuruz', 0.8), ILKTON = ayar('ilkton', 0.85), ILKKABA = ayar('ilkkaba', 1.2), ILKYARIK = ayar('ilkyarik', 0.35);
   const YARIK = ayar('yarik', 0.85);  // where the old walls broke away in slabs the clay shows its own face
   const ALTTA = ayar('altta', 0.55);  // what lies under the loose leaves has rotted dark
   const TAZEPURUZ = ayar('tazepuruz', 1.15);  // loose earth scatters the light, only trodden clay gleams
@@ -62,28 +62,28 @@ export async function zeminKur(isik: any, v: string) {
 
   ust.fragmentNode = isik.cikti(Fn(() => {
     const p = positionWorld.toVar(), uv_ = varying(attribute('uv', 'vec2') as any).toVar(), x = A.sample(uv_).toVar(), yerli = float(1).sub(step(0.5, varying(attribute('ek', 'vec4') as any).x)), y = B.sample(uv_).mul(yerli).toVar(), var_ = x.w.toVar(), nxy = x.xy.mul(2).sub(1).toVar();
-    const duz = normalize(mix(diki(), vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.02))), var_)).toVar(), camurlu = y.x, taze_ = y.y, tuzu = y.z.mul(1.2).mul(0.42);
+    const duz = normalize(mix(diki(), vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.02))), var_)).toVar(), camurlu = y.x, taze_ = y.y, tuzu = y.z.mul(1.2).mul(0.42).mul(smoothstep(4, -4, p.x).mul(-0.9).add(1));
     const yaprak = tara(YAPRAK, p.xy.div(METRE[YAPRAK])), camur = tara(CAMUR, p.xy.div(METRE[CAMUR]).mul(vec2(-1, 1))), yuz = yuzu(p), kil_ = kutu(KIL, p, yuz, METRE[KIL]), tek = tara(TEK, p.yx.div(METRE[TEK]).mul(vec2(1, -1)));
     const l0 = smoothstep(0.52, 0.60, tek.boy).mul(smoothstep(0.30, 0.55, dalgali(p.xy.mul(1.9).add(3)))).toVar();  // where many have walked the leaves lie thinner, there is no edge to it
-    const w = smoothstep(0.42, 0.60, camurlu.add(yaprak.boy.sub(camur.boy).mul(-0.55)).add(dalgali(p.xy.mul(2.7)).sub(0.5).mul(0.75)).add(l0.mul(-0.5))).toVar(), t = smoothstep(0.30, 0.55, taze_.add(kil_.boy.sub(0.5).mul(0.35)).add(dalgali(p.xy.mul(4.1).add(2)).sub(0.5).mul(0.3))).max(smoothstep(0.86, 0.62, yuz.z.abs())).toVar();  // what is too steep to be painted from above is bare earth
+    const w = smoothstep(0.42, 0.60, camurlu.add(yaprak.boy.sub(camur.boy).mul(-0.55)).add(dalgali(p.xy.mul(2.7)).sub(0.5).mul(0.75)).add(l0.mul(-0.5))).toVar(), t = smoothstep(0.30, 0.55, taze_.add(kil_.boy.sub(0.5).mul(0.35)).add(dalgali(p.xy.mul(4.1).add(2)).sub(0.5).mul(0.3))).max(smoothstep(0.86, 0.62, yuz.z.abs())).max(w.mul(smoothstep(4, -4, p.x)).mul(ILKTOPRAK)).toVar();  // what is too steep to be painted from above is bare earth; round the first graves no soft mud is left between the leaves, only grit
     const renk = mix(yaprak.renk.mul(vec3(0.21, 0.27, 0.31)), camur.renk.mul(vec3(0.30, 0.27, 0.24)), w).mul(mix(float(1), ALTTA, smoothstep(3, 5, length(p.xy.sub(vec2(21.2, 143.65)))))).mul(mix(float(1), YAPRAKALTI, smoothstep(4, -4, p.x).mul(w.oneMinus()))).toVar(), egim = vec3(mix(yaprak.egim, camur.egim.mul(vec2(-0.6, 0.6)), w), 0).toVar(), mat = mix(yaprak.mat, camur.mat.mul(0.92), w).toVar(), boyu = mix(yaprak.boy, camur.boy, w).toVar();
     // whole leaves lie on it one by one, where the wind has left them
     const l = smoothstep(0.55, 0.62, tek.boy).mul(smoothstep(0.42, 0.60, dalgali(p.xy.mul(1.1).add(9)))).mul(taze_.mul(-0.7).add(1)).toVar();
-    renk.assign(mix(renk, ton(tek.renk, 0.62).mul(vec3(0.30, 0.27, 0.24)), l)); egim.assign(mix(egim, vec3(tek.egim.y.negate(), tek.egim.x, 0), l)); mat.assign(mix(mat, tek.mat.mul(0.85), l));
+    renk.assign(mix(renk, ton(tek.renk, 0.62).mul(vec3(0.30, 0.27, 0.24)).mul(mix(vec3(1, 1, 1), vec3(1.12, 0.92, 0.72).mul(TEKTON), smoothstep(4, -4, p.x))), l)); egim.assign(mix(egim, vec3(tek.egim.y.negate(), tek.egim.x, 0), l)); mat.assign(mix(mat, tek.mat.mul(0.85), l));
     const eskide = smoothstep(4, -4, p.x).toVar();  // round the first graves it has been trodden and rained on for forty years: darker, and packed
-    renk.assign(mix(renk, ton(kil_.renk, KILTON).mul(vec3(0.33, 0.30, 0.28)).mul(mix(float(1), CIGTON, eskide)), t)); egim.assign(mix(egim, kil_.egim.mul(mix(float(1), float(0.7), eskide)), t)); mat.assign(mix(mat, kil_.mat.mul(mix(float(1), float(0.78), eskide)), t)); boyu.assign(mix(boyu, kil_.boy, t));
+    renk.assign(mix(renk, ton(kil_.renk, KILTON).mul(vec3(0.33, 0.30, 0.28)).mul(mix(float(1), CIGTON, eskide)), t)); egim.assign(mix(egim, kil_.egim.mul(mix(float(1), float(0.7), eskide)), t)); mat.assign(mix(mat, kil_.mat.mul(mix(float(1), KURUSU, eskide)), t)); boyu.assign(mix(boyu, kil_.boy, t));
     // between leaves that lie on each other it is dark, and their upper edges catch the light
     renk.mulAssign(mix(smoothstep(0.05, 0.85, boyu).mul(OYUK).add(float(1.1).sub(OYUK.mul(0.5))), float(1), t.mul(0.6)));
     // under the spade's blade and close round it no light comes in
     const kr = p.sub(vec3(...KUREK.yer)).toVar(), boyda = dot(kr, vec3(...KUREK.uzun)), ende = dot(kr, vec3(...KUREK.yan)).abs(), disi = length(vec2(max(max(boyda.sub(-0.24), float(-0.504).sub(boyda)), 0), max(ende.sub(0.0865), 0))), golgede = exp(disi.div(-0.016)).mul(0.78).oneMinus().toVar(); renk.mulAssign(golgede);
     const tuz = tuzlu(p, tuzu, boyu).toVar(); renk.assign(mix(renk, vec3(0.30, 0.29, 0.275), tuz)); mat.assign(mix(mat, float(0.85), tuz));
-    return isik.yere({ p, n: normalize(duz.add(egim.mul(KABARIK))), duz, renk: renk.mul(KOYU), puruz: mat.mul(PARLAK).clamp(0.3, 1), f0: vec3(0.025), gok: mix(float(1), x.z, var_).mul(boyu.mul(0.5).add(0.6)).clamp(0, 1).pow(ACIK), ay: AYDA }, [0.4, 0.4]);
+    return isik.yere({ p, n: normalize(duz.add(egim.mul(KABARIK))), duz, renk: renk.mul(KOYU), puruz: mat.mul(PARLAK).clamp(mix(float(0.3), ILKMAT, eskide), 1), f0: vec3(0.025), gok: mix(float(1), x.z, var_).mul(boyu.mul(0.5).add(0.6)).clamp(0, 1).pow(ACIK), ay: AYDA }, [0.4, 0.4]);
   })());
 
   duvar.fragmentNode = isik.cikti(Fn(() => {
     const p = positionWorld.toVar(), duz = diki().toVar(), e = eki(), derin = e.x.mul(1.6).toVar(), son = smoothstep(0.35, 0.45, e.z).mul(smoothstep(0.65, 0.55, e.z)).toVar(), taban = smoothstep(0.7, 0.9, e.z).toVar(), sulu = e.w.toVar();
     // an old wall is so lumpy that each lump would call for its own picture: there the wall as a whole says from which side it is laid on
-    const yassi = yuzu(p), yuz = normalize(mix(vec3(duz.xy.div(length(duz.xy).max(0.02)), yassi.z.mul(0.45)), yassi, max(son, taban))).toVar(), kum = kutu(KIL, p.add(vec3(0, KAYIK, KAYIK.mul(0.6))), yuz, 1.0), kesik_ = kutu(KESIK, p, yuz, METRE[KESIK]), camur = kutu(CAMUR, p, yuz, METRE[CAMUR]);
+    const yassi = yuzu(p), yuz = normalize(mix(vec3(duz.xy.div(length(duz.xy).max(0.02)), mix(yassi.z.mul(0.45), smoothstep(DIKTE, 0.97, yassi.z), smoothstep(4, -4, p.x))), yassi, max(son, taban))).toVar(), kum = kutu(KIL, p.add(vec3(0, KAYIK, KAYIK.mul(0.6))), yuz, 1.0), kesik_ = kutu(KESIK, p, yuz, METRE[KESIK]), camur = kutu(CAMUR, p, yuz, METRE[CAMUR]);
     // black topsoil a spade deep, then clay, then clay that never dries
     const katman = mix(mix(vec3(0.22, 0.20, 0.18), vec3(0.48, 0.42, 0.37), smoothstep(0.05, 0.30, derin)), vec3(0.33, 0.29, 0.26), smoothstep(0.30, 1.0, derin));
     const renk = ton(kum.renk, KILTON).mul(katman).toVar(), egim = kum.egim.toVar(), mat = kum.mat.toVar(), boyu = kum.boy.toVar();
@@ -103,7 +103,10 @@ export async function zeminKur(isik: any, v: string) {
     const nemde = mix(pow(sulu, 0.55).mul(0.80), sulu.mul(0.55), son); renk.mulAssign(nemde.oneMinus()).mulAssign(son.oneMinus().mul(smoothstep(0.05, 0.14, derin)).mul(-0.62).add(1)); mat.assign(mix(mat, mat.mul(mix(float(0.92), float(0.62), son)), sulu)); renk.mulAssign(mix(float(1), mix(DUVARTON.mul(0.62), DUVARTON, smoothstep(0.16, 0.34, derin.add(dalgali(p.xy.mul(5).add(p.z.mul(3))).mul(0.12)))), son));
     const agiz = smoothstep(0.10, 0.02, derin.add(dalgali(p.xy.mul(11)).sub(0.5).mul(0.05)).sub(son.mul(dalgali(p.xy.mul(7).add(p.z.mul(6))).mul(0.24)))).toVar(); renk.assign(mix(renk, ton(kum.renk, KILTON).mul(vec3(0.33, 0.30, 0.28)).mul(son.mul(-0.62).add(1)), agiz)); egim.assign(mix(egim, kum.egim, agiz)); mat.assign(mix(mat, kum.mat, agiz));  // the brim is still the ground round about
     const basta = max(son, taban).oneMinus().mul(smoothstep(4, -4, p.x)).toVar();  // the first small graves: wet black earth; from a man's height finer relief than this turns to fur
-    return isik.yere({ p, n: normalize(duz.add(egim.mul(KABARIK).mul(mix(float(1), ILKKABA, basta)))), duz, renk: renk.mul(KOYU).mul(mix(vec3(1), vec3(1.0, 0.87, 0.75).mul(ILKTON).mul(sulu.mul(-0.45).add(1)), basta)), puruz: mix(mat.clamp(0.25, 1), mat.clamp(ILKPURUZ, 1), basta), f0: vec3(mix(float(0.022), float(0.032), max(temiz, sulu.mul(son)))).mul(basta.mul(-0.5).add(1)), gok: e.y.mul(boyu.mul(0.5).add(0.6)).clamp(0, 1), ay: float(1) }, [0.4, 0.4]);
+    // there the picture of gravel turns to fur on so low a wall: it is the scan of a cut bank that shows, dark and soaked a hand's breadth above the water
+    const kesik2 = kutu(KESIK, p.add(vec3(0.31, 0.17, 0.43)), yuz, 1.1), kesigi = ton(kesik2.renk, 0.38).mul(vec3(0.225, 0.205, 0.185)).mul(smoothstep(0.05, 0.75, kesik2.boy).mul(0.75).add(0.3)).mul(smoothstep(0.25, 0.8, sulu.add(dalgali(p.xy.mul(9).add(p.z.mul(4))).sub(0.5).mul(0.3))).mul(-0.72).add(1));
+    renk.assign(mix(renk, kesigi, basta.mul(ILKBOYA))); egim.assign(mix(egim, kesik2.egim, basta.mul(ILKBOYA)));
+    return isik.yere({ p, n: normalize(duz.add(egim.mul(KABARIK).mul(mix(float(1), ILKKABA, basta)))), duz, renk: renk.mul(KOYU).mul(mix(vec3(1), vec3(1.0, 0.92, 0.84).mul(ILKTON).mul(sulu.mul(-0.45).add(1)), basta)), puruz: mix(mat.clamp(0.25, 1), mat.clamp(ILKPURUZ, 1), basta), f0: vec3(mix(float(0.022), float(0.032), max(temiz, sulu.mul(son)))).mul(basta.mul(-0.5).add(1)), gok: e.y.mul(boyu.mul(0.5).add(0.6)).clamp(0, 1), ay: float(1) }, [0.4, 0.4]);
   })());
 
   dip.fragmentNode = isik.cikti(Fn(() => {
@@ -117,10 +120,12 @@ export async function zeminKur(isik: any, v: string) {
 
   // black ground water: what goes into it is swallowed; what it gives back is its own bank, the sky between the crowns and whoever bends over it
   su.fragmentNode = isik.cikti(Fn(() => {
-    const p = positionWorld.toVar(), yaprak = tara(TEK, p.xy.div(1.4)), l = smoothstep(0.60, 0.66, yaprak.boy.add(dalgali(p.xy.mul(1.7)).sub(0.62).mul(0.35))).toVar();
+    // where the look goes on off the water: against the bank as long as it has not climbed over the brim
+    const icinde = varying(attribute('icinde', 'vec4') as any), yonu = varying(attribute('yonu', 'vec3') as any), g_ = positionWorld.sub(cameraPosition).toVar(), rx = dot(g_.xy, yonu.xy).toVar(), ry = g_.y.mul(yonu.x).sub(g_.x.mul(yonu.y)).toVar();
+    const yol = min(max(icinde.z.sub(icinde.x.mul(sign(rx))), 0).div(max(rx.abs(), 1e-4)), max(icinde.w.sub(icinde.y.mul(sign(ry))), 0).div(max(ry.abs(), 1e-4))).toVar(), kirik = dalgali(positionWorld.xy.mul(21)).sub(0.5).mul(0.05).add(dalgali(positionWorld.xy.mul(57).add(5)).sub(0.5).mul(0.03)), kiyi = smoothstep(0.012, -0.022, yol.mul(g_.z.negate()).sub(yonu.z).add(kirik)).mul(KIYISI).toVar();
+    const p = positionWorld.toVar();
     const egik = vec2(dalgali(p.xy.mul(13).add(vec2(saat.mul(0.31), 3))).sub(0.5), dalgali(p.yx.mul(15).add(vec2(8, saat.mul(0.27)))).sub(0.5)).mul(TITREK.mul(9)).toVar();  // the drops from its walls never let it lie quite still
-    const renk = mix(vec3(0.006, 0.006, 0.005), ton(yaprak.renk, 0.6).mul(vec3(0.22, 0.20, 0.17)), l);
-    return isik.yere({ p, n: normalize(vec3(yaprak.egim.mul(l).add(egik.mul(l.oneMinus())), 1)), duz: vec3(0, 0, 1), renk, puruz: mix(float(0.06), float(0.6), l), f0: vec3(0.02), gok: float(0.85), su: float(1).sub(l), ayna: AYNASU.mul(2.5), dalgali: egik, ay: float(1) }, [0.4, 1], float(1).sub(l));
+    return isik.yere({ p, n: normalize(vec3(egik, 1)), duz: vec3(0, 0, 1), renk: vec3(0.006, 0.006, 0.005), puruz: float(0.06), f0: vec3(0.02), gok: kiyi.mul(-0.94).add(1).mul(mix(float(0.85), SUGOK, smoothstep(4, -4, p.x))), su: kiyi.mul(-0.94).add(1), ayna: AYNASU.mul(2.5), dalgali: egik, ay: float(1) }, [0.4, 1], float(1));
   })());
 
   // the house: rubble walls out of one real wall's scan, whose stones stand out as far as it says; the pictures lie as the house stands, not as the shore does
@@ -169,9 +174,9 @@ export async function zeminKur(isik: any, v: string) {
   /** Whether his thirty-nine graves are closed: then the mounds and the lying boards are there, else the standing ones; the fortieth board stands either way. */
   let kapandi = false; const acikken = hepsi[6]!, kapaliyken = hepsi.slice(7);
   const kapat = (evet: boolean): void => { kapandi = evet; }, gorunur = (h: typeof acikken): boolean => (h === acikken ? !kapandi : kapandi || !kapaliyken.includes(h));
-  const nokta: number[] = [], ucgen: number[] = [], k = new Vector2();
-  for (const [, x, y, z, aci, yu, yv] of sular.su) { const bas = nokta.length / 3; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { k.set(i * yu, j * yv).rotateAround(new Vector2(), aci); nokta.push(x + k.x, y + k.y, z); } ucgen.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3); }
-  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(nokta), 3)); g.setIndex(ucgen); const suyu = new Mesh(g, su); suyu.frustumCulled = false; suyu.renderOrder = 2; suyu.name = 'su';
+  const nokta: number[] = [], icinde: number[] = [], yonu: number[] = [], PAY = 0.0847, ucgen: number[] = [], k = new Vector2();
+  for (const [, x, y, z, aci, yu, yv] of sular.su) { const bas = nokta.length / 3; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { k.set(i * yu, j * yv).rotateAround(new Vector2(), aci); nokta.push(x + k.x, y + k.y, z); icinde.push(i * yu, j * yv, yu - PAY, yv - PAY); yonu.push(Math.cos(aci), Math.sin(aci), 6.62 - z); } ucgen.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3); }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(nokta), 3)); g.setAttribute('icinde', new BufferAttribute(new Float32Array(icinde), 4)); g.setAttribute('yonu', new BufferAttribute(new Float32Array(yonu), 3)); g.setIndex(ucgen); const suyu = new Mesh(g, su); suyu.frustumCulled = false; suyu.renderOrder = 2; suyu.name = 'su';
   const hucreler = hucreKur({ isik, kutu, evde: (n) => evde(n), at: say.at as unknown as [number, number], don: [ca, sa], saat, tas: MOLOZ, tahta: 7, metre: [...METRE, 1, 1] });
   return { nesneler: [...hepsi.flatMap((h) => h.nesneler), suyu, ...hucreler], kapat, var: hepsi.flatMap((h) => h.golgelik.map(() => () => gorunur(h))), golgelik: hepsi.flatMap((h) => h.golgelik), ortalar: hepsi.flatMap((h) => h.parcalar.map((x) => x.orta)), sec: (...q: Parameters<typeof usttekiler.sec>): void => { for (const h of hepsi) if (gorunur(h)) h.sec(...q); else for (const o of h.nesneler) o.visible = false; }, kare, saat };
 }

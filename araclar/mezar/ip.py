@@ -14,6 +14,25 @@ for i, d in enumerate(np.r_[duz, False]):
         kos = 0
 u0, un = enk[0] + 6, enk[1] - 12; ren = (A[8:152, u0:u0 + un, :3][al[:, u0:u0 + un]] / 255.0) ** 2.2; print("ip kalinlik", m, "duz", u0, un, "renk", ren.mean(0).round(3))
 d = np.load(ham + "/ip.npz"); p = d["p"].reshape(-1, 6, 3); n = d["n"].reshape(-1, 6, 3); c = p.mean(1); KALIN = 1.45; p = c[:, None] + (p - c[:, None]) * KALIN  # as thick as wool of forty twists is once it has drunk
+# the boards are not where the wool was once laid round them: it is drawn tight round each one's true cross-section, and what hangs between two boards follows its ends
+from scipy.spatial import ConvexHull
+tek = np.load(S + "/mezar/tahta_tek.npz"); r1 = np.linalg.norm(p - c[:, None], axis=2).mean(); kaydir = np.zeros_like(c); bagli = []; bos_ = []; tur_ = []
+for i in range(40):
+    q = tek[f"p_{i}"].astype(float); m_ = q[:, :2].mean(0); w_, v2 = np.linalg.eigh(np.cov((q[:, :2] - m_).T)); E2 = v2[:, ::-1]; yakin = np.flatnonzero(np.linalg.norm(c[:, :2] - m_, axis=1) < 0.35); hh = np.median(c[yakin[np.argsort(np.linalg.norm(c[yakin, :2] - m_, axis=1))[:12]], 2]); b = (q[np.abs(q[:, 2] - hh) < 0.02][:, :2] - m_) @ E2; L2 = (c[yakin, :2] - m_) @ E2; alt_, ust_ = b.min(0), b.max(0); uz = np.linalg.norm(np.maximum(np.maximum(alt_ - L2, L2 - ust_), 0), axis=1); sar = yakin[uz < 0.06]; j0, j1 = sar.min(), sar.max() + 1; j1 = min(j1, j0 + 70); L2 = (c[j0:j1, :2] - m_) @ E2
+    a2, b2 = L2.min(0), L2.max(0); x = (L2 - (a2 + b2) / 2) / np.maximum((b2 - a2) / 2, 1e-6)
+    # the taut way round it: the hull's own outline, a wool's half thickness off, its corners rounded; the rings are strung along it evenly, from where the cord came to where it left, on the side it ran
+    dis = np.vstack([hb_ + r1 * 1.04 * np.array([np.cos(w0), np.sin(w0)]) for hb_ in b[ConvexHull(b).vertices] for w0 in np.arange(24) / 24 * 2 * np.pi]); dis = dis[ConvexHull(dis).vertices]; o2 = (b.min(0) + b.max(0)) / 2; olc_ = (b.max(0) - b.min(0)) / 2 + r1; dis = np.vstack([dis, dis[:1]]); dis = np.vstack([np.linspace(dis[k_], dis[k_ + 1], 12, endpoint=False) for k_ in range(len(dis) - 1)]); kat = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([dis, dis[:1]]), axis=0), axis=1))]; cev = kat[-1]
+    aci_ = np.unwrap(np.arctan2(*((dis - o2) / olc_).T[::-1])); ilk_ = aci_[0]; th2 = np.unwrap(np.arctan2(x[:, 1], x[:, 0])); yer1 = lambda w0: np.floor((w0 - ilk_) / (2 * np.pi)) * cev + np.interp((w0 - ilk_) % (2 * np.pi), np.r_[aci_ - ilk_, 2 * np.pi], kat); s2 = np.linspace(yer1(th2[0]), yer1(th2[-1]), len(x)) % cev; tur_.append(round(float(abs(th2[-1] - th2[0]) / 2 / np.pi), 2)); kapa = np.vstack([dis, dis[:1]]); x = np.stack([np.interp(s2, kat, kapa[:, 0]), np.interp(s2, kat, kapa[:, 1])], 1)
+    z2 = np.linspace(c[j0, 2], c[j1 - 1, 2], len(x)); kaydir[j0:j1, 2] = z2 - c[j0:j1, 2]  # and it climbs evenly on the way
+    for k_ in range(len(x)):  # a board leans and bulges: each ring out to the hull at its own height
+        b = (q[np.abs(q[:, 2] - z2[k_]) < 0.012][:, :2] - m_) @ E2; H2 = ConvexHull(b); u3 = H2.equations[:, :2] @ x[k_] + H2.equations[:, 2]; e_ = u3.argmax()
+        if u3[e_] <= 0: x[k_] = x[k_] + H2.equations[e_, :2] * (r1 * 1.04 - u3[e_]); continue
+        A2 = b[H2.vertices]; B2 = np.roll(A2, -1, 0); y2 = A2 + np.clip(((x[k_] - A2) * (B2 - A2)).sum(1) / np.maximum(((B2 - A2) ** 2).sum(1), 1e-12), 0, 1)[:, None] * (B2 - A2); u3 = np.linalg.norm(x[k_] - y2, axis=1); e_ = u3.argmin(); x[k_] = y2[e_] + (x[k_] - y2[e_]) / max(u3[e_], 1e-6) * r1 * 1.04
+    bos_.append(uz[uz < 0.06].max()); kaydir[j0:j1, :2] = x @ E2.T + m_ - c[j0:j1, :2]; bagli.append((j0, j1 - 1))
+sa = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+for (a_, b_), (c_, d_) in zip(bagli, bagli[1:]):
+    assert c_ > b_, (a_, b_, c_, d_); f_ = ((sa[b_:c_ + 1] - sa[b_]) / max(sa[c_] - sa[b_], 1e-6))[:, None]; kaydir[b_:c_ + 1] = kaydir[b_] * (1 - f_) + kaydir[c_] * f_
+z_ = bagli[-1][1]; f_ = np.clip(1 - (sa[z_:] - sa[z_]) / 0.4, 0, 1)[:, None]; kaydir[z_:] = kaydir[z_] * f_; print("ip tur", tur_); print("ip tahtaya cekildi, en cok bosluk", round(float(max(bos_)), 3), "kayma", round(float(np.linalg.norm(kaydir, axis=1).max()), 3)); p = p + kaydir[:, None]; c = p.mean(1)
 # the noose, round and open over the wrist's hollow: a ring that a hand has gone out of
 o_ = np.array([21.2, 143.65]); u_ = np.array([-0.150, -0.989]); u_ /= np.linalg.norm(u_); v_ = np.array([-u_[1], u_[0]]); by = np.stack([(c[:, :2] - o_) @ u_, (c[:, :2] - o_) @ v_], 1); K0, K1 = 3736, 3850
 kay = np.zeros(len(c)); kay[3700:K0] = np.linspace(0, 1, K0 - 3700); kay[K0:] = 1; dugum = np.array([-0.052, 0.268]); yb = by + kay[:, None] * (dugum - by[K1]) ; orta = np.array([0.000, 0.283]); r0 = np.linalg.norm(dugum - orta); a0 = np.arctan2(*(dugum - orta)[::-1])

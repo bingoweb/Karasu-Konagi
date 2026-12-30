@@ -67,6 +67,17 @@ ek_=np.vstack(ek_); uz_=np.full(len(ek_),9.0)
 for m in mz[:14]: w_=np.array(m["u"][:2],float); w_/=np.linalg.norm(w_); f_=ek_[:,:2]-np.array(m["yer"][:2]); uz_=np.minimum(uz_,np.hypot(np.maximum(np.abs(f_@w_)-m["boy"]/2,0),np.maximum(np.abs(f_@np.array([-w_[1],w_[0]]))-m["en"]/2,0)))
 # bare trodden earth round the graves, a leaf here and there
 dal_=np.sin(ek_[:,0]*5.3+1.7*np.sin(ek_[:,1]*3.9))*np.sin(ek_[:,1]*6.1+1.3*np.sin(ek_[:,0]*4.7))*0.5+0.5; ek_=ek_[r3.uniform(size=len(ek_))<0.09+0.91*np.clip((uz_-0.22-0.45*dal_)/0.45,0,1)*np.maximum(0.35+0.65*dal_,np.clip((uz_-0.6)/0.5,0,1))]; n2=len(ek_); pay_=np.array([0.3 if l["cop"] else 1.0 for l in L]); yer=np.vstack([yer,ek_]); kim=np.r_[kim,r2.choice(len(L),n2,p=pay_/pay_.sum())]; aci=np.r_[aci,r2.uniform(0,6.283,n2)]; kivrik=np.r_[kivrik,np.minimum(0.06+r2.gamma(1.8,0.06,n2),0.27)]; yat=np.r_[yat,np.minimum(np.abs(r2.normal(0,0.075,n2)),0.17)]; yon=np.r_[yon,r2.uniform(0,6.283,n2)]; ol=np.r_[ol,r2.uniform(0.40,0.70,n2)]; print("YAKINDA",n2); onde_=yer[:,0]<-10; kivrik[onde_]=np.minimum(kivrik[onde_],0.20)
+# those that fell into the graves float on the black water, flat, and the wind has pushed them to one side
+r9=np.random.default_rng(911); yuz_=[]; bul_={m["n"]:m for m in mz}
+for n_,x_,y_,z_,*_r in json.load(open(O+"su.json"))["su"]:
+    m=bul_[int(n_)]; u_=np.array(m["u"][:2],float); u_/=np.linalg.norm(u_); v_=np.array([-u_[1],u_[0]]); a_,b_=m["boy"]/2-0.035,m["en"]/2-0.035; hedef=int(24*4*a_*b_); var=[]
+    for s_,q_ in zip(r9.uniform(-1,1,(900,2)),r9.uniform(size=900)):
+        if len(var)>=hedef: break
+        if q_>0.10+0.90*np.clip(0.5+0.45*s_[0]+0.35*s_[1]+0.35*np.sin(s_[0]*5+n_)*np.sin(s_[1]*4+n_*2),0,1)**2: continue
+        c_=np.array([x_,y_])+u_*s_[0]*a_+v_*s_[1]*b_
+        if all(np.hypot(*(c_-d_))>0.075 for d_ in var): var.append(c_)
+    if var: yuz_.append(np.c_[np.array(var),np.full(len(var),z_-0.001)])
+yuz_=np.vstack(yuz_); n9=len(yuz_); yer=np.vstack([yer,yuz_]); but_=np.array([0.0 if l["cop"] or min(l["en"],l["boy"])<0.55*max(l["en"],l["boy"]) or l["en"]*l["boy"]<np.median([q["en"]*q["boy"] for q in L if not q["cop"]]) else 1.0 for l in L]); print("BUTUN",int(but_.sum()),len(L)); kim=np.r_[kim,r9.choice(len(L),n9,p=but_/but_.sum())]; aci=np.r_[aci,r9.uniform(0,6.283,n9)]; kivrik=np.r_[kivrik,r9.uniform(0.03,0.11,n9)]; yat=np.r_[yat,np.zeros(n9)]; yon=np.r_[yon,r9.uniform(0,6.283,n9)]; ol=np.r_[ol,r9.uniform(0.38,0.62,n9)]; print("SUDA",n9)
 def orgu(sec,m):
     a,b=np.meshgrid(np.linspace(-.5,.5,m+1),np.linspace(-.5,.5,m+1)); a,b=a.ravel(),b.ravel(); k=np.arange((m+1)**2).reshape(m+1,m+1); t0=np.stack([k[:-1,:-1],k[:-1,1:],k[1:,1:],k[:-1,:-1],k[1:,1:],k[1:,:-1]],-1).reshape(-1,3); P,Q,U=[],[],[]
     for j in sec:

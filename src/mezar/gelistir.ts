@@ -28,7 +28,7 @@ const an = anKur(), tutusu = (): Tutus | null => (sordu('elde') ? (soru('elde') 
 let ELDE = tutusu(), YERDE = sayilar('yerde');
 const elde = eldeKur(K.fener, K.esya, K.kol, K.tasinan, K.golgesi, () => {});
 /** Everything stands as the address says. */
-function diz(): void { K.kapat(sordu('kapali')); const [a, b] = sayilar('sallanti') ?? [0.03, 0.05]; K.salla(a!, b!); if (YERDE) elde.dursun(YERDE); else if (!ELDE) K.birak(4000, 4000, 0); if (!ELDE) K.golgesi.value = 0; }
+function diz(): void { K.kapat(sordu('kapali')); const [a, b] = sayilar('sallanti') ?? [0.03, 0.05]; K.salla(a!, b!); K.isik.ayakta[0]!.value.set(...(YERDE ? [YERDE[0]!, YERDE[1]!, YERDE[2]!, 0.13] : [4000, 4000, 0, 0.3]) as [number, number, number, number]); if (YERDE) elde.dursun(YERDE); else if (!ELDE) K.birak(4000, 4000, 0); if (!ELDE) K.golgesi.value = 0; }
 diz();
 let sayac = 0, ilk = performance.now(), baslangic = ilk, dur = sordu('an') ? sayi('an', 0) : null;
 function ciz(t: number): void { if (ELDE && !YERDE) an.salinim = elde.simdi(t, K.kacinci(), an.yer, an.arka, ELDE, null).salinim; K.ciz(t, an); sayac++; }
@@ -45,7 +45,7 @@ pencere.oku = async (hangi: string, noktalar: [number, number][], r = 4): Promis
 };
 pencere.ic = { cizer, K };
 pencere.bakisi = (sorgu: string): string[] => {
-  const kalan = yenidenSor(sorgu, ['goz', 'm', 'an', 'poz', 'fener', 'elde', 'yerde', 'gece', 'kendisiz', 'esinti', 'uzakta', 'alevde', 'yigin', 'obur', 'alisir', 'elkis', 'mat', 'cekirdek', 'yaprakta', 'sallanti']);
+  const kalan = yenidenSor(sorgu, ['goz', 'm', 'an', 'poz', 'fener', 'elde', 'yerde', 'gece', 'kendisiz', 'esinti', 'uzakta', 'alevde', 'yigin', 'obur', 'alisir', 'elkis', 'mat', 'cekirdek', 'yaprakta', 'sallanti', 'kapali']);
   delete an.obur; Object.assign(an, anKur()); ELDE = tutusu(); YERDE = sayilar('yerde'); dur = sordu('an') ? sayi('an', 0) : null; baslangic = performance.now();
   K.kol.goster(false); K.golgesi.value = 0; K.tasinan.yakin.value = 0; diz(); K.yeniden(); durum.kare = '0';
   return kalan;

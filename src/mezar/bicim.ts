@@ -16,7 +16,7 @@ export const BICIMLER: Record<string, Bicim> = {
   ...Object.fromEntries(YERDE.filter(([ad]) => ad.startsWith('ot_') || ad.startsWith('cim_'))),
   ...Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`serpme_${k}`, SERPME])),
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ip_${k}`, IP])),
-  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ipk_${k}`, YERDEKIIP])), ...Object.fromEntries([0, 2, 4].map((k) => [`kapakkesek_${k}`, { ...KESEK, gibi: `kesek_${k}`, kuru: float(0.94), ton: [ayar('tazekesek', 0.55), ayar('tazekesek', 0.55), ayar('tazekesek', 0.55)] }])),
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ipk_${k}`, YERDEKIIP])), ...Object.fromEntries([0, 2, 4].map((k) => [`cukurkesek_${k}`, { ...KESEK, gibi: `kesek_${k}`, kuru: float(0.8), ton: [ayar('cukurkesek', 0.3), ayar('cukurkesek', 0.3).mul(0.86), ayar('cukurkesek', 0.3).mul(0.74)] }])), ...Object.fromEntries([0, 2, 4].map((k) => [`kapakkesek_${k}`, { ...KESEK, gibi: `kesek_${k}`, kuru: float(0.94), ton: [ayar('tazekesek', 0.55), ayar('tazekesek', 0.55), ayar('tazekesek', 0.55)] }])),
   ipy_0: YERDEKIIP, kapakserpme_0: { ...SERPME, nemli: 0.12, esik: 1 },
   ...Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`tuz_${k}`, k === 0 ? TUZ : k < 9 ? ILKTUZ : ESKITUZ])),
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40].map((k) => [`kilkok_${k}`, k < 9 ? ILKKOK : KILKOK])),

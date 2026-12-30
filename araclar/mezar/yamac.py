@@ -27,6 +27,9 @@ for k in ("tas_0", "tas_1", "tas_2", "tas_3"):
     for m in Y[k]: m[11] = round(m[11] - 0.045, 5)
 # earth trodden in round the foot of every board, not a post through a sheet
 kes = [k for k in ("kesek_0", "kesek_2", "kesek_4")]; say = 0
+import shutil; es_ = json.load(open(O + "esya.json"))
+for k in kes: Y["cukur" + k] = []; es_["cukur" + k] = es_[k]; shutil.copyfile(f"{O}e_{k}.bin", f"{O}e_cukur{k}.bin")  # the same lumps down in the graves: no sky falls on them there, and they are soaked
+json.dump(es_, open(O + "esya.json", "w"))
 for m in json.load(open(O + "mezar.json"))["mezarlar"][8:]:
     u = np.array(m["u"][:2]); u /= np.linalg.norm(u); v = np.array([-u[1], u[0]])
     for _ in range(60):
@@ -49,7 +52,7 @@ for m_ in json.load(open(O + "mezar.json"))["mezarlar"][17:39]:  # and what has 
 r_, r = r, np.random.default_rng(77)
 for m_ in json.load(open(O + "mezar.json"))["mezarlar"][:17]:  # the first ones are small: finer crumbs, and earth against the foot of their boards
     u2 = np.array(m_["u"][:2]); u2 /= np.linalg.norm(u2); v2 = np.array([-u2[1], u2[0]]); A_, B_ = m_["boy"] / 2, m_["en"] / 2; ilk = m_["n"] <= 8
-    for i_ in range(int(260 * (A_ + B_)) + (170 if ilk else 0)):
+    for i_ in range(int((620 if ilk else 260) * (A_ + B_)) + (170 if ilk else 0)):
         if i_ < 170 and ilk: x, y_ = -(A_ + 0.24 + r.choice((-1, 1)) * (0.030 + abs(r.normal(0, 0.030)))), r.normal(0, 0.10)
         else: t_ = r.uniform(-1, 1); yan = r.random() < A_ / (A_ + B_); dis_ = r.normal(0.03, 0.045); x, y_ = (t_ * A_, r.choice((-1, 1)) * (B_ + dis_)) if yan else (r.choice((-1, 1)) * (A_ + dis_), t_ * B_)
         q = np.array(m_["yer"][:2]) + u2 * x + v2 * y_; d_, j = agac.query(q)
@@ -57,10 +60,10 @@ for m_ in json.load(open(O + "mezar.json"))["mezarlar"][:17]:  # the first ones 
         s = float(np.clip(r.lognormal(np.log(0.024 if i_ < 170 and ilk else 0.015), 0.5), 0.006, 0.075)); e = r.uniform(0, 6.283, 3); cx, sx, cy, sy, cz, sz = np.cos(e[0]), np.sin(e[0]), np.cos(e[1]), np.sin(e[1]), np.cos(e[2]), np.sin(e[2]); B = np.array([[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx], [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx], [-sy, cy * sx, cy * cx]]) * s
         Y[kes[r.integers(3)]].append([round(float(a_), 5) for a_ in np.c_[B, [q[0], q[1], T_[j, 2] + s * (0.02 if i_ < 170 and ilk else 0.12)]].ravel()]); say += 1
     if m_["n"] <= 8:  # stones and lumps stand out of the walls where the clay has washed away from round them
-        cp, cn = (np.fromfile(f"{S}mezar/v/cukur_{m_['n']:02d}_{x_}.ham", np.float32).reshape(-1, 3).astype(float) for x_ in "pn"); ce = np.fromfile(f"{S}mezar/v/cukur_{m_['n']:02d}_e.ham", np.uint8).reshape(-1, 4); aday = np.where((ce[:, 2] < 40) & (cp[:, 2] < 6.545) & (cp[:, 2] > cp[:, 2].min() + 0.24) & (np.abs(cn[:, 2]) < 0.6))[0]
-        for i_ in r.choice(aday, min(len(aday), int(40 * (A_ + B_))), replace=False):
-            s = float(np.clip(r.lognormal(np.log(0.017), 0.5), 0.007, 0.045)); e = r.uniform(0, 6.283, 3); cx, sx, cy, sy, cz, sz = np.cos(e[0]), np.sin(e[0]), np.cos(e[1]), np.sin(e[1]), np.cos(e[2]), np.sin(e[2]); B = np.array([[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx], [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx], [-sy, cy * sx, cy * cx]]) * s; w_ = cp[i_] - cn[i_] * s * 0.42
-            Y[kes[r.integers(3)]].append([round(float(a_), 5) for a_ in np.c_[B, w_].ravel()]); say += 1
+        cp, cn = (np.fromfile(f"{S}mezar/v/cukur_{m_['n']:02d}_{x_}.ham", np.float32).reshape(-1, 3).astype(float) for x_ in "pn"); ce = np.fromfile(f"{S}mezar/v/cukur_{m_['n']:02d}_e.ham", np.uint8).reshape(-1, 4); aday = np.where((ce[:, 2] < 40) & (cp[:, 2] < 6.612) & (cp[:, 2] > cp[:, 2].min() + 0.24) & (np.abs(cn[:, 2]) < 0.6))[0]
+        for i_ in r.choice(aday, int(700 * (A_ + B_))):
+            s = float(np.clip(r.lognormal(np.log(0.040), 0.55), 0.012, 0.115)); e = r.uniform(0, 6.283, 3); cx, sx, cy, sy, cz, sz = np.cos(e[0]), np.sin(e[0]), np.cos(e[1]), np.sin(e[1]), np.cos(e[2]), np.sin(e[2]); B = np.array([[cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx], [sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx], [-sy, cy * sx, cy * cx]]) * s; w_ = cp[i_] - cn[i_] * s * 0.13 + np.cross(cn[i_], r.normal(size=3)) * 0.018
+            Y["cukur" + kes[r.integers(3)]].append([round(float(a_), 5) for a_ in np.c_[B, w_].ravel()]); say += 1
 r = r_
 KR = np.vstack([np.array(Y["kurek"][0][-12:]).reshape(3, 4), [0, 0, 0, 1]]); ek = json.load(open(O + "esya.json"))["kurek"]; ham = np.fromfile(O + "e_kurek.bin", np.uint16, ek["duzeyler"][0]["nokta"] * 6).reshape(-1, 6); kp = ham[:, :3] / 65535 * np.array(ek["boy"]) + np.array(ek["kose"]); kp = kp[kp[:, 2] < -0.23]; kw = (np.c_[kp, np.ones(len(kp))] @ KR.T)[:, :3]
 Y["kurek"][0][-1] -= 0.012; kw[:, 2] -= 0.012; kw = kw[np.argsort(-kw[:, 2])]; ustte = cKDTree(kw[:, :2])

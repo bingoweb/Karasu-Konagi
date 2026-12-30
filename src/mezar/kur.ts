@@ -64,7 +64,7 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   /** The thirty-nine graves he has passed are closed, or open again: to be called only while none of them is seen. */
   const kapat = (evet: boolean): void => {
     zemin.kapat(evet); for (let k = 0; k < 8; k++) { esya.sakla(`ip_${k}`, evet); esya.sakla(`ipk_${k}`, !evet); }
-    for (const ad of ['kapakkesek_0', 'kapakkesek_2', 'kapakkesek_4', 'ipy_0', 'kapakserpme_0']) esya.sakla(ad, !evet); for (let n = 1; n < 40; n++) esya.sakla(`kilkok_${n}`, evet);
+    for (const ad of ['kapakkesek_0', 'kapakkesek_2', 'kapakkesek_4', 'ipy_0', 'kapakserpme_0']) esya.sakla(ad, !evet); for (let n = 1; n < 40; n++) esya.sakla(`kilkok_${n}`, evet); for (const n of [0, 2, 4]) esya.sakla(`cukurkesek_${n}`, evet);
     fener.eskit(); asili.eskit();
   };
   kapat(false);

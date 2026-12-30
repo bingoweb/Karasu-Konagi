@@ -49,6 +49,11 @@ for (k, ax, s, c), I in duz.items():
     # boards run along the longer side of what they cover
     U = np.stack([Y.ravel() / M, X.ravel() / M], 1) if k == "tahta" and np.ptp(gr[1]) > np.ptp(gr[0]) else np.stack([X.ravel() / M, Y.ravel() / M], 1); U = U - np.floor(U.mean(0))
     a_, b_, c_, d_ = vi[:-1, :-1][ma], vi[:-1, 1:][ma], vi[1:, 1:][ma], vi[1:, :-1][ma]; F = np.concatenate([np.stack([a_, b_, c_], 1), np.stack([a_, c_, d_], 1)]); w = np.cross(P[F[0, 1]] - P[F[0, 0]], P[F[0, 2]] - P[F[0, 0]]); F = F if w[ax] * s > 0 else F[:, ::-1]
+    if k == "tahta":  # many boards lie in one plane: each has its grain along its own longer side
+        gx, gy = np.diff(gr[0])[None] * ma, np.diff(gr[1])[:, None] * ma
+        def boyu(g_, m_):  # of every cell, how long the unbroken run it belongs to is
+            no_ = np.cumsum(np.pad(~m_, ((0, 0), (1, 0)))[:, :-1] | ~m_, axis=1) + np.arange(len(m_))[:, None] * (m_.shape[1] + 1); return np.bincount(no_.ravel(), g_.ravel())[no_]
+        dik_ = (boyu(gy.T, ma.T).T > boyu(gx, ma))[ma]; du = np.stack([X.ravel() / M, Y.ravel() / M], 1); ters = du[:, ::-1]; P, N, U = np.vstack([P, P]), np.vstack([N, N]), np.vstack([du - np.floor(du.mean(0)), ters - np.floor(ters.mean(0))]); F = F + (np.r_[dik_, dik_] * X.size)[:, None]
     gok = 0.03 if ic else (0.12 if ax == 2 and s < 0 else 0.55)
     kac = np.floor(P[F].mean(1)[:, [e, f]] / 9).astype(int); kk = kac[:, 0] * 100 + kac[:, 1]
     if len(F) < 400: kk[:] = 0

@@ -26,7 +26,7 @@ for (const [aile, adlar] of Object.entries(liste)) {
       if (k === 2) { const G = Float32Array.from(p, (x, i) => x - n[i] * 0.02 * ince); yaz(G, n, uv, ek, Array.from(idx), hata, 5); duzeyler.golge = duzeyler.pop(); }
       const P = Array.from(p), Q = Array.from(n), U = Array.from(uv), E = Array.from(ek), T = Array.from(idx), alt = new Map();
       const asagi = (a) => { let j = alt.get(a); if (j === undefined) { j = P.length / 3; alt.set(a, j); P.push(p[3 * a] - n[3 * a] * ETEK[k], p[3 * a + 1] - n[3 * a + 1] * ETEK[k], p[3 * a + 2] - n[3 * a + 2] * ETEK[k]); Q.push(n[3 * a], n[3 * a + 1], n[3 * a + 2]); U.push(uv[2 * a], uv[2 * a + 1]); E.push(ek[4 * a], ek[4 * a + 1], ek[4 * a + 2], ek[4 * a + 3]); } return j; };
-      for (const [a, b] of kenar.values()) { const c = asagi(a), d = asagi(b); T.push(a, c, b, b, c, d); }
+      for (const [a, b] of kenar.values()) { if (aile === 'cati' && ek[4 * a] === 224) continue; /* a flat board opens no crack, and its skirt would lie on the next face */ const c = asagi(a), d = asagi(b); T.push(a, c, b, b, c, d); }
       yaz(P, Q, U, E, T, hata, k);
     }
     dizin.push({ ad, kose: lo, boy, duzeyler: [...duzeyler], golge: duzeyler.golge });

@@ -294,7 +294,7 @@ Eski denemenin 4 Aralık 2026 tarihli kaynak kayıtlarından aktarılmıştır. 
 | `flaked_paint` — Flaked Paint Wall | Yüzey | https://www.fab.com/listings/7809e7f6-b02d-44de-929d-f9d7adf75f38 | Quixel Megascans | Fab Standard License | 2026-12-04 | Konak; boya dökülmesi |
 | `floorboards` — Old Wooden Floor 02 | Yüzey | https://polyhaven.com/a/old_wooden_floor_02 | Charlotte Baglioni, Jenelle van Heerden | CC0 | 2026-12-04 | Konak; ahşap döşeme |
 | `forest_ground` — Forest Ground 05 | Yüzey | https://polyhaven.com/a/forest_ground_05 | Charlotte Baglioni | CC0 | 2026-12-04 | Yamaç; bitki örtüsü denetlenecek |
-| `grey_wood` — Wood Planks Grey | Yüzey | https://polyhaven.com/a/wood_planks_grey | Rob Tuytel | CC0 | 2026-12-04 | Konak; solmuş ahşap |
+| `grey_wood` — Wood Planks Grey | Yüzey | https://polyhaven.com/a/wood_planks_grey | Rob Tuytel | CC0 | 2026-12-04 | Konak; solmuş ahşap; kırk mezarın tahtaları |
 | `leakage` — Tileable Leakage | Yüzey | https://www.fab.com/listings/85ea60fc-f408-4cdc-bb35-422a0a00af0b | Quixel Megascans | Fab Standard License | 2026-12-04 | Konak; su akıntısı |
 | `leaves` — Dead Leaves | Yüzey | https://www.fab.com/listings/f10107b7-754b-4602-afcf-faaae3e174c8 | Quixel Megascans | Fab Standard License | 2026-12-04 | Avlu ve yamaç |
 | `moss_wood` — Moss Wood | Yüzey | https://polyhaven.com/a/moss_wood | Rob Tuytel | CC0 | 2026-12-04 | Avlu ve ek yapı; nem alan ahşap |

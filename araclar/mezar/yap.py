@@ -80,6 +80,13 @@ def dikler(p, t):
 rs = np.random.default_rng(40)
 def dalga(xy, boy, kac=26):
     a_, f_ = rs.uniform(0, 2 * np.pi, kac), rs.uniform(0, 2 * np.pi, kac); w_ = 2 * np.pi / boy * rs.uniform(0.6, 1.7, kac); return sum(np.sin((xy[:, 0] * np.cos(a) + xy[:, 1] * np.sin(a)) * w + f) for a, f, w in zip(a_, f_, w_)) / np.sqrt(kac / 2)
+from PIL import Image
+from scipy.ndimage import map_coordinates, gaussian_filter
+import os
+_t = np.asarray(Image.open(os.environ["KARASU_KAYNAK"] + "/materials/brown_mud_dry/brown_mud_dry_disp_2k.png")).astype(np.float64); _t = _t.reshape(_t.shape[0], _t.shape[1], -1)[..., 0]; _t = _t[:2048, :2048].reshape(256, 8, 256, 8).mean((1, 3)); _t = gaussian_filter(_t, 1.2, mode="wrap") - gaussian_filter(_t, 40, mode="wrap"); _t /= _t.std()
+def tarama(a, b, m):
+    """The scanned dry mud's height at a, b metres on a wall, one scan every m metres; in shares of its own spread."""
+    return np.clip(map_coordinates(_t, [(b / m % 1) * 256, (a / m % 1) * 256], order=1, mode="grid-wrap"), -2.2, 2.2)
 mezarlar_ = {m["n"]: m for m in json.load(open(f"{out}/mezar.json"))["mezarlar"]}
 def kesikler(p, n, derin, t, tur, no=40, pay=1.0):
     """Cut tonight with a spade: each thrust took a slab a blade wide and as deep, hollowed like the blade, never quite in line with the one beside it; its foot broke off in a ledge."""
@@ -88,7 +95,11 @@ def kesikler(p, n, derin, t, tur, no=40, pay=1.0):
     ey = yer + 0.10 * (derin - 0.7) * np.sin(taraf * 2 + 1) + dalga(p[:, 1:] + p[:, :1], 0.30) * 0.010; st = ey / 0.185; kol = np.floor(st); x = st - kol; sr = (derin + 0.11 * h(kol, taraf, 1) + dalga(p[:, 1:] + p[:, :1], 0.22) * 0.012) / 0.25; sat = np.floor(sr); y = sr - sat; H_ = lambda s: h(kol + 50 + kat_, sat + 9 * taraf, s)
     oyuk = (H_(2) - 0.5) * 0.030 + 0.016 * (4 * (x - 0.5) ** 2 - 0.4) + (H_(3) - 0.5) * 0.030 * (x - 0.5) + 0.024 * (y - 0.45) + 0.016 * np.clip((y - 0.86) / 0.14, 0, 1) * H_(4) - 0.022
     dik = np.linalg.norm(n[:, :2], axis=1); w = np.clip((derin - 0.05) / 0.10, 0, 1) * np.clip(((1.40 if no == 40 else alt) - derin) / 0.12, 0, 1) * np.clip((dik - 0.5) / 0.3, 0, 1); w[np.unique(t[tur == 1])] = 0
-    dudak = np.clip(1 - np.abs(derin - 0.09) / 0.09, 0, 1) * (dalga(p[:, :2] * 1.0, 0.16) * 0.012 + dalga(p[:, :2], 0.06) * 0.006) * 0.35; q = p.copy(); q[:, :2] += n[:, :2] / np.maximum(dik, 1e-6)[:, None] * ((oyuk * w + dudak) * pay)[:, None]; return yumusat(q, t, 1)
+    dudak = np.clip(1 - np.abs(derin - 0.09) / 0.09, 0, 1) * (dalga(p[:, :2] * 1.0, 0.16) * 0.012 + dalga(p[:, :2], 0.06) * 0.006) * 0.35
+    if no != 40:  # forty winters have washed the spade's cuts out: what stands there now is the relief of real broken clay, laid on from the side
+        ust = np.where(uzun, yer, yer + 5.3); tar = 0.95 * tarama(ust * 0.55, p[:, 2] + 0.37 * taraf, 1.0) + 0.65 * tarama(ust * 0.7 + 0.6 * no, p[:, 2] - 0.21 * taraf, 0.47)
+        oyuk = oyuk * 0.08 + tar * 0.0125; dudak = tar * 0.006 * np.clip(derin / 0.03, 0, 1) * np.clip(1 - derin / 0.12, 0, 1) * np.clip((dik - 0.5) / 0.3, 0, 1)
+    q = p.copy(); q[:, :2] += n[:, :2] / np.maximum(dik, 1e-6)[:, None] * ((oyuk * w + dudak) * pay)[:, None]; return yumusat(q, t, 1)
 uvz = lambda p: (dunya(p.astype(np.float64)) - [x0, y0]) / F / [en, boy] + 0.5 / np.array([en, boy])
 bos4 = lambda n_: np.zeros((n_, 4), np.uint8)
 bol("zemin", "ince", g, uvz(g["p"]), bos4(len(g["p"])), 4.0)
@@ -96,7 +107,7 @@ s = np.load(f"{ham}/seki.npz"); bol("zemin", "seki", s, np.clip(uvz(s["p"]), 0, 
 from scipy.spatial import cKDTree
 yerde_ = cKDTree(g["p"][:, :2])
 for k, c, q in P:
-    c = {a: c[a] for a in c}; yeni_ = yumusat(c["p"], c["t"], 10); yon_ = np.sign((dikler(c["p"].astype(float), c["t"]) * c["n"]).sum(1).mean()); 
+    c = {a: c[a] for a in c}; yeni_ = yumusat(c["p"], c["t"], 60 if 24 < k < 40 else 10); yon_ = np.sign((dikler(c["p"].astype(float), c["t"]) * c["n"]).sum(1).mean()); 
     if 24 < k < 40: yeni_ = kesikler(yeni_, dikler(yeni_, c["t"]) * yon_, c["derin"].astype(float), c["t"], c["k"], k, 1.15)
     if k == 40: yeni_ = kesikler(yeni_, dikler(yeni_, c["t"]) * yon_, c["derin"].astype(float), c["t"], c["k"])
     c["p"] = yeni_.astype(np.float32); n_ = dikler(yeni_, c["t"]) * yon_; ust_ = np.clip(1 - c["derin"].astype(float) / 0.06, 0, 1)[:, None]  # at its brim it is the same ground as round about

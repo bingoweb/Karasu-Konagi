@@ -31,7 +31,7 @@ yakin_=lambda x,y,s: np.exp(-((p[:,0]-x)**2+(p[:,1]-y)**2)/s**2); w=(0.10+np.exp
 alan=np.zeros(len(p)); q=p[g["t"]]; A3=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1)/6; [np.add.at(alan,g["t"][:,i],A3) for i in range(3)]; w=w*alan
 w=w*(1+2.2*np.exp(-(np.linalg.norm(p[:,:2]-np.array([18.7,155.4]),axis=1)/2.6)**2)); w=w*(0.35+1.3*(np.sin(p[:,0]*1.9+np.sin(p[:,1]*1.1)*2)*np.sin(p[:,1]*2.3+1)*0.5+0.5)**1.5); i=r.choice(len(p),36000,p=w/w.sum()); T=q[r.integers(0,1,36000)]; yer=p[i].copy(); u=r.uniform(-.03,.03,(len(i),2)); n=g["n"][i]; yer[:,:2]+=u; yer[:,2]-=(n[:,0]*u[:,0]+n[:,1]*u[:,1])/n[:,2]
 # the graves' own ground is only a strip: beyond its edge the leaves lie on the yard, as far as the house and the garden wall
-yk=json.load(open(O+"yuk.json")); YK=np.fromfile(O+"yuk.bin",np.int16).reshape(yk["boy"],yk["en"])/1000; x_=np.vstack([np.c_[r.uniform(-24,26,400000),r.uniform(132,172,400000)],np.c_[r.uniform(15.5,24,34000),r.uniform(150.5,161,34000)]]); dm=cKDTree(MY).query(x_)[0]; dt=cKDTree(p[::3,:2]).query(x_)[0]
+yk=json.load(open(O+"yuk.json")); YK=np.fromfile(O+"yuk.bin",np.int16).reshape(yk["boy"],yk["en"])/1000; x_=np.vstack([np.c_[r.uniform(-24,26,400000),r.uniform(132,172,400000)],np.c_[r.uniform(15.0,21.0,62000),r.uniform(151.0,159.5,62000)]]); dm=cKDTree(MY).query(x_)[0]; dt=cKDTree(p[::3,:2]).query(x_)[0]
 acik_=np.zeros(len(x_),bool)
 for m in mz: u_=np.array(m["u"][:2],float); u_/=np.linalg.norm(u_); q_=x_-np.array(m["yer"][:2]); acik_|=(np.abs(q_@u_)<m["boy"]/2+0.25)&(np.abs(q_@np.array([-u_[1],u_[0]]))<m["en"]/2+0.25)
 kon=~acik_&(dt>0.10)&(r.uniform(size=len(x_))<0.55*np.exp(-(dm/6.0)**4)*(0.35+0.65*np.sin(x_[:,0]*1.7+np.sin(x_[:,1]*1.3)*2)**2)); x_=x_[kon]; u0=(x_-np.array(yk["kose"][:2]))/yk["adim"]; ic_=(u0[:,0]>1)&(u0[:,1]>1)&(u0[:,0]<yk["en"]-3)&(u0[:,1]<yk["boy"]-3); x_,u0=x_[ic_],u0[ic_]; k0=np.floor(u0).astype(int); fr=u0-k0
@@ -41,7 +41,7 @@ for k_ in r.permutation(len(q_)):
     if all(np.hypot(*(q_[k_,:2]-q_[j_,:2]))>0.16 for j_ in sec_): sec_.append(k_)
     if len(sec_)>=5: break
 sec_=[]; YUZEN_=len(sec_); yer=yer if not sec_ else np.vstack([yer,np.c_[q_[sec_,:2],np.full(len(sec_),5.0715)]])
-kim=r.choice(len(L),len(yer),p=np.array([0.45 if l["cop"] else 1.0 for l in L])/sum(0.45 if l["cop"] else 1.0 for l in L)); aci=r.uniform(0,6.283,len(yer)); kivrik=np.minimum(r.gamma(2.0,0.075,len(yer)),0.30); yat=np.minimum(np.abs(r.normal(0,0.07,len(yer))),0.16); yon=r.uniform(0,6.283,len(yer)); ol=r.uniform(0.40,0.68,len(yer)); ust_=slice(len(yer)-YUZEN_,None); kivrik[ust_]*=0.5; yat[ust_]=0
+kim=r.choice(len(L),len(yer),p=np.array([0.45 if l["cop"] else 1.0 for l in L])/sum(0.45 if l["cop"] else 1.0 for l in L)); aci=r.uniform(0,6.283,len(yer)); kivrik=np.minimum(r.gamma(1.8,0.10,len(yer)),0.36); yat=np.minimum(np.abs(r.normal(0,0.07,len(yer))),0.16); yon=r.uniform(0,6.283,len(yer)); ol=r.uniform(0.40,0.68,len(yer)); ust_=slice(len(yer)-YUZEN_,None); kivrik[ust_]*=0.5; yat[ust_]=0
 def orgu(sec,m):
     a,b=np.meshgrid(np.linspace(-.5,.5,m+1),np.linspace(-.5,.5,m+1)); a,b=a.ravel(),b.ravel(); k=np.arange((m+1)**2).reshape(m+1,m+1); t0=np.stack([k[:-1,:-1],k[:-1,1:],k[1:,1:],k[:-1,:-1],k[1:,1:],k[1:,:-1]],-1).reshape(-1,3); P,Q,U=[],[],[]
     for j in sec:

@@ -6,6 +6,7 @@ await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const [kok, cikti] = process.argv.slice(2), oku = (ad, tur) => { const b = readFileSync(`${kok}/${ad}`); return new tur(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 const HATA = [0.0025, 0.008, 0.024, 0.07, 0.2], ETEK = [0.02, 0.03, 0.05, 0.12, 0.3], liste = JSON.parse(readFileSync(`${kok}/parca.json`, 'utf8'));
 for (const [aile, adlar] of Object.entries(liste)) {
+  const tahta = aile === 'tahta', ince = tahta ? 0.16 : 1;  // a board is thin and seen from a hand's breadth
   const parca = [], dizin = []; let yer = 0; const top = [0, 0, 0, 0, 0, 0];
   for (const ad of adlar) {
     const p = oku(`${ad}_p.ham`, Float32Array), n = oku(`${ad}_n.ham`, Float32Array), uv = oku(`${ad}_uv.ham`, Float32Array), ek = oku(`${ad}_e.ham`, Uint8Array), ilk = oku(`${ad}_t.ham`, Uint32Array), N = p.length / 3;
@@ -20,9 +21,9 @@ for (const [aile, adlar] of Object.entries(liste)) {
       duzeyler.push({ nokta: kac, ucgen: son.length / 3, yer, kisa, hata: +hata.toFixed(5) }); top[k] += son.length / 3; yer += b.byteLength + ucgen.byteLength + dolgu;
     };
     for (const [k, e] of HATA.entries()) {
-      const [idx, hata] = MeshoptSimplifier.simplify(once, p, 3, 0, aile === 'kil' && !k ? 0.0005 : e, ['ErrorAbsolute']); once = new Uint32Array(idx); const kenar = new Map();
+      const [idx, hata] = tahta ? MeshoptSimplifier.simplifyWithAttributes(once, p, 3, n, 3, [0.004, 0.004, 0.004], null, 0, [0.0011, 0.0022, 0.004, 0.007, 0.012][k], ['ErrorAbsolute']) : MeshoptSimplifier.simplify(once, p, 3, 0, aile === 'kil' && !k ? 0.0005 : e, ['ErrorAbsolute']); /* a board's worn arris keeps its shading */ once = new Uint32Array(idx); const kenar = new Map();
       for (let i = 0; i < idx.length; i += 3) for (let j = 0; j < 3; j++) { const a = idx[i + j], b = idx[i + (j + 1) % 3], ad_ = a < b ? a * N + b : b * N + a; if (kenar.has(ad_)) kenar.delete(ad_); else kenar.set(ad_, [a, b]); }
-      if (k === 2) { const G = Float32Array.from(p, (x, i) => x - n[i] * 0.02); yaz(G, n, uv, ek, Array.from(idx), hata, 5); duzeyler.golge = duzeyler.pop(); }
+      if (k === 2) { const G = Float32Array.from(p, (x, i) => x - n[i] * 0.02 * ince); yaz(G, n, uv, ek, Array.from(idx), hata, 5); duzeyler.golge = duzeyler.pop(); }
       const P = Array.from(p), Q = Array.from(n), U = Array.from(uv), E = Array.from(ek), T = Array.from(idx), alt = new Map();
       const asagi = (a) => { let j = alt.get(a); if (j === undefined) { j = P.length / 3; alt.set(a, j); P.push(p[3 * a] - n[3 * a] * ETEK[k], p[3 * a + 1] - n[3 * a + 1] * ETEK[k], p[3 * a + 2] - n[3 * a + 2] * ETEK[k]); Q.push(n[3 * a], n[3 * a + 1], n[3 * a + 2]); U.push(uv[2 * a], uv[2 * a + 1]); E.push(ek[4 * a], ek[4 * a + 1], ek[4 * a + 2], ek[4 * a + 3]); } return j; };
       for (const [a, b] of kenar.values()) { const c = asagi(a), d = asagi(b); T.push(a, c, b, b, c, d); }

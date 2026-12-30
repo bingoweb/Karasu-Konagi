@@ -1,4 +1,4 @@
-// The shore as the visitor finds it: the living lake behind the opening, the way in out of the dark, his walk, the pause, and the fog that takes him where the shore ends (docs/ODALAR.md, D1).
+// The game as the visitor finds it: the living lake behind the opening, the way in out of the dark, his walk along the shore (docs/ODALAR.md, D1), the dark in which he leaves the lake, and the forest road (D2).
 import { Vector3, type WebGPURenderer } from 'three/webgpu';
 import { Arayuz } from '../arayuz/arayuz.ts';
 import { arizaGoster } from '../ariza.ts';
@@ -6,19 +6,21 @@ import { ANAHTAR, ayarlariOku, hareketTercihiDegisti, pikselOrani, type Ayarlar 
 import { Girdiler, isaretciKilidi } from '../giris/girdi.ts';
 import { cizerKur, kartBitsin, yanYanaDerle } from '../goruntu/cizer.ts';
 import { tr } from '../metin/tr.ts';
+import type { yoluGez } from '../orman/gezdir.ts';
+import type { Orman } from '../orman/kur.ts';
 import { GOZ_BOYU, gezdirKur } from './gezdir.ts';
-import { beklenenBayt, gelenBayt, parcalariBirak } from './kok.ts';
-import { kiyiyiKur, type An } from './kur.ts';
+import { YOL, beklenenBayt, gelenBayt, onceden, parcalariBirak } from './kok.ts';
+import { kiyiyiKur, type An, type Kiyi } from './kur.ts';
 import { gorus, olcekKur, HEDEF } from './olcek.ts';
 import { engelOku, oynaKur } from './oyna.ts';
 import { sesKur, type Ses } from './ses.ts';
 
 type Durum = 'acilis' | 'gezi' | 'durak';
 const ACILIS = { yer: [-2.2, -17.5, 1.9], hedef: [0.7, 0, 0.7], dar: 25 / 40 } as const;  // behind the opening one looks from over the drowned car along its light, through a longer lens
-const SON = 9.6;                                          // metres inland: from here on the fog closes over him
+const SON = 9.0;                                          // metres inland: from here on the wood takes him
 const NOKTA = { dusuk: 1280 * 720, orta: 1600 * 900, yuksek: 1920 * 1080 };  // so many points a picture has at most; finer screens show it a little larger
 const YOLDA = 3;                                          // so many pictures may wait for the card at once: behind the closed curtain nothing shows them, and unasked they would pile up for seconds
-const SINIR = { karar: 0.9, dur: 0.7, ac: 2.6, son: 3.2, yazi: 5.5 } as const;  // seconds: into the dark, in the dark, out of it; into the fog at the end; how long its word stands
+const SINIR = { karar: 0.9, dur: 0.7, ac: 2.6, son: 3.2, yazi: 5.5, orman: 2.2, enaz: 7 } as const;  // seconds: into the dark, in the dark, out of it; into the dark at the end; how long its word stands; from the lake into the dark before the wood, and how long that lasts at least
 
 const bekle = (sn: number): Promise<void> => new Promise((r) => { setTimeout(r, sn * 1000); });
 
@@ -31,7 +33,8 @@ export async function kiyiyiBaslat(tuval: HTMLCanvasElement): Promise<void> {
   try { await ac(tuval, cizer, kesici); } catch (hata) { kesici.abort(); void cizer.setAnimationLoop(null); throw hata; }
 }
 
-async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: AbortController): Promise<void> {
+async function ac(tuval: HTMLCanvasElement, ilkCizer: WebGPURenderer, kesici: AbortController): Promise<void> {
+  let cizer = ilkCizer, birakilan = false;  // between two places there is none
   const { signal } = kesici, kok = document.documentElement, yukleniyor = document.querySelector('.yukleniyor');
   const hareketSorgusu = matchMedia('(prefers-reduced-motion: reduce)'), dokunmatik = matchMedia('(pointer: coarse)').matches;
   let sistemHareketi = hareketSorgusu.matches, ayarlar: Ayarlar = ayarlariOku(localStorage.getItem(ANAHTAR), sistemHareketi);
@@ -39,12 +42,15 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   // Whatever fails from here on ends it: the loop stops, the visitor is told and can reload. A device can be lost while all is still coming, too.
   let ses: Ses | null = null, kayip = false;
   const dusur = (ileti: string, neden: unknown): void => {
-    kayip = true; kesici.abort(); void cizer.setAnimationLoop(null); void ses?.baglam.suspend();
+    kayip = true; kesici.abort(); if (!birakilan) void cizer.setAnimationLoop(null); void ses?.baglam.suspend();
     if (document.pointerLockElement) document.exitPointerLock();
     arizaGoster(ileti, neden);
   };
-  const varsayilanKayip = cizer.onDeviceLost;
-  cizer.onDeviceLost = (bilgi) => { varsayilanKayip.call(cizer, bilgi); dusur(tr.deviceLost, new Error(`${bilgi.api} device lost: ${bilgi.message}`)); };
+  const bekcile = (c: WebGPURenderer): void => {
+    const varsayilan = c.onDeviceLost;
+    c.onDeviceLost = (bilgi) => { if (c !== cizer || birakilan) return; varsayilan.call(c, bilgi); dusur(tr.deviceLost, new Error(`${bilgi.api} device lost: ${bilgi.message}`)); };
+  };
+  bekcile(cizer);
 
   // while it comes one sees that it comes
   const sayac = setInterval(() => { if (yukleniyor) yukleniyor.textContent = `${tr.shore.loading} ${[gelenBayt(), beklenenBayt()].filter((b, i) => i === 0 || b > 0).map((b) => Math.round(b / 1048576)).join(' / ')} MB`; }, 250);
@@ -57,7 +63,8 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   };
   let o = olculer(), bakisi = gorus(o.en, o.boy);
   cizer.setSize(o.en, o.boy, false);
-  const [K, engel] = await Promise.all([kiyiyiKur(cizer, o), engelOku()]);
+  let kiyi: Kiyi | null = null, orman: { R: Orman; gezen: ReturnType<typeof yoluGez> } | null = null;  // where he is: only one of them is there at a time
+  const engel = await Promise.all([kiyiyiKur(cizer, o).then((k) => { kiyi = k; }), engelOku()]).then(([, e]) => e);
   clearInterval(sayac);
   if (kayip) return;
 
@@ -105,18 +112,19 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     if (gecis) return;
     gecis = true;
     // only a touch or a key lets a page make a sound: now is the moment
-    sesSozu ??= sesKur().then((s) => { parcalariBirak(); ses = s; s.duzey(0); s.yazdir((y) => { if (ayarlar.yaziliSes && durum === 'gezi') arayuz.duyulanYaz(y); }); }).catch((hata: unknown) => { sesSozu = null; console.error(hata); });
+    const acilan = sesSozu ??= sesKur().then((s) => { parcalariBirak(); void onceden(YOL); ses = s; s.duzey(0); s.yazdir((y) => { if (ayarlar.yaziliSes && durum === 'gezi') arayuz.duyulanYaz(y); }); }).catch((hata: unknown) => { sesSozu = null; console.error(hata); });
     if (!dokunmatik) void isaretciKilidi(tuval);
     await karart(SINIR.karar);
     if (kayip) return;
+    const K = kiyi!;
     yol = oynaKur(K.yerden, K.dal, engel, (y) => { arayuz.eylemYaz(y || null); }, girdiler, () => ayarlar.hareketiAzalt); olcek.bastan();
     gezen = gezdirKur(K, yol, bakisi, true); gezen.simdi(saat);  // so that a pause before the first picture has something to show
     if (import.meta.env.DEV) Object.assign(globalThis, { oyuncu: yol });  // for the tools that walk him
     durumYap('gezi');
-    await Promise.all([bekle(SINIR.dur), Promise.race([sesSozu, bekle(4)]), cizilsin(16)]);
+    await Promise.all([bekle(SINIR.dur), Promise.race([acilan, bekle(4)]), cizilsin(16)]);
     if (kayip) return;
     if (ses) { gezen.sesle(ses); void (ses as Ses).baglam.resume(); (ses as Ses).duzey(ayarlar.ses, 1.2); }
-    else void sesSozu.then(() => { if (ses && gezen) { gezen.sesle(ses); ses.duzey(ayarlar.ses, 1.2); } });
+    else void acilan.then(() => { if (ses && gezen) { gezen.sesle(ses); ses.duzey(ayarlar.ses, 1.2); } });
     gecis = false; girdiler.etkin = durum === 'gezi'; arayuz.kilitIpucu(durum === 'gezi' && !document.pointerLockElement && !dokunmatik);
     aydinlat(ayarlar.hareketiAzalt ? 0.8 : SINIR.ac);
     if (document.hidden) { durumYap('durak'); return; }  // he has turned to something else while it was dark
@@ -130,11 +138,46 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     await karart(son ? SINIR.son : 0.6);
     if (son) { soz.textContent = son; await bekle(SINIR.yazi); }
     if (kayip) return;
-    yol = null; gezen = null; K.bastan(); olcek.bastan(); durumYap('acilis');
+    if (!kiyi) { location.reload(); return; }  // the lake is gone: the page begins anew, its data are at hand
+    yol = null; gezen = null; kiyi.bastan(); olcek.bastan(); durumYap('acilis');
     if (girdiler.egikKilitli) girdiler.egilmeyiDegistir();
     arayuz.egik(false);
     await Promise.all([bekle(0.5), cizilsin(16)]);
     gecis = false; aydinlat(1.2);
+  }
+
+  /** Out of the lake's mist into the wood. The shore is let go before the road is made: no card need hold both. All he has in this dark are his own steps. */
+  async function yolaGec(): Promise<void> {
+    if (gecis || !kiyi) return;
+    gecis = true;
+    const basla = performance.now(), bitik = yol!.G.sonuk.some(([, b]) => b === Infinity);
+    await karart(SINIR.orman);  // he walks on while it grows dark
+    if (kayip) return;
+    girdiler.etkin = false; girdiler.birak(); void cizer.setAnimationLoop(null); arayuz.eylemYaz(null);
+    ses?.sus(3);  // only now: each picture of the lake sets its sounds anew
+    const [{ yoluKur }, { yoluGez: gezdir }, { ormanSesiKur }] = await Promise.all([import('../orman/kur.ts'), import('../orman/gezdir.ts'), import('../orman/ses.ts')]);
+    const duyulan = ses ? await ormanSesiKur(ses.calgi).catch((hata: unknown) => { console.error(hata); return null; }) : null;
+    duyulan?.yurur(); soz.textContent = tr.road.dark;  // half a minute on a slow card: he must not take it for a dead page
+    await kartBitsin(cizer);
+    if (kayip) return;
+    kiyi = null; yol = null; gezen = null; birakilan = true; cizer.dispose();
+    cizer = await cizerKur(tuval); bekcile(cizer); birakilan = false; yolda = 0;
+    o = olculer(); bakisi = gorus(o.en, o.boy); cizer.setSize(o.en, o.boy, false);
+    const R = await yoluKur(cizer, o), gezen_ = gezdir(R, girdiler, bakisi, () => ayarlar.hareketiAzalt, bitik), derlenen = yanYanaDerle(cizer);
+    if (kayip) return;
+    R.isin(saat, gezen_.simdi(saat).an);
+    await derlenen.bitsin();
+    R.tazele(); R.ciz(saat, gezen_.an); await kartBitsin(cizer); parcalariBirak(YOL); parcalariBirak();  // the road has read things of the shore's, too
+    if (kayip) return;
+    orman = { R, gezen: gezen_ }; olcek.bastan(); boyutla(); kok.dataset.camera = 'orman'; onceki = performance.now();
+    if (import.meta.env.DEV) Object.assign(globalThis, { oyuncu: gezen_ });
+    void cizer.setAnimationLoop(kare);
+    await Promise.all([cizilsin(24), bekle(SINIR.enaz - (performance.now() - basla) / 1000)]);
+    if (kayip) return;
+    duyulan?.varildi(); gezen_.sesle(duyulan);
+    gecis = false; girdiler.etkin = durum === 'gezi'; arayuz.kilitIpucu(durum === 'gezi' && !document.pointerLockElement && !dokunmatik);
+    aydinlat(ayarlar.hareketiAzalt ? 0.8 : SINIR.ac);
+    if (document.hidden) durumYap('durak');
   }
 
   document.addEventListener('pointerlockchange', () => {
@@ -144,14 +187,18 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   }, { signal });
   globalThis.addEventListener('keydown', (e) => { if (e.key === 'Escape' && durum === 'gezi' && !gecis && !document.pointerLockElement) durumYap('durak'); }, { signal });
   document.addEventListener('pointerlockerror', () => { arayuz.kilitIpucu(durum === 'gezi' && !dokunmatik, true); }, { signal });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && durum === 'gezi' && !gecis) durumYap('durak'); }, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (gecis) void (document.hidden ? ses?.baglam.suspend() : ses?.baglam.resume());  // his steps in the dark wait for him
+    else if (document.hidden && durum === 'gezi') durumYap('durak');
+  }, { signal });
 
   function boyutla(): void {
+    if (!kiyi && !orman) return;  // between two places: the next one asks for the window itself
     const { en, boy } = o;
     o = olculer(); bakisi = gorus(o.en, o.boy);
     if (o.en !== en || o.boy !== boy) cizer.setSize(o.en, o.boy, false);
-    K.boyutla(o);
-    if (gezen) Object.assign(gezen.an, bakisi);
+    (orman?.R ?? kiyi)!.boyutla(o);
+    for (const g of [gezen, orman?.gezen]) if (g) Object.assign(g.an, bakisi);
     kok.dataset.olcek = o.olcek.toFixed(2); ciz = 16;  // as many as its smoothing needs to be still
   }
   let bekleyen = 0;
@@ -170,16 +217,24 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     return acilista;
   };
 
-  // ---- what he meets only later is drawn once before he starts, in the dark: the first look at a thing makes its card's programs, and would hold him up on his way
-  const bakarken = (yer: readonly [number, number, number], hedef: readonly [number, number, number], once?: () => void) => (): An => {
-    once?.();
-    const y = new Vector3(...yer);
-    return { ...acilista, ...bakisi, yer: y, arka: y.clone().sub(new Vector3(...hedef)).normalize(), duvar: 1, adim: 0 };
-  };
-  const bakislar: (() => An)[] = [
-    bakarken([3.55, -7.6, 1.4], [1.35, -10.7, 0.5]), bakarken([0, -3.9, 1.4], [0, 1, 1]), bakarken([0.6, 0.1, 0.4], [1.1, 0.75, 0.07], () => { K.kol.goster(true); }), bakarken([7.9, -1.9, 0.5], [9.5, -1.2, 0.3]),
-    bakarken([0.2, 4.6, 1.8], [0, 0.4, 0.4], () => { K.baslar(true); K.hal(true); }), bakarken([-0.75, -0.9, 0.8], [-0.4, 1.1, 0.05]), bakarken([...ACILIS.yer], [...ACILIS.hedef], () => { K.bastan(); }),
-  ];
+  /** What he meets only later is drawn once before he starts, in the dark: the first look at a thing makes its card's programs, and would hold him up on his way. Nothing that lives longer than this may hold the lake. */
+  async function isit(K: Kiyi): Promise<void> {
+    const bakarken = (yer: readonly [number, number, number], hedef: readonly [number, number, number], once?: () => void) => (): An => {
+      once?.();
+      const y = new Vector3(...yer);
+      return { ...acilista, ...bakisi, yer: y, arka: y.clone().sub(new Vector3(...hedef)).normalize(), duvar: 1, adim: 0 };
+    };
+    const bakislar: (() => An)[] = [
+      bakarken([3.55, -7.6, 1.4], [1.35, -10.7, 0.5]), bakarken([0, -3.9, 1.4], [0, 1, 1]), bakarken([0.6, 0.1, 0.4], [1.1, 0.75, 0.07], () => { K.kol.goster(true); }), bakarken([7.9, -1.9, 0.5], [9.5, -1.2, 0.3]),
+      bakarken([0.2, 4.6, 1.8], [0, 0.4, 0.4], () => { K.baslar(true); K.hal(true); }), bakarken([-0.75, -0.9, 0.8], [-0.4, 1.1, 0.05]), bakarken([...ACILIS.yer], [...ACILIS.hedef], () => { K.bastan(); }),
+    ];
+    // First every program is asked for, then all of them are made at once, then each look is drawn as it is.
+    const derlenen = yanYanaDerle(cizer);
+    for (const bir of bakislar) { K.unut(); K.ciz(0, bir()); await bekle(0); }
+    await derlenen.bitsin();
+    K.tazele();  // what was reckoned without its program is missing
+    for (const bir of bakislar) { if (kayip) return; K.unut(); K.ciz(0, bir()); await kartBitsin(cizer); }
+  }
 
   // ---- the loop
   let onceki = performance.now(), sonYazim = 0, sayilan = 0, yolda = 0;
@@ -192,10 +247,21 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     if (durum === 'durak' && ciz <= 0) return;
     ciz--;
     if (durum !== 'durak') saat += dt;
-    const an = gezen && durum !== 'acilis' ? durum === 'durak' ? gezen.an : gezen.simdi(saat) : acilisAni(saat);
-    K.ciz(saat, an); cizilen++; sayilan++; yolda++;
+    let an: Pick<An, 'yer' | 'arka'>, bitti_ = false;
+    if (orman) {
+      const g = orman.gezen; an = g.an;
+      if (durum !== 'durak') bitti_ = g.simdi(saat).bitti;
+      orman.R.ciz(saat, g.an);
+    } else if (kiyi) {
+      const a = gezen && durum !== 'acilis' ? durum === 'durak' ? gezen.an : gezen.simdi(saat) : acilisAni(saat); an = a;
+      kiyi.ciz(saat, a);
+    } else return;
+    cizilen++; sayilan++; yolda++;
     void kartBitsin(cizer).then(bitti, bitti);
-    if (durum === 'gezi' && !gecis && an.yer.y > SON) void cik(tr.shore.more).catch(bozuldu);
+    if (durum === 'gezi' && !gecis) {
+      if (bitti_) void cik(tr.road.more).catch(bozuldu);
+      else if (kiyi && an.yer.y > SON && yol?.elinde(saat)) void yolaGec().catch(bozuldu);
+    }
     if (durum !== 'durak' && !gecis && olcek.kare(gecen, HEDEF[ayarlar.kalite]) !== null) boyutla();
     if (simdi - sonYazim >= 250) {
       kok.dataset.hiz = (1000 * sayilan / (simdi - sonYazim)).toFixed(1); sonYazim = simdi; sayilan = 0;
@@ -204,12 +270,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   };
 
   durumYap('acilis'); kok.dataset.camera = 'kiyi'; kok.dataset.olcek = o.olcek.toFixed(2);
-  // First every program is asked for, then all of them are made at once, then each look is drawn as it is.
-  const derlenen = yanYanaDerle(cizer);
-  for (const bir of bakislar) { K.unut(); K.ciz(0, bir()); await bekle(0); }
-  await derlenen.bitsin();
-  K.tazele();  // what was reckoned without its program is missing
-  for (const bir of bakislar) { if (kayip) return; K.unut(); K.ciz(0, bir()); await kartBitsin(cizer); }
+  await isit(kiyi!);
   if (kayip) return;
   void cizer.setAnimationLoop(kare);
   // Ready once its first pictures have settled; until then it stays dark.

@@ -2,6 +2,7 @@
 import {
   AddEquation, BufferAttribute, ClampToEdgeWrapping, CustomBlending, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
 } from 'three/webgpu';
+import { kesik } from '../goruntu/kesik.ts';
 import { abs, atan, attribute, cameraPosition, clamp, cos, cross, dFdx, dFdy, Discard, dot, exp, float, floor, Fn, fract, If, int, interleavedGradientNoise, inverseSqrt, length, max, mix, mod, normalize, positionWorld, pow, reflect, screenCoordinate, select, sin, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { LEVHANIN, levhaAgi, levhaMalzemesi } from './agac.ts';
 import { suyunAynasi } from './isik.ts';
@@ -237,7 +238,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         return normalize(duz.add(T.mul(kat).mul(s.x).add(B.mul(kat).mul(s.y)).mul(k)));
       };
       if (tur === 'igne') {
-        If(oyuk(dokular[0]!, uv_, interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(0.8).add(0.1)), () => { Discard(); });
+        If(oyuk(dokular[0]!, uv_, kesik(interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))), 0.1, 0.9)), () => { Discard(); });
         const c = texture(dokular[0]!, uv_).xyz, s = texture(dokular[1]!, uv_).toVar(), tek = tekil();
         return igneBoya(b, P, yaslan(s.xy.mul(2).sub(1), uv_, 0.8), duz, c.mul(kalan ?? mix(float(0.55), float(0.85), tek)), s.z.mul(0.8).add(0.1), b.asili === 'baslik' ? vec3(c.y.mul(0.5).min(0.03)) : b.telli ? vec3(c.y.mul(b.telli).min(0.03)) : vec3(0.03));
       }

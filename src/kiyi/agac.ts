@@ -1,6 +1,7 @@
 // Trees that stand far off: pictures of each kind from twelve sides, one put up where each tree stands and turned to whoever looks; every point is moved to where its leaf really hangs,
 // so that a crown keeps its depth when one walks past it.
 import { ClampToEdgeWrapping, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, Mesh, NodeMaterial, type PerspectiveCamera, type Texture } from 'three/webgpu';
+import { kesik } from '../goruntu/kesik.ts';
 import { Discard, Fn, If, abs, atan, attribute, cameraPosition, clamp, dFdx, dFdy, dot, exp, float, floor, fract, int, length, log2, max, mix, normalize, positionWorld, select, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { KOK, json } from './kok.ts';
 import { hamResim } from './resim.ts';
@@ -42,7 +43,7 @@ export function levhaMalzemesi(o: Levha): NodeMaterial {
     const u = yeri(q).toVar(), icinde = u.x.greaterThan(0).and(u.x.lessThan(1)).and(u.y.greaterThan(0)).and(u.y.lessThan(1));
     const a_ = (A.sample(u) as any).depth(kat).level(duzey).toVar(), P = evrende(q, a0, a1, a2).add(yer).toVar();
     const uzak = length(P.sub(cameraPosition)).toVar(), gorunur = o.gorunur(uzak, length(yer.xy.sub(cameraPosition.xy)));
-    If(icinde.not().or(a_.a.mul(gorunur).lessThan(g.mul(0.94).add(0.03))), () => { Discard(); });
+    If(icinde.not().or(a_.a.mul(gorunur).lessThan(kesik(g, 0.03, 0.97))), () => { Discard(); });
     const b_ = (B.sample(u) as any).depth(kat).level(duzey).toVar(), s = b_.xy.mul(2).sub(1).toVar(), on = sqrt(max(float(1).sub(dot(s, s)), 0.02));
     const n = normalize(evrende(vec3(sag.mul(s.x).add(one.mul(on)), s.y), a0, a1, a2)).toVar();
     boya.assign(o.boya({ P, n, a: a_, b: b_, yer }));

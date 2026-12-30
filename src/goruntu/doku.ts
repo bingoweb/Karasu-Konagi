@@ -123,6 +123,15 @@ export function dokuYap(en: number, boy: number, katlar: readonly Kat[], renk: b
   // one pair for all the sheets: a hundred and twenty of them would lie on the card at once
   const [uc, tek] = katlar.some((k) => k.dorduncu) ? [0, 1].map(() => cihaz.createTexture({ size: [en, boy], format: 'rgba8unorm', usage: U.TEXTURE_BINDING | U.COPY_DST | U.RENDER_ATTACHMENT })) : [];
   if (uc && tek) silinecek.push(uc, tek);
+  // a picture out of which several sheets are cut goes to the card once: the browser sends the whole of it each time, whatever is asked of it
+  const sefer = new Map<ImageBitmap, number>(), butun = new Map<ImageBitmap, GPUTexture>();
+  for (const { resim, dorduncu } of katlar) for (const r of [resim, dorduncu]) if (r && !(r instanceof Uint8Array)) sefer.set(r, (sefer.get(r) ?? 0) + 1);
+  for (const [r, kez] of sefer) {
+    if (kez < 2 || Math.max(r.width, r.height) > cihaz.limits.maxTextureDimension2D) continue;
+    const t = cihaz.createTexture({ size: [r.width, r.height], format: 'rgba8unorm', usage: U.COPY_SRC | U.COPY_DST | U.RENDER_ATTACHMENT });
+    cihaz.queue.copyExternalImageToTexture({ source: r }, { texture: t }, [r.width, r.height]);
+    butun.set(r, t); silinecek.push(t);
+  }
   let blok: GPUBuffer | null = null, olcu: GPUBuffer | null = null;
   if (paketler) {
     blok = cihaz.createBuffer({ size: toplam * 16, usage: B.STORAGE | B.COPY_SRC });
@@ -132,11 +141,13 @@ export function dokuYap(en: number, boy: number, katlar: readonly Kat[], renk: b
     cihaz.queue.writeBuffer(olcu, 0, sayi); silinecek.push(blok, olcu);
   }
   katlar.forEach((kat, z) => {
+    const k = cihaz.createCommandEncoder();
     const koy = (t: GPUTexture, r: Kat['resim']): void => {
-      if (r instanceof Uint8Array) cihaz.queue.writeTexture({ texture: t }, r, { bytesPerRow: en * 4, rowsPerImage: boy }, [en, boy]);
+      const b = r instanceof Uint8Array ? undefined : butun.get(r);
+      if (b) k.copyTextureToTexture({ texture: b, origin: [...(kat.bas ?? [0, 0])] }, { texture: t }, [en, boy]);
+      else if (r instanceof Uint8Array) cihaz.queue.writeTexture({ texture: t }, r, { bytesPerRow: en * 4, rowsPerImage: boy }, [en, boy]);
       else cihaz.queue.copyExternalImageToTexture({ source: r, origin: [...(kat.bas ?? [0, 0])] }, { texture: t }, [en, boy]);
     };
-    const k = cihaz.createCommandEncoder();
     if (kat.dorduncu && uc && tek) {
       koy(uc, kat.resim); koy(tek, kat.dorduncu);
       gec(k, kart!.dorduncu, [uc.createView(), tek.createView(), duz(ara, 0)], en, boy);

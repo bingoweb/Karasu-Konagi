@@ -11,16 +11,15 @@ import { yanis, type Sonuk } from '../kiyi/far.ts';
 import { fenerKur } from '../kiyi/fener.ts';
 import { gokKur } from '../kiyi/gok.ts';
 import { ayKaroKur, golgeKur } from '../kiyi/golge.ts';
-import { KOK, ikili, json } from '../kiyi/kok.ts';
+import { KOK, YOL, ikili, json } from '../kiyi/kok.ts';
 import { kolKur } from '../kiyi/kol.ts';
 import type { Hava, Sahne } from '../kiyi/sis.ts';
+import { cizgiKur } from './gezi.ts';
 import { isikKur } from './isik.ts';
 import type { Duran } from './oluler.ts';
 import { ALEVDE, sisKur } from './sis.ts';
 import { zeminKur } from './zemin.ts';
 
-/** Where the road's own data lies; what it shares with the shore comes from there. */
-export const YOL: string = import.meta.env.VITE_ORMAN ?? `${import.meta.env.BASE_URL}varlik/orman/`;
 type Uc = [number, number, number];
 /** One moment of the road: who looks from where, and how the lamps burn. */
 export interface An {
@@ -30,6 +29,7 @@ export interface An {
   yaprakta?: number;                                            // how strongly the bright fog shines through leaves and thin cloth at this place (default 1)
   alisir?: number;                                              // square metres: how far his eye has settled to what his own lantern lights at arm's length, so that the wood behind it is not lost
   yigin?: number;                                               // how thick the bank of fog stands round that lantern: 1, thinner when he is close to it
+  obur?: { x: number; y: number; yigin: number };              // the second bank: where that lantern has just been, or is about to be
   yer: Vector3; arka: Vector3; ax: number; ay: number;          // his eyes, the way behind him, how far he sees aside and up on every metre
   boy: number; adim: number; pay: number; salinim: number;      // for his shadow, as at the shore
   poz: number; watt: number; volt: number; sonuk: Sonuk; gece: number;
@@ -85,13 +85,7 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
     const u = Math.min(Math.max((x - Y.kose[0]) / Y.adim, 0), Y.en - 1.001), v = Math.min(Math.max((y - Y.kose[1]) / Y.adim, 0), Y.boy - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, z = (p: number, q: number): number => yuk[q * Y.en + p]! / 1000;
     return (z(i, j) * (1 - a) + z(i + 1, j) * a) * (1 - b) + (z(i, j + 1) * (1 - a) + z(i + 1, j + 1) * a) * b;
   };
-  /** The road's middle after so many metres, and the way it runs there. */
-  const yolda = (s: number): { x: number; y: number; tx: number; ty: number } => {
-    const u = Math.min(Math.max(s / zemin.her, 0), zemin.C.length - 1.001), i = Math.floor(u), a = u - i, [p, q] = [zemin.C[i]!, zemin.C[i + 1]!], [t, r] = [zemin.T[i]!, zemin.T[i + 1]!];
-    return { x: p[0] + (q[0] - p[0]) * a, y: p[1] + (q[1] - p[1]) * a, tx: t[0] + (r[0] - t[0]) * a, ty: t[1] + (r[1] - t[1]) * a };
-  };
-  /** How far along the road the place lies. */
-  const nerede = (x: number, y: number): number => { let en = 1e9, at = 0; for (const [i, c] of zemin.C.entries()) { const d = Math.hypot(c[0] - x, c[1] - y); if (d < en) { en = d; at = i; } } return at * zemin.her; };
+  const cizgi = cizgiKur(zemin.C, zemin.T, zemin.her), { yolda } = cizgi;
 
   // the flames are laid over the finished light, wherever nothing stands before them
   if (isik.sonra) for (const f of fenerler) { const m = f.alev.material as NodeMaterial, ates = m.fragmentNode; m.fragmentNode = Fn(() => { If(isik.sonra!.arkada(positionWorld), () => { Discard(); }); return ates; })(); }
@@ -127,7 +121,7 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
     cizim.bak({ yer: a.yer, sag, yukari, arka: a.arka, ax: a.ax, ay: a.ay }); sis.dur(a.yer, a.adim, a.pay, a.boy, a.salinim); sis.ilerle(24 + esinti * t, k, 24 + t);
     const far = (isik.renk.value as Vector3).fromArray(yanis(t, ampul, a.volt, a.sonuk)).multiplyScalar(farla);
     isik.gece.value = a.gece; fener.yan(a.watt, t); uzakFener.yan(a.uzakta, t + 3.7); fener.kare.value = uzakFener.kare.value = kare;
-    sis.alevde.value = a.alevde ?? ALEVDE; sis.yigin.value = a.yigin ?? 1; sis.alisir.value = a.alisir ?? 0; sis.elkis.value = a.elkis ?? 1; sis.yaprakta.value = a.yaprakta ?? 1; sis.renkler.value.set(parlaklik(far), parlaklik(gece) * a.gece, parlaklik(fener.renk.value as Vector3));
+    sis.alevde.value = a.alevde ?? ALEVDE; sis.yigin.value = a.yigin ?? 1; if (a.obur) sis.obur.value.set(a.obur.x, a.obur.y, a.obur.yigin); sis.alisir.value = a.alisir ?? 0; sis.elkis.value = a.elkis ?? 1; sis.yaprakta.value = a.yaprakta ?? 1; sis.renkler.value.set(parlaklik(far), parlaklik(gece) * a.gece, parlaklik(fener.renk.value as Vector3));
     for (const f of fenerler) f.alev.renderOrder = -a.yer.distanceTo(f.yer.value);  // the nearer flame over the farther
     cizer.info.reset(); sis.hazirla(cizer, k === 0 || eski);
     if (k === 0 || eski) { esya.sec('golge', golgeler, golge.kamera, golge.boy * 2); golge.ciz(cizer, golgeler); }
@@ -140,7 +134,7 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
   };
   sis.golgesi.far = (q: any): any => golge.siste(q);
   return {
-    sahne, sis, isik, fener, uzakFener, esya, kol, tasinan, dunya, yerden, yolda, nerede, ciz,
+    sahne, sis, isik, fener, uzakFener, esya, kol, tasinan, dunya, yerden, cizgi, yolda, ciz,
     /** The first picture: everything is drawn once, wherever it stands, so that no program is left to be made while he walks; to be followed by `tazele`. */
     isin: (t: number, a: An): void => { esya.isit(true); ciz(t, a); esya.isit(false); }, birak, dursun, diz, baksin, golgesi: sis.elinde,
     bebek: (t: number, egik: number, siste: number): number => { if (cizim.dolu()) bebek.olc(cizim.hedef('isik').texture, cizim.kacinci()); return bebek.simdi(t, egik, siste); }, olcum: bebek.olcum,

@@ -1,6 +1,7 @@
 // What he hears on the shore: real recordings (docs/KAYNAKLAR.md, cut by ses_ver.py), each from where it sounds and as loud as he stands to it. No music: a lake, dry reeds, a tired
 // lamp, his own steps and breath; and when all is dark, from very far, somebody beats washing.
 import { tr } from '../metin/tr.ts';
+import { ara, calgiKur, db, type Tablo } from './calgi.ts';
 import { KOK, ikili, json } from './kok.ts';
 
 /** All that the ears need to know of a moment. */
@@ -11,66 +12,28 @@ export interface Duyulan {
   korku: number; sondu: boolean;                                        // how frightened he breathes (0 to 1); the lamp is out for good
 }
 type Yer = readonly [number, number, number];
-const db = (v: number): number => 10 ** (v / 20);
-const ara = (x: number, X: readonly number[], Y: readonly number[]): number => { const i = X.findIndex((a) => a > x); if (i < 0) return Y.at(-1)!; if (i === 0) return Y[0]!; return Y[i - 1]! + (Y[i]! - Y[i - 1]!) * (x - X[i - 1]!) / (X[i]! - X[i - 1]!); };
 const LAMBA: Yer = [-0.55, -10.5, 0.78], DAL: Yer = [2.27, -10.16, 0.4], KARSI: Yer = [46, -118, 1.5];
 const DAMLALAR = [[2.284, -10.10, 0.55, 6], [0.62, -10.62, 1.9, 8], [3.07, -10.58, 3.1, 8], [9.365, -1.205, 0.55, 5]] as const;  // where drops fall into the lake, and when (gol.ts draws their rings)
-const DUZEY = 9, DOSYA = -28;  // decibels: how loud the whole is; how loud each single sound lies in the file
 
 export type Ses = Awaited<ReturnType<typeof sesKur>>;
 export async function sesKur() {
-  const B = new AudioContext({ latencyHint: 'interactive' }), oku = async (ad: string): Promise<AudioBuffer> => B.decodeAudioData(await ikili(`${KOK}ses/${ad}.m4a`));
-  const [tablo, gol, saz, derin, far, vurus] = await Promise.all([json(`${KOK}ses/ses.json`) as Promise<Record<string, [number, number][]>>, oku('gol'), oku('saz'), oku('derin'), oku('far'), oku('vurus')]);
-  const kazanc = (v = 1): GainNode => new GainNode(B, { gain: v });
-
-  // the way out: open to the night, or through the wall of fog that lies on his ears; at the very end nothing may be too loud
-  // up to a half everything passes as it is, over that it bends towards -1.2 dB: a splash is quicker than the compressor
-  const egri = Float32Array.from({ length: 2049 }, (_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return Math.sign(x) * (a < 0.5 ? a : 0.5 + 0.37 * Math.tanh((a - 0.5) / 0.37)); });
-  const tavan_ = new WaveShaperNode(B, { curve: egri, oversample: '4x' });
-  const son = new DynamicsCompressorNode(B, { threshold: -7, knee: 5, ratio: 12, attack: 0.002, release: 0.18 }), genel = kazanc(db(DUZEY)), hepsi = kazanc(), acik = kazanc(), bogul = kazanc(0);
-  hepsi.connect(acik).connect(genel); hepsi.connect(new BiquadFilterNode(B, { type: 'lowpass', frequency: 700, Q: 0.5 })).connect(new BiquadFilterNode(B, { type: 'lowpass', frequency: 1000, Q: 0.5 })).connect(bogul).connect(genel); genel.connect(son).connect(tavan_).connect(B.destination);
-  // what comes back from the far bank and out of the wood
-  const n = Math.round(2.6 * B.sampleRate), oda = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: B.sampleRate });
-  for (const c of [0, 1]) {
-    const v = oda.getChannelData(c), a = Math.exp(-2 * Math.PI * 2600 / B.sampleRate), b = Math.exp(-2 * Math.PI * 180 / B.sampleRate); let alt = 0, taban = 0, e = 0;
-    for (let i = 0; i < n; i++) { const s = i / B.sampleRate, g = Math.exp(-s / 0.55) * Math.min(s / 0.045, 1); alt = alt * a + (Math.random() * 2 - 1) * (1 - a); taban = taban * b + alt * (1 - b); v[i] = (alt - taban) * g; e += v[i]! * v[i]!; }
-    for (let i = 0; i < n; i++) v[i]! *= 0.9 / Math.sqrt(e);
-  }
-  const yanki = new ConvolverNode(B, { buffer: oda, disableNormalization: true }); yanki.connect(hepsi);
-  const yolla = (kaynak: AudioNode, pay: number): void => { kaynak.connect(hepsi); if (pay > 0) { const g = kazanc(pay); kaynak.connect(g).connect(yanki); } };
+  const calgi = calgiKur(), { baglam: B, suren, ayar } = calgi, oku = async (ad: string): Promise<AudioBuffer> => calgi.coz(await ikili(`${KOK}ses/${ad}.m4a`));
+  const [tablo, gol, saz, derin, far, vurus] = await Promise.all([json<Tablo>(`${KOK}ses/ses.json`), oku('gol'), oku('saz'), oku('derin'), oku('far'), oku('vurus')]);
 
   // the four that go on
-  const suren = (b: AudioBuffer, sure: number, pay: number, ara_?: AudioNode[]): { g: GainNode; k: AudioBufferSourceNode } => {
-    const k = new AudioBufferSourceNode(B, { buffer: b, loop: true, loopEnd: Math.min(sure, b.duration) }), g = kazanc(0); let s: AudioNode = k.connect(g);
-    for (const f of ara_ ?? []) s = s.connect(f);
-    yolla(s, pay); k.start(0, Math.random() * sure * 0.9);
-    return { g, k };
-  };
   const uzakta = new BiquadFilterNode(B, { type: 'lowpass', frequency: 6500, Q: 0.4 }), lambada = new PannerNode(B, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2.2, rolloffFactor: 0.85, positionX: LAMBA[0], positionY: LAMBA[1], positionZ: LAMBA[2] });
   const G = suren(gol, 24, 0.10), S = suren(saz, 24, 0.12), D = suren(derin, 20, 0), F = suren(far, 8, 0.22, [uzakta, lambada]);
 
-  /** A sound that is heard once: how loud (decibels), from where in the night or from which of his sides, how much of it the night gives back, how much quicker. */
-  const once: Record<string, number> = {};
-  const cal = (ad: string, seviye: number, { yer = null as Yer | null, yan = 0, pay = 0.15, hiz = 1, sonra = 0, hangi = -1, tavan = 0 } = {}): void => {
-    const L = tablo[ad]!; let i = hangi >= 0 ? hangi : Math.floor(Math.random() * L.length); if (hangi < 0 && L.length > 1 && i === once[ad]) i = (i + 1) % L.length; once[ad] = i;
-    const k = new AudioBufferSourceNode(B, { buffer: vurus, playbackRate: hiz }), g = kazanc(db(seviye - DOSYA)); let s: AudioNode = k.connect(g);
-    if (tavan) s = s.connect(new BiquadFilterNode(B, { type: 'lowpass', frequency: tavan, Q: 0.5 }));
-    if (yer) s = s.connect(new PannerNode(B, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1.4, rolloffFactor: 0.85, positionX: yer[0], positionY: yer[1], positionZ: yer[2] }));
-    else if (yan) s = s.connect(new StereoPannerNode(B, { pan: yan }));
-    yolla(s, pay); k.start(B.currentTime + sonra, L[i]![0], L[i]![1]);
-  };
-
+  const cal = calgi.sesler(vurus, tablo);
   const ilki = () => ({ vurus: Infinity, adim: 0, damla: DAMLALAR.map(() => 0), blop: 1, gicir: 1.2, soluk: 0.6, al: true, far: 1, tuttu: 0, bitti: false, saz: -52, sazHedef: -50, sazSure: 3, ilk: true });
-  let durum = ilki(), yazar: (yazi: string) => void = () => {};
-  const ayar = (p: AudioParam, v: number, sure = 0.15): void => { p.setTargetAtTime(v, B.currentTime, sure); };
+  let durum = ilki();
   /** The ears at a moment. */
   const guncelle = (d: Duyulan): void => {
     if (B.state !== 'running') return;
-    const L = B.listener, sy = Math.sin(d.yon), cy = Math.cos(d.yon), kapali = Math.min(Math.max((d.y - 1.2) / 1.6, 0), 1) * d.duvar, karanlik = d.far < 0.004;
-    for (const [p, v] of [[L.positionX, d.x], [L.positionY, d.y], [L.positionZ, d.z], [L.forwardX, sy], [L.forwardY, cy], [L.forwardZ, 0], [L.upX, 0], [L.upY, 0], [L.upZ, 1]] as const) ayar(p, v, 0.02);
-    ayar(acik.gain, 1 - kapali, 0.2); ayar(bogul.gain, 1.15 * kapali, 0.2);
+    const kapali = Math.min(Math.max((d.y - 1.2) / 1.6, 0), 1) * d.duvar, karanlik = d.far < 0.004;
+    calgi.kulak(d, kapali);
     // from the moment the lamp went out until he walks again the lake holds its breath
-    if (karanlik && durum.far >= 0.004) { cal('tik', -34, { yer: LAMBA, pay: 0.5, hiz: 0.6 }); durum.tuttu = 9; if (!d.sondu) yazar(tr.shore.heard.out); }
+    if (karanlik && durum.far >= 0.004) { cal('tik', -34, { yer: LAMBA, pay: 0.5, hiz: 0.6 }); durum.tuttu = 9; if (!d.sondu) calgi.yaz(tr.shore.heard.out); }
     if (!karanlik && durum.far < 0.004 && !durum.ilk) cal('tik', -36, { yer: LAMBA, pay: 0.5, hiz: 0.5 });
     durum.tuttu = d.sondu ? 9 : d.hiz > 0.3 && !karanlik ? Math.max(durum.tuttu - 4 * d.dt, 0) : Math.max(durum.tuttu - d.dt, 0);
     const tut = Math.min(durum.tuttu, 1), bitti = d.sondu ? 1 : 0;
@@ -103,11 +66,11 @@ export async function sesKur() {
       durum.soluk = durum.al ? 1.05 : 2.1; durum.al = !durum.al;
     }
     if (karanlik && durum.far >= 0.004) { cal('al', -33, { pay: 0.05, hangi: 0, sonra: 0.18 }); durum.soluk = 1.9; durum.al = false; }
-    if (B.currentTime >= durum.vurus) { durum.vurus = Infinity; yazar(tr.shore.heard.washing); }  // by the sound's own clock: it stands still in a pause
+    if (B.currentTime >= durum.vurus) { durum.vurus = Infinity; calgi.yaz(tr.shore.heard.washing); }  // by the sound's own clock: it stands still in a pause
     // the battery is empty: from far over the lake, three beats
     if (d.sondu && !durum.bitti) { durum.bitti = true; durum.vurus = B.currentTime + 3.2; for (const i of [0, 1, 2]) { cal('tokac', -37 - 0.8 * i, { yer: null, yan: 0.3, pay: 2.6, hangi: i, sonra: 3.2 + [0, 0.86, 1.74][i]!, tavan: 1300 }); cal('tokac', -46 - 0.8 * i, { yan: -0.45, pay: 1.6, hangi: i, sonra: 3.63 + [0, 0.86, 1.74][i]!, tavan: 900 }); } }
     durum.far = d.far; durum.ilk = false;
   };
   void KARSI;
-  return { baglam: B, genel, son: tavan_, guncelle, /** Who writes down what is heard. */ yaz: (yazi: string): void => { yazar(yazi); }, yazdir: (y: (yazi: string) => void): void => { yazar = y; }, /** Another walk: nothing has been heard yet. */ bastan: (): void => { durum = ilki(); }, cal, duzey: (v: number, sure = 0.1): void => { ayar(genel.gain, v * db(DUZEY), sure); } };
+  return { ...calgi, calgi, guncelle, cal, /** Another walk: nothing has been heard yet. */ bastan: (): void => { durum = ilki(); }, /** He has left the lake: what goes on here goes no more. */ sus: (sure: number): void => { for (const x of [G, S, D, F]) { ayar(x.g.gain, 0, sure / 3); x.k.stop(B.currentTime + sure); } } };
 }

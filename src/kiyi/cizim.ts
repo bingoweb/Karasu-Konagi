@@ -6,7 +6,8 @@ import { sayi, sordu } from '../goruntu/deneme.ts';
 import { filmKur, hedefKur, tam, tamIki, topla } from '../goruntu/film.ts';
 import { UZAK } from '../goruntu/cizer.ts';
 import { gozKur } from '../goruntu/goz.ts';
-import { AYNA_EVRE, aynaSirasi } from '../goruntu/sira.ts';
+import { daginik } from '../goruntu/kesik.ts';
+import { AYNA_EVRE, aynaSirasi, daginiklik } from '../goruntu/sira.ts';
 import { taaKur } from '../goruntu/taa.ts';
 import type { Sahne } from './sis.ts';
 
@@ -204,6 +205,7 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
     for (const a of DURUS) (on[a].value as Vector3).copy(sis[a].value as Vector3);
     sis.yer.value.copy(g.yer); sis.sag.value.copy(g.sag); sis.yukari.value.copy(g.yukari); sis.arka.value.copy(g.arka); sis.aci.value.set(g.ax, g.ay, 0);
     if (k === 0) for (const a of DURUS) (on[a].value as Vector3).copy(sis[a].value as Vector3);
+    daginik.value = daginiklik((on.arka.value as Vector3).dot(sis.arka.value as Vector3));
     kamera.matrixWorld.makeBasis(g.sag, g.yukari, g.arka).setPosition(g.yer);
     const z = ayna.duzlem.value as number, t = (v: Vector3, i: number): Vector3 => new Vector3(v.x * i, v.y * i, -v.z * i);
     aynaKamera.matrixWorld.makeBasis(t(g.sag, 1), t(g.yukari, -1), t(g.arka, 1)).setPosition(g.yer.x, g.yer.y, 2 * z - g.yer.z);

@@ -23,22 +23,30 @@ describe('the levels of a packed picture', () => {
 describe('sheets out of one big picture', () => {
   /** A card that does nothing and only remembers what it was told. */
   const kartYap = () => {
-    const createTexture = vi.fn(() => ({ createView: () => ({}), destroy: vi.fn() })), copyExternalImageToTexture = vi.fn<(k: { source: unknown; origin: number[] }) => void>();
+    const createTexture = vi.fn(() => ({ createView: () => ({}), destroy: vi.fn() })), copyExternalImageToTexture = vi.fn<(k: { source: unknown }, h: object, boy: number[]) => void>(), copyTextureToTexture = vi.fn<(k: { origin: number[] }) => void>();
     const gecis = { setPipeline: () => {}, setBindGroup: () => {}, dispatchWorkgroups: () => {}, end: () => {} };
     return {
-      features: new Set(['texture-compression-bc']), createTexture, createBuffer: () => ({ destroy: () => {} }), createShaderModule: () => ({}), createBindGroup: () => ({}),
+      features: new Set(['texture-compression-bc']), limits: { maxTextureDimension2D: 64 }, copyTextureToTexture, createTexture, createBuffer: () => ({ destroy: () => {} }), createShaderModule: () => ({}), createBindGroup: () => ({}),
       createComputePipeline: () => ({ getBindGroupLayout: () => ({}) }), queue: { copyExternalImageToTexture, writeBuffer: () => {}, submit: () => {} },
-      createCommandEncoder: () => ({ beginComputePass: () => gecis, copyBufferToTexture: () => {}, finish: () => ({}) }),
+      createCommandEncoder: () => ({ beginComputePass: () => gecis, copyBufferToTexture: () => {}, copyTextureToTexture, finish: () => ({}) }),
     };
   };
-  test('each is read where it lies, and one pair of helpers does for all', () => {
-    const cihaz = kartYap(), resim = { ad: 'uc' } as unknown as ImageBitmap, dorduncu = { ad: 'tek' } as unknown as ImageBitmap, yerler = [[0, 0], [8, 0], [0, 4]] as const;
+  test('the picture goes to the card once, each sheet is read where it lies, and one pair of helpers does for all', () => {
+    const cihaz = kartYap(), resim = { width: 16, height: 8 } as ImageBitmap, dorduncu = { width: 16, height: 8 } as ImageBitmap, yerler = [[0, 0], [8, 0], [0, 4]] as const;
     dokuKarti({ backend: { device: cihaz } } as unknown as WebGPURenderer);
     const t = dokuYap(8, 4, yerler.map((bas) => ({ resim, dorduncu, bas })), false);
-    expect(cihaz.queue.copyExternalImageToTexture.mock.calls.map(([k]) => [k.source, k.origin])).toEqual(yerler.flatMap((o) => [[resim, o], [dorduncu, o]]));
-    expect(cihaz.createTexture).toHaveBeenCalledTimes(4);  // the texture itself, the sheet with its levels, and the pair
+    expect(cihaz.queue.copyExternalImageToTexture.mock.calls.map(([k, , boy]) => [k.source, boy])).toEqual([[resim, [16, 8]], [dorduncu, [16, 8]]]);
+    expect(cihaz.copyTextureToTexture.mock.calls.map(([k]) => k.origin)).toEqual(yerler.flatMap((o) => [[...o], [...o]]));
+    expect(cihaz.createTexture).toHaveBeenCalledTimes(6);  // the texture itself, the sheet with its levels, the pair, and the two pictures
     const [sonuc, ...yardimci] = cihaz.createTexture.mock.results.map((r) => r.value as { destroy: () => void });
     for (const y of yardimci) expect(y.destroy).toHaveBeenCalledOnce();
     expect(sonuc!.destroy).not.toHaveBeenCalled(); t.dispose(); expect(sonuc!.destroy).toHaveBeenCalledOnce();
+  });
+  test('one that is larger than the card allows, or used only once, goes there piece by piece', () => {
+    const cihaz = kartYap(), genis = { width: 128, height: 4 } as ImageBitmap, tekil = { width: 8, height: 4 } as ImageBitmap;
+    dokuKarti({ backend: { device: cihaz } } as unknown as WebGPURenderer);
+    dokuYap(8, 4, [{ resim: genis, bas: [0, 0] }, { resim: genis, bas: [8, 0] }], false); dokuYap(8, 4, [{ resim: tekil }], false);
+    expect(cihaz.queue.copyExternalImageToTexture.mock.calls.map(([k]) => k)).toEqual([{ source: genis, origin: [0, 0] }, { source: genis, origin: [8, 0] }, { source: tekil, origin: [0, 0] }]);
+    expect(cihaz.copyTextureToTexture).not.toHaveBeenCalled();
   });
 });

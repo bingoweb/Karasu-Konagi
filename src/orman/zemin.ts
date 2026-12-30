@@ -2,6 +2,7 @@
 // The look is blender/kaba/yol.py and orman.py (layered_ground) once more.
 import { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, FloatType, Mesh, NearestFilter, NodeMaterial, RGBAFormat, RepeatWrapping, Vector3, type Texture } from 'three/webgpu';
 import { ayar } from '../goruntu/deneme.ts';
+import { kesik } from '../goruntu/kesik.ts';
 import { Discard, Fn, If, abs, attribute, cameraPosition, clamp, dFdx, dFdy, dot, float, floor, length, select, sign, ivec2, min, interleavedGradientNoise, int, max, mix, normalize, positionWorld, screenCoordinate, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { hamResim } from '../kiyi/resim.ts';
 import { ikili, json } from '../kiyi/kok.ts';
@@ -76,7 +77,7 @@ export async function zeminKur(isik: any, v: string) {
     // leaves lie in the mud wherever nobody has trodden: each to its own edge, not as a haze
     const ciplak = smoothstep(0.36, 0.64, q.x.sub(smoothstep(0.40, 0.22, abs(u)).mul(0.55)).add(yaprak.boy.sub(camur.boy).mul(-0.45)).add(dalgali(p.xy.mul(2.1)).sub(0.5).mul(0.25))).toVar(), izli = q.y.toVar(), islak = q.z.toVar(), derin = q.w.mul(say.derin).toVar();
     derin.addAssign(smoothstep(6, 20, length(cameraPosition.sub(p))).mul(DOLAR));  // the tyres' small clods stand out of it near by; far off one sees the water whole
-    If(z.x.lessThan(interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(0.5).add(yaprak.boy.oneMinus().mul(0.45)).add(0.02)), () => { Discard(); });
+    If(z.x.lessThan(kesik(interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))), 0, 0.5).add(yaprak.boy.oneMinus().mul(0.45)).add(0.02)), () => { Discard(); });
     const iz = basilan(p, s, u), basik = yol(s, u).toVar(), yatik = normalize(mix(duz, vec3(0, 0, 1), basik.mul(YATAR))).toVar(); ciplak.assign(max(max(ciplak, iz.ic), basik)); izli.mulAssign(float(1).sub(iz.ic)); islak.assign(max(islak, clamp(iz.z.div(-0.016), 0, 1)));  // a sole presses leaves and clods flat, and water seeps into it
     const etek = length(p.xy.sub(basan.xy)).div(basan.z).toVar(), altinda = smoothstep(0.75, 1.55, etek).toVar(); islak.assign(max(islak, smoothstep(2.4, 1.2, etek)));
     const renk = ton(mix(mix(yaprak.renk, camur.renk, ciplak), izde.renk.mul(1.15), izli), 0.55).mul(mix(vec3(0.36, 0.32, 0.27), vec3(0.17, 0.150, 0.127), islak)).mul(KOYU).toVar();

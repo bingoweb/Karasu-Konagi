@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AYNA_EVRE, aynaSirasi, seyrekKur } from '../../src/goruntu/sira.ts';
+import { AYNA_EVRE, aynaSirasi, daginiklik, seyrekKur } from '../../src/goruntu/sira.ts';
 
 const tur = (kac: number, donus: number, evre = 0): string[] => {
   const ne: string[] = [];
@@ -25,5 +25,13 @@ describe('perde ve pozlamanın sırası', () => {
   it('ikinci resmin başka işi varsa üçüncüye kalır, daha fazla beklemez', () => {
     const s = seyrekKur(); s(false, true);
     expect([s(true, false), s(true, false), s(true, false), s(true, false)]).toEqual([false, false, true, false]);
+  });
+});
+
+describe('yaprak kenarındaki tanenin genişliği', () => {
+  it('dururken ve yavaş dönerken tamdır, hızlı dönüşte neredeyse kalkar', () => {
+    expect(daginiklik(1)).toBe(1); expect(daginiklik(1.0000001)).toBe(1); expect(daginiklik(Math.cos(0.01))).toBe(1);
+    expect(daginiklik(Math.cos(0.03))).toBeGreaterThan(0.3); expect(daginiklik(Math.cos(0.03))).toBeLessThan(0.8);
+    expect(daginiklik(Math.cos(0.08))).toBeCloseTo(0.15); expect(daginiklik(-1)).toBeCloseTo(0.15);
   });
 });

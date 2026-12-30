@@ -6,6 +6,8 @@ import { eldeKur } from '../kiyi/elde.ts';
 import type { Sonuk } from '../kiyi/far.ts';
 import { GOZ_BOYU } from '../kiyi/gezdir.ts';
 import type { Tutus } from '../kiyi/gezi.ts';
+import { anlatKur } from './anlat.ts';
+import { yoluGez } from './gezdir.ts';
 import { ALEVDE } from './sis.ts';
 import { OLULER, yoluKur, type An } from './kur.ts';
 import { KALABALIK } from './oluler.ts';
@@ -34,17 +36,26 @@ let ELDE = tutusu(), YERDE = sayilar('yerde');
 const elde = eldeKur(K.fener, K.esya, K.kol, K.tasinan, K.golgesi, () => {});
 /** The other lantern burns so far ahead of him, so far to the left of the road's middle; before it stands one of the dead, his back to him. */
 function ileride(): void {
-  const [once, sol, onde, yana] = (sayilar('ileride') ?? [18, 0.3, 1.6, -0.25]) as [number, number, number, number], s = K.nerede(an.yer.x, an.yer.y) + once, p = K.yolda(s), q = K.yolda(s - onde);
+  const [once, sol, onde, yana] = (sayilar('ileride') ?? [18, 0.3, 1.6, -0.25]) as [number, number, number, number], s = K.cizgi.enyakin(an.yer.x, an.yer.y) + once, p = K.yolda(s), q = K.yolda(s - onde);
   K.birak(K.uzakFener, 1, p.x - p.ty * sol, p.y + p.tx * sol, 0.7); for (const ad of [...OLULER, 'olu_yakin']) if (ad !== (soru('kim') ?? 'olu_iri')) K.dursun(ad, 0, 4000, 4000, 0); K.dursun(soru('kim') ?? 'olu_iri', 0, q.x - q.ty * yana, q.y + q.tx * yana, Math.atan2(q.ty, q.tx)); K.baksin(q.x - q.ty * yana, q.y + q.tx * yana, sayi('bas', 0));
   const oteki = sayilar('oteki'); if (oteki) K.birak(K.uzakFener, 1, oteki[0]!, oteki[1]!, oteki[2] ?? 0.7);  // the other lantern has left the road: x, y, turn
   K.diz(sordu('kalabalik') ? KALABALIK : []); if (sordu('kalabalik')) K.dursun(soru('kim') ?? 'olu_iri', 0, 4000, 4000, 0);
   const olu = sayilar('olu'); if (olu) { K.dursun(soru('kim') ?? 'olu_iri', 0, olu[0]!, olu[1]!, olu[2] ?? 0, olu[3] ?? 1); K.baksin(olu[0]!, olu[1]!, sayi('bas', 0)); }  // or free in the wood: x, y, where he looks
 }
-ileride(); if (YERDE) elde.dursun(YERDE); if (!ELDE) K.golgesi.value = 0;  // no lantern in his hand, none in his shadow's
+// gezi=metres along the road: from there on he walks it as the game has it, by a told walk; what lies before is gone through at once
+const GEZI = sordu('gezi') ? sayi('gezi', 0) : null, anlat = GEZI === null ? null : anlatKur(K.cizgi, K.yerden), gezen = anlat && yoluGez(K, anlat.girdiler, { ax: an.ax, ay: an.ay }, () => false);
+let gecen = 0;
+if (gezen && anlat) for (let s = 0; s < GEZI!; gecen += 1 / 30) { anlat.simdi(gecen, gezen.govde); s = gezen.simdi(gecen).s; if (gecen > 200) break; }
+if (!gezen) ileride();
+if (YERDE) elde.dursun(YERDE); if (!ELDE && !gezen) K.golgesi.value = 0;  // no lantern in his hand, none in his shadow's
 
 const YURU = sayi('yuru', 0);  // so many metres a second he walks along the road from there (with s=…)
 let sayac = 0, ilk = performance.now(), baslangic = ilk, dur = sordu('an') ? sayi('an', 0) : null;
 function ciz(t: number): void {
+  if (gezen && anlat) {
+    anlat.simdi(gecen + t, gezen.govde); const g = gezen.simdi(gecen + t); K.ciz(gecen + t, g.an); sayac++;
+    durum.durak = `${g.s.toFixed(1)} ${gezen.yol.durak} ${gezen.yol.yut.toFixed(2)}`; return;
+  }
   if (YURU) { const { yer, arka } = anKur(YURU * (performance.now() - baslangic) / 1000), adim = performance.now() / 1000 * 1.75 * Math.PI; an.yer.copy(yer).setZ(yer.z + 0.018 * Math.sin(2 * adim)); an.arka.copy(arka); }
   if (ELDE && !YERDE) an.salinim = elde.simdi(t, K.kacinci(), an.yer, an.arka, ELDE, null).salinim;
   K.ciz(t, an); sayac++;
@@ -68,7 +79,7 @@ pencere.bakisi = (sorgu: string): string[] => {
   return kalan;
 };
 const derlenen = yanYanaDerle(cizer);
-K.isin(dur ?? 0, an); await derlenen.bitsin(); K.tazele(); baslangic = performance.now();
+K.isin(gezen ? gecen : dur ?? 0, gezen ? gezen.an : an); await derlenen.bitsin(); K.tazele(); baslangic = performance.now();
 void cizer.setAnimationLoop(() => {
   ciz(dur ?? (performance.now() - baslangic) / 1000);
   if (performance.now() - ilk > 1000) {

@@ -20,5 +20,7 @@ Python betikleri `uv run --offline --no-project --with numpy --with scipy --with
 6. **Kefenliler:** her gövde için `olu/kefen_yap2.py`, `olu/pisir.sh`, `olu/koy.py`; hepsinden sonra `esler.py` ve yolun sonundaki kalabalık için `kalabalik.py`.
 7. **Yakındaki ölü:** `olu/bas_yap.py`, `olu/yakin_yap.py`, `olu/pisir.sh yakin`, `olu/pisir.sh bas`, `olu/leke.py` (toprak ve su akıntısı, fotoğraftan), `olu/koy_yakin.py`, `olu/sac_yap.py`, `olu/ip_yap.py`. Saç ve ip, `olu/boyun_kilif.py`'nin kumaştan ölçtüğü uzaklığa göre yatar.
 8. **Uzaktaki eğrelti, ot ve çalının resimleri:** `kart_cek.ts` onları oyunun kendi motorunda, kendi ağlarından sekiz yandan çeker (`araclar/kart.html` sayfası açık olmalı); `kart_doldur.py` kenarlarını doldurup `yol/` klasörüne yazar. Bu üç bitkiden birinin ağı değişince ikisi de yeniden çalışır.
+9. **Sesler:** `ses.py` ormanın rüzgârını ve tek sesleri `kaynak/ses/` altındaki kayıtlardan keser, `yol/ses/` klasörüne yazar.
+10. **Paket:** `yol/` klasörü `uretim/orman/` altına kopyalanır; `pnpm run paketle:orman` oyunun yüklediği parçaları yapar. Tarif `araclar/paketle/orman.json`: yeni bir levha gelirse ölçüsü oraya da yazılır.
 
 Bir şey yerinden oynarsa geçmiş görünüşler (`kanit/YOL/`) yeniden çizilip eskisiyle karşılaştırılır.

@@ -1,4 +1,4 @@
-// The game as the visitor finds it: the living lake behind the opening, the way in out of the dark, his walk along the shore (docs/ODALAR.md, D1), the dark in which he leaves the lake, and the forest road (D2).
+// The game as the visitor finds it: the living lake behind the opening, the way in out of the dark, his walk along the shore (docs/ODALAR.md, D1), the dark in which he leaves the lake, the forest road (D2), and the forty graves behind the house (D6).
 import { Vector3, type WebGPURenderer } from 'three/webgpu';
 import { Arayuz } from '../arayuz/arayuz.ts';
 import { arizaGoster } from '../ariza.ts';
@@ -6,16 +6,18 @@ import { ANAHTAR, ayarlariOku, hareketTercihiDegisti, pikselOrani, type Ayarlar 
 import { Girdiler, isaretciKilidi } from '../giris/girdi.ts';
 import { cizerKur, kartBitsin, yanYanaDerle } from '../goruntu/cizer.ts';
 import { tr } from '../metin/tr.ts';
-import type { yoluGez } from '../orman/gezdir.ts';
-import type { Orman } from '../orman/kur.ts';
 import { GOZ_BOYU, gezdirKur } from './gezdir.ts';
-import { YOL, beklenenBayt, gelenBayt, onceden, parcalariBirak } from './kok.ts';
+import { KOK, MEZAR, YOL, beklenenBayt, gelenBayt, onceden, parcalariBirak } from './kok.ts';
 import { kiyiyiKur, type An, type Kiyi } from './kur.ts';
 import { gorus, olcekKur, HEDEF } from './olcek.ts';
 import { engelOku, oynaKur } from './oyna.ts';
 import { sesKur, type Ses } from './ses.ts';
 
 type Durum = 'acilis' | 'gezi' | 'durak';
+/** A place behind the lake, as the loop knows it: `an` is what he sees now, `simdi` his next moment. */
+interface Yer { ad: 'orman' | 'mezar'; an: Pick<An, 'yer' | 'arka' | 'ax' | 'ay'>; simdi: (t: number) => { bitti: boolean }; ciz: (t: number) => void; isin: (t: number) => void; tazele: () => void; boyutla: (o: Parameters<typeof kiyiyiKur>[1]) => void; sesle: () => void; oyuncu: unknown }
+/** The sound of the dark before a place: his steps, until he stands there; `sus`: he has left it. */
+interface Karanlik { yurur: () => void; varildi: () => void; sus: (sure: number) => void }
 const ACILIS = { yer: [-2.2, -17.5, 1.9], hedef: [0.7, 0, 0.7], dar: 25 / 40 } as const;  // behind the opening one looks from over the drowned car along its light, through a longer lens
 const SON = 7.0;                                          // metres inland: from here on the wood takes him; sooner beside the beam, where the fog shows him nothing
 const NOKTA = { dusuk: 1280 * 720, orta: 1600 * 900, yuksek: 1920 * 1080 };  // so many points a picture has at most; finer screens show it a little larger
@@ -63,7 +65,7 @@ async function ac(tuval: HTMLCanvasElement, ilkCizer: WebGPURenderer, kesici: Ab
   };
   let o = olculer(), bakisi = gorus(o.en, o.boy);
   cizer.setSize(o.en, o.boy, false);
-  let kiyi: Kiyi | null = null, orman: { R: Orman; gezen: ReturnType<typeof yoluGez> } | null = null;  // where he is: only one of them is there at a time
+  let kiyi: Kiyi | null = null, orada: Yer | null = null, duyulan: Karanlik | null = null;  // where he is: only one of them is there at a time
   const engel = await Promise.all([kiyiyiKur(cizer, o).then((k) => { kiyi = k; }), engelOku()]).then(([, e]) => e);
   clearInterval(sayac);
   if (kayip) return;
@@ -146,35 +148,58 @@ async function ac(tuval: HTMLCanvasElement, ilkCizer: WebGPURenderer, kesici: Ab
     gecis = false; aydinlat(1.2);
   }
 
-  /** Out of the lake's mist into the wood. The shore is let go before the road is made: no card need hold both. All he has in this dark are his own steps. */
+  /** Out of the lake's mist into the wood. */
   async function yolaGec(): Promise<void> {
     if (gecis || !kiyi) return;
+    const bitik = yol!.G.sonuk.some(([, b]) => b === Infinity);
+    await gec(YOL, tr.road.dark, async (calgi) => {
+      const [{ yoluKur }, { yoluGez: gezdir }, { ormanSesiKur }] = await Promise.all([import('../orman/kur.ts'), import('../orman/gezdir.ts'), import('../orman/ses.ts')]), s = calgi && ormanSesiKur(calgi);
+      return { s, kur: async () => {
+        const R = await yoluKur(cizer, o), g = gezdir(R, girdiler, bakisi, () => ayarlar.hareketiAzalt, bitik), duyar = await s?.catch(() => null) ?? null;
+        return { ad: 'orman', an: g.an, simdi: g.simdi, ciz: (t) => { R.ciz(t, g.an); }, isin: (t) => { R.isin(t, g.simdi(t).an); }, tazele: R.tazele, boyutla: R.boyutla, sesle: () => { g.sesle(duyar); }, oyuncu: g };
+      } };
+    });
+    void onceden(MEZAR);
+  }
+
+  /** From the end of the road, through the house he does not see yet, out of its back door to the graves. */
+  const arkayaGec = (): Promise<void> => gec(MEZAR, tr.graves.dark, async (calgi) => {
+    const [{ mezarligiKur }, { mezarligiGez: gezdir }, { mezarSesiKur }] = await Promise.all([import('../mezar/kur.ts'), import('../mezar/gezdir.ts'), import('../mezar/ses.ts')]), s = calgi && mezarSesiKur(calgi);
+    return { s, kur: async () => {
+      const K = await mezarligiKur(cizer, o), g = gezdir(K, girdiler, bakisi, () => ayarlar.hareketiAzalt), duyar = await s?.catch(() => null) ?? null;
+      return { ad: 'mezar', an: g.an, simdi: g.simdi, ciz: (t) => { K.ciz(t, g.an); }, isin: (t) => { K.isin(t, g.simdi(t).an); }, tazele: K.tazele, boyutla: K.boyutla, sesle: () => { g.sesle(duyar); }, oyuncu: g };
+    } };
+  });
+
+  /** From one place to the next. The one he leaves is let go before the other is made: no card need hold both. All he has in this dark are his own steps. */
+  async function gec(kok_: string, karanlikta: string, al: (calgi: Ses['calgi'] | null) => Promise<{ s: Promise<Karanlik> | null; kur: () => Promise<Yer> }>): Promise<void> {
+    if (gecis) return;
     gecis = true;
-    const basla = performance.now(), bitik = yol!.G.sonuk.some(([, b]) => b === Infinity);
+    const basla = performance.now();
     await karart(SINIR.orman);  // he walks on while it grows dark
     if (kayip) return;
     girdiler.etkin = false; girdiler.birak(); void cizer.setAnimationLoop(null); arayuz.eylemYaz(null);
-    ses?.sus(3);  // only now: each picture of the lake sets its sounds anew
-    const [{ yoluKur }, { yoluGez: gezdir }, { ormanSesiKur }] = await Promise.all([import('../orman/kur.ts'), import('../orman/gezdir.ts'), import('../orman/ses.ts')]);
-    const duyulan = ses ? await ormanSesiKur(ses.calgi).catch((hata: unknown) => { console.error(hata); return null; }) : null;
-    duyulan?.yurur(); soz.textContent = tr.road.dark;  // half a minute on a slow card: he must not take it for a dead page
+    if (kiyi) ses?.sus(3); else duyulan?.sus(3);  // only now: each picture of a place sets its sounds anew
+    const { s, kur } = await al(ses?.calgi ?? null);
+    duyulan = await s?.catch((hata: unknown) => { console.error(hata); return null; }) ?? null;
+    duyulan?.yurur(); soz.textContent = karanlikta;  // half a minute on a slow card: he must not take it for a dead page
     await kartBitsin(cizer);
     if (kayip) return;
-    kiyi = null; yol = null; gezen = null; birakilan = true; cizer.dispose();
+    kiyi = null; yol = null; gezen = null; orada = null; birakilan = true; cizer.dispose();
     cizer = await cizerKur(tuval); bekcile(cizer); birakilan = false; yolda = 0;
     o = olculer(); bakisi = gorus(o.en, o.boy); cizer.setSize(o.en, o.boy, false);
-    const R = await yoluKur(cizer, o), gezen_ = gezdir(R, girdiler, bakisi, () => ayarlar.hareketiAzalt, bitik), derlenen = yanYanaDerle(cizer);
+    const yeni = await kur(), derlenen = yanYanaDerle(cizer);
     if (kayip) return;
-    R.isin(saat, gezen_.simdi(saat).an);
+    yeni.isin(saat);
     await derlenen.bitsin();
-    R.tazele(); R.ciz(saat, gezen_.an); await kartBitsin(cizer); parcalariBirak(YOL); parcalariBirak();  // the road has read things of the shore's, too
+    yeni.tazele(); yeni.ciz(saat); await kartBitsin(cizer); for (const k of new Set([kok_, YOL, KOK])) parcalariBirak(k);  // each place has read things of those before it, too
     if (kayip) return;
-    orman = { R, gezen: gezen_ }; olcek.bastan(); boyutla(); kok.dataset.camera = 'orman'; onceki = performance.now();
-    if (import.meta.env.DEV) Object.assign(globalThis, { oyuncu: gezen_ });
+    orada = yeni; olcek.bastan(); boyutla(); kok.dataset.camera = yeni.ad; onceki = performance.now();
+    if (import.meta.env.DEV) Object.assign(globalThis, { oyuncu: yeni.oyuncu });
     void cizer.setAnimationLoop(kare);
     await Promise.all([cizilsin(24), bekle(SINIR.enaz - (performance.now() - basla) / 1000)]);
     if (kayip) return;
-    duyulan?.varildi(); gezen_.sesle(duyulan);
+    duyulan?.varildi(); yeni.sesle();
     gecis = false; girdiler.etkin = durum === 'gezi'; arayuz.kilitIpucu(durum === 'gezi' && !document.pointerLockElement && !dokunmatik);
     aydinlat(ayarlar.hareketiAzalt ? 0.8 : SINIR.ac);
     if (document.hidden) durumYap('durak');
@@ -193,12 +218,12 @@ async function ac(tuval: HTMLCanvasElement, ilkCizer: WebGPURenderer, kesici: Ab
   }, { signal });
 
   function boyutla(): void {
-    if (!kiyi && !orman) return;  // between two places: the next one asks for the window itself
+    if (!kiyi && !orada) return;  // between two places: the next one asks for the window itself
     const { en, boy } = o;
     o = olculer(); bakisi = gorus(o.en, o.boy);
     if (o.en !== en || o.boy !== boy) cizer.setSize(o.en, o.boy, false);
-    (orman?.R ?? kiyi)!.boyutla(o);
-    for (const g of [gezen, orman?.gezen]) if (g) Object.assign(g.an, bakisi);
+    (orada ?? kiyi)!.boyutla(o);
+    for (const g of [gezen, orada]) if (g) Object.assign(g.an, bakisi);
     kok.dataset.olcek = o.olcek.toFixed(2); ciz = 16;  // as many as its smoothing needs to be still
   }
   let bekleyen = 0;
@@ -248,10 +273,10 @@ async function ac(tuval: HTMLCanvasElement, ilkCizer: WebGPURenderer, kesici: Ab
     ciz--;
     if (durum !== 'durak') saat += dt;
     let an: Pick<An, 'yer' | 'arka'>, bitti_ = false;
-    if (orman) {
-      const g = orman.gezen; an = g.an;
-      if (durum !== 'durak') bitti_ = g.simdi(saat).bitti;
-      orman.R.ciz(saat, g.an);
+    if (orada) {
+      an = orada.an;
+      if (durum !== 'durak') bitti_ = orada.simdi(saat).bitti;
+      orada.ciz(saat);
     } else if (kiyi) {
       const a = gezen && durum !== 'acilis' ? durum === 'durak' ? gezen.an : gezen.simdi(saat) : acilisAni(saat); an = a;
       kiyi.ciz(saat, a);
@@ -259,7 +284,7 @@ async function ac(tuval: HTMLCanvasElement, ilkCizer: WebGPURenderer, kesici: Ab
     cizilen++; sayilan++; yolda++;
     void kartBitsin(cizer).then(bitti, bitti);
     if (durum === 'gezi' && !gecis) {
-      if (bitti_) void cik(tr.road.more).catch(bozuldu);
+      if (bitti_) void (orada?.ad === 'orman' ? arkayaGec() : cik(tr.graves.more)).catch(bozuldu);
       else if (kiyi && an.yer.y > SON - Math.min(Math.max(Math.abs(an.yer.x) - 2.2, 0) * 0.6, 1.4) && yol?.elinde(saat)) void yolaGec().catch(bozuldu);
     }
     if (durum !== 'durak' && !gecis && olcek.kare(gecen, HEDEF[ayarlar.kalite]) !== null) boyutla();

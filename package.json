@@ -21,6 +21,7 @@
     "test:paketle": "cd araclar/paketle && cargo clippy --release --locked --all-targets -- -D warnings && cargo test --release --locked",
     "paketle": "cargo run --release --locked --manifest-path araclar/paketle/Cargo.toml -- araclar/paketle/kiyi.json uretim/kiyi public/varlik/kiyi varlik-listesi.json",
     "paketle:orman": "cargo run --release --locked --manifest-path araclar/paketle/Cargo.toml -- araclar/paketle/orman.json uretim/orman public/varlik/orman varlik-listesi.json",
+    "paketle:mezar": "cargo run --release --locked --manifest-path araclar/paketle/Cargo.toml -- araclar/paketle/mezar.json uretim/mezar public/varlik/mezar varlik-listesi.json",
     "plan": "uv run --no-project --python 3.15 python plan/denetle.py && uv run --no-project --python 3.15 python plan/ciz.py --kontrol",
     "kapi:hizli": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run test:py && pnpm run test:plan && pnpm run test:scripts && pnpm run test:dusur && pnpm run test:paketle && pnpm run plan",
     "kapi": "pnpm run kapi:hizli && pnpm run build && node scripts/kapi.ts",

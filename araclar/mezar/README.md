@@ -9,5 +9,6 @@ Evin arkasındaki kırk mezarın tarayıcıdaki verisi (`mezar/` klasörü) bu b
 4. **Yerler:** `yerles.sh` sırasıyla ipi, eşyaları, yerleri, yaprakları, tuzu ve yamacı kurar; ilk hatada durur. Resim ancak o bitince çekilir. En sonda `ip_bag.py` ipin her noktasının hangi iki tahta arasında sarktığını yazar; oyunda ip onunla gerilir.
 5. **Kapanmış mezarlar:** `yerles.sh`'den sonra `kapat.sh`. `kapak.py` otuz dokuz çukuru, çıkan toprağın kabarmasına göre doldurur; her tahtayı ağırlığını taşıyan üç noktaya oturtur ve toprağa yatağını açar; gevşeyen ipi yere serer. `kapak_yakin.py` yakındaki ipi üç kat bükümlü yün olarak eğirir, son yığınların çevresine kıvrık kuru yapraklar serper.
 6. **Sesler:** `ses.py` dökülen toprağı, kürekleri ve yuvarlanan taşları keser; rüzgâr, adım ve ip orman yolunun, su kıyınındır.
+7. **Paket:** `mezar/` klasörü `uretim/mezar/` altına kopyalanır; `pnpm run paketle:mezar` oyunun yüklediği parçaları yapar. Tarif `araclar/paketle/mezar.json`: yeni bir levha gelirse ölçüsü oraya da yazılır. Bölge 150 MB'ı geçmez; şu an 148,3 MB'tır, en çok yeri ev ve çatı tutar.
 
 Bir şey yerinden oynarsa geçmiş görünüşler (`kanit/MEZAR/`) yeniden çizilip eskisiyle karşılaştırılır.

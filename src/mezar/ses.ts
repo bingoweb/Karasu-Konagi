@@ -11,10 +11,12 @@ export interface Duyulan { dt: number; x: number; y: number; z: number; yon: num
 const rasgele = (a: number, b: number): number => a + (b - a) * Math.random();
 
 export type MezarSesi = Awaited<ReturnType<typeof mezarSesiKur>>;
-export async function mezarSesiKur(calgi: Calgi, mezarlar: readonly Mezar[]) {
+export async function mezarSesiKur(calgi: Calgi, bilinen?: readonly Mezar[]) {
+  const mezarlar = bilinen ?? (await json<{ mezarlar: Mezar[] }>(`${MEZAR}mezar.json`)).mezarlar;
   const oku = async (ad: string): Promise<AudioBuffer> => calgi.coz(await ikili(ad)), { ayar } = calgi;
   const [tablo, yolda, kiyida, esen, derin, tek, tekYol, tekKiyi] = await Promise.all([json<Tablo>(`${MEZAR}ses/mezar.json`), json<Tablo>(`${YOL}ses/yol.json`), json<Tablo>(`${KOK}ses/ses.json`), oku(`${YOL}ses/ruzgar.m4a`), oku(`${KOK}ses/derin.m4a`), oku(`${MEZAR}ses/mezar.m4a`), oku(`${YOL}ses/yol.m4a`), oku(`${KOK}ses/vurus.m4a`)]);
   const cal = calgi.sesler(tek, tablo), yol = calgi.sesler(tekYol, yolda), kiyi = calgi.sesler(tekKiyi, kiyida), R = calgi.suren(esen, 28, 0.10), D = calgi.suren(derin, 20, 0), sonu = mezarlar.at(-1)!;
+  let karanlikta: ReturnType<typeof cal>[] = [];
   const soylendi = new Set<string>(), soyle = (ne: keyof typeof tr.graves.heard): void => { if (!soylendi.has(ne)) { soylendi.add(ne); calgi.yaz(tr.graves.heard[ne]); } };  // each is written once
   const o = { adim: -1, agac: 4, esen: -40, esecek: -38, esme: 4, gecen: 0 };
   return {
@@ -45,6 +47,18 @@ export async function mezarSesiKur(calgi: Calgi, mezarlar: readonly Mezar[]) {
       }
       if ((o.agac -= d.dt) < 0) { o.agac = rasgele(9, 20); if (d.hal === 'acik') { const k = d.yon + (Math.random() < 0.5 ? 1 : -1) * rasgele(0.5, 2.4), u = rasgele(12, 20); yol('agac', rasgele(-31, -26), { yer: [d.x + Math.sin(k) * u, d.y + Math.cos(k) * u, d.zemin + 7], pay: 0.7, hiz: rasgele(0.55, 0.9) }); } }
     },
+    /** The dark before the graves: through the house and out of its back door, from dry ground onto the wet; nothing but his steps and the lantern's handle. */
+    yurur: (): void => {
+      soyle('dark'); calgi.kulak({ x: 0, y: 0, z: 0, yon: 0 }, 0);
+      for (let i = 0, t = 0.2; i < 60; i++, t += rasgele(0.64, 0.74)) {
+        const yan = i % 2 ? 0.3 : -0.3;
+        karanlikta.push(yol('yaprakta', -37 + rasgele(-2, 1), { yan, pay: 0.15, hiz: rasgele(0.86, 1.05), tavan: 5200, sonra: t }));
+        if (i > 5) karanlikta.push(kiyi('camurda', -34 + rasgele(-2, 1), { yan, pay: 0.15, hiz: rasgele(0.9, 1.1), sonra: t }));
+        if (i % 2) karanlikta.push(kiyi('gicir', -43 - rasgele(0, 4), { yan: -0.7, hiz: rasgele(1, 1.3), sonra: t + 0.1 }));
+      }
+    },
+    /** There he stands. */
+    varildi: (): void => { for (const k of karanlikta) k.stop(calgi.baglam.currentTime + 0.35); karanlikta = []; },
     sus: (sure: number): void => { for (const x of [R, D]) ayar(x.g.gain, 0, sure / 3); },
   };
 }

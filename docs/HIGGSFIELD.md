@@ -32,6 +32,7 @@ Fiyatlar 2026-12-29'da `generate cost` ile ölçüldü (Plus planı). Fiyat değ
 ## Yolda ölçülen püf noktaları
 
 - **Kredisiz resim:** planın sınırsız hakkı komut aracında geçmez. Kullanıcı 29 Aralık'ta bunu kendi isteğiyle kendi sohbetinde açtı (seedream_v5_pro, 2k): resimler 0 krediyle çıktı, sonuçları komut aracıyla hesaptan alındı. 30 Aralık'ta yeniden açtı ve sonuna kadar kullanılmasını istedi: metni biz yazarız, sonuçları hesaptan alırız; aynı resim krediyle yapılmaz.
+- 30 Aralık'ta istenen 100 resmin hepsi çıktı, 92'si kullanılır. Yanlış anlaşılan sözler: "blind stained glass" vitray oldu, "rural family" ülkesi yazılmayınca başka ülkeden ve çocuklu çıktı, "roots" havuca benzedi, "surface" yetmeyince yüzey açılı çekildi. Bunun için ülke ve kişilerin yaşı tek tek, yüzeyde "camera exactly perpendicular, like a flatbed scan" yazılır; eşyanın modele yetmesi için dört düz yanı da istenir.
 - Dördüncü yüz eksikse öteki yanın aynadaki görüntüsü yeter (yaşlı kadında kusursuz çıktı).
 - Yakından görünen bir yüz ya da baş ayrı, kendi resimlerinden modellenir ve elde duran gövdenin kesilen boynuna oturtulur; gövdeyi yeniden üretmek gerekmez. Resmin kenarı tepeyi kesmişse tepe elde boyanıp tamamlanır.
 - Yan resimlerde ön resmin kimliği örnek verilir ve hangi ayrıntının o yanda göründüğü açıkça yazılır; yazılmayan ayrıntı (baştaki delik gibi) yanlış yana gider.

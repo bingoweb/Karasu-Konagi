@@ -132,6 +132,132 @@
     "source": "Göl kıyısının paketi"
   },
   {
+    "bytes": 3828214,
+    "path": "public/varlik/mezar/00-b67c9c2012ba.paket",
+    "sha256": "b67c9c2012ba0a1c00bbeae13cf695cb1d66573b8a61928c13fa3cfc3a388834",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7593289,
+    "path": "public/varlik/mezar/01-3632ef027294.paket",
+    "sha256": "3632ef0272946713a665825bc77f6a7d6041adb18834cc0ea6bc876c6a8a9b24",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 13739836,
+    "path": "public/varlik/mezar/02-bfe545cce3b6.paket",
+    "sha256": "bfe545cce3b6cafaa1f0c59331dab6019c3efe295f02fc4a3373c37665ad90d8",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 5368824,
+    "path": "public/varlik/mezar/03-43e647efe624.paket",
+    "sha256": "43e647efe62489c62a618d90010ff7193f8670eb43d7108265f6ba5b694d5f9c",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 5219015,
+    "path": "public/varlik/mezar/04-9df6ec1d9db9.paket",
+    "sha256": "9df6ec1d9db942b37a9c197d014f6e5f73b0d2addb61b509008e34c564228bb5",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 18159801,
+    "path": "public/varlik/mezar/05-ce4088947e1d.paket",
+    "sha256": "ce4088947e1df1ff45abcddccc1b5cd3afc14122329315959dc1fb87b5f8bb7f",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 21686,
+    "path": "public/varlik/mezar/06-8b7bf4e6389c.paket",
+    "sha256": "8b7bf4e6389c4084d374478ee797be2cedd22e1c2a4acdb91ef899872e79c103",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 15051364,
+    "path": "public/varlik/mezar/07-cc1309cfb0d8.paket",
+    "sha256": "cc1309cfb0d83ec9ef1f03765d23c39ff7f886631ef169f1d5a8cb56f423b811",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7800475,
+    "path": "public/varlik/mezar/08-aa4b3e55c8aa.paket",
+    "sha256": "aa4b3e55c8aa526540386364cea6cbaef4789b7b9e678870bfc3e3bde007d8f6",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7886766,
+    "path": "public/varlik/mezar/09-c1b615e8386d.paket",
+    "sha256": "c1b615e8386d22ed16de372a22afa9dda1e24142e91489aadf4652ff60d3463f",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7038191,
+    "path": "public/varlik/mezar/10-b2860e62b65f.paket",
+    "sha256": "b2860e62b65f0ce8c7505b12368301a88487248edd17ff3d55863dd15230151a",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7808548,
+    "path": "public/varlik/mezar/11-5508985a3b52.paket",
+    "sha256": "5508985a3b52bb600d92cdf2ce9365a25b8bc994dd31747ad1f99eb7162607c0",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7670628,
+    "path": "public/varlik/mezar/12-d8a4bad874fc.paket",
+    "sha256": "d8a4bad874fcb0423db5a57d72457357689a0983166d0b62a5b9eb7a1690877e",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7964183,
+    "path": "public/varlik/mezar/13-100e1a9fedb7.paket",
+    "sha256": "100e1a9fedb7c206cf49a57bfee9352dc89a8fa010fa2eea0e53ba8badbd28f7",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7981456,
+    "path": "public/varlik/mezar/14-baac944390d5.paket",
+    "sha256": "baac944390d52f8ecf8c1378a6d331fad96ffc4586651d44cc049f325ab1c988",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7600572,
+    "path": "public/varlik/mezar/15-c68e2a6e4906.paket",
+    "sha256": "c68e2a6e4906ff1780dc321c3ddedbafb7d6afe8d22bfec55cd110eb5191742b",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 7265206,
+    "path": "public/varlik/mezar/16-f8d8ad4e2cd9.paket",
+    "sha256": "f8d8ad4e2cd94b5c304ebaf6f3d0fb9ae958388eb6b47cfd66e8c0af5524a775",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 4711611,
+    "path": "public/varlik/mezar/17-c137de981daf.paket",
+    "sha256": "c137de981daf1e561f57c2f903cc3b8761aff72477a1384f975745bdf8a6eb5f",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 5280191,
+    "path": "public/varlik/mezar/18-063a6e8fe132.paket",
+    "sha256": "063a6e8fe1321ba72a083be400bdb44c6bcb6be28e2989c1864621b7677d12b9",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 331181,
+    "path": "public/varlik/mezar/19-4bfafedeaa60.paket",
+    "sha256": "4bfafedeaa6041f7c490e1ef2e197dcf89e19354842b00c0f65997eb04e38853",
+    "source": "Kırk mezarın paketi"
+  },
+  {
+    "bytes": 16454,
+    "path": "public/varlik/mezar/dizin.json",
+    "sha256": "3b68be6a5a203c453b414b5cde9a701e06203fd28cb01c6c5c4fa3fe8f7d917d",
+    "source": "Kırk mezarın paketi"
+  },
+  {
     "bytes": 7738646,
     "path": "public/varlik/orman/00-1f517fc09a4b.paket",
     "sha256": "1f517fc09a4bcf3ac4eb9c73796fb7bbd71f0fef923ea75fc3b6cbaf6c8d40d2",

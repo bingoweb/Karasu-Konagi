@@ -52,7 +52,6 @@ export const tr = {
   },
   road: {
     dark: 'Sis fenerin ışığını da yuttu. Yolu ayakların buluyor.',
-    more: 'Kalabalık kımıldamıyor. Yolun gerisi henüz karanlık.',
     heard: {
       dark: 'Göl arkanda susuyor. Karanlıkta yalnız kendi adımların var.',
       night: 'Rüzgâr çamların tepesinden geçiyor. Yukarıda ağaç ağaca sürtünüyor.',
@@ -69,7 +68,10 @@ export const tr = {
     },
   },
   graves: {
+    dark: 'Evin içi henüz karanlık. Ayakların seni arka kapıdan dışarı çıkarıyor.',
+    more: 'Mezarlar arkanda kaldı. Şapelin yolu henüz karanlık.',
     heard: {
+      dark: 'Karanlıkta yalnız kendi adımların ve fenerin gıcırtısı var.',
       night: 'Rüzgâr evin arkasını dolanıyor.',
       water: 'Sen basmadan, mezardaki suya bir damla düşüyor.',
       cord: 'İp tahtadan tahtaya geriliyor.',

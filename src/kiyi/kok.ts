@@ -1,4 +1,4 @@
-// Where each place's data lies and how it comes: the shore's, the forest road's.
+// Where each place's data lies and how it comes: the shore's, the forest road's, the graves'.
 import { ac, type Dizin, type Kayit } from './paket.ts';
 
 export const KOK: string = import.meta.env.VITE_KIYI ?? `${import.meta.env.BASE_URL}varlik/kiyi/`;

@@ -36,7 +36,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
   harita.minFilter = harita.magFilter = LinearFilter; harita.wrapS = harita.wrapT = ClampToEdgeWrapping; harita.colorSpace = NoColorSpace; harita.needsUpdate = true;
   const haritaOku = texture(harita), yeri = (q: any): any => haritaOku.sample(q.xy.sub(vec2(...G.kose)).div(G.adim).div(vec2(G.en, G.boy))).level(0);
 
-  const zaman = uniform(24), kare = uniform(0), renkler = uniform(new Vector3(1, 1, 0)), alevde = uniform(ALEVDE), cekirdek = uniform(0), yigin = uniform(1), obur = uniform(new Vector3()), alisir = uniform(0), elkis = uniform(1), yaprakta = uniform(1), pay = [uniform(1), uniform(0)], yas = [uniform(0), uniform(0)], sicra = [uniform(0), uniform(0)], ikisi = uniform(1), golgesi = { far: undefined as ((r: any) => any) | undefined };
+  const zaman = uniform(24), kare = uniform(0), renkler = uniform(new Vector3(1, 1, 0)), alevde = uniform(ALEVDE), ikincide = uniform(1), cekirdek = uniform(0), yigin = uniform(1), obur = uniform(new Vector3()), alisir = uniform(0), elkis = uniform(1), yaprakta = uniform(1), pay = [uniform(1), uniform(0)], yas = [uniform(0), uniform(0)], sicra = [uniform(0), uniform(0)], ikisi = uniform(1), golgesi = { far: undefined as ((r: any) => any) | undefined };
   /** The lumps of the fog there, round nought: x those one sees, y the slow ones that raise and lower the whole of it. */
   const topaklar = (q: any, inceler = true): any => {
     const at = q.sub(vec3(DRIFT).mul(zaman)).toVar(), top = float(0).toVar();
@@ -112,9 +112,9 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
       If(dogrudan.greaterThan(1e-6), () => { dogrudan.mulAssign(gecen(r)); if (golgesi.far) dogrudan.mulAssign(golgesi.far(q)); });
       const isik = k.mul(dogrudan.mul(damla(r, bak)).add(G_.x)).toVar(), soguk = k.mul(G_.z.mul(damla(ay, bak)).add(G_.y)).toVar();
       const kalan = exp(k.mul(dt).negate()).toVar(), w_ = Tk.mul(select(k.greaterThan(1e-5), float(1).sub(kalan).div(max(k, 1e-5)), dt)).toVar(), top = float(0).toVar();
-      for (const { f, y: fy, a: fa } of F) {
+      for (const [sira, { f, y: fy, a: fa }] of F.entries()) {
         const fr = q.sub(f.yer).toVar(), fd = length(fr).toVar(), fe = f.guc.mul(atan(t1.sub(fy).div(fa)).sub(atan(t.sub(fy).div(fa)))).div(fa.mul(dt)).toVar();
-        If(fe.greaterThan(1e-5), () => { fe.mulAssign(k.mul(damla(fr, bak)).mul(f.acikSiste(fr.div(fd))).mul(f.golge(fr, 1)).add(k.mul(0.6)).mul(alevde).mul(exp(k.mul(fd).mul(-0.5))).mul(w_)); top.addAssign(fe); });
+        If(fe.greaterThan(1e-5), () => { fe.mulAssign(k.mul(damla(fr, bak)).mul(f.acikSiste(fr.div(fd))).mul(f.golge(fr, 1)).add(k.mul(0.6)).mul(sira ? alevde.mul(ikincide) : alevde).mul(exp(k.mul(fd).mul(-0.5))).mul(w_)); top.addAssign(fe); });
       }
       alev.addAssign(top); far.addAssign(isik.mul(w_)); gece.addAssign(soguk.mul(w_));
       const ne = isik.mul(renkler.x).add(soguk.mul(renkler.y)).mul(w_).add(top.mul(renkler.z)).toVar();
@@ -130,5 +130,5 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
     for (const i of [0, 1]) { const at = t / TURN + i / 2, tur = Math.floor(at), a = at - tur; yas[i]!.value = a * TURN; pay[i]!.value = 1 - Math.abs(2 * a - 1); sicra[i]!.value = 3.7 * ((2 * tur + i) % 40); }
     ikisi.value = Math.hypot(pay[0]!.value, pay[1]!.value);
   };
-  return { ...goz, bakis, hazirla, yeri, gezen, gecilen, kalinlik, yuru, ilerle, dur: duran.dur, golgesiz: duran.golgesiz, elinde: duran.elinde, baslar: duran.baslar, huzme, gecen, lamba, yon, zaman, kare, renkler, alevde, cekirdek, yigin, obur, alisir, elkis, yaprakta, golgesi, ONWARD, arka, yer };
+  return { ...goz, bakis, hazirla, yeri, gezen, gecilen, kalinlik, yuru, ilerle, dur: duran.dur, golgesiz: duran.golgesiz, elinde: duran.elinde, baslar: duran.baslar, huzme, gecen, lamba, yon, zaman, kare, renkler, alevde, ikincide, cekirdek, yigin, obur, alisir, elkis, yaprakta, golgesi, ONWARD, arka, yer };
 }

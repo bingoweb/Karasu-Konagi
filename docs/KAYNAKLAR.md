@@ -650,3 +650,7 @@ Kıyının çamuru daha önce kaydedilmiş iki CC0 taramadır (Poly Haven): bas�
 - Yoldaki boş salıncağın tahtası ve ipleri, `models/salincak_ip`: yukarıdaki 23 resimden birinin (`salincak`) modeli. İpleri burada 3,5 metreye uzatıldı, ölü ağacın dalına dalın çevresi ölçülerek dolandı, derisi burada pişirildi; ağaç `dead_tree_rlthg` taramasıdır. Ardından gelen kadının saçı da `sac_tutamlari_a` fotoğrafından kesildi.
 - Yolun üç özel sesi, `ses/yol_uretim`: ıslak bezin içinden toplu soluk, çamurda sürünen kefen, dönen boyun. Yolun ses dosyasına kesildi.
 - Evin duvarları için beş resim, `resim_ev`: ölüsüyle oturan aile, Lâl'in son fotoğrafı, rutubetten çıkan kadın, perdenin ardındaki Hatun, ilk yıkayıcılar. Henüz sahnede değildir.
+
+## EV5 — Kırk mezarın oyundaki hâli (30 Aralık 2026)
+
+Yeni dosya indirilmedi. Zemin, çukurlar ve ev, `kaynak/materials/` altındaki sekiz CC0 Poly Haven taramasını taşır: `dry_decay_leaves`, `brown_mud_03`, `brown_mud_dry`, `excavated_soil_wall`, `leaves_forest_ground`, `broken_wall`, `clay_roof_tiles_02`, `dark_wooden_planks`. Küreğin demiri [Rusty Metal 04](https://polyhaven.com/a/rusty_metal_04) (Amal Kumar, CC0) ile paslandırıldı, üstündeki çamur [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry) (Rob Tuytel, CC0) taramasıdır. Kaya tuzunun taraması bulunamadı: tek tek hesaplanmış kırık kristallerdir (`araclar/mezar/tuz.py`).

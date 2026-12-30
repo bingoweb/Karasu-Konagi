@@ -1,0 +1,43 @@
+"""ip.py -- <ham> <road public> <out folder>: the red cord for the browser: the tube as it hangs and lies, in eight lengths, with the skin of a photographed rope wound along it."""
+import os, sys, json
+import numpy as np
+from pathlib import Path
+S = os.environ["KARASU_CALISMA"]; sys.path.insert(0, os.environ["KARASU_DEPO"] + "/araclar/orman")
+import agac_ham as H
+ham, yol, out = sys.argv[1:4]; H.OUT = out + "/"
+A = np.fromfile(yol + "/dal_oluip.bin", np.uint8).reshape(2048, 2048, 4); band = A[8:152]; al = band[..., 3] > 128; kal = al.sum(0); m = np.median(kal[200:1800]); duz = np.abs(kal - m) < 0.22 * m; duz = duz & (np.abs((al * np.arange(144)[:, None]).sum(0) / np.maximum(kal, 1) - 72) < 8)
+kos, bas, enk = 0, 0, (0, 0)
+for i, d in enumerate(np.r_[duz, False]):
+    if d: kos += 1
+    else:
+        if kos > enk[1]: enk = (i - kos, kos)
+        kos = 0
+u0, un = enk[0] + 6, enk[1] - 12; ren = (A[8:152, u0:u0 + un, :3][al[:, u0:u0 + un]] / 255.0) ** 2.2; print("ip kalinlik", m, "duz", u0, un, "renk", ren.mean(0).round(3))
+d = np.load(ham + "/ip.npz"); p = d["p"].reshape(-1, 6, 3); n = d["n"].reshape(-1, 6, 3); c = p.mean(1); KALIN = 1.45; p = c[:, None] + (p - c[:, None]) * KALIN  # as thick as wool of forty twists is once it has drunk
+# the noose, round and open over the wrist's hollow: a ring that a hand has gone out of
+o_ = np.array([21.2, 143.65]); u_ = np.array([-0.150, -0.989]); u_ /= np.linalg.norm(u_); v_ = np.array([-u_[1], u_[0]]); by = np.stack([(c[:, :2] - o_) @ u_, (c[:, :2] - o_) @ v_], 1); K0, K1 = 3736, 3850
+kay = np.zeros(len(c)); kay[3700:K0] = np.linspace(0, 1, K0 - 3700); kay[K0:] = 1; dugum = np.array([-0.052, 0.268]); yb = by + kay[:, None] * (dugum - by[K1]) ; orta = np.array([0.000, 0.283]); r0 = np.linalg.norm(dugum - orta); a0 = np.arctan2(*(dugum - orta)[::-1])
+from scipy.interpolate import CubicSpline; yol_ = np.array([by[3641], [-0.80, 0.010], [-0.69, -0.050], [-0.56, -0.085], [-0.42, -0.045], [-0.29, 0.045], [-0.18, 0.110], [-0.105, 0.185], dugum]); kat_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(yol_, axis=0), axis=1))]; yb[3641:K0] = CubicSpline(kat_, yol_)(np.linspace(0, kat_[-1], K0 - 3641));  aci = a0 + np.linspace(0, 2 * np.pi, K1 - K0); yb[K0:K1] = orta + np.stack([np.cos(aci), 0.92 * np.sin(aci)], 1) * (r0 * (1 + 0.05 * np.sin(3 * aci)))[:, None]; zz = c[:, 2].copy(); zz[K0:K1] = 5.0; zz[3645:K0] = 5.0  # it lies pressed into the clay
+yc = np.c_[o_ + yb[:, :1] * u_ + yb[:, 1:] * v_, zz]; b0 = 3641; tg = np.gradient(yc[b0:], axis=0); tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9); ya = np.cross(tg, [0, 0, 1.0]); ya /= np.maximum(np.linalg.norm(ya, axis=1, keepdims=True), 1e-9); yu = np.cross(ya, tg); R_ = np.linalg.norm(p - c[:, None], axis=2).mean(); th = np.arange(6) / 6 * 2 * np.pi
+p[b0:] = yc[b0:, None] + R_ * (np.cos(th)[None, :, None] * ya[:, None] + np.sin(th)[None, :, None] * yu[:, None]); c = p.mean(1)
+SON = np.linalg.norm(c[:, :2] - [21.20, 143.65], axis=1) < 1.15; kalk = np.where(SON & (c[:, 2] < 5.2), np.maximum(5.0630 - c[:, 2], 0), 0); kalk = np.convolve(np.pad(kalk, 6, mode="edge"), np.ones(13) / 13, "valid"); print("ip suyun ustune", kalk.max().round(3), int((kalk > 0).sum()))
+p[..., 2] += kalk[:, None]; c = p.mean(1)
+from scipy.spatial import cKDTree
+tb = np.load(ham + "/taban.npz"); tz = tb["p"].astype(float).copy(); tz[:, 2] -= 0.028 * tb["iz"]; ag = cKDTree(tz[:, :2]); yk = ag.query(c[:, :2], k=8); alt = np.where(yk[0].max(1) < 0.03, tz[yk[1], 2].max(1), -9); ek = np.where(SON & (c[:, 2] < 5.35), np.maximum(alt + 0.0045 - c[:, 2], 0), 0); ek = np.pad(ek, 5, mode="edge"); ek = np.lib.stride_tricks.sliding_window_view(ek, 11).max(1); ek = np.convolve(np.pad(ek, 5, mode="edge"), np.ones(11) / 11, "valid"); print("ip kile gomulmesin", ek.max().round(3), int((ek > 0).sum()), "son uc", c[-3:].round(3).tolist())
+p[..., 2] += ek[:, None]; c = p.mean(1); r = np.linalg.norm(p - c[:, None], axis=2).mean(); ad = np.linalg.norm(np.diff(c, axis=0), axis=1); kopuk = np.flatnonzero(ad > 0.3); print("halka", len(p), "yaricap", r, "kopuk", kopuk, "uzun", ad.sum())
+s = np.r_[0, np.cumsum(ad)]; boyu = un * (2 * r / m); print("bir boy resim", boyu, "m")
+SAY = 8; J = {}; Y = {}
+for q in range(SAY):
+    i0, i1 = q * (len(p) - 1) // SAY, (q + 1) * (len(p) - 1) // SAY; PP, NN, UU, TT, k0 = [], [], [], [], 0
+    for i in range(i0, i1):
+        if ad[i] > 0.3: continue
+        a, b = s[i] / boyu, s[i + 1] / boyu; t0 = np.floor(a); fa, fb = a - t0, min(b - t0, 1.0)
+        if int(t0) % 2: fa, fb = 1 - fa, 1 - fb
+        for ring, f in ((i, fa), (i + 1, fb)):
+            PP.append(p[ring]); NN.append((p[ring] - c[ring]) / r); th = np.arange(6) / 6 * 2 * np.pi; UU.append(np.stack([np.full(6, (u0 + f * un) / 2048), (8 + 72 + 0.40 * m * np.cos(th)) / 2048], 1))
+        for e in range(6): g = (e + 1) % 6; TT += [(k0 + e, k0 + g, k0 + 6 + g), (k0 + e, k0 + 6 + g, k0 + 6 + e)]
+        k0 += 12
+    P, N, U, T = (np.concatenate(x) for x in (PP, NN, UU)) if False else (np.concatenate(PP), np.concatenate(NN), np.concatenate(UU), np.array(TT))
+    w = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = T if (w * N[T[:, 0]]).sum() > 0 else T[:, ::-1]
+    H.paketle(f"ip_{q}", [(P, N, U, T)], [0.0]); Y[f"ip_{q}"] = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]]
+json.dump(Y, open(out + "/ip_yer.json", "w"))

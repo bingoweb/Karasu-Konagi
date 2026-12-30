@@ -4,7 +4,6 @@ import { Discard, Fn, If, float, interleavedGradientNoise, max, mix, positionWor
 import { ayar, sayi, sayilar, sordu } from '../goruntu/deneme.ts';
 import { agacKur } from '../kiyi/agac.ts';
 import { bebekKur } from '../kiyi/bebek.ts';
-import { BICIM } from '../kiyi/bicim.ts';
 import { aynaKur, cizimKur, tasinanKur, type Olculer } from '../kiyi/cizim.ts';
 import { esyaKur, type Bicim, type Burulur } from '../kiyi/esya.ts';
 import { yanis, type Sonuk } from '../kiyi/far.ts';
@@ -19,6 +18,7 @@ import { isikKur } from './isik.ts';
 import type { Duran } from './oluler.ts';
 import { oturak, SALINCAK } from './salincak.ts';
 import { ALEVDE, sisKur } from './sis.ts';
+import { GOVDEDE, ORTAK, YAKINDA, YERDE } from './bitki.ts';
 import { zeminKur } from './zemin.ts';
 
 type Uc = [number, number, number];
@@ -38,16 +38,9 @@ export interface An {
   poz: number; watt: number; volt: number; sonuk: Sonuk; gece: number;
   uzakta: number;                                               // what the lantern burns that stands ahead of him
 }
-const YAKINDA = 45;  // metres: as far as the trees stand there in the flesh; beyond them their pictures
 const ESINTI = sayi('esinti', 1.8), GOKTE = ayar('gokte', 0.5);
-const OTTA = ayar('otardi', 13), EGRELTIDE = ayar('egreltiardi', 18), CAPUTTA = ayar('caputardi', 8), GOVDEDE = ayar('govdeardi', 5);  // how much of the bright fog behind them shines through thin leaves, through thin rags
+const CAPUTTA = ayar('caputardi', 8);
 const parlaklik = (v: Vector3): number => 0.3 * v.x + 0.6 * v.y + 0.1 * v.z;
-const agac = (kabuk: string, gecis: [number, number], ton: Uc): [Bicim, Bicim] => [{ tur: 'govde', kabuk, gecis, ton, ardi: GOVDEDE, esner: 0.0006, kadar: YAKINDA, esik: 3 }, { tur: 'igne', kabuk, cift: true, esner: 0.0006, kadar: YAKINDA, esik: 3 }];
-const AGAC = { cam_a: agac('cam', [1.47, 2.0], [0.8, 0.8, 0.8]), cam_b: agac('cam', [1.25, 1.7], [0.8, 0.8, 0.8]), cam_c: agac('cam', [1.73, 2.39], [0.8, 0.8, 0.8]), goknar_a: agac('goknar', [1.46, 2.0], [0.8, 0.8, 0.8]), goknar_c: agac('goknar', [1.47, 2.48], [0.8, 0.8, 0.8]) };
-/** What grows and lies on the ground: every family is cut out of one sheet of photographs (araclar: ot_ham.py). */
-const otlar = (aile: string, kac: number, b: Bicim): [string, Bicim][] => Array.from({ length: kac }, (_, k) => [`${aile}_${k}`, { tur: 'igne', kabuk: aile, cift: true, esner: 0, ezilir: aile === 'ot' || aile === 'cim' || aile === 'cali', ...(aile === 'ot' || aile === 'cim' || aile === 'cali' ? { ardi: OTTA } : {}), ...b }]);
-const YERDE = [...otlar('ot', 9, { kart: 'ot', kadar: 34, esik: 7, gecir: 0.45, ton: [0.54, 0.47, 0.50] }), ...otlar('cim', 6, { golgesiz: true, levha: 1024, kadar: 16, esik: 6, gecir: 0.3, ton: [0.60, 0.49, 0.46] }), ...otlar('cali', 4, { kart: 'cali', kadar: 34, esik: 7, ton: [0.6, 0.6, 0.6] }), ...otlar('yosun', 4, { golgesiz: true, levha: 1024, kadar: 14, esik: 6, gecir: 0.2, ton: [0.42, 0.40, 0.36] }),
-  ...otlar('dalcik', 6, { golgesiz: true, kadar: 14, levha: 1024, cift: false, gecir: 0, ton: [0.42, 0.40, 0.38] }), ...otlar('ince', 3, { kadar: 20, levha: 1024, cift: false, gecir: 0, ton: [0.5, 0.48, 0.46] }), ...otlar('kok', 2, { cift: false, gecir: 0, ton: [0.6, 0.58, 0.55] }), ...otlar('devrik', 1, { cift: false, gecir: 0, ton: [0.55, 0.53, 0.5] }), ...otlar('serpme', 10, { golgesiz: true, levha: 1024, esik: 4, gecir: 0.12, ton: [0.36, 0.33, 0.30] }), ...otlar('kabukcuk', 3, { kadar: 12, golgesiz: true, levha: 1024, cift: false, gecir: 0, ton: [0.45, 0.43, 0.41] })];
 const BOYUN = { iri: [-0.058, -0.136, 1.66], kadin: [0.009, -0.074, 1.51], kambur: [0.098, -0.201, 1.48], bagli: [-0.005, -0.09, 1.58], nine: [0.0, -0.10, 1.20] } satisfies Record<string, [number, number, number]>;  // where the cord ties each one's neck, metres in its own frame
 /** The dried tree that closes over the road at the sixtieth metre, and all that the seven villages have tied to it. Its twigs are kept fine from afar: without them the rags would hang from nothing. */
 const DILEK: Record<string, Bicim> = { iz_bez: { tur: 'igne', kabuk: 'keten', cift: true, gecir: 0.03, ton: [0.92, 0.94, 0.96], esik: 2 }, dilek_agac: { nemli: 0.4, esik: 0.4, derin: ayar('kabuk', 2.2), ardi: GOVDEDE, ton: [1.75, 1.78, 1.85] }, dilek_caput: { tur: 'igne', kabuk: 'caput', asili: 'bez', cift: true, gecir: 0.35, ardi: CAPUTTA, ton: [0.95, 0.97, 1.0], esik: 0.6 }, dilek_bez: { asili: 'bez', cift: true, yumusak: true, nemli: 0.5, islak: 1, dokuma: 0.35, gecir: 0.22, esik: 0.3 }, dilek_orgu: { asili: 'sac', nemli: 0.4, esik: 4 }, dilek_baslik: { tur: 'igne', kabuk: 'baslik', asili: 'baslik', cift: true, golgesiz: true, gecir: 0.4, sarar: 0.5, ardi: ayar('ardi', 14), ton: [0.50, 0.57, 0.68], esik: 2 } };
@@ -73,7 +66,7 @@ const YAKINKI: Record<string, Bicim> = {
   kadin_sac: { canli: BOYUN.kadin, tur: 'igne', kabuk: 'olusac', cift: true, ton: [1.1, 1.15, 1.25], ardi: ayar('kadinsacardi', 14), gecir: 0.04, telli: ayar('kadintelli', 0.22), esik: 1 },  // and over the one who comes after him, from the crown down
 };
 const BICIMLER: Record<string, Bicim> = {
-  ...Object.fromEntries(Object.entries(BICIM).filter(([ad]) => ad.startsWith('egrelti_') || ad.startsWith('fener')).map(([ad, b]) => [ad, ad.startsWith('egrelti_') ? { ...b, kart: 'egrelti', ardi: EGRELTIDE, esik: 2, ton: (b.ton ?? [1, 1, 1]).map((v, i) => v * [0.72, 0.84, 0.98][i]!) as Uc } : b])), ...Object.fromEntries(Object.entries(AGAC).flatMap(([ad, [govde, igne]]) => [[`${ad}_govde`, govde], [`${ad}_igne`, igne]])),
+  ...ORTAK,
   olu_agac: { nemli: 0.12, derin: 1.8, ayakta: 1.2, cift: true, esik: 2, ardi: GOVDEDE, ton: [2.1, 2.15, 2.25] }, salincak: { nemli: 0.35, esik: 1, ardi: 1, ton: [0.44, 0.57, 0.80] },
   ...Object.fromEntries(YERDE), ...DILEK, ...KEFENLILER, ...YAKINKI, ...Object.fromEntries(Object.entries(KEFENLILER).map(([ad, b]) => [`${ad}_es`, { ...b, gibi: ad }])),
 };

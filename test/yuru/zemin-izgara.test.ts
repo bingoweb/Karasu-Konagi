@@ -42,14 +42,18 @@ describe('floor grid', () => {
         for (const k of [-2e-9, -1e-9, -1e-10, 0, 1e-10, 1e-9, 2e-9]) noktalar.push([x + k, y], [x, y + k], [x + k, y + k]);
       }
     }
+    // One comparison for all: an `expect` at each of the many thousand points costs far more than the floor itself.
+    const yanlis: string[] = [];
     let bulunan = 0;
     for (const [x, y] of noktalar) {
       for (const ust of [0.01, 3, 6]) {
         const beklenen = dogrusal(yuzeyler, x, y, ust);
         if (beklenen !== null) bulunan++;
-        expect(dunya.zemin(x, y, ust), `(${x}, ${y}) up to ${ust}`).toBe(beklenen);
+        const verilen = dunya.zemin(x, y, ust);
+        if (!Object.is(verilen, beklenen)) yanlis.push(`(${x}, ${y}) up to ${ust}: ${verilen}, not ${beklenen}`);
       }
     }
+    expect(yanlis).toEqual([]);
     expect(bulunan).toBeGreaterThan(1000);
   });
 });

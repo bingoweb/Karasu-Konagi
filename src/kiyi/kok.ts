@@ -4,10 +4,12 @@ import { ac, type Dizin, type Kayit } from './paket.ts';
 export const KOK: string = import.meta.env.VITE_KIYI ?? `${import.meta.env.BASE_URL}varlik/kiyi/`;
 /** The forest road's own; what it shares with the shore comes from there. */
 export const YOL: string = import.meta.env.VITE_ORMAN ?? `${import.meta.env.BASE_URL}varlik/orman/`;
+/** The forty graves behind the house. */
+export const MEZAR: string = import.meta.env.VITE_MEZAR ?? `${import.meta.env.BASE_URL}varlik/mezar/`;
 
 interface Paket { kok: string; gelen: number; beklenen: number; dizin: Promise<Dizin | null> | null; parcalar: Map<number, Promise<Uint8Array<ArrayBuffer>>> }
 const paketKur = (kok: string): Paket => ({ kok, gelen: 0, beklenen: 0, dizin: null, parcalar: new Map() });
-const KIYI = paketKur(KOK), ORMAN = paketKur(YOL), HEPSI = [KIYI, ORMAN], BASKA = paketKur('');  // the last: files that belong to no place
+const KIYI = paketKur(KOK), ORMAN = paketKur(YOL), ARKA = paketKur(MEZAR), HEPSI = [KIYI, ORMAN, ARKA], BASKA = paketKur('');  // the last: files that belong to no place
 /** How many bytes of the shore have arrived, and how many there will be before he sees it (0 as long as nobody knows): for the line that says it is loading. */
 export const gelenBayt = (): number => KIYI.gelen;
 export const beklenenBayt = (): number => KIYI.beklenen;

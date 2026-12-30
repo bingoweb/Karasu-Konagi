@@ -15,7 +15,7 @@ export async function surunmeKur(isik: any, v: string, o: Odunc) {
   const levha = async (ad: string): Promise<Texture> => { const t = await hamResim(v + ad, say.en, say.boy, 1, false, false, true); t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 8; return t; };
   const [a, b] = await Promise.all([levha('surunme_a.bin'), levha('surunme_b.bin')]), A = texture(a), B = texture(b), DUZLUK = ayar('kaygan', 0.75), RENGI = ayar('balcik', 2.4), KABA = ayar('izkaba', 0.55);
   const m = new NodeMaterial(); m.fog = false; m.lights = false;
-  m.fragmentNode = Fn(() => {
+  m.fragmentNode = isik.cikti(Fn(() => {
     const p = positionWorld.toVar(), uv_ = varying(attribute('uv', 'vec2') as any).toVar(), x = A.sample(uv_).toVar(), y = B.sample(uv_).toVar();
     const nxy = x.xy.mul(2).sub(1).toVar(), duz = normalize(vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.02)))).toVar();
     const Y = o.yerin(p, duz), camur = o.tara(1, p.xy.div(o.camurda));
@@ -27,8 +27,8 @@ export async function surunmeKur(isik: any, v: string, o: Odunc) {
     const suruk = smoothstep(0.75, 0.98, x.z).mul(smoothstep(0.80, 0.93, duz.z)).toVar();
     const puruz = mix(mix(Y.puruz, camur.mat.mul(mix(float(0.78), DUZLUK.div(0.6), suruk)), ciplak), float(0.06), su).clamp(0.05, 1);
     const n = o.egil(duz, camur.egim, KABA.mul(mix(float(1), float(0.4), suruk)).mul(su.mul(-0.85).add(1)));
-    return isik.boya({ p, n: normalize(mix(mix(Y.n, n, ciplak), vec3(0, 0, 1), su)), duz: normalize(mix(duz, vec3(0, 0, 1), su)), renk, puruz, f0: vec3(mix(float(0.02), float(0.034), ciplak)), gok: mix(Y.gok, float(1), ciplak.mul(0.5)).mul(x.w), ay: mix(mix(o.benek(p), float(0.05), ciplak), float(1), su), su, egik: mix(float(0.35), float(0.8), ciplak) });
-  })();
+    return isik.yere({ p, n: normalize(mix(mix(Y.n, n, ciplak), vec3(0, 0, 1), su)), duz: normalize(mix(duz, vec3(0, 0, 1), su)), renk, puruz, f0: vec3(mix(float(0.02), float(0.034), ciplak)), gok: mix(Y.gok, float(1), ciplak.mul(0.5)).mul(x.w), ay: mix(mix(o.benek(p), float(0.05), ciplak), float(1), su), su }, [0.35, 0.8], ciplak);
+  })());
   const { parcalar, sec } = karolar(liste, ham, m);
   // for the lamps the shape itself, a finger's breadth lower: so that each hole lies in its own shadow
   const golgelik = parcalar.map(({ orgu }) => { const g = new Mesh(orgu[1]!.geometry, o.derinde); g.position.copy(orgu[1]!.position); g.scale.copy(orgu[1]!.scale); g.position.z -= 0.014; g.frustumCulled = false; g.updateMatrixWorld(); return g; });

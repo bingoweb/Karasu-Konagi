@@ -16,7 +16,7 @@ import { sesKur, type Ses } from './ses.ts';
 type Durum = 'acilis' | 'gezi' | 'durak';
 const ACILIS = { yer: [-2.2, -17.5, 1.9], hedef: [0.7, 0, 0.7], dar: 25 / 40 } as const;  // behind the opening one looks from over the drowned car along its light, through a longer lens
 const SON = 9.6;                                          // metres inland: from here on the fog closes over him
-const NOKTA = 1920 * 1080;                                // so many points a picture has at most; finer screens show it a little larger
+const NOKTA = { dusuk: 1280 * 720, orta: 1600 * 900, yuksek: 1920 * 1080 };  // so many points a picture has at most; finer screens show it a little larger
 const YOLDA = 3;                                          // so many pictures may wait for the card at once: behind the closed curtain nothing shows them, and unasked they would pile up for seconds
 const SINIR = { karar: 0.9, dur: 0.7, ac: 2.6, son: 3.2, yazi: 5.5 } as const;  // seconds: into the dark, in the dark, out of it; into the fog at the end; how long its word stands
 
@@ -52,7 +52,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   const olcek = olcekKur(dokunmatik ? 0.5 : 0.65);
   /** The picture's own points: the window's, as many as the wished quality and the card's patience allow. */
   const olculer = (): Parameters<typeof kiyiyiKur>[1] => {
-    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight), oran = Math.min(pikselOrani(ayarlar.kalite, window.devicePixelRatio), Math.sqrt(NOKTA / (w * h)));
+    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight), oran = Math.min(pikselOrani(ayarlar.kalite, window.devicePixelRatio), Math.sqrt(NOKTA[ayarlar.kalite] / (w * h)));
     return { en: Math.max(2, Math.round(w * oran)), boy: Math.max(2, Math.round(h * oran)), olcek: olcek.olcek, sis: 0.5, ayna: 0.33 };
   };
   let o = olculer(), bakisi = gorus(o.en, o.boy);

@@ -1,6 +1,6 @@
 // The picture, pass by pass: what stands there; the same once more on its head, as the lake mirrors it; the fog before both; all of it in the light of the scene; many pictures into one; the film.
 // How finely it is drawn may change at any time (olcekle): its passes read their sizes, and only its sheets are cut anew. For a window of another size the whole of it is made anew (cizimKur) and the old one let go (birak).
-import { LinearMipmapLinearFilter, Matrix4, NearestFilter, PerspectiveCamera, Plane, Vector3, Vector4, type RenderTarget, type Scene, type WebGPURenderer } from 'three/webgpu';
+import { LinearMipmapLinearFilter, Matrix4, NearestFilter, PerspectiveCamera, Plane, UnsignedByteType, Vector3, Vector4, type RenderTarget, type Scene, type WebGPURenderer } from 'three/webgpu';
 import { If, abs, clamp, dot, exp, exp2, float, floor, interleavedGradientNoise, ivec2, log2, max, min, mix, normalize, screenCoordinate, screenUV, select, sqrt, texture, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { sayi, sordu } from '../goruntu/deneme.ts';
 import { filmKur, hedefKur, tam, tamIki, topla } from '../goruntu/film.ts';
@@ -34,6 +34,7 @@ export interface Parcalar {
   sahne: Sahne; sis: any; isik: any; fener: any; gokte: (yon: any) => any; agx: ArrayBuffer;
   ayna: ReturnType<typeof aynaKur>; tasinan: ReturnType<typeof tasinanKur>; poz: any; perde: any;
   aynasiz?: boolean;  // there is no lake: nothing is drawn once more on its head
+  onde?: Scene;  // a flame, panes of glass: laid over the finished light, where things only write down what they are and are lit afterwards (isik.sonra)
 }
 
 /** From the mirror's eye only what stands over the mirror may be seen: its near plane is laid into the mirror itself (Lengyel's way). */
@@ -51,7 +52,7 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
   const boylar = (olcek: number): Record<'W' | 'H' | 'Sw' | 'Sh' | 'Aw' | 'Ah', number> => { const W = Math.round(en * olcek), H = Math.round(boy * olcek); return { W, H, Sw: Math.round(W * o.sis), Sh: Math.round(H * o.sis), Aw: aynali ? ikinin(W * o.ayna * GENIS) : 4, Ah: aynali ? ikinin(H * o.ayna * GENIS) : 4 }; };
   let B = boylar(o.olcek);
   const W = uniform(B.W), H = uniform(B.H), Sw = uniform(B.Sw), Sh = uniform(B.Sh), Aw = uniform(B.Aw), Ah = uniform(B.Ah), kesilir: (() => void)[] = [];  // what is cut anew for another scale
-  const ham = hamKadar(B.W, B.H), aynaHam = hamKadar(B.Aw, B.Ah), aynaHedef = golKadar(B.Aw, B.Ah), isikHedef = hedefKur(B.W, B.H);
+  const sonra = isik.sonra, ham = sonra ? hedefKur(B.W, B.H, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true, count: 3 }) : hamKadar(B.W, B.H), aydin = sonra ? hedefKur(B.W, B.H, { minFilter: NearestFilter, magFilter: NearestFilter }) : ham, aynaHam = hamKadar(B.Aw, B.Ah), aynaHedef = golKadar(B.Aw, B.Ah), isikHedef = hedefKur(B.W, B.H);
   const aynaya = (): void => { ayna.oku.value = aynaHedef.texture; ayna.ham.value = aynaHam.texture; ayna.en.value = B.Aw; ayna.boy.value = B.Ah; };
   aynaya();
   const kamera = new PerspectiveCamera(), aynaKamera = new PerspectiveCamera();
@@ -64,7 +65,9 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
     const d = q.sub(on.yer), z = max(dot(d, on.arka).negate(), 1e-3), x = dot(d, on.sag).div(z).div(sis.aci.x).div(genis), y = dot(d, on.yukari).div(z).div(sis.aci.y).div(genis);
     return vec2(x.mul(0.5).add(0.5), float(0.5).sub(y.mul(0.5)));
   };
-  const hamOku = texture(ham.texture), aynaHamOku = texture(aynaHam.texture);
+  if (sonra) ham.textures[1]!.type = UnsignedByteType;
+  const aydinCiz = sonra && tam(sonra.aydinlat);
+  const hamOku = texture(aydin.texture), aynaHamOku = texture(aynaHam.texture);
   const ters = (u: any): any => vec2(u.x, float(1).sub(u.y));  // the mirrored picture is drawn upside down
   const suya = (d: any): any => ayna.duzlem.sub(sis.yer.z).div(d.z);
   /** How far one sees at a point of the picture: to what stands there, or to the skin of the lake over it. */
@@ -205,6 +208,11 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
     }
     gozde(kamera, B.H);
     cizer.setRenderTarget(ham); cizer.render(dunya, kamera);
+    if (sonra) {
+      ham.textures.forEach((t, i) => { sonra.yuzeyler[i].value = t; }); sonra.kay.value.set(2 * yana[0] / B.W, -2 * yana[1] / B.H, B.W, B.H);
+      cizer.setRenderTarget(aydin); aydinCiz.render(cizer);
+      const siler = cizer.autoClear; cizer.autoClear = false; if (p.onde) cizer.render(p.onde, kamera); cizer.autoClear = siler;
+    }
     dogru.ciz(sira);
     cizer.setRenderTarget(isikHedef); isikCiz.render(cizer);
     film(k, taa.ciz(cizer, k, yana, 2 ** (poz.value as number) * 2));
@@ -214,10 +222,10 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
   const olcekle = (olcek: number): void => {
     B = boylar(olcek); taze = 0;
     for (const [u, v] of [[W, B.W], [H, B.H], [Sw, B.Sw], [Sh, B.Sh], [Aw, B.Aw], [Ah, B.Ah]] as const) u.value = v;
-    ham.setSize(B.W, B.H); isikHedef.setSize(B.W, B.H); aynaHam.setSize(B.Aw, B.Ah); aynaHedef.setSize(B.Aw, B.Ah); taa.olcekle(B.W, B.H); aynaya();
+    ham.setSize(B.W, B.H); if (sonra) aydin.setSize(B.W, B.H); isikHedef.setSize(B.W, B.H); aynaHam.setSize(B.Aw, B.Ah); aynaHedef.setSize(B.Aw, B.Ah); taa.olcekle(B.W, B.H); aynaya();
     for (const kes of kesilir) kes();
   };
-  return { olculer: o, olcekle, bak, ciz, kacinci: (): number => k, /** Whether its sheets hold a picture by now. */ dolu: (): boolean => taze > 0, /** What was seen before is forgotten. */ unut: (): void => { taze = 0; }, hedef: (ad: string): RenderTarget => ({ ham, isik: isikHedef, ayna: aynaHedef, sis: dogru.hedef[1 - sira]! })[ad] ?? ham };
+  return { olculer: o, olcekle, bak, ciz, kacinci: (): number => k, /** Whether its sheets hold a picture by now. */ dolu: (): boolean => taze > 0, /** What was seen before is forgotten. */ unut: (): void => { taze = 0; }, hedef: (ad: string): RenderTarget => ({ ham: aydin, isik: isikHedef, ayna: aynaHedef, sis: dogru.hedef[1 - sira]! })[ad] ?? aydin };
 }
 
 export type Cizim = ReturnType<typeof kur> & { birak: () => void };

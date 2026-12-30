@@ -1,8 +1,9 @@
 // Things that stand about more than once: few triangles far off, more near by, each kind drawn in one go. Their skins were baked by Blender out of its own materials.
 import {
-  AddEquation, BufferAttribute, CustomBlending, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping, Sphere, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
+  AddEquation, BufferAttribute, ClampToEdgeWrapping, CustomBlending, DoubleSide, FrontSide, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MirroredRepeatWrapping, NodeMaterial, OneFactor, OneMinusSrcAlphaFactor, RepeatWrapping, Vector3, ZeroFactor, type OrthographicCamera, type PerspectiveCamera, type Scene, type Texture,
 } from 'three/webgpu';
 import { abs, atan, attribute, cameraPosition, clamp, cos, cross, dFdx, dFdy, Discard, dot, exp, float, floor, Fn, fract, If, int, interleavedGradientNoise, inverseSqrt, length, max, mix, mod, normalize, positionWorld, pow, reflect, screenCoordinate, select, sin, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { LEVHANIN, levhaAgi, levhaMalzemesi } from './agac.ts';
 import { suyunAynasi } from './isik.ts';
 import { foto, hamResim, hamdan } from './resim.ts';
 import { KOK, ikili, json } from './kok.ts';
@@ -30,11 +31,13 @@ const NEM = sayi('nem', 0.80);  // how soaked the shoes are when he comes; 1 whe
 /** levha: how many points across the sheet is out of which a twig is cut; gecir: how much of the light goes through it. */
 /** From the cord to the mouth (shares of the neck's height), how thick the tied neck is (m; nought or less: hair or cord, drawn in by so much), and 1e-9 for the cloth that ends inside the other. */
 export type Burulur = [number, number, number, number?];
-export interface Bicim { /** its cloth is matt: never smoother than this */ kuru?: any; /** strands of hair: they shine only where their photograph does, and so much */ telli?: number; /** the cloth's own hue, laid on after the lake has greyed it */ boyasi?: [number, number, number]; /** seen close: over so much of the turn away from it a lantern's light dies */ soner?: number; /** between these heights (shares of the neck's) the cloth is wrung when the head turns, and how thick the wrung neck is (m) */ burulur?: Burulur; /** its baked relief is drawn so many times as deep, and its rim is lit through by the fog behind it */ derin?: any; /** an open eye in its cloth, in its own frame: middle and radius; it is wet and keeps its own colours */ goz?: [number, number, number, number]; /** it hangs from a branch: a rag, a plait of hair or a bonnet */ asili?: 'bez' | 'sac' | 'baslik'; /** a hanging hollow: how far under the root its middle lies, how far to the mouth's side */ kovuk?: [number, number]; /** woven cloth: so many metres of it lie in the weave's picture */ dokuma?: number; levha?: number; gecir?: number; ardi?: any; sarar?: number; /** how far its creases give way to the mesh's own rounding */ duzgun?: any; /** washed linen: how far the dark that was baked into its folds is lifted, and how dull its threads are */ solgun?: any; olu?: boolean; egik?: number; tur?: 'pismis' | 'ot' | 'duz' | 'yaprak' | 'kamis' | 'cam' | 'egrelti' | 'yanan' | 'bitki' | 'govde' | 'igne'; resim?: string; isik?: boolean; parlar?: [number, number, number]; renk?: [number, number, number]; puruz?: number; f0?: number; cift?: boolean; yerde?: boolean; esner?: number; esik?: number; alevde?: boolean; golgesiz?: boolean; metal?: boolean; kendi?: boolean; islanir?: boolean; deri?: [number, number, number]; yumusak?: boolean; gibi?: string; akar?: boolean; icerde?: boolean; sulu?: boolean; nemli?: number; islak?: number; canli?: [number, number, number]; ezilir?: boolean; sunger?: boolean; ince?: boolean; damar?: boolean; yuz?: boolean; damlali?: boolean; kulp?: number; ton?: [number, number, number]; duzle?: number; kadar?: number; kabuk?: string; gecis?: [number, number] }
-export type Gecis = string;  // 'goz', 'ayna'; every other one is a lamp's: golge the headlight's, ay the moon's, fener0 to fener5 the lantern's
+export interface Bicim { /** the family in whose sheet of pictures it is found, for when it stands far off */ kart?: string; /** its cloth is matt: never smoother than this */ kuru?: any; /** strands of hair: they shine only where their photograph does, and so much */ telli?: number; /** the cloth's own hue, laid on after the lake has greyed it */ boyasi?: [number, number, number]; /** seen close: over so much of the turn away from it a lantern's light dies */ soner?: number; /** between these heights (shares of the neck's) the cloth is wrung when the head turns, and how thick the wrung neck is (m) */ burulur?: Burulur; /** its baked relief is drawn so many times as deep, and its rim is lit through by the fog behind it */ derin?: any; /** an open eye in its cloth, in its own frame: middle and radius; it is wet and keeps its own colours */ goz?: [number, number, number, number]; /** it hangs from a branch: a rag, a plait of hair or a bonnet */ asili?: 'bez' | 'sac' | 'baslik'; /** a hanging hollow: how far under the root its middle lies, how far to the mouth's side */ kovuk?: [number, number]; /** woven cloth: so many metres of it lie in the weave's picture */ dokuma?: number; levha?: number; gecir?: number; ardi?: any; sarar?: number; /** how far its creases give way to the mesh's own rounding */ duzgun?: any; /** washed linen: how far the dark that was baked into its folds is lifted, and how dull its threads are */ solgun?: any; olu?: boolean; egik?: number; tur?: 'pismis' | 'ot' | 'duz' | 'yaprak' | 'kamis' | 'cam' | 'egrelti' | 'yanan' | 'bitki' | 'govde' | 'igne'; resim?: string; isik?: boolean; parlar?: [number, number, number]; renk?: [number, number, number]; puruz?: number; f0?: number; cift?: boolean; yerde?: boolean; esner?: number; esik?: number; alevde?: boolean; golgesiz?: boolean; metal?: boolean; kendi?: boolean; islanir?: boolean; deri?: [number, number, number]; yumusak?: boolean; gibi?: string; akar?: boolean; icerde?: boolean; sulu?: boolean; nemli?: number; islak?: number; canli?: [number, number, number]; ezilir?: boolean; sunger?: boolean; ince?: boolean; damar?: boolean; yuz?: boolean; damlali?: boolean; kulp?: number; ton?: [number, number, number]; duzle?: number; kadar?: number; kabuk?: string; gecis?: [number, number] }
+export type Gecis = string;  // 'goz', 'ayna'; every other one is a lamp's: golge the headlight's, ay the moon's, fener and fenerB the lanterns'
 
-interface Liste { mesh: Mesh; satir: [InstancedBufferAttribute, InstancedBufferAttribute, InstancedBufferAttribute]; imza: number }
-interface Takim { ad: string; bicim: Bicim; kayit: Kayit; yerler: Float32Array; hal: Uint8Array; ters: boolean; kac: number; kure: Float32Array; listeler: Map<string, Liste>; geo: { yer: BufferAttribute; uv: BufferAttribute; idx: BufferAttribute; orta?: BufferAttribute }[]; malzeme: NodeMaterial; golgesi: NodeMaterial }
+interface Liste { mesh: Mesh; satir: InstancedBufferAttribute[]; /** what they hold */ dizi: Float32Array[]; /** what stands in it, as one number: only what has changed goes to the card */ imza: number; yeniImza: number; sayi: number; yakini: number }
+interface Takim { ad: string; bicim: Bicim; kayit: Kayit; yerler: Float32Array; hal: Uint8Array; ters: boolean; kac: number; kure: Float32Array; listeler: Map<string, Liste[]>; geo: { yer: BufferAttribute; uv: BufferAttribute; idx: BufferAttribute; orta?: BufferAttribute }[]; malzeme: NodeMaterial; golgesi: NodeMaterial; /** which picture of its family's sheet is its own */ hangi?: number; /** which of them may stand as pictures */ esit?: Uint8Array }
+interface Kart { olcu: { en: number; boy: number; yan: number; turler: { ad: string; r: number; z0: number; z1: number }[] }; malzeme: NodeMaterial; /** from how many metres on the picture stands there */ kacta: any; /** how many metres one point of it covers */ ince: number; simdi?: Liste }
+const KARTTA = 0.8;  // a picture takes the thing's place where one point of the screen covers so much of one of its own
 
 // the stone mouth as a drain (kiyi.py, AGIZ): the middle of its opening, the way into it, the draught (twice the metres a second at one metre), and from how near he sees it go in, for how long
 const AGIZ = { orta: [9.51, -1.54], ice: [0.97437, 0.22495], cek: 0.10, yakin: 0.35, sure: 7 } as const;
@@ -111,7 +114,8 @@ const yerlestir = (k: Kayit, b: Bicim, zaman: any, nokta: any, ezen: any[], done
 };
 
 /** arada: how much fog lies between two places. */
-export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada: (a: Vector3, x: number, y: number, z: number) => number = () => 0, gol = -9, v = KOK) {
+export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada: (a: Vector3, x: number, y: number, z: number) => number = () => 0, gol = -9, v = KOK, onde?: Scene) {
+  const cikti: (isigi: any) => any = isik.cikti ?? ((x) => x);  // onde: where panes of glass are drawn, if not among the things
   const [dizin, yerler, isiklar] = await Promise.all([json(`${v}esya.json`) as Promise<Record<string, Kayit>>, json(`${v}yerler.json`) as Promise<Record<string, number[][]>>, json(`${v}isiklar.json`) as Promise<Record<string, number>>]);
   const takimlar: Takim[] = [], zaman = uniform(0), kare = uniform(0), duran = uniform(1), islak = uniform(0);  // duran: how bright the lamps that never move burn now; islak: whether the shoes drip
   const ezen = Array.from({ length: EZEN }, () => uniform(new Vector3())), donen = uniform(new Vector3(1e6, 0, 0)), gozu = uniform(new Vector3());  // gozu: where his eyes are, also while a lamp looks
@@ -149,6 +153,27 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
   const ortak = (ad: string): Promise<Texture> => bir(ad, true);
   /** A square sheet of four numbers a point that several kinds share. */
   const kare_ = (ad: string, on: string, boy: number, renk: boolean): Promise<Texture> => { const kim = `${on}_${ad}`; let t = resimler.get(kim); if (!t) resimler.set(kim, t = hamResim(`${v}${kim}.bin`, boy, boy, 1, renk).then((x) => { x.wrapS = x.wrapT = RepeatWrapping; x.anisotropy = 8; return x; })); return t; };
+  const taneli = (k: any): any => interleavedGradientNoise(screenCoordinate.xy.add(k.mul(5.588238))), tekil = (): any => varying(fract(sin((attribute('i0', 'vec4') as any).w.mul(12.9898).add((attribute('i1', 'vec4') as any).w.mul(78.233))).mul(43758.5453)));  // tekil: which of its kind it is, reckoned where it is the same for all of it
+  /** A dead fern's rust as egrelti.py has it: rotted black, rust, straw, by a noise (u.x) and by which fern it is; u.y: how open its place in the plant lies. */
+  const egreltiBoya = (b: Bicim, P: any, n: any, u: any, yer: any): any => {
+    const t = u.x.add(tekil().mul(0.36)).sub(0.18), renk = mix(mix(vec3(0.018, 0.011, 0.007), vec3(0.066, 0.036, 0.018), clamp(t.sub(0.28).div(0.24), 0, 1)), vec3(0.15, 0.105, 0.060), clamp(t.sub(0.52).div(0.26), 0, 1)).toVar();
+    // at the foot, where its stalks have stood in the wet litter, it is black and little of the sky comes down to it
+    const dipte = b.ardi ? smoothstep(0.0, 0.42, P.z.sub(yer.z)).toVar() : float(1);
+    if (b.ardi) renk.assign(mix(renk, vec3(dot(renk, vec3(0.3, 0.6, 0.1))), 0.2).mul(mix(float(0.16), float(1), dipte)));
+    return isik.boya({ p: P, n, duz: n, renk, puruz: float(0.72), f0: vec3(0.02), gok: u.y.mul(0.75).add(0.1).mul(mix(float(0.35), float(1), dipte)), gecir: 0.32, ardi: b.ardi ? u.y.mul(1.1).add(0.08).mul(b.ardi) : undefined });
+  };
+  const igneBoya = (b: Bicim, P: any, n: any, duz: any, c: any, puruz: any, f0: any = vec3(0.03)): any => isik.boya({ p: P, n, duz, renk: c.mul(vec3(...(b.ton ?? [1, 1, 1]))), puruz, f0, gok: float(0.7), gecir: b.gecir ?? 0.30, egik: float(0.4), ardi: b.ardi, sarar: b.sarar });
+  /** What stands farther off than a few metres is a picture of itself (araclar/orman/kart_cek.ts): one sheet and one mesh for a whole family. */
+  const kartlar = new Map(await Promise.all([...new Set(Object.entries(bicimler).flatMap(([ad, b]) => (b.kart && yerler[ad] ? [b.kart] : [])))].map(async (aile): Promise<[string, Kart]> => {
+    const o = await json<Kart['olcu']>(`${v}kart_${aile}.json`), b = Object.values(bicimler).find((x) => x.kart === aile)!, kacta = uniform(0), kat = o.yan * o.turler.length;
+    const [A, B] = await Promise.all([hamResim(`${v}kart_${aile}_a.bin`, o.en, o.boy, kat, b.tur !== 'egrelti', true), hamResim(`${v}kart_${aile}_b.bin`, o.en, o.boy, kat, false, true)]);
+    for (const t of [A, B]) { t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 2; }
+    const malzeme = levhaMalzemesi({
+      yan: o.yan, boy: o.boy, A: texture(A), B: texture(B), kare, cikti, gurultu: taneli, gizli: () => float(0).greaterThan(1), gorunur: (_, ayak) => smoothstep(kacta.sub(2), kacta.sub(0.4), ayak),
+      boya: ({ P, n, a, yer }) => (b.tur === 'egrelti' ? egreltiBoya(b, P, n, a.xy, yer) : igneBoya(b, P, n, n, a.xyz.mul(mix(float(0.55), float(0.85), tekil())), float(0.75))),
+    });
+    return [aile, { olcu: o, malzeme, kacta, ince: o.turler.reduce((t, x) => t + 2 * x.r / o.en, 0) / o.turler.length, }];
+  })));
   await Promise.all(Object.entries(yerler).filter(([ad]) => dizin[ad] && bicimler[ad]).map(async ([ad, hepsi]) => {
     const k = dizin[ad]!, b = bicimler[ad]!, ham = await ikili(`${v}e_${ad}.bin`);
     const dokular: Texture[] = b.tur === 'duz' || b.tur === 'egrelti' || b.tur === 'yanan' ? [] : b.tur === 'govde' ? await Promise.all([kare_(ad.replace('_govde', ''), 'govde', 2048, true), kare_(`${ad.replace('_govde', '')}_b`, 'govde', 1024, false), kare_(b.kabuk!, 'kabuk', 1024, true), kare_(`${b.kabuk!}_b`, 'kabuk', 1024, false)]) : b.tur === 'igne' ? await Promise.all([kare_(b.kabuk!, 'dal', b.levha ?? 2048, true), kare_(`${b.kabuk!}_b`, 'dal', (b.levha ?? 2048) / 2, false)]) : b.tur === 'kamis' ? [await (kamislar ??= kamisResim())] : b.tur === 'ot' ? [await foto(`${v}e_${ad}_renk.jpg`, true, false)] : b.tur === 'bitki' ? [await ortak(b.resim!)] : await Promise.all([bir(`${b.gibi ?? ad}_renk`, true), bir(`${b.gibi ?? ad}_bicim`, false), bir(`${b.gibi ?? ad}_mat`, false), ...(b.isik && isiklar[ad] ? [bir(`${ad}_isik`, true)] : [])]);
@@ -163,7 +188,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
     // the needles are cut out of a photograph of the twig: near by each to its own edge; far off, where one point of the picture covers many of them, so many of its looks go through as light does between them
     const oyuk = (d: Texture, u: any, tane: any): any => { const a = texture(d, u).a, w = max(length(dFdx(u)), length(dFdy(u))).mul(b.levha ?? 2048).max(1).log2(); return mix(a.sub(0.5).div(max(a.fwidth(), 0.02)).add(0.5), a.mul(1.2), clamp(w.sub(0.3), 0, 1)).lessThan(tane); };
     golgesi.fragmentNode = b.tur === 'igne' ? Fn(() => { If((texture(dokular[0]!, varying(attribute('uv', 'vec2') as any)) as any).a.lessThan(0.42), () => { Discard(); }); return vec4(0); })() : vec4(0); golgesi.colorWrite = false; golgesi.side = DoubleSide;
-    malzeme.fragmentNode = Fn(() => {
+    const yuzu = Fn(() => {
       const satir = i.map((r) => varying(r.xyz)), uv_ = varying(attribute('uv', 'vec2') as any).toVar(), cevir = (n: any): any => normalize(vec3(dot(satir[0]!, n), dot(satir[1]!, n), dot(satir[2]!, n)));
       // its direction, out of two bytes
       const iki = y.w.mul(65535), hi = floor(iki.div(256)), e = vec2(iki.sub(hi.mul(256)), hi).div(255).mul(2).sub(1), z = float(1).sub(abs(e.x)).sub(abs(e.y)), t = clamp(z.negate(), 0, 1);
@@ -195,14 +220,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         const renk = mix(vec3(max(c.x, max(c.y, c.z))), c, 0.45).mul(mix(vec3(0.11, 0.075, 0.035), vec3(0.10, 0.11, 0.045), kac.add(0.5).div(4)));
         return isik.boya({ p: P, n: duz, renk, puruz: float(0.2), f0: vec3(0.055), gok: float(0.8), gecir: 0.12 });
       }
-      if (tur === 'egrelti') {  // its rust as egrelti.py has it: rotted black, rust, straw, by a noise and by which fern it is
-        const tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453))), t = uv_.x.add(tek.mul(0.36)).sub(0.18);
-        const renk = mix(mix(vec3(0.018, 0.011, 0.007), vec3(0.066, 0.036, 0.018), clamp(t.sub(0.28).div(0.24), 0, 1)), vec3(0.15, 0.105, 0.060), clamp(t.sub(0.52).div(0.26), 0, 1)).toVar();
-        // at the foot, where its stalks have stood in the wet litter, it is black and little of the sky comes down to it
-        const dipte = b.ardi ? smoothstep(0.0, 0.42, P.z.sub(varying(i[2]!.w))).toVar() : float(1);
-        if (b.ardi) renk.assign(mix(renk, vec3(dot(renk, vec3(0.3, 0.6, 0.1))), 0.2).mul(mix(float(0.16), float(1), dipte)));
-        return isik.boya({ p: P, n: duz, renk, puruz: float(0.72), f0: vec3(0.02), gok: uv_.y.mul(0.75).add(0.1).mul(mix(float(0.35), float(1), dipte)), gecir: 0.32, ardi: b.ardi ? uv_.y.mul(1.1).add(0.08).mul(b.ardi) : undefined });
-      }
+      if (tur === 'egrelti') return egreltiBoya(b, P, duz, uv_, vec3(varying(i[0]!.w), varying(i[1]!.w), varying(i[2]!.w)));
       if (tur === 'bitki') {  // grass that has stood in the wet all winter: some of the light goes through its blades; at the foot of the tuft less of the sky comes in
         const tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453))), dipte = smoothstep(0.02, 0.55, varying(y.z));
         return isik.boya({ p: P, n: duz, renk: texture(dokular[0]!, uv_).xyz.mul(mix(float(0.75), float(1.2), tek)).mul(mix(float(0.6), float(1), dipte)), puruz: float(0.55), f0: vec3(0.02), gok: mix(float(0.30), float(0.85), dipte), gecir: 0.22, ardi: b.ardi ? dipte.mul(b.ardi) : undefined });
@@ -220,8 +238,8 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
       };
       if (tur === 'igne') {
         If(oyuk(dokular[0]!, uv_, interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(0.8).add(0.1)), () => { Discard(); });
-        const c = texture(dokular[0]!, uv_).xyz, s = texture(dokular[1]!, uv_).toVar(), tek = varying(fract(sin(i[0]!.w.mul(12.9898).add(i[1]!.w.mul(78.233))).mul(43758.5453)));
-        return isik.boya({ p: P, n: yaslan(s.xy.mul(2).sub(1), uv_, 0.8), duz, renk: c.mul(kalan ?? mix(float(0.55), float(0.85), tek)).mul(vec3(...(b.ton ?? [1, 1, 1]))), puruz: s.z.mul(0.8).add(0.1), f0: b.asili === 'baslik' ? vec3(c.y.mul(0.5).min(0.03)) : b.telli ? vec3(c.y.mul(b.telli).min(0.03)) : vec3(0.03), gok: float(0.7), gecir: b.gecir ?? 0.30, egik: float(0.4), ardi: b.ardi, sarar: b.sarar });
+        const c = texture(dokular[0]!, uv_).xyz, s = texture(dokular[1]!, uv_).toVar(), tek = tekil();
+        return igneBoya(b, P, yaslan(s.xy.mul(2).sub(1), uv_, 0.8), duz, c.mul(kalan ?? mix(float(0.55), float(0.85), tek)), s.z.mul(0.8).add(0.1), b.asili === 'baslik' ? vec3(c.y.mul(0.5).min(0.03)) : b.telli ? vec3(c.y.mul(b.telli).min(0.03)) : vec3(0.03));
       }
       if (tur === 'govde') {  // the scan of its foot, and over it its own bark, laid round the trunk from the side one looks at most squarely
         const q = varying(y.xyz.mul(vec3(...k.boy)).add(vec3(...k.kose))).toVar(), [z0, z1] = b.gecis ?? [1.4, 2.0], w = pow(abs(varying(dik)), vec3(4)).toVar(), r = interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).mul(w.x.add(w.y).add(w.z)).toVar();
@@ -378,9 +396,11 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         }
         return vec4(c.xyz.add(vec3(parlar).mul(kalan)), pay);
       }
-      const c = isik.boya({ p: P, n: zar ?? n, nd: zar ? n : b.sulu ? mix(n, duz, mat.z) : undefined, duz, renk: b.metal ? renk.mul(float(1).sub(mat.z)) : renk, puruz: mat.x, f0: b.metal ? mix(f0, renk, mat.z) : f0, gok: mat.y.mul(yerden).mul(acik), fenersiz: b.kendi, ...(b.egik === undefined ? {} : { egik: float(b.egik) }), ...(b.gecir === undefined ? {} : { gecir: b.gecir }), ...(b.ardi === undefined ? {} : { ardi: (b.derin ? smoothstep(1.0, 0.25, abs(dot(duz, normalize(cameraPosition.sub(P))))) : float(1)).mul(mat.y).mul(b.ardi) }), ...(b.soner ? { soner: b.soner } : {}), ...(b.sarar === undefined ? {} : { sarar: b.sarar }) }).toVar();
+      const c = isik.boya({ p: P, n: zar ?? n, nd: zar ? n : b.sulu ? mix(n, duz, mat.z) : undefined, duz, renk: b.metal ? renk.mul(float(1).sub(mat.z)) : renk, puruz: mat.x, f0: b.metal ? mix(f0, renk, mat.z) : f0, gok: mat.y.mul(yerden).mul(acik), fenersiz: b.kendi, hemen: !!(pisen || b.parlar || b.metal || b.goz), ...(b.egik === undefined ? {} : { egik: float(b.egik) }), ...(b.gecir === undefined ? {} : { gecir: b.gecir }), ...(b.ardi === undefined ? {} : { ardi: (b.derin ? smoothstep(1.0, 0.25, abs(dot(duz, normalize(cameraPosition.sub(P))))) : float(1)).mul(mat.y).mul(b.ardi) }), ...(b.soner ? { soner: b.soner } : {}), ...(b.sarar === undefined ? {} : { sarar: b.sarar }) }).toVar();
       return vec4(c.xyz.add(parlar), c.w);
     })();
+    // glass is laid over the finished light, wherever nothing stands before it
+    malzeme.fragmentNode = b.tur !== 'cam' ? cikti(yuzu) : isik.sonra ? Fn(() => { If(isik.sonra.arkada(positionWorld), () => { Discard(); }); return yuzu; })() : yuzu;
     const geo = k.duzeyler.map((d) => {
       const nokta = new Uint16Array(ham, d.yer, d.nokta * 6), yer = new Uint16Array(d.nokta * 4), uv = new Uint16Array(d.nokta * 2);
       for (let j = 0; j < d.nokta; j++) { yer.set(nokta.subarray(6 * j, 6 * j + 4), 4 * j); uv.set(nokta.subarray(6 * j + 4, 6 * j + 6), 2 * j); }
@@ -399,23 +419,33 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         const c = orta.clone().applyMatrix4(M); kure.set([c.x, c.y, c.z, yari * M.getMaxScaleOnAxis()], 4 * j);
       });
       const g = ters ? geo.map((x) => { const d = x.idx.array.slice() as Uint16Array; for (let j = 0; j < d.length; j += 3) { const a = d[j]!; d[j] = d[j + 1]!; d[j + 1] = a; } return { ...x, idx: new BufferAttribute(d, 1) }; }) : geo;
-      takimlar.push({ ad, bicim: b, kayit: k, yerler: yer, hal, ters, kac: olan.length, kure, listeler: new Map(), geo: g, malzeme, golgesi });
+      // a picture cannot be drawn out one way only: what is, stays a thing at every distance
+      const hangi = b.kart ? kartlar.get(b.kart)!.olcu.turler.findIndex((x) => x.ad === ad) : -1, esit = hangi < 0 ? {} : { hangi, esit: Uint8Array.from(olan, (_, j) => { const u = [0, 1, 2].map((s) => Math.hypot(yer[12 * j + s]!, yer[12 * j + 4 + s]!, yer[12 * j + 8 + s]!)); return Math.max(...u) < 1.04 * Math.min(...u) ? 1 : 0; }) };
+      takimlar.push({ ad, bicim: b, kayit: k, yerler: yer, hal, ters, kac: olan.length, kure, listeler: new Map(), geo: g, malzeme, golgesi, ...esit });
     }
   }));
 
   const listeAl = (t: Takim, gecis: Gecis, d: number, sahne: Scene): Liste => {
-    const ad = `${gecis}${d}`, var_ = t.listeler.get(ad);
-    if (var_) return var_;
-    const g = new InstancedBufferGeometry(), satir = [0, 1, 2].map(() => new InstancedBufferAttribute(new Float32Array(t.kac * 4), 4)) as Liste['satir'], x = t.geo[d]!;
+    const ad = `${gecis}${d}`, g = new InstancedBufferGeometry(), satir = [0, 1, 2].map(() => new InstancedBufferAttribute(new Float32Array(t.kac * 4), 4)), x = t.geo[d]!;
     g.setAttribute('yer', x.yer); g.setAttribute('position', x.yer); g.setAttribute('uv', x.uv); if (x.orta) g.setAttribute('orta', x.orta); g.setIndex(x.idx);
     satir.forEach((s, j) => g.setAttribute(`i${j}`, s));
     const mesh = new Mesh(g, gecis === 'goz' || gecis === 'ayna' ? t.malzeme : t.golgesi);
-    mesh.frustumCulled = false; mesh.visible = false; mesh.name = `${t.ad}_${ad}`; if (t.bicim.tur === 'cam') mesh.renderOrder = 11; sahne.add(mesh);
-    const l: Liste = { mesh, satir, imza: NaN };
-    t.listeler.set(ad, l);
-    return l;
+    mesh.frustumCulled = false; mesh.visible = false; mesh.name = `${t.ad}_${ad}`; if (t.bicim.tur === 'cam') mesh.renderOrder = 11; (onde && gecis === 'goz' && t.bicim.tur === 'cam' ? onde : sahne).add(mesh);
+    return { mesh, satir, dizi: satir.map((x) => x.array as Float32Array), imza: NaN, yeniImza: 0, sayi: 0, yakini: 0 };
   };
-  const govde = new Frustum(), PV = new Matrix4(), S = new Sphere();
+  const listeleri = (t: Takim, gecis: Gecis, sahne: Scene): Liste[] => {
+    let L = t.listeler.get(gecis); if (!L) t.listeler.set(gecis, L = t.geo.map((_, d) => listeAl(t, gecis, d, sahne)));
+    return L;
+  };
+  const yenile = (l: Liste): void => { if (l.imza === l.yeniImza) return; l.imza = l.yeniImza; for (const s of l.satir) { s.clearUpdateRanges(); if (l.sayi) { s.addUpdateRange(0, 4 * l.sayi); s.needsUpdate = true; } } };
+  const kartAl = (k: Kart, aile: string, sahne: Scene): Liste => {
+    if (k.simdi) return k.simdi;
+    const g = levhaAgi(takimlar.reduce((n, t) => n + (t.bicim.kart === aile ? t.kac : 0), 0)), mesh = new Mesh(g, k.malzeme), satir = LEVHANIN.map((ad) => g.getAttribute(ad) as InstancedBufferAttribute);
+    mesh.frustumCulled = false; mesh.name = `kart_${aile}`; sahne.add(mesh);
+    return { mesh, satir, dizi: satir.map((x) => x.array as Float32Array), imza: NaN, yeniImza: 0, sayi: 0, yakini: 0 };
+  };
+  const HEPSI = takimlar.reduce((n, t) => n + (t.esit ? t.kac : 0), 0), KOVA = 400, kova = new Int32Array(KOVA + 1), kartUzak = new Float32Array(HEPSI), kartKim = new Int32Array(HEPSI), kartHangi = new Int32Array(HEPSI), kartSira = new Int32Array(HEPSI);
+  const govde = new Frustum(), PV = new Matrix4();
   // what the wall of fog hides from the eye, for each pass that looks; reckoned anew when the eye has gone a quarter of a metre
   const sisli = new Map<Gecis, { yer: Vector3; duvar: number; kapali: Uint8Array[] }>(), GOZ_ = new Vector3(), OLCU = new Vector3(0, 0, 1.6);
   const kapanan = (gecis: Gecis, x: number, y: number, z: number): Uint8Array[] => {
@@ -426,6 +456,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
     sisli.set(gecis, { yer: GOZ_.clone(), duvar: simdi, kapali });
     return kapali;
   };
+  let isinir = false;  // everything is drawn once, wherever it stands, so that its program is ready before he comes to it
   const giden = new Set<string>();  // kinds that are not there any more
   let gorunen = 1, kacinci = 0;  // which of the two states he sees; how often anything was moved
   /** Chooses for one pass what is to be seen and how finely; yukseklik: how many points high the picture is. */
@@ -434,31 +465,57 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
     PV.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse); govde.setFromProjectionMatrix(PV, kamera.coordinateSystem);
     const e = kamera.matrixWorld.elements, ex = e[12]!, ey = e[13]!, ez = e[14]!, olcu = yukseklik * kamera.projectionMatrix.elements[5]! / 2, uzaktan = 'isOrthographicCamera' in kamera;
     const kapali = gecis === 'goz' || gecis === 'ayna' ? kapanan(gecis, ex, ey, ez) : null, alevden = gecis.startsWith('fener'), kaba = alevden ? 1.6 : 1;
+    const levhada = gecis === 'goz' && kartlar.size > 0; if (levhada) for (const k of kartlar.values()) k.kacta.value = Math.min(Math.max(k.ince * olcu * KARTTA, 5), 24);
+    const yuzler = govde.planes, esikte = 6;  // farther off a lantern's light is weaker than the moon's
+    let kartta = 0;
     for (const [sira, t] of takimlar.entries()) {
       if (alevden && t.bicim.alevde === false) continue;
       if (gecis !== 'goz' && gecis !== 'ayna' && (t.bicim.golgesiz && !(gecis === 'ay' && t.bicim.tur === 'cam') || t.bicim.kendi && gecis !== 'golge')) continue;  // the misted panes keep the moon out of the car
-      const son = t.geo.length - 1, gitti = giden.has(t.ad), sayi = Array.from({ length: son + 1 }, () => 0), imza = Array.from({ length: son + 1 }, () => (t.bicim.kendi ? kacinci : 0)), yakini = Array.from({ length: son + 1 }, () => 150), L = t.geo.map((_, d) => listeAl(t, gecis, d, sahne));
-      for (let j = 0; j < t.kac; j++) {
-        const x = t.kure[4 * j]!, y = t.kure[4 * j + 1]!, z = t.kure[4 * j + 2]!, r = t.kure[4 * j + 3]!;
-        if (gitti || t.hal[j] && t.hal[j] !== gorunen || kapali?.[sira]![j]) continue;
-        if (alevden && Math.hypot(x - ex, y - ey, z - ez) - r > 6) continue;  // farther off its light is weaker than the moon's
-        S.center.set(x, y, z); S.radius = r;
-        if (!govde.intersectsSphere(S)) continue;
-        const uz = t.bicim.kadar ? Math.max(Math.hypot(t.yerler[12 * j + 3]! - ex, t.yerler[12 * j + 7]! - ey) - 1, 0.5) : Math.hypot(x - ex, y - ey, z - ez) - r, px = r / (uzaktan ? 1 : Math.max(uz, 0.05)) * olcu;
-        if (t.bicim.kadar && gecis === 'goz' && uz > t.bicim.kadar) continue;
-        let d = son; while (d > 0 && t.kayit.duzeyler[d]!.hata * 2 * px > (t.bicim.esik ?? 3) * kaba) d--;  // the coarsest shape whose fault one cannot see
+      const { kure, yerler, bicim } = t, L = listeleri(t, gecis, sahne), son = L.length - 1, gitti = giden.has(t.ad), sinir = (bicim.esik ?? 3) * kaba / 2, duzeyler = t.kayit.duzeyler, kapaliMi = kapali?.[sira], kadar = bicim.kadar, kartin = levhada && t.esit ? kartlar.get(bicim.kart!)! : null, kacta = kartin ? kartin.kacta.value as number : 0;
+      for (const l of L) { l.sayi = 0; l.yakini = 150; l.yeniImza = bicim.kendi ? kacinci : 0; }
+      if (!gitti) for (let j = 0; j < t.kac; j++) {
+        const durum = t.hal[j]!; if (durum && durum !== gorunen || kapaliMi?.[j]) continue;
+        const x = kure[4 * j]!, y = kure[4 * j + 1]!, z = kure[4 * j + 2]!, r = kure[4 * j + 3]!, dx = x - ex, dy = y - ey, dz = z - ez;
+        if (alevden && dx * dx + dy * dy + dz * dz > (esikte + r) ** 2) continue;
+        let disinda = false;
+        for (let k = 0; k < 6; k++) { const q = yuzler[k]!, m = q.normal; if (m.x * x + m.y * y + m.z * z + q.constant < -r) { disinda = true; break; } }
+        if (disinda) continue;
+        const ax = yerler[12 * j + 3]! - ex, ay = yerler[12 * j + 7]! - ey, ayak = kadar || kartin ? Math.sqrt(ax * ax + ay * ay) : 0, uz = kadar ? Math.max(ayak - 1, 0.5) : Math.sqrt(dx * dx + dy * dy + dz * dz) - r, px = r / (uzaktan ? 1 : Math.max(uz, 0.05)) * olcu;
+        if (kadar && gecis === 'goz' && uz > kadar) continue;
         if (px < 0.7) continue;
-        const n = sayi[d]!++; yakini[d] = Math.min(yakini[d]!, uz);
-        for (let s = 0; s < 3; s++) (L[d]!.satir[s]!.array as Float32Array).set(t.yerler.subarray(12 * j + 4 * s, 12 * j + 4 * s + 4), 4 * n);
-        imza[d] = (imza[d]! * 31 + j + 1) % 1e9;
+        if (kartin && t.esit![j]) {
+          if (ayak > kacta - 2) { kartUzak[kartta] = ayak; kartKim[kartta] = sira; kartHangi[kartta++] = j; }
+          if (ayak > kacta) continue;
+        }
+        let d = son; while (d > 0 && duzeyler[d]!.hata * px > sinir) d--;  // the coarsest shape whose fault one cannot see
+        const l = L[d]!, n = 4 * l.sayi++, [a, b, c] = l.dizi;
+        if (uz < l.yakini) l.yakini = uz;
+        l.yeniImza = (l.yeniImza * 31 + j + 1) % 1e9;
+        for (let s = 0; s < 4; s++) { a![n + s] = yerler[12 * j + s]!; b![n + s] = yerler[12 * j + 4 + s]!; c![n + s] = yerler[12 * j + 8 + s]!; }
       }
-      L.forEach((l, d) => {
-        (l.mesh.geometry as InstancedBufferGeometry).instanceCount = sayi[d]!; l.mesh.visible = sayi[d]! > 0;
-        if (t.bicim.tur !== 'cam') l.mesh.renderOrder = yakini[d]! - 200;  // the nearest first: what is behind it need not be reckoned
-        if (l.imza !== imza[d]) { l.imza = imza[d]!; for (const s of l.satir) s.needsUpdate = true; }
-      });
+      if (isinir && t.kac && L.every((l) => l.sayi === 0)) { const l = L[son]!; l.sayi = 1; l.yeniImza = -1; l.dizi.forEach((d, s) => { d.set(yerler.subarray(4 * s, 4 * s + 4)); }); }
+      for (const l of L) {
+        (l.mesh.geometry as InstancedBufferGeometry).instanceCount = l.sayi; l.mesh.visible = l.sayi > 0;
+        if (bicim.tur !== 'cam') l.mesh.renderOrder = l.yakini - 200;
+        yenile(l);
+      }
     }
+    if (!levhada) return;
+    // the pictures, the nearest first: sorted by hands of eight to the metre
+    kova.fill(0); for (let i = 0; i < kartta; i++) kova[Math.min(kartUzak[i]! * 8 | 0, KOVA - 1) + 1]!++;
+    for (let i = 1; i <= KOVA; i++) kova[i]! += kova[i - 1]!;
+    for (let i = 0; i < kartta; i++) kartSira[kova[Math.min(kartUzak[i]! * 8 | 0, KOVA - 1)]!++] = i;
+    for (const [aile, k] of kartlar) { const l = kartAl(k, aile, sahne); l.sayi = 0; l.yeniImza = 0; k.simdi = l; }
+    for (let i = 0; i < kartta; i++) {
+      const q = kartSira[i]!, t = takimlar[kartKim[q]!]!, j = kartHangi[q]!, k = kartlar.get(t.bicim.kart!)!, l = k.simdi!, n = 4 * l.sayi++, o = k.olcu.turler[t.hangi!]!, [a, b, c, e4] = l.dizi, y = t.yerler;
+      for (let s = 0; s < 4; s++) { a![n + s] = y[12 * j + s]!; b![n + s] = y[12 * j + 4 + s]!; c![n + s] = y[12 * j + 8 + s]!; }
+      e4![n] = o.r; e4![n + 1] = o.z0; e4![n + 2] = o.z1; e4![n + 3] = t.hangi!;
+      l.yeniImza = (l.yeniImza * 31 + j * 64 + t.hangi! + 1) % 1e9;
+    }
+    for (const k of kartlar.values()) { const l = k.simdi!; if (isinir && !l.sayi) l.sayi = 1; (l.mesh.geometry as InstancedBufferGeometry).instanceCount = l.sayi; l.mesh.visible = l.sayi > 0; l.mesh.renderOrder = (k.kacta.value as number) - 200; yenile(l); }
   };
+  /** While it is on, each pass draws every kind at least once. */
+  const isit = (acik: boolean): void => { isinir = acik; };
   /** Where the first of a kind stands. */
   const yeri = (ad: string): Matrix4 | undefined => { const t = takimlar.find((x) => x.ad === ad), s = t?.yerler; return s && new Matrix4().set(s[0]!, s[1]!, s[2]!, s[3]!, s[4]!, s[5]!, s[6]!, s[7]!, s[8]!, s[9]!, s[10]!, s[11]!, 0, 0, 0, 1); };
   /** Which of the two states of the shore he sees from now on. */
@@ -479,17 +536,17 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
   /** The one of its kind that is called `hangi` stands there from now on. */
   const koy = (ad: string, hangi: number, yeni: Matrix4): void => {
     const t = takimlar.find((x) => x.ad === ad), e = yeni.elements, c = new Vector3(); if (!t || hangi >= t.kac) return;
-    t.yerler.set([e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!], 12 * hangi); for (const l of t.listeler.values()) l.imza = NaN;
+    t.yerler.set([e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!], 12 * hangi); for (const L of t.listeler.values()) for (const l of L) l.imza = NaN;
     c.set(...t.kayit.kose).addScaledVector(new Vector3(...t.kayit.boy), 0.5).applyMatrix4(yeni); t.kure.set([c.x, c.y, c.z], 4 * hangi);
   };
   /** How many triangles each kind gives to each pass, the most first. */
   const say = (): Record<string, [string, number][]> => {
     const out: Record<string, Map<string, number>> = {};
-    for (const t of takimlar) for (const [ad, l] of t.listeler) if (l.mesh.visible) {
+    for (const t of takimlar) for (const [gecis, L] of t.listeler) for (const [d, l] of L.entries()) if (l.mesh.visible) { const ad = `${gecis}${d}`;
       const g = l.mesh.geometry as InstancedBufferGeometry, m = out[ad.replace(/[0-9]+$/, '')] ??= new Map(), kim = `${t.ad}:${ad.slice(-1)}`;
       m.set(kim, (m.get(kim) ?? 0) + g.instanceCount * g.index!.count / 3);
     }
     return Object.fromEntries(Object.entries(out).map(([ad, m]) => [ad, [['hepsi', [...m.values()].reduce((a, b) => a + b, 0)] as [string, number], ...[...m].sort((a, b) => b[1] - a[1]).slice(0, 14)]]));
   };
-  return { ezen, donen, gozu, yuz, sec, takimlar, yeri, hal, tasi, koy, sakla, zaman, kare, duran, say };
+  return { ezen, donen, gozu, yuz, sec, takimlar, yeri, hal, tasi, koy, sakla, isit, zaman, kare, duran, say };
 }

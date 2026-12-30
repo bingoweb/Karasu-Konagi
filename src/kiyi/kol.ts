@@ -59,7 +59,7 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
     const yerde = (a as any).mul(vec4(q, 1)).xyz;
     m.positionNode = mix(yerde, (b as any).mul(vec4(q, 1)).xyz, w);
     const agirlik = varying(w), Q = varying(q), yanKat = rf.clone().cross(rh).normalize(), yon_ = V(k.el_yon).normalize();
-    m.fragmentNode = Fn(() => {
+    m.fragmentNode = (isik.cikti ?? ((x: any) => x))(Fn(() => {
       const cevir = (n: any): any => { const e = (a as any).mul(vec4(n, 0)).xyz; return normalize(mix(e, (b as any).mul(vec4(n, 0)).xyz, agirlik)); };
       const iki = y.w.mul(65535), hi = floor(iki.div(256)), e = vec2(iki.sub(hi.mul(256)), hi).div(255).mul(2).sub(1), z_ = float(1).sub(abs(e.x)).sub(abs(e.y)), t = clamp(z_.negate(), 0, 1);
       const dik = varying(vec3(e.x.sub(select(e.x.greaterThanEqual(0), t, t.negate())), e.y.sub(select(e.y.greaterThanEqual(0), t, t.negate())), z_));
@@ -77,7 +77,7 @@ export async function kolKur(isik: any, lamba: Vector3, aya: Vector3, v = KOK) {
       const n = cevir(ham_).toVar();
       if (yen) { const yuzu = cross(dFdx(P), dFdy(P)).toVar(), ters = select(dot(duz, yuzu).mul(dot(yuzu, cameraPosition.sub(P))).lessThan(0), float(-1), float(1)); duz.mulAssign(ters); n.mulAssign(ters); boya_.mulAssign(select(ters.lessThan(0), float(0.25), float(1))); }  // one looks into the cuff as well; which side it is the triangle's own face says: on a fold's crest the smoothed normal looks away and left black dashes
       return isik.boya({ p: P, n, duz, renk: boya_.mul(yen ? vec3(1) : vec3(...TENI)), puruz: yen ? max(s.x, 0.86) : s.x, f0: vec3(yen ? 0.020 : 0.028), gok: s.y, far: gecen(P, vec3(lamba)), ay: gecen(P, P.add(vec3(aya).mul(10))), yone: 0.7, yakin: yen ? YAKINDA * 1.35 : YAKINDA, sarar: yen ? 0.45 : 0.15, egik: yen ? 0.06 : 0.5, dolgu: yen ? 0.03 : 0.10 });
-    })();
+    })());
     return { geo, m };
   };
   const [el, yen] = await Promise.all([parca('kol_el', false), parca('kol_yen', true)]);

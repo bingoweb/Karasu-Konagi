@@ -67,7 +67,7 @@ export async function zeminKur(isik: any, v: string) {
   const serit = new NodeMaterial(), toprak = new NodeMaterial(), derinde = new NodeMaterial();
   for (const m of [serit, toprak, derinde]) { m.fog = false; m.lights = false; }
   const basan = uniform(new Vector3(1e6, 0, 0.42));  // where one of the dead stands, and how wide the hem lies: water drips there, and little light gets under it
-  serit.fragmentNode = Fn(() => {
+  serit.fragmentNode = isik.cikti(Fn(() => {
     const p = positionWorld.toVar(), uv_ = varying(attribute('uv', 'vec2') as any).toVar(), x = A.sample(uv_).toVar(), q = B.sample(uv_).toVar(), z = C.sample(uv_).toVar();
     const nxy = x.xy.mul(2).sub(1).toVar(), duz = normalize(vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.02)))).toVar();
     // where on the road: metres along it and to its left
@@ -96,18 +96,18 @@ export async function zeminKur(isik: any, v: string) {
     renk.assign(mix(renk, ton(yaprak.renk, 0.7).mul(vec3(0.24, 0.20, 0.16)).mul(KOYU), yuzen)); egim.assign(mix(egim, yaprak.egim.mul(0.6), yuzen));
     renk.mulAssign(mix(vec3(1), vec3(0.62, 0.60, 0.56), icmis)).mulAssign(mix(vec3(1), vec3(0.42, 0.40, 0.34).mul(derin.mul(-26).exp()), ortulu));
     renk.mulAssign(iz.golge.mul(0.8).add(0.2)).mulAssign(altinda.mul(0.6).add(0.4));
-    return isik.boya({ p, n: normalize(mix(n, vec3(0, 0, 1), smoothstep(0.15, 0.85, ortulu))), duz: normalize(mix(yatik, vec3(0, 0, 1), su)), renk, puruz, f0: vec3(mix(float(0.022), float(0.032), islak)).mul(iz.golge.mul(0.85).add(0.15)).mul(altinda.mul(0.75).add(0.25)), gok: x.w.mul(clamp(iz.z.mul(22).add(1), 0.45, 1)).mul(altinda.mul(0.8).add(0.2)), far: x.z, ay: mix(max(basik.mul(0.92), AYSIZ).oneMinus(), float(1), smoothstep(0.92, 1, ortulu)), su: ortulu, egik: mix(float(0.55), float(1), ortulu) });
-  })();
+    return isik.yere({ p, n: normalize(mix(n, vec3(0, 0, 1), smoothstep(0.15, 0.85, ortulu))), duz: normalize(mix(yatik, vec3(0, 0, 1), su)), renk, puruz, f0: vec3(mix(float(0.022), float(0.032), islak)).mul(iz.golge.mul(0.85).add(0.15)).mul(altinda.mul(0.75).add(0.25)), gok: x.w.mul(clamp(iz.z.mul(22).add(1), 0.45, 1)).mul(altinda.mul(0.8).add(0.2)), far: x.z, ay: mix(max(basik.mul(0.92), AYSIZ).oneMinus(), float(1), smoothstep(0.92, 1, ortulu)), su: ortulu }, [0.55, 1], ortulu, AYSIZ);
+  })());
   const yerin = (p: any, dik: any): any => {
     const yaprak = yapraklar(p.xy), camur = tara(3, p.xy.div(METRE[3])), w = smoothstep(0.45, 0.55, dalgali(p.xy.mul(0.31)).add(camur.boy.sub(yaprak.boy).mul(0.35)).sub(0.14)).mul(YAPRAK).toVar(), tumsek = vec2(p.x.mul(2.9).add(p.y.mul(1.1)).sin(), p.y.mul(3.3).sub(p.x.mul(0.7)).sin()).mul(0.07);
     return { renk: ton(mix(yaprak.renk, camur.renk.mul(ORMANDA), w), 0.7).mul(vec3(0.27, 0.245, 0.21)).mul(KOYU), n: egil(dik, mix(yaprak.egim, camur.egim, w).add(tumsek), KABARIK), puruz: max(mix(yaprak.mat, camur.mat, w), 0.72), gok: mix(yaprak.boy, camur.boy, w).mul(0.5).add(0.5) };
   };
   /** So much of the moon comes down through the crowns: a fleck here and there. */
   const benek = (p: any): any => smoothstep(0.50, 0.74, dalgali(p.xy.mul(0.9))).mul(0.45).add(TACTA);
-  toprak.fragmentNode = Fn(() => {
+  toprak.fragmentNode = isik.cikti(Fn(() => {
     const p = positionWorld.toVar(), dik = normalize(varying(attribute('normal', 'vec3') as any)).toVar(), Y = yerin(p, dik);
-    return isik.boya({ p, n: Y.n, duz: dik, renk: Y.renk, puruz: Y.puruz, f0: vec3(0.02), gok: Y.gok, ay: benek(p), egik: float(0.3) });
-  })();
+    return isik.yere({ p, n: Y.n, duz: dik, renk: Y.renk, puruz: Y.puruz, f0: vec3(0.02), gok: Y.gok, ay: benek(p) }, [0.3, 0.3]);
+  })());
   derinde.fragmentNode = vec4(0); derinde.colorWrite = false;
 
   // the strip in tiles of four metres, each in five finenesses; for the lamps only its shape, a hand lower, so that it does not stand in its own light

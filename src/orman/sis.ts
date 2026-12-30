@@ -1,10 +1,10 @@
 // The fog of the forest road: it creeps over the ground knee-high, fills every hollow to its brim, hangs thinly between the trunks, and is carried by the night's air. In it stand the beam of the
 // headlight that he has left behind him, his own lantern, and the one that burns ahead. The same drops as at the shore (blender/kaba/sis.py), in the lie of the land there (blender/kaba/bakis.py).
-import { ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, NearestFilter, NoColorSpace, RedFormat, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector3, type Data3DTexture } from 'three/webgpu';
+import { ClampToEdgeWrapping, DataTexture, HalfFloatType, LinearFilter, NearestFilter, NoColorSpace, RedFormat, RepeatWrapping, RGBAFormat, Storage3DTexture, UnsignedByteType, Vector3, type Data3DTexture, type WebGPURenderer } from 'three/webgpu';
 import { hacimYap } from '../goruntu/doku.ts';
 import { gozKur } from '../goruntu/goz.ts';
 import { ayar, sayi } from '../goruntu/deneme.ts';
-import { Break, Fn, If, Loop, atan, clamp, dot, exp, float, floor, fract, int, length, log2, max, min, mix, normalize, screenCoordinate, select, smoothstep, sqrt, texture, texture3D, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Break, Fn, If, Loop, atan, clamp, dot, exp, float, floor, fract, instanceIndex, int, length, log2, max, min, mix, normalize, screenCoordinate, select, smoothstep, sqrt, texture, texture3D, textureStore, uniform, uvec3, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { duranKur } from '../kiyi/duranlar.ts';
 import { ONWARD, adim, huzmeKur } from '../kiyi/huzme.ts';
 import { KOK, ikili, json } from '../kiyi/kok.ts';
@@ -17,7 +17,9 @@ const INCE = ayar('ince', 0.45), TOPAK = ayar('topak', 0.6), BANKA = ayar('banka
 export const ALEVDE = 0.14;
 const GOLYANI = ayar('golyani', 2.2);  // so many times as thick lie the banks by the lake, where the road begins
 const YIRTIK = ayar('yirtik', 0.12), YIRTAR = ayar('yirtar', 13);  // so much is left of the fog right before him, and over so many metres it closes again
-const ADIM = sayi('adim', 30), SON = 150;  // so many looks on every way; farther than this nobody sees
+const ADIM = sayi('adim', 20), SON = 150;  // so many looks on every way; farther than this nobody sees
+// The lumps drift slowly and are soft: they are reckoned on two grids that go with him, a fine one round him and a wide one, a small part of each anew for every picture, and looked up from there.
+const KATTA = { alt: -0.6, boy: 5, kat: [{ n: [128, 128, 24], hucre: 0.24, kez: 16, ince: true }, { n: [128, 128, 16], hucre: 1.2, kez: 32, ince: false }] } as const;  // hucre: how wide a place is, metres; kez: in so many pictures all of it is new; ince: whether the finest wisps show in it
 const KURUR = [0.60, 0.92] as const;  // a flame dries the fog within so many metres, by so much
 
 export interface Yer { kose: [number, number]; adim: number; en: number; boy: number }
@@ -36,16 +38,37 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
 
   const zaman = uniform(24), kare = uniform(0), renkler = uniform(new Vector3(1, 1, 0)), alevde = uniform(ALEVDE), yigin = uniform(1), alisir = uniform(0), elkis = uniform(1), yaprakta = uniform(1), pay = [uniform(1), uniform(0)], yas = [uniform(0), uniform(0)], sicra = [uniform(0), uniform(0)], ikisi = uniform(1), golgesi = { far: undefined as ((r: any) => any) | undefined };
   /** The lumps of the fog there, round nought: x those one sees, y the slow ones that raise and lower the whole of it. */
-  const topaklar = (q: any): any => {
+  const topaklar = (q: any, inceler = true): any => {
     const at = q.sub(vec3(DRIFT).mul(zaman)).toVar(), top = float(0).toVar();
     for (const k of [0, 1]) {
       const p = at.add(girdap.sample(at.add(sicra[k]!).div(kucuk.metre * 1.6).add(0.17 * k)).level(0).xyz.sub(0.5).mul(2 * kucuk.tepe * 1.6).mul(yas[k]!.mul(0.10).add(0.4))).toVar();
       const a = gurultu.sample(p.mul(vec3(1, 1, 2.0)).add(sicra[k]!).div(11)).level(0).x, b = gurultu.sample(vec3(p.x.mul(0.8).sub(p.y.mul(0.6)), p.x.mul(0.6).add(p.y.mul(0.8)), p.z.mul(2.0)).add(sicra[k]!.mul(1.7)).div(6.1)).level(0).y;
       top.addAssign(a.sub(0.5).mul(2 * T[0]!).add(b.sub(0.5).mul(2 * T[1]!)).mul(pay[k]!));
     }
-    const ince = gurultu.sample(vec3(at.x.mul(0.8).add(at.y.mul(0.6)), at.y.mul(0.8).sub(at.x.mul(0.6)), at.z.mul(1.6).sub(zaman.mul(0.05))).div(2.7).add(girdap.sample(at.div(kucuk.metre * 0.7)).level(0).xyz.mul(0.35))).level(0).x.sub(0.5).mul(2 * T[0]!);
+    const ince = !inceler ? float(0) : gurultu.sample(vec3(at.x.mul(0.8).add(at.y.mul(0.6)), at.y.mul(0.8).sub(at.x.mul(0.6)), at.z.mul(1.6).sub(zaman.mul(0.05))).div(2.7).add(girdap.sample(at.div(kucuk.metre * 0.7)).level(0).xyz.mul(0.35))).level(0).x.sub(0.5).mul(2 * T[0]!);
     return vec2(top.div(ikisi).add(ince.mul(INCE)), gurultu.sample(at.mul(vec3(1, 1, 1.5)).div(47).add(0.31)).level(0).w.sub(0.5).mul(2 * T[3]!));
   };
+  const katlar = KATTA.kat.map(({ n: [KX, KY, KZ], hucre: c, kez, ince }) => {
+    const hedef = new Storage3DTexture(KX, KY, KZ), L = c * KX, kaydir = uniform(0, 'uint');
+    hedef.format = RGBAFormat; hedef.type = HalfFloatType; hedef.minFilter = hedef.magFilter = LinearFilter; hedef.generateMipmaps = false; hedef.wrapS = hedef.wrapT = RepeatWrapping; hedef.wrapR = ClampToEdgeWrapping;
+    const isle = Fn(() => {
+      const i = instanceIndex.mod(KX), l = instanceIndex.div(KX).mod(KZ), j = instanceIndex.div(KX * KZ).mul(kez).add(l.mul(3).add(kaydir).mod(kez)), h = float(l).add(0.5).div(KZ).toVar();
+      const at = vec2(float(i), float(j)).add(0.5).mul(c).toVar(); at.addAssign(floor(yer.xy.sub(at).div(L).add(0.5)).mul(L));  // every place of the grid stands for the one nearest to him
+      textureStore(hedef, uvec3(i, j, l), vec4(topaklar(vec3(at, yeri(vec3(at, 0)).x.add(h.mul(h.add(1)).mul(KATTA.boy / 2)).add(KATTA.alt)), ince), 0, 1)).toWriteOnly();
+    })().compute(KX * KY * KZ / kez);
+    return { L, kez, kaydir, isle, oku: texture3D(hedef) };
+  });
+  /** The same lumps from the grids: `ust` is how high it is over the brim of the fog there. Far beyond them there are none. */
+  const topakOku = (q: any, ust: any): any => {
+    const h = sqrt(clamp(ust.sub(KATTA.alt).div(KATTA.boy), 0, 1).mul(8).add(1)).sub(1).div(2), uz = max(q.x.sub(yer.x).abs(), q.y.sub(yer.y).abs()).toVar(), out = vec2(0).toVar();
+    const [ince, genis] = katlar as [typeof katlar[number], typeof katlar[number]], pay_ = smoothstep(ince.L * 0.40, ince.L * 0.48, uz).toVar();
+    If(pay_.lessThan(1), () => { out.assign(ince.oku.sample(vec3(q.xy.div(ince.L), h)).level(0).xy); });
+    If(pay_.greaterThan(0), () => { out.assign(mix(out, genis.oku.sample(vec3(q.xy.div(genis.L), h)).level(0).xy.mul(smoothstep(genis.L * 0.48, genis.L * 0.36, uz)), pay_)); });
+    return out;
+  };
+  let taze = false, sirada = 0;
+  /** Before every picture: some of the lumps anew, or all of them where nothing is known yet. */
+  const hazirla = (cizer: WebGPURenderer, hepsi = false): void => { for (let i = hepsi || !taze ? 32 : 1; i > 0; i--) { sirada++; for (const k_ of katlar) k_.kaydir.value = sirada * 5 % k_.kez; void cizer.compute(katlar.map((k_) => k_.isle)); } taze = true; };
   const uzaktaki = fenerler[1], [bati, guney] = G.kose, dogu = bati + G.en * G.adim, kuzey = guney + G.boy * G.adim;
   /** How thick the fog is there, per metre: x all of it, y the part of it that is lumpy. */
   const kalinlik = Fn(([q, Y]: any) => {
@@ -53,7 +76,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
     const haritada = smoothstep(4, -10, max(max(q.x.negate().add(bati), q.x.sub(dogu)), max(q.y.negate().add(guney), q.y.sub(kuzey)))).toVar();
     const ust = q.z.sub(Y.x).toVar(), out = PUS.mul(exp(max(ust, 0).div(-PUSTA))).toVar();
     If(ust.lessThan(4), () => {
-      const t = topaklar(q).toVar(), golde = float(1).sub(adim(6, 24, q.y.add(t.y.mul(4)))).mul(float(1).sub(adim(9, 24, q.x.abs().add(t.y.mul(5)))));  // the lake's own sheet reaches in by the road only: seen along its whole shore from afar it would lie on the horizon as a ruled line
+      const t = topakOku(q, ust).toVar(), golde = float(1).sub(adim(6, 24, q.y.add(t.y.mul(4)))).mul(float(1).sub(adim(9, 24, q.x.abs().add(t.y.mul(5)))));  // the lake's own sheet reaches in by the road only: seen along its whole shore from afar it would lie on the horizon as a ruled line
       const tepe = max(DIZ.mul(t.y.mul(0.5).add(t.x.mul(0.25)).add(1)), 0.10).toVar(), golde2 = smoothstep(46, 18, q.y).toVar(), yatan = mix(YERDE.mul(golde2.mul(0.5).add(1)), GOLDE, golde).mul(float(1).sub(adim(0, 1, ust.div(tepe)))).toVar();
       if (uzaktaki) {  // a bank of it stands round the lantern that burns ahead
         const o = length(q.xy.sub(uzaktaki.yer.xy)).div(9.5);
@@ -105,5 +128,5 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
     for (const i of [0, 1]) { const at = t / TURN + i / 2, tur = Math.floor(at), a = at - tur; yas[i]!.value = a * TURN; pay[i]!.value = 1 - Math.abs(2 * a - 1); sicra[i]!.value = 3.7 * ((2 * tur + i) % 40); }
     ikisi.value = Math.hypot(pay[0]!.value, pay[1]!.value);
   };
-  return { ...goz, bakis, yeri, gezen, gecilen, kalinlik, yuru, ilerle, dur: duran.dur, golgesiz: duran.golgesiz, elinde: duran.elinde, baslar: duran.baslar, huzme, gecen, lamba, yon, zaman, kare, renkler, alevde, yigin, alisir, elkis, yaprakta, golgesi, ONWARD, arka, yer };
+  return { ...goz, bakis, hazirla, yeri, gezen, gecilen, kalinlik, yuru, ilerle, dur: duran.dur, golgesiz: duran.golgesiz, elinde: duran.elinde, baslar: duran.baslar, huzme, gecen, lamba, yon, zaman, kare, renkler, alevde, yigin, alisir, elkis, yaprakta, golgesi, ONWARD, arka, yer };
 }

@@ -40,10 +40,16 @@ export function filmKur(cizer: WebGPURenderer, en: number, boy: number, isik: Te
     for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const l = yerOku.sample(screenUV.add(vec2(i / YEN, j / YBOY))).x.toVar(), d = l.sub(m), k = exp(d.mul(d).div(-3.4)).mul(Math.exp(-(i * i + j * j) / 13.5)).toVar(); t = t.add(l.mul(k)); w = w.add(k); }
     return vec4(t.div(w), 0, 0, 1);
   });
+  // how bright it is round about, as light of each strength would find it: one small sheet for every step of KADEME stops from the darkest on, so that a point of the window needs only two looks
+  const KADEME = 0.75, KADEMELER = 24, YANA = 6, ALTTAN = -11, destek = hedefKur(YEN * YANA, YBOY * KADEMELER / YANA), destekOku = texture(destek.texture), destekCiz = tam(() => {
+    const at = floor(screenCoordinate.xy).toVar(), kutu = floor(at.div(vec2(YEN, YBOY))).toVar(), g0 = at.sub(kutu.mul(vec2(YEN, YBOY))).toVar(), lp = kutu.y.mul(YANA).add(kutu.x).mul(KADEME).add(ALTTAN).toVar(); let t: any = float(0), w: any = float(0);
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const l = yayOku.sample(g0.add(vec2(i + 0.5, j + 0.5)).div(vec2(YEN, YBOY))).x.toVar(), d = l.sub(lp), k = exp(d.mul(d).div(-5)).add(0.03).mul(Math.exp((i * i + j * j) / -1.15)).toVar(); t = t.add(l.mul(k)); w = w.add(k); }
+    return vec4(t.div(w), 0, 0, 1);
+  });
   const yerel = (ham: any): any => {
-    const lp = kacDurak(ham).toVar(), g = screenUV.mul(vec2(YEN, YBOY)).sub(0.5).toVar(), g0 = floor(g).toVar(), f = g.sub(g0).toVar(); let t: any = float(0), w: any = float(0);
-    for (let i = -1; i <= 2; i++) for (let j = -1; j <= 2; j++) { const l = yayOku.sample(g0.add(vec2(i + 0.5, j + 0.5)).div(vec2(YEN, YBOY))).x.toVar(), d = l.sub(lp), u = f.x.sub(i), v = f.y.sub(j), k = exp(u.mul(u).add(v.mul(v)).div(-1.5)).mul(exp(d.mul(d).div(-5)).add(0.03)).toVar(); t = t.add(l.mul(k)); w = w.add(k); }
-    const b = t.div(w).toVar();
+    const k = clamp(kacDurak(ham).sub(ALTTAN).div(KADEME), 0, KADEMELER - 1.001).toVar(), k0 = floor(k).toVar(), yeri = clamp(screenUV.mul(vec2(YEN, YBOY)), vec2(0.5), vec2(YEN - 0.5, YBOY - 0.5)).toVar();
+    const al = (n: any): any => { const y = floor(n.div(YANA).add(1e-3)); return destekOku.sample(yeri.add(vec2(n.sub(y.mul(YANA)).mul(YEN), y.mul(YBOY))).div(vec2(YEN * YANA, YBOY * KADEMELER / YANA))).level(0).x; };
+    const b = mix(al(k0), al(k0.add(1)), k.sub(k0)).toVar();
     return exp2(clamp(max(float(-2.9).sub(b), 0).mul(ALTTA).sub(max(b.sub(-1.9), 0).mul(USTTE)), -1.5, 1.2));
   };
 
@@ -57,7 +63,16 @@ export function filmKur(cizer: WebGPURenderer, en: number, boy: number, isik: Te
   // what is bright bleeds warm into the film round it, close by and far about
   const kucuk = (bol: number): RenderTarget => hedefKur(Math.round(en / bol), Math.round(boy / bol));
   const ortala = (oku: any, w: number, h: number): any => { let t: any = vec3(0); for (const x of [-1, 1]) for (const y of [-1, 1]) t = t.add(oku.sample(screenUV.add(vec2(x / w, y / h))).level(0).xyz.mul(0.25)); return t; };
-  const isler: [QuadMesh, RenderTarget][] = [[parCiz, parHedef], [yerCiz, yerHedef], [yayCiz, yayHedef]];
+  // the veil is nowhere finer than the sheet it is gathered from: it is gathered once for a coarse picture, not for every point of the window
+  const perdeHedef = hedefKur(PEN / 2, PBOY / 2), perdeOku = texture(perdeHedef.texture), perdeCiz = tam(() => {
+    let t: any = vec3(0);
+    for (let k = 0; k < 8; k++) {
+      const duzey = Math.log2(0.0016 * 2 ** k * PEN / 0.41), adim = 0.35 * 2 ** duzey / PEN;
+      for (const [a, b] of [[1, 0.4], [-0.4, 1], [-1, -0.4], [0.4, -1]] as const) t = t.add(parOku.sample(screenUV.add(vec2(a * adim, b * adim * en / boy))).level(Math.max(duzey, 0)).xyz);
+    }
+    return vec4(t.mul(HALE.div(4)), 1);
+  });
+  const isler: [QuadMesh, RenderTarget][] = [[parCiz, parHedef], [perdeCiz, perdeHedef], [yerCiz, yerHedef], [yayCiz, yayHedef], [destekCiz, destek]];
   const sicak = (kaynak: any, w: number, h: number, bol: number, sapma: number, isle: (c: any) => any): [any, RenderTarget] => {
     const [ilk, yatay, dikey] = [kucuk(bol), kucuk(bol), kucuk(bol)] as const, n = Math.ceil(2.5 * sapma), pay = Array.from({ length: 2 * n + 1 }, (_, i) => Math.exp(-((i - n) ** 2) / (2 * sapma ** 2))), hepsi = pay.reduce((a, b) => a + b);
     const yay = (hedef: RenderTarget, x: number, y: number) => { const oku = texture(hedef.texture); return tam(() => { let t: any = vec3(0); pay.forEach((p, i) => { t = t.add(oku.sample(screenUV.add(vec2((i - n) * x / hedef.width, (i - n) * y / hedef.height))).level(0).xyz.mul(p / hepsi)); }); return vec4(t, 1); }); };
@@ -87,11 +102,7 @@ export function filmKur(cizer: WebGPURenderer, en: number, boy: number, isik: Te
     return ac(clamp(b.add(d).add(f).add(h).mul(k).add(c).div(k.mul(4).add(1)), 0, 0.9995));
   };
   const sonCiz = tam(() => {
-    let L = KESKINLIK > 0 ? keskin() : max(isikOku.sample(screenUV).level(0).xyz, 0);
-    for (let k = 0; k < 8; k++) {
-      const duzey = Math.log2(0.0016 * 2 ** k * PEN / 0.41), adim = 0.35 * 2 ** duzey / PEN;
-      for (const [a, b] of [[1, 0.4], [-0.4, 1], [-1, -0.4], [0.4, -1]] as const) L = L.add(parOku.sample(screenUV.add(vec2(a * adim, b * adim * en / boy))).level(Math.max(duzey, 0)).xyz.mul(HALE.div(4)));
-    }
+    const L = (KESKINLIK > 0 ? keskin() : max(isikOku.sample(screenUV).level(0).xyz, 0)).add(perdeOku.sample(screenUV).level(0).xyz);
     const u = screenUV.mul(2).sub(1), kose = pow(float(1).sub(pow(clamp(u.x.mul(u.x).add(u.y.mul(u.y).mul(0.8)).div(1.8), 0, 1), 1.4).mul(0.42)), 2.0);  // the lens lets less light into the corners
     return vec4(film(agx(L.mul(pow(float(2), poz)).mul(kose).mul(yerel(max(isikOku.sample(screenUV).level(0).xyz, 0))))), 1);
   });

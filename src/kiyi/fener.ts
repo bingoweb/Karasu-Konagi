@@ -3,10 +3,13 @@ import {
   AdditiveBlending, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, DepthTexture, DoubleSide, FloatType, LessEqualCompare, LinearFilter, Matrix4, Mesh, NoColorSpace, NodeMaterial, PerspectiveCamera, RedFormat, RenderTarget, RepeatWrapping,
   Scene, UnsignedByteType, Vector2, Vector3, WebGPUCoordinateSystem, type WebGPURenderer,
 } from 'three/webgpu';
-import { Fn, If, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, exp, float, floor, interleavedGradientNoise, ivec2, length, log, log2, max, min, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Fn, If, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, exp, float, floor, int, interleavedGradientNoise, ivec2, length, log, log2, max, min, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, uniformArray, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { sayi } from '../goruntu/deneme.ts';
+import { silenKur } from './golge.ts';
 import { KOK, ikili } from './kok.ts';
 
 const YAKIN = 0.05, UZAK = 22, AC = 1.02, ALEV_ENI = 0.011;  // from where to where its six views look; how far aside, per metre
+const BIRDEN = sayi('birden', 2);  // so many of the six are drawn anew in one picture
 const ALEV = 0.098;  // metres from its foot to the flame
 
 /** A picture of all directions, spread by so many degrees and made smaller. */
@@ -23,6 +26,11 @@ function yay(a: Uint8Array, en: number, boy: number, w: number, h: number, derec
   return out;
 }
 
+/** Which of the six views are drawn anew, by how far the flame has gone since each was drawn (NaN: never): all of them when it has come from elsewhere, for then the whole picture is wiped; else the oldest. */
+export function yenilenecek(uzak: readonly number[]): { hepsi: boolean; sira: number[] } {
+  const hepsi = uzak.some((d) => !(d < 0.5));
+  return { hepsi, sira: uzak.map((_, k) => k).filter((k) => hepsi || uzak[k]! >= 0.002).toSorted((p, q) => uzak[q]! - uzak[p]!).slice(0, hepsi ? uzak.length : BIRDEN) };
+}
 /** `YUZ`: points along one side of each of its six views. */
 export async function fenerKur(v = KOK, YUZ = 512) {
   const yer = uniform(new Vector3()), satir = [0, 1, 2].map(() => uniform(new Vector3())), guc = uniform(0), kare = uniform(0), zaman = uniform(0), yanar = uniform(1), tavan = uniform(6e4), zemin = uniform(new Vector2(-9, 0));  // tavan: brighter than this the flame is not drawn
@@ -46,16 +54,21 @@ export async function fenerKur(v = KOK, YUZ = 512) {
   derin.compareFunction = LessEqualCompare; derin.minFilter = derin.magFilter = LinearFilter;
   const hedef = new RenderTarget(3 * YUZ, 2 * YUZ, { depthTexture: derin, generateMipmaps: false }), oku = texture(derin);
   const E = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)] as const;
+  // a view that is drawn anew among the others first wipes its own part of the picture
+  const cevresi = new Scene(); cevresi.add(silenKur());
   const yuzler = [0, 1, 2, 3, 4, 5].map(() => {
     const c = new PerspectiveCamera(), g = AC * YAKIN;
     c.matrixAutoUpdate = c.matrixWorldAutoUpdate = false; c.coordinateSystem = WebGPUCoordinateSystem;
     c.projectionMatrix.makePerspective(-g, g, g, -g, YAKIN, UZAK, WebGPUCoordinateSystem); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    return { kamera: c, sahne: new Scene() };
+    return { kamera: c, once: new Vector3(NaN, 0, 0) };
   });
+  // while he walks only two of the six are drawn anew in each picture; every one is read from where the flame was when it was drawn
+  const kaymis = [0, 1, 2, 3, 4, 5].map(() => new Vector3()), kaydi = uniformArray(kaymis, 'vec3') as any;
   /** The share of its light that comes past all things to a place; r: the way there from the flame; looks: how many (more than four: for what is held a hand's breadth from it, where the edges of shadows are wide). */
   const golge = (r_: any, bakis = 4, yuzu?: any): any => {
-    const r = r_.toVar(), a = abs(r).toVar(), m = max(a.x, max(a.y, a.z)).toVar(), x = a.x.greaterThanEqual(m), y = a.y.greaterThanEqual(m);
-    const u = select(x, r.yz, select(y, r.xz, r.xy)).div(m.mul(AC)).toVar(), k = select(x, select(r.x.greaterThan(0), float(0), float(1)), select(y, select(r.y.greaterThan(0), float(2), float(3)), select(r.z.greaterThan(0), float(4), float(5)))).toVar();
+    const simdi = r_.toVar(), a = abs(simdi).toVar(), en_ = max(a.x, max(a.y, a.z)).toVar(), x = a.x.greaterThanEqual(en_), y = a.y.greaterThanEqual(en_);
+    const k = select(x, select(simdi.x.greaterThan(0), float(0), float(1)), select(y, select(simdi.y.greaterThan(0), float(2), float(3)), select(simdi.z.greaterThan(0), float(4), float(5)))).toVar(), r = simdi.add(kaydi.element(int(k))).toVar();
+    const m = max(select(x, r.x.mul(simdi.x.sign()), select(y, r.y.mul(simdi.y.sign()), r.z.mul(simdi.z.sign()))), 0.001).toVar(), u = select(x, r.yz, select(y, r.xz, r.xy)).div(m.mul(AC)).toVar();
     const hucre = vec2(k.mod(3), floor(k.div(3))).toVar(), z = float(UZAK / (UZAK - YAKIN)).mul(float(1).sub(float(YAKIN).div(max(m.mul(0.99).sub(0.004), YAKIN)))).toVar();
     const bir = (kay: any): any => { const s = clamp(vec2(u.x.mul(0.5).add(0.5), float(0.5).sub(u.y.mul(0.5))).add(kay.div(YUZ)), 1.5 / YUZ, 1 - 1.5 / YUZ); return (oku.sample(hucre.add(s).div(vec2(3, 2))).level(0) as any).compare(z); };
     if (bakis === 1) return select(m.lessThan(YAKIN * 1.2), float(1), bir(vec2(0)));
@@ -69,7 +82,7 @@ export async function fenerKur(v = KOK, YUZ = 512) {
     // the flame is a centimetre and a half broad and three high: the farther from what casts it a shadow falls, the softer its edge. A surface must not take itself for something in the way: every look is held against its own plane
     // a finer map sees finer things: what stands a finger's breadth off throws its shadow too, and the search must see all that the look itself sees, or the edge is torn
     const kat = YUZ / 512, [ara, araPay, bak_, bakPay] = kat > 1 ? [0.990, 0.002, 0.990, 0.002] as const : [0.97, 0.004, 0.985, 0.004] as const;
-    const n = yuzu.toVar(), ana = select(x, vec3(r.x.sign(), 0, 0), select(y, vec3(0, r.y.sign(), 0), vec3(0, 0, r.z.sign()))).toVar(), ea = select(x, vec3(0, 1, 0), vec3(1, 0, 0)).toVar(), eb = select(x.or(y), vec3(0, 0, 1), vec3(0, 1, 0)).toVar(), nr = dot(n, r).toVar();
+    const n = yuzu.toVar(), ana = select(x, vec3(simdi.x.sign(), 0, 0), select(y, vec3(0, simdi.y.sign(), 0), vec3(0, 0, simdi.z.sign()))).toVar(), ea = select(x, vec3(0, 1, 0), vec3(1, 0, 0)).toVar(), eb = select(x.or(y), vec3(0, 0, 1), vec3(0, 1, 0)).toVar(), nr = dot(n, r).toVar();
     const duzlem = (kay: any): any => { const q = u.add(vec2(kay.x, kay.y.negate()).mul(2 / YUZ)), nd = dot(n, ana.add(ea.mul(q.x.mul(AC))).add(eb.mul(q.y.mul(AC)))); return clamp(select(nd.mul(nr).greaterThan(1e-7), nr.div(nd), m.mul(3)), m.mul(0.25), m.mul(3)); };
     const derinlik = (d: any): any => float(UZAK / (UZAK - YAKIN)).mul(float(1).sub(float(YAKIN).div(max(d, YAKIN))));
     const pay = (kay: any): any => clamp(vec2(u.x.mul(0.5).add(0.5), float(0.5).sub(u.y.mul(0.5))).add(kay.div(YUZ)), 1.5 / YUZ, 1 - 1.5 / YUZ);
@@ -115,12 +128,12 @@ export async function fenerKur(v = KOK, YUZ = 512) {
     const c = mix(mix(vec3(1.0, 0.66, 0.34), vec3(1.0, 0.52, 0.17), smoothstep(0.15, 0.55, x)), vec3(1.0, 0.27, 0.035), smoothstep(0.50, 1, x));
     return vec4(mix(vec3(0.16, 0.26, 0.95), c, smoothstep(0.0, 0.11, t)).mul(min(parlak, tavan)), log2(length(yol)));
   })();
-  const alev = new Mesh(g, m), M = new Matrix4(), once = new Vector3(NaN, 0, 0);
+  const alev = new Mesh(g, m), M = new Matrix4();
   alev.frustumCulled = false; alev.name = 'alev';
   void AdditiveBlending;
 
   return {
-    yer, guc, renk, acik, acikSiste, golge, alev, kare, yuzler, yanar, tavan, zemin,  // zemin: how high the ground lies under it, and how light it is
+    yer, guc, renk, acik, acikSiste, golge, alev, kare, yanar, tavan, zemin,  // zemin: how high the ground lies under it, and how light it is
     /** Where it hangs or stands: its foot's place, turned as its three ways lie. */
     koy: (yeni: Matrix4): void => {
       M.copy(yeni); dunya.value.copy(M);
@@ -134,21 +147,24 @@ export async function fenerKur(v = KOK, YUZ = 512) {
       zaman.value = t; yanar.value = watt > 0 ? k : 0; guc.value = watt * k / (4 * Math.PI) ** 2; alev.visible = watt > 0;
     },
     /** Something beside it has gone: its shadows are drawn anew. */
-    eskit: (): void => { once.x = NaN; },
-    /** Draws what stands round it, if it has moved; sec: chooses the things for one of the six views. */
+    eskit: (): void => { for (const y of yuzler) y.once.x = NaN; },
+    /** Draws what stands round it, if it has moved: all of it when it has come from elsewhere, else the two views that are oldest; sec: chooses the things for one of the six views. */
     ciz: (cizer: WebGPURenderer, sec: (ad: string, sahne: Scene, kamera: PerspectiveCamera, boy: number) => void): boolean => {
-      if (once.distanceTo(yer.value) < 0.002) return false;
-      once.copy(yer.value);
+      const { hepsi, sira } = yenilenecek(yuzler.map(({ once }) => once.distanceTo(yer.value)));
+      for (const k of sira) yuzler[k]!.once.copy(yer.value);
+      for (const [k, { once }] of yuzler.entries()) kaymis[k]!.subVectors(yer.value, once);
+      if (!sira.length) return false;
       cizer.setRenderTarget(hedef);
       const kendiSiler = cizer.autoClear;
-      yuzler.forEach(({ kamera, sahne }, k) => {
+      for (const k of sira) {
+        const { kamera, once } = yuzler[k]!;
         const eksen = k >> 1, ileri = E[eksen]!.clone().multiplyScalar(k & 1 ? -1 : 1), sag = E[eksen === 0 ? 1 : 0]!, ust = E[eksen === 2 ? 1 : 2]!;
         kamera.matrixWorld.makeBasis(sag, ust, ileri.negate()).setPosition(once); kamera.matrixWorldInverse.copy(kamera.matrixWorld).invert();
-        sec(`fener${k}`, sahne, kamera, YUZ);
+        sec('fener', cevresi, kamera, YUZ);
         hedef.viewport.set(k % 3 * YUZ, Math.floor(k / 3) * YUZ, YUZ, YUZ); hedef.scissor.set(k % 3 * YUZ, Math.floor(k / 3) * YUZ, YUZ, YUZ); hedef.scissorTest = true;
-        cizer.autoClear = k === 0;
-        cizer.render(sahne, kamera);
-      });
+        cizer.autoClear = hepsi && k === sira[0];
+        cizer.render(cevresi, kamera);
+      }
       cizer.autoClear = kendiSiler;
       return true;
     },

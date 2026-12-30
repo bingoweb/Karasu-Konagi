@@ -19,10 +19,10 @@ cizer.setSize(en, boy, false); tuval.style.width = `min(100vw, ${en}px)`;
 const K = await yoluKur(cizer, { en, boy, olcek: sayi('olcek', 0.75), sis: sayi('sis', 0.5), ayna: 0.33 });
 
 /** An eye by where it is and what it looks at (goz=x,y,z,tx,ty,tz,lens), or by the road: s=metres along it, metres to the left, height of the eyes, metres ahead at which it looks, how high over the ground there, lens. */
-function anKur(): An {
+function anKur(yurudu = 0): An {
   const g = sayilar('goz'), s = sayilar('s') ?? [16, 0.2, GOZ_BOYU, 14, 1.15, 24], yer = new Vector3(), bak = new Vector3(); let mercek = 24;
   if (g) { yer.set(...(g.slice(0, 3) as Uc)); bak.set(...(g.slice(3, 6) as Uc)); mercek = g[6]!; } else {
-    const p = K.yolda(s[0]!), q = K.yolda(s[0]! + s[3]!), x = p.x - p.ty * s[1]!, y = p.y + p.tx * s[1]!;
+    s[0]! += yurudu; const p = K.yolda(s[0]!), q = K.yolda(s[0]! + s[3]!), x = p.x - p.ty * s[1]!, y = p.y + p.tx * s[1]!;
     yer.set(x, y, K.yerden(x, y) + s[2]!); bak.set(q.x, q.y, K.yerden(q.x, q.y) + s[4]!); mercek = s[5] ?? 24;
   }
   const ax = 18 / mercek, sonuk = (soru('sonuk') ?? '').split(',').filter(Boolean).map((v) => v.split('-').map(Number)) as Sonuk;
@@ -42,8 +42,13 @@ function ileride(): void {
 }
 ileride(); if (YERDE) elde.dursun(YERDE); if (!ELDE) K.golgesi.value = 0;  // no lantern in his hand, none in his shadow's
 
+const YURU = sayi('yuru', 0);  // so many metres a second he walks along the road from there (with s=…)
 let sayac = 0, ilk = performance.now(), baslangic = ilk, dur = sordu('an') ? sayi('an', 0) : null;
-function ciz(t: number): void { if (ELDE && !YERDE) an.salinim = elde.simdi(t, K.kacinci(), an.yer, an.arka, ELDE, null).salinim; K.ciz(t, an); sayac++; }
+function ciz(t: number): void {
+  if (YURU) { const { yer, arka } = anKur(YURU * (performance.now() - baslangic) / 1000), adim = performance.now() / 1000 * 1.75 * Math.PI; an.yer.copy(yer).setZ(yer.z + 0.018 * Math.sin(2 * adim)); an.arka.copy(arka); }
+  if (ELDE && !YERDE) an.salinim = elde.simdi(t, K.kacinci(), an.yer, an.arka, ELDE, null).salinim;
+  K.ciz(t, an); sayac++;
+}
 
 /** The light at some points of the picture. */
 pencere.oku = async (hangi: string, noktalar: [number, number][], r = 4): Promise<number[][]> => {
@@ -63,7 +68,7 @@ pencere.bakisi = (sorgu: string): string[] => {
   return kalan;
 };
 const derlenen = yanYanaDerle(cizer);
-ciz(dur ?? 0); await derlenen.bitsin(); K.tazele(); baslangic = performance.now();
+K.isin(dur ?? 0, an); await derlenen.bitsin(); K.tazele(); baslangic = performance.now();
 void cizer.setAnimationLoop(() => {
   ciz(dur ?? (performance.now() - baslangic) / 1000);
   if (performance.now() - ilk > 1000) {

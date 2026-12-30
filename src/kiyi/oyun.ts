@@ -113,7 +113,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     gezen = gezdirKur(K, yol, bakisi, true); gezen.simdi(saat);  // so that a pause before the first picture has something to show
     if (import.meta.env.DEV) Object.assign(globalThis, { oyuncu: yol });  // for the tools that walk him
     durumYap('gezi');
-    await Promise.all([bekle(SINIR.dur), Promise.race([sesSozu, bekle(4)]), cizilsin(6)]);
+    await Promise.all([bekle(SINIR.dur), Promise.race([sesSozu, bekle(4)]), cizilsin(16)]);
     if (kayip) return;
     if (ses) { gezen.sesle(ses); void (ses as Ses).baglam.resume(); (ses as Ses).duzey(ayarlar.ses, 1.2); }
     else void sesSozu.then(() => { if (ses && gezen) { gezen.sesle(ses); ses.duzey(ayarlar.ses, 1.2); } });
@@ -133,7 +133,7 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
     yol = null; gezen = null; K.bastan(); olcek.bastan(); durumYap('acilis');
     if (girdiler.egikKilitli) girdiler.egilmeyiDegistir();
     arayuz.egik(false);
-    await Promise.all([bekle(0.5), cizilsin(6)]);
+    await Promise.all([bekle(0.5), cizilsin(16)]);
     gecis = false; aydinlat(1.2);
   }
 
@@ -206,10 +206,10 @@ async function ac(tuval: HTMLCanvasElement, cizer: WebGPURenderer, kesici: Abort
   durumYap('acilis'); kok.dataset.camera = 'kiyi'; kok.dataset.olcek = o.olcek.toFixed(2);
   // First every program is asked for, then all of them are made at once, then each look is drawn as it is.
   const derlenen = yanYanaDerle(cizer);
-  for (const bir of bakislar) { K.ciz(0, bir()); await bekle(0); }
+  for (const bir of bakislar) { K.unut(); K.ciz(0, bir()); await bekle(0); }
   await derlenen.bitsin();
   K.tazele();  // what was reckoned without its program is missing
-  for (const bir of bakislar) { if (kayip) return; K.ciz(0, bir()); await kartBitsin(cizer); }
+  for (const bir of bakislar) { if (kayip) return; K.unut(); K.ciz(0, bir()); await kartBitsin(cizer); }
   if (kayip) return;
   void cizer.setAnimationLoop(kare);
   // Ready once its first pictures have settled; until then it stays dark.

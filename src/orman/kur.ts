@@ -75,7 +75,7 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
   const golge = golgeKur(sis.lamba as Vector3, 4096, 2048, 150), aydan = ayKaroKur(ay), isik = isikKur(sahne, sis, { far: golge.far, ay: aydan.golge }, fenerler, onceki);
   const tane = (kare: any): any => interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238)));
   const onde = new Scene();
-  const [gok_, uzaklar, zemin, esya, kol] = await Promise.all([gokKur(), agacKur(isik, tane, () => float(0).greaterThan(1), YOL, KOK), zeminKur(isik, YOL), esyaKur(isik, BICIMLER, () => 0, sahne.gol, YOL, isik.sonra && onde), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize())]);
+  const [gok_, uzaklar, zemin, esya, kol] = await Promise.all([gokKur(), agacKur(isik, tane, () => float(0).greaterThan(1), YOL, KOK), zeminKur(isik, YOL), esyaKur(isik, BICIMLER, () => 0, sahne.gol, YOL, isik.sonra && { goz: onde }), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize())]);
   uzaklar.yakin.value = YAKINDA;
   const gokte = (d: any): any => gok_(vec3(d.xy, max(d.z, 0.035))).mul(mix(float(0.12), GOKTE, smoothstep(0.015, 0.20, d.z)));  // where the wood goes on behind what stands here no sky is to be seen
 

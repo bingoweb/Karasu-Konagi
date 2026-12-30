@@ -3,7 +3,7 @@ import {
   AdditiveBlending, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, DepthTexture, DoubleSide, FloatType, LessEqualCompare, LinearFilter, Matrix4, Mesh, NoColorSpace, NodeMaterial, PerspectiveCamera, RedFormat, RenderTarget, RepeatWrapping,
   Scene, UnsignedByteType, Vector2, Vector3, WebGPUCoordinateSystem, type WebGPURenderer,
 } from 'three/webgpu';
-import { Fn, If, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, exp, float, floor, int, interleavedGradientNoise, ivec2, length, log, log2, max, min, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, uniformArray, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Fn, If, abs, asin, atan, attribute, cameraPosition, clamp, cos, dot, exp, float, floor, int, interleavedGradientNoise, ivec2, length, log, log2, max, min, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, uniformlar, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { sayi } from '../goruntu/deneme.ts';
 import { silenKur } from './golge.ts';
 import { KOK, ikili } from './kok.ts';
@@ -63,7 +63,7 @@ export async function fenerKur(v = KOK, YUZ = 512) {
     return { kamera: c, once: new Vector3(NaN, 0, 0) };
   });
   // while he walks only two of the six are drawn anew in each picture; every one is read from where the flame was when it was drawn
-  const kaymis = [0, 1, 2, 3, 4, 5].map(() => new Vector3()), kaydi = uniformArray(kaymis, 'vec3') as any;
+  const kaymis = [0, 1, 2, 3, 4, 5].map(() => new Vector3()), kaydi = uniformlar(kaymis);
   /** The share of its light that comes past all things to a place; r: the way there from the flame; looks: how many (more than four: for what is held a hand's breadth from it, where the edges of shadows are wide). */
   const golge = (r_: any, bakis = 4, yuzu?: any): any => {
     const simdi = r_.toVar(), a = abs(simdi).toVar(), en_ = max(a.x, max(a.y, a.z)).toVar(), x = a.x.greaterThanEqual(en_), y = a.y.greaterThanEqual(en_);

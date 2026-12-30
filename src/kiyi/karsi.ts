@@ -11,7 +11,7 @@ export async function karsiKur(isik: any, gizli: (p: any, goz: any) => any, v = 
   g.computeVertexNormals();
   const m = new NodeMaterial();
   m.fog = false; m.lights = false; m.side = DoubleSide;
-  m.fragmentNode = Fn(() => {
+  m.fragmentNode = isik.cikti(Fn(() => {
     const boya = vec4(0, 0, 0, log2(length(positionWorld.sub(cameraPosition)))).toVar();
     If(gizli(positionWorld, cameraPosition).not(), () => {
     const p = positionWorld, n = normalize(varying(attribute('normal', 'vec3') as any)).toVar(), benek = fract(sin(dot(floor(p.xy.mul(1.7)), vec2(12.9898, 78.233))).mul(43758.5453));
@@ -20,7 +20,7 @@ export async function karsiKur(isik: any, gizli: (p: any, goz: any) => any, v = 
     boya.assign(isik.boya({ p, n, duz: n, renk, puruz: float(0.9), f0: vec3(0.02), gok: float(0.5), ay: float(0.6), uzakta: true }));
     });
     return boya;
-  })();
+  })());
   const yap = (): Mesh => { const o = new Mesh(g, m); o.frustumCulled = false; o.name = 'karsi_toprak'; o.renderOrder = 4; o.updateMatrixWorld(); return o; };
   return { goze: yap(), aynaya: yap() };
 }

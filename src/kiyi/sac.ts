@@ -16,7 +16,7 @@ export async function sacKur(isik: any, gurultu: (kare: any) => any, v = `${KOK}
   const kare = uniform(0), oku = texture(t), boy = vec2(say.en, say.boy);
   const yatan = new NodeMaterial();
   yatan.fog = false; yatan.lights = false; yatan.side = DoubleSide;
-  yatan.fragmentNode = Fn(() => {
+  yatan.fragmentNode = isik.cikti(Fn(() => {
     const p = positionWorld, u = p.xy.sub(vec2(...say.kose as [number, number])).div(say.adim).div(boy).toVar(), s = oku.sample(u).toVar();
     If(s.x.lessThan(gurultu(kare).mul(0.97).add(0.015)), () => { Discard(); });
     // the way it runs, kept as twice its angle, for a hair has no front and no back
@@ -28,7 +28,7 @@ export async function sacKur(isik: any, gurultu: (kare: any) => any, v = `${KOK}
     // the strands of a lock lie alike and glint together, each lock at its own place; a single strand only a little beside it
     const tutam = oku.sample(u).bias(3).toVar();
     return isik.tel(p, tan, n, mix(float(0.30), float(1), smoothstep(0.05, 0.42, s.w)).mul(ALTTA), sin(tutam.w.mul(38).add(tutam.y.mul(23))).mul(0.15).add(fract(s.w.mul(37).add(s.y.mul(11))).sub(0.5).mul(0.07)));
-  })();
+  })());
   let yer = 0;
   const al = <T,>(kur: new (b: ArrayBuffer, o: number, n: number) => T, n: number): T => { const a = new kur(ham, yer, n); yer += n * 4; return a; };
   const g = new BufferGeometry();
@@ -59,13 +59,13 @@ export async function sacKur(isik: any, gurultu: (kare: any) => any, v = `${KOK}
     // what lies on the ground is brought a little nearer along the look, so that the browser's coarser mud does not swallow it
     return p.add(normalize(cross(t, v)).mul(yan.mul(cizilen).mul(0.5))).add(v.mul(sekiz(c, 24).mul(clamp(float(0.0028).div(max(v.z, 0.12)), 0, 0.02))));
   }) as any)();
-  asili.fragmentNode = Fn(() => {
+  asili.fragmentNode = isik.cikti(Fn(() => {
     If(ek.x.lessThan(fract(gurultu(kare).add(ek.z.mul(157.31)))), () => { Discard(); });  // each strand by a throw of its own: many thin ones hide what lies behind
     const p = positionWorld, t = normalize(yon).toVar(), v = normalize(cameraPosition.sub(p)), n = normalize(normalize(dik).add(normalize(cross(t, v)).mul(ek.w.mul(mix(float(0.45), float(1.5), halat))))).toVar();
     // a wet lock is still made of hairs: each lies a little otherwise and glints at its own place, so that the light on it falls into fine lines
     const lif = fract(sin(floor(ek.w.mul(0.5).add(0.5).mul(8.99)).mul(12.9898).add(floor(ek.z.mul(255.5)).mul(78.233))).mul(43758.5453)).toVar();
     return isik.tel(p, t, n, ek.y.mul(mix(float(1), lif.mul(0.75).add(0.45), halat)), mix(ek.z.sub(0.5).mul(TELTEK), lif.sub(0.5).mul(0.24).add(ek.z.sub(0.5).mul(0.05)), halat), float(ISLAK).mul(mix(ek.y, ek.y.mul(0.5).add(0.5).mul(HALATTA), halat)), normalize(mix(normalize(dik), n, halat)));
-  })();
+  })());
   const serit = new Mesh(teller, asili);
   serit.frustumCulled = false; serit.name = 'sac_teli';
   const orta = new Vector3(tel_.kose[0] + tel_.boy[0] * 0.62, tel_.kose[1] + tel_.boy[1] * 0.6, 0.05);

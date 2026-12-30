@@ -1,7 +1,7 @@
 // Many pictures into one: every picture is taken a part of a point aside, and what the last ones have seen is moved to where it is seen now. So a picture drawn smaller
 // than it is shown becomes sharp, twigs and reeds do not flicker, and the grain of the fog is gone.
 import { NearestFilter, Vector2, type Texture, type WebGPURenderer } from 'three/webgpu';
-import { If, clamp, dot, exp, exp2, float, floor, ivec2, max, min, mix, screenCoordinate, screenUV, sqrt, texture, uniform, vec2, vec3, vec4 } from './tsl.ts';
+import { If, clamp, dot, exp, exp2, float, floor, ivec2, max, min, mix, screenCoordinate, screenUV, sqrt, texture, tekil, vec2, vec3, vec4 } from './tsl.ts';
 import { hedefKur, tam, tamIki } from './film.ts';
 
 const halton = (i: number, b: number): number => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
@@ -9,8 +9,8 @@ const KAC = 16;  // so many places within a point
 
 export function taaKur(kaynak: Texture, w: number, h: number, en: number, boy: number, once: (u: any, t: any) => any) {
   const hedef = [0, 1].map(() => hedefKur(en, boy)), onceki = texture(hedef[1]!.texture), simdi = texture(kaynak);
-  const kay = uniform(new Vector2()), yeni = uniform(1), guc = uniform(1);  // how far aside this picture was taken, in points of its own; whether there is no picture before it; how bright the eye takes it
-  const boyut = uniform(new Vector2(w, h)), kabaca = (w_: number): number => -2.3 * Math.min(Math.max(1, en / w_), 1.6), keskin = uniform(kabaca(w)), cikis = vec2(en, boy);  // how many points the drawn picture has; how near one of them must be to tell
+  const kay = tekil(new Vector2()), yeni = tekil(1), guc = tekil(1);  // how far aside this picture was taken, in points of its own; whether there is no picture before it; how bright the eye takes it
+  const boyut = tekil(new Vector2(w, h)), kabaca = (w_: number): number => -2.3 * Math.min(Math.max(1, en / w_), 1.6), keskin = tekil(kabaca(w)), cikis = vec2(en, boy);  // how many points the drawn picture has; how near one of them must be to tell
   // weighed by how bright the eye sees it, one very bright point does not flicker through all the others
   const bas = (c: any): any => c.div(float(1).add(dot(c, vec3(0.3, 0.6, 0.1)).mul(guc))), ac = (c: any): any => c.div(max(float(1).sub(dot(c, vec3(0.3, 0.6, 0.1)).mul(guc)), 1e-3));
   const ycc = (c: any): any => vec3(dot(c, vec3(0.25, 0.5, 0.25)), dot(c, vec3(0.5, 0, -0.5)), dot(c, vec3(-0.25, 0.5, -0.25))), rgb = (c: any): any => vec3(c.x.add(c.y).sub(c.z), c.x.add(c.z), c.x.sub(c.y).sub(c.z));

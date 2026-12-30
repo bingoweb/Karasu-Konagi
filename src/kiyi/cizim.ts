@@ -1,10 +1,12 @@
 // The picture, pass by pass: what stands there; the same once more on its head, as the lake mirrors it; the fog before both; all of it in the light of the scene; many pictures into one; the film.
 // How finely it is drawn may change at any time (olcekle): its passes read their sizes, and only its sheets are cut anew. For a window of another size the whole of it is made anew (cizimKur) and the old one let go (birak).
-import { LinearMipmapLinearFilter, Matrix4, NearestFilter, PerspectiveCamera, Plane, UnsignedByteType, Vector3, Vector4, type RenderTarget, type Scene, type WebGPURenderer } from 'three/webgpu';
-import { If, abs, clamp, dot, exp, exp2, float, floor, interleavedGradientNoise, ivec2, log2, max, min, mix, normalize, screenCoordinate, screenUV, select, sqrt, texture, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { DepthTexture, LinearMipmapLinearFilter, Matrix4, Mesh, NearestFilter, PerspectiveCamera, Plane, Scene, UnsignedByteType, Vector3, Vector4, type NodeMaterial, type QuadMesh, type RenderTarget, type WebGPURenderer } from 'three/webgpu';
+import { If, abs, clamp, exp, exp2, float, floor, interleavedGradientNoise, ivec2, log2, max, min, mix, normalize, positionGeometry, screenCoordinate, screenUV, select, sqrt, tekil, texture, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { sayi, sordu } from '../goruntu/deneme.ts';
 import { filmKur, hedefKur, tam, tamIki, topla } from '../goruntu/film.ts';
 import { UZAK } from '../goruntu/cizer.ts';
+import { gozKur } from '../goruntu/goz.ts';
+import { AYNA_EVRE, aynaSirasi } from '../goruntu/sira.ts';
 import { taaKur } from '../goruntu/taa.ts';
 import type { Sahne } from './sis.ts';
 
@@ -23,9 +25,9 @@ type Secen = (kamera: PerspectiveCamera, boy: number) => void;
 const golKadar = (w: number, h: number): RenderTarget => hedefKur(w, h, { minFilter: LinearMipmapLinearFilter, generateMipmaps: true });
 const hamKadar = (w: number, h: number): RenderTarget => hedefKur(w, h, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
 
-/** What every wet thing asks of the mirrored picture. The things are made once; whichever picture is drawn now lays its sheets in here. */
+/** What every wet thing asks of the mirrored picture. The things are made once; whichever picture is drawn now lays its sheets in here. `goz` is where he stood when it was drawn: it is one to three pictures old. */
 export function aynaKur(gol: number) {
-  return { oku: texture(golKadar(4, 4).texture), ham: texture(hamKadar(4, 4).texture), en: uniform(4), boy: uniform(4), duzlem: uniform(gol), genis: GENIS, var: uniform(0) };
+  return { oku: texture(golKadar(4, 4).texture), ham: texture(hamKadar(4, 4).texture), en: uniform(4), boy: uniform(4), duzlem: uniform(gol), genis: GENIS, goz: gozKur(), var: uniform(0) };
 }
 /** What he carries goes with him: how it has moved since the last picture, and how near a thing must be to be carried by him (nothing is, while it stands). */
 export const tasinanKur = () => ({ once: new Matrix4(), nasil: uniform(new Matrix4()), yakin: uniform(0) });
@@ -34,7 +36,9 @@ export interface Parcalar {
   sahne: Sahne; sis: any; isik: any; fener: any; gokte: (yon: any) => any; agx: ArrayBuffer;
   ayna: ReturnType<typeof aynaKur>; tasinan: ReturnType<typeof tasinanKur>; poz: any; perde: any;
   aynasiz?: boolean;  // there is no lake: nothing is drawn once more on its head
-  onde?: Scene;  // a flame, panes of glass: laid over the finished light, where things only write down what they are and are lit afterwards (isik.sonra)
+  onde?: Scene;  // a flame, panes of glass, the skin of the lake: laid over the finished light, where things only write down what they are and are lit afterwards (isik.sonra)
+  aynadaOnde?: Scene;  // the same in the mirrored picture
+  kendi?: QuadMesh[];  // what reckons its own light where it wrote down only its place; visible: whether it is there now
 }
 
 /** From the mirror's eye only what stands over the mirror may be seen: its near plane is laid into the mirror itself (Lengyel's way). */
@@ -45,36 +49,48 @@ function aynadanKes(k: PerspectiveCamera, z: number): void {
   m[2] = c.x; m[6] = c.y; m[10] = c.z; m[14] = c.w;
 }
 
+/** The finished light keeps the depth of the things it lies on: what is laid over it afterwards is hidden by them. */
+const derinligi = (r: RenderTarget): object => { r.depthTexture ??= new DepthTexture(r.width, r.height); return { depthBuffer: true, depthTexture: r.depthTexture }; };
+
 function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
   const { sahne, sis, isik, fener, gokte, ayna, tasinan, poz } = p, { en, boy } = o, aynali = AYNALI && !p.aynasiz;
   const ikinin = (n: number): number => 2 ** Math.round(Math.log2(n));  // its coarser levels are read: see film.ts
   /** So many points the picture has at a scale, the fog in it, and the mirrored one. */
   const boylar = (olcek: number): Record<'W' | 'H' | 'Sw' | 'Sh' | 'Aw' | 'Ah', number> => { const W = Math.round(en * olcek), H = Math.round(boy * olcek); return { W, H, Sw: Math.round(W * o.sis), Sh: Math.round(H * o.sis), Aw: aynali ? ikinin(W * o.ayna * GENIS) : 4, Ah: aynali ? ikinin(H * o.ayna * GENIS) : 4 }; };
   let B = boylar(o.olcek);
-  const W = uniform(B.W), H = uniform(B.H), Sw = uniform(B.Sw), Sh = uniform(B.Sh), Aw = uniform(B.Aw), Ah = uniform(B.Ah), kesilir: (() => void)[] = [];  // what is cut anew for another scale
-  const sonra = isik.sonra, ham = sonra ? hedefKur(B.W, B.H, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true, count: 3 }) : hamKadar(B.W, B.H), aydin = sonra ? hedefKur(B.W, B.H, { minFilter: NearestFilter, magFilter: NearestFilter }) : ham, aynaHam = hamKadar(B.Aw, B.Ah), aynaHedef = golKadar(B.Aw, B.Ah), isikHedef = hedefKur(B.W, B.H);
-  const aynaya = (): void => { ayna.oku.value = aynaHedef.texture; ayna.ham.value = aynaHam.texture; ayna.en.value = B.Aw; ayna.boy.value = B.Ah; };
+  const W = tekil(B.W), H = tekil(B.H), Sw = tekil(B.Sw), Sh = tekil(B.Sh), Aw = tekil(B.Aw), Ah = tekil(B.Ah), kesilir: (() => void)[] = [];  // what is cut anew for another scale
+  const sonra = isik.sonra, ham = sonra ? hedefKur(B.W, B.H, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true, count: 3 }) : hamKadar(B.W, B.H), aydin = sonra ? hedefKur(B.W, B.H, { minFilter: NearestFilter, magFilter: NearestFilter, ...derinligi(ham) }) : ham, aynaUc = sonra && aynali ? hedefKur(B.Aw, B.Ah, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true, count: 3 }) : null, aynaHamlar = [0, 1].map(() => hedefKur(B.Aw, B.Ah, { minFilter: NearestFilter, magFilter: NearestFilter, ...(aynaUc ? derinligi(aynaUc) : { depthBuffer: true }) })) as [RenderTarget, RenderTarget], aynaHedef = golKadar(B.Aw, B.Ah), isikHedef = hedefKur(B.W, B.H);
+  const aynaya = (): void => { ayna.oku.value = aynaHedef.texture; ayna.ham.value = aynaHamlar[1].texture; ayna.en.value = B.Aw; ayna.boy.value = B.Ah; };
   aynaya();
   const kamera = new PerspectiveCamera(), aynaKamera = new PerspectiveCamera();
   for (const k_ of [kamera, aynaKamera]) { k_.matrixAutoUpdate = false; k_.matrixWorldAutoUpdate = false; k_.near = 0.06; k_.far = 900; }
 
   // ---- the fog, half as fine; each picture is mixed into the last ones, which are moved to where they are seen now
-  const pay = uniform(1), sirada = uniform(0), suzAn = uniform(0), on = { yer: uniform(new Vector3()), sag: uniform(new Vector3(1, 0, 0)), yukari: uniform(new Vector3(0, 0, 1)), arka: uniform(new Vector3(0, -1, 0)) };
+  if (sonra) ham.textures[1]!.type = UnsignedByteType; if (aynaUc) aynaUc.textures[1]!.type = UnsignedByteType;
+  const boyunca = (): void => { for (const r of [ham, aydin, ...(aynaUc ? [aynaUc] : []), ...aynaHamlar]) cizer.initRenderTarget(r); };  // the depth they share is cut once for all of them, before anything is drawn into it
+  boyunca();
+  const suzAn = tekil(0), sayac = () => ({ pay: tekil(1), sirada: tekil(0) }), asil = sayac(), aynanin = sayac(), on = gozKur(tekil), aynadaOn = gozKur(tekil);
   /** At which point of the last picture one saw what lies there. */
-  const onceNerede = (q: any, genis: number): any => {
-    const d = q.sub(on.yer), z = max(dot(d, on.arka).negate(), 1e-3), x = dot(d, on.sag).div(z).div(sis.aci.x).div(genis), y = dot(d, on.yukari).div(z).div(sis.aci.y).div(genis);
-    return vec2(x.mul(0.5).add(0.5), float(0.5).sub(y.mul(0.5)));
-  };
-  if (sonra) ham.textures[1]!.type = UnsignedByteType;
-  const aydinCiz = sonra && tam(sonra.aydinlat);
-  const hamOku = texture(aydin.texture), aynaHamOku = texture(aynaHam.texture);
+  const onceNerede = (q: any): any => on.nerede(q.sub(on.yer));
+  const aydinCiz = sonra && tam(sonra.aydinlat), ustuneler = [p.onde ?? new Scene(), p.aynadaOnde ?? new Scene()] as const;
+  // all that lights the picture goes over it in one pass: first the light of what was written down, then what reckons its own, then what is laid over it
+  const ORTU = 'isik_ortusu', kendileri: [Mesh, QuadMesh][] = [];
+  if (aydinCiz) for (const s of ustuneler) {
+    for (const x of s.children.filter((y) => y.name === ORTU)) { s.remove(x); (x as Mesh).dispatchEvent({ type: 'dispose' } as never); }  // those of the last window
+    for (const [i, q] of [aydinCiz, ...p.kendi ?? []].entries()) {
+      const m = q.material as NodeMaterial, x = new Mesh(q.geometry, m);
+      m.vertexNode ??= vec4(positionGeometry.xy, 0, 1); x.name = ORTU; x.frustumCulled = false; x.renderOrder = i - 1000; s.add(x);
+      if (i) kendileri.push([x, q]);
+    }
+  }
+  const hamOku = texture(aydin.texture), aynaHamOku = texture(aynaHamlar[1].texture);
   const ters = (u: any): any => vec2(u.x, float(1).sub(u.y));  // the mirrored picture is drawn upside down
-  const suya = (d: any): any => ayna.duzlem.sub(sis.yer.z).div(d.z);
+  const suya = (d: any): any => ayna.duzlem.sub(ayna.goz.yer.z).div(d.z);
   /** How far one sees at a point of the picture: to what stands there, or to the skin of the lake over it. */
   const uzaklik = (u: any, d: any): any => min(exp2(hamOku.sample(u).level(0).a), select(d.z.lessThan(-1e-4), float(sahne.gol).sub(sis.yer.z).div(d.z), float(UZAK)));
-  const katman = (w: any, h: any, isin: (u: any) => any, genis: number, once: (d: any, t: any) => any, uc?: (u: any) => any) => {
+  const katman = (w: any, h: any, isin: (u: any) => any, { pay, sirada }: ReturnType<typeof sayac>, yonu: () => any, once: (d: any, t: any) => any, uc?: (u: any) => any) => {
     const hedef = [0, 1].map(() => hedefKur(w.value, h.value, { count: 2 })), onceki = texture(hedef[1]!.textures[0]!), onceki2 = texture(hedef[1]!.textures[1]!);
-    const yarisi = (): number => SATRANC ? Math.ceil(w.value / 2) : w.value, w2 = uniform(yarisi()), tek = hedefKur(w2.value, h.value, { count: 2 }), tekOku = texture(tek.textures[0]!), tekOku2 = texture(tek.textures[1]!);
+    const yarisi = (): number => SATRANC ? Math.ceil(w.value / 2) : w.value, w2 = tekil(yarisi()), tek = hedefKur(w2.value, h.value, { count: 2 }), tekOku = texture(tek.textures[0]!), tekOku2 = texture(tek.textures[1]!);
     const cift = (v: any): any => v.sub(floor(v.div(2)).mul(2));  // 0 or 1
     const bakilan = tamIki((ikinci) => sis.yuru(() => {
       const q = floor(screenCoordinate.xy).toVar(), at = (SATRANC ? vec2(q.x.mul(2).add(cift(q.y.add(sirada))), q.y) : q).toVar();
@@ -96,7 +112,7 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
         m.addAssign(c.mul(g)); m2.addAssign(c.mul(c).mul(g)); n.addAssign(f.mul(g)); n2.addAssign(f.mul(f).mul(g)); ag.addAssign(g);
       }
       ag.addAssign(1e-5); m.divAssign(ag); m2.divAssign(ag); n.divAssign(ag); n2.divAssign(ag); s.divAssign(sag_); e.divAssign(sag_);
-      const d = sis.bakis(genis), u = select(exp2(sonu).lessThan(tasinan.yakin), screenUV, once(d, exp2(m.b))).toVar(), icinde = u.x.greaterThan(0).and(u.x.lessThan(1)).and(u.y.greaterThan(0)).and(u.y.lessThan(1));
+      const d = yonu(), u = select(exp2(sonu).lessThan(tasinan.yakin), screenUV, once(d, exp2(m.b))).toVar(), icinde = u.x.greaterThan(0).and(u.x.lessThan(1)).and(u.y.greaterThan(0)).and(u.y.lessThan(1));
       const once_ = onceki.sample(u).level(0).toVar(), once2 = onceki2.sample(u).level(0).toVar(), yay = sqrt(max(m2.sub(m.mul(m)), 0)).mul(SARKMA).add(1e-5).toVar(), yay2 = sqrt(max(n2.sub(n.mul(n)), 0)).mul(SARKMA).add(1e-6).toVar();
       const tut = clamp(once_, m.sub(yay), m.add(yay)).toVar(), tut2 = clamp(once2.r, n.sub(yay2), n.add(yay2)).toVar();
       // how many pictures stand behind what was seen here; what had to be held back counts for less
@@ -136,36 +152,37 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
       else { oku.value = hedef[sira_]!.textures[0]!; oku2.value = hedef[sira_]!.textures[1]!; }
     } };
   };
-  const dogru = katman(Sw, Sh, (u) => { const d = sis.bakis(1, u).toVar(); return { koken: sis.yer, yon: d, son: uzaklik(u, d) }; }, 1, (d, t) => onceNerede(sis.yer.add(d.mul(t)), 1), (u) => hamOku.sample(u).level(0).a);
+  const dogru = katman(Sw, Sh, (u) => { const d = sis.bakis(1, u).toVar(); return { koken: sis.yer, yon: d, son: uzaklik(u, d) }; }, asil, () => sis.bakis(), (d, t) => onceNerede(sis.yer.add(d.mul(t))), (u) => hamOku.sample(u).level(0).a);
   // the same fog once more, as it stands on its head in whatever is wet: from the mirror on, upwards
   const aynadaSon = (d: any, u: any = screenUV): any => max(exp2(aynaHamOku.sample(ters(u)).level(0).a).sub(suya(d)), 0);
   const aynada = aynali ? katman(Aw, Ah, (u) => {
-    const d = sis.bakis(GENIS, u).toVar(), asagi = d.z.lessThan(-2e-3), o_ = sis.yer.add(d.mul(select(asagi, suya(d), float(1)))), k_ = vec3(o_.x, o_.y, ayna.duzlem).toVar();
+    const d = ayna.goz.bakis(GENIS, u).toVar(), asagi = d.z.lessThan(-2e-3), o_ = ayna.goz.yer.add(d.mul(select(asagi, suya(d), float(1)))), k_ = vec3(o_.x, o_.y, ayna.duzlem).toVar();
     return { koken: k_, yon: vec3(d.x, d.y, d.z.negate()), son: select(asagi.and(o_.y.lessThan(40)), aynadaSon(d, u), float(0)) };
-  }, GENIS, (d, t) => onceNerede(sis.yer.add(d.mul(suya(d).add(t))), GENIS)) : null;
-  const GECE = sahne.gece_renk as [number, number, number], gece = uniform(new Vector3(...GECE));
+  }, aynanin, () => ayna.goz.bakis(GENIS), (d, t) => aynadaOn.nerede(ayna.goz.yer.add(d.mul(suya(d).add(t))).sub(aynadaOn.yer), GENIS)) : null;
+  const GECE = sahne.gece_renk as [number, number, number], gece = tekil(new Vector3(...GECE));
   const aynaCiz = aynada && tam(() => {
-    const d = sis.bakis(GENIS), s = aynada.oku.sample(screenUV).level(0).toVar(), L = aynaHamOku.sample(ters(screenUV)).level(0).toVar();
+    const d = ayna.goz.bakis(GENIS), s = aynada.oku.sample(screenUV).level(0).toVar(), L = aynaHamOku.sample(ters(screenUV)).level(0).toVar();
     If(L.a.greaterThan(Math.log2(UZAK) - 0.01), () => { L.xyz.assign(gokte(vec3(d.xy, abs(d.z))).mul(1.7).mul(isik.gece)); });  // ripples find the brightest of the sky (kiyi.py)
     const isikta = L.xyz.mul(s.a).add(fener.renk.mul(aynada.oku2.sample(screenUV).level(0).r)).add(isik.renk.mul(s.r)).add(vec3(...GECE).mul(s.g).mul(isik.gece));
     return vec4(select(d.z.lessThan(-2e-3), isikta, vec3(0)), min(s.b, log2(max(aynadaSon(d), 0.01))));
   });
 
   // ---- all of it together, in the light of the scene
+  const OTESI = 5;  // beyond 32 metres, as a power of two, the wall of fog is over and only thin haze comes on: two trees of the wood behind it have nearly the same before them, however far apart they stand
   const isikCiz = tam(() => {
     const u = screenUV.toVar(), d = sis.bakis().toVar(), L = hamOku.sample(u).level(0).xyz.toVar(), uz = uzaklik(u, d).toVar(), lg = log2(max(uz, 0.01)).toVar();
     If(hamOku.sample(u).level(0).a.greaterThan(Math.log2(UZAK) - 0.01), () => { L.addAssign(gokte(d).mul(isik.gece)); });  // nothing stands there; what light there is comes from a pane of glass before the sky
     // the fog before it: from those of the four coarse points round it that looked as far
     const q = u.mul(vec2(Sw, Sh)).sub(0.5), i0 = floor(q).toVar(), f = q.sub(i0).toVar(), top = vec4(0).toVar(), top2 = float(0).toVar(), ag = float(0).toVar();
     for (const dx of [0, 1]) for (const dy of [0, 1]) {
-      const uv_ = i0.add(vec2(dx + 0.5, dy + 0.5)).div(vec2(Sw, Sh)), s_ = dogru.oku.sample(uv_).level(0), kenar = abs(log2(max(uzaklik(uv_, sis.bakis()), 0.01)).sub(lg));
+      const uv_ = i0.add(vec2(dx + 0.5, dy + 0.5)).div(vec2(Sw, Sh)), s_ = dogru.oku.sample(uv_).level(0), kenar = abs(min(log2(max(uzaklik(uv_, sis.bakis()), 0.01)), OTESI).sub(min(lg, OTESI)));
       const w = (dx ? f.x : float(1).sub(f.x)).mul(dy ? f.y : float(1).sub(f.y)).add(0.001).mul(exp(kenar.mul(-20)).add(1e-5)).toVar();
       top.addAssign(s_.mul(w)); top2.addAssign(dogru.oku2.sample(uv_).level(0).r.mul(w)); ag.addAssign(w);
     }
     // none of them did: a wire before the wall of fog. A little farther about one has looked at what it belongs to
     If(ag.lessThan(0.04), () => {
       for (const r of [2, 5, 9]) for (let j = 0; j < 8; j++) {
-        const a = (j + r * 0.37) * Math.PI / 4, uv_ = clamp(u.add(vec2(r * Math.cos(a), r * Math.sin(a)).div(vec2(Sw, Sh))), 0.001, 0.999).toVar(), kenar = abs(log2(max(uzaklik(uv_, sis.bakis()), 0.01)).sub(lg));
+        const a = (j + r * 0.37) * Math.PI / 4, uv_ = clamp(u.add(vec2(r * Math.cos(a), r * Math.sin(a)).div(vec2(Sw, Sh))), 0.001, 0.999).toVar(), kenar = abs(min(log2(max(uzaklik(uv_, sis.bakis()), 0.01)), OTESI).sub(min(lg, OTESI)));
         const w = exp(kenar.mul(-9)).mul(1 / r).toVar();
         top.addAssign(dogru.oku.sample(uv_).level(0).mul(w)); top2.addAssign(dogru.oku2.sample(uv_).level(0).r.mul(w)); ag.addAssign(w);
       }
@@ -175,16 +192,18 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
   });
   const taa = taaKur(isikHedef.texture, B.W, B.H, en, boy, (u, t) => {
     const x = u.x.mul(2).sub(1).mul(sis.aci.x), y = float(1).sub(u.y.mul(2)).mul(sis.aci.y), q = sis.yer.add(normalize(sis.sag.mul(x).add(sis.yukari.mul(y)).sub(sis.arka)).mul(t)).toVar();
-    return onceNerede(select(t.lessThan(tasinan.yakin), tasinan.nasil.mul(vec4(q, 1)).xyz, q), 1);
+    return onceNerede(select(t.lessThan(tasinan.yakin), tasinan.nasil.mul(vec4(q, 1)).xyz, q));
   });
   const film = filmKur(cizer, en, boy, taa.hedef[0]!.texture, p.agx, poz, p.perde);
 
   let k = 0, taze = 0, sira = 0, yana: [number, number] = [0, 0];  // taze: so many pictures since its sheets were cut
+  const DURUS = ['yer', 'sag', 'yukari', 'arka', 'aci'] as const, durus = Object.fromEntries(DURUS.map((a) => [a, new Vector3()])) as Record<(typeof DURUS)[number], Vector3>;
+  const aynaAn = { k: 0, taze: 0, sira: 0, evre: 0, isi: false };  // the mirrored picture has a count of its own; evre: what of it is due (aynaSirasi); isi: it took its share of this picture
   /** Where he stands and looks: for the fog, for what is drawn, and for the eye that hangs as deep below the mirror as his is above it. */
   const bak = (g: Bakan): void => {
-    for (const [a, b] of [[on.yer, sis.yer], [on.sag, sis.sag], [on.yukari, sis.yukari], [on.arka, sis.arka]] as const) a.value.copy(b.value as Vector3);
+    for (const a of DURUS) (on[a].value as Vector3).copy(sis[a].value as Vector3);
     sis.yer.value.copy(g.yer); sis.sag.value.copy(g.sag); sis.yukari.value.copy(g.yukari); sis.arka.value.copy(g.arka); sis.aci.value.set(g.ax, g.ay, 0);
-    if (k === 0) for (const [a, b] of [[on.yer, g.yer], [on.sag, g.sag], [on.yukari, g.yukari], [on.arka, g.arka]] as const) a.value.copy(b);
+    if (k === 0) for (const a of DURUS) (on[a].value as Vector3).copy(sis[a].value as Vector3);
     kamera.matrixWorld.makeBasis(g.sag, g.yukari, g.arka).setPosition(g.yer);
     const z = ayna.duzlem.value as number, t = (v: Vector3, i: number): Vector3 => new Vector3(v.x * i, v.y * i, -v.z * i);
     aynaKamera.matrixWorld.makeBasis(t(g.sag, 1), t(g.yukari, -1), t(g.arka, 1)).setPosition(g.yer.x, g.yer.y, 2 * z - g.yer.z);
@@ -195,37 +214,54 @@ function kur(cizer: WebGPURenderer, o: Olculer, p: Parcalar) {
       k_.projectionMatrixInverse.copy(k_.projectionMatrix).invert(); k_.matrixWorldInverse.copy(k_.matrixWorld).invert();
     }
   };
-  /** One picture, after `bak`: `aynada_` and `gozde` choose what of each world is drawn for its eye. */
-  const ciz = (dunya: Scene, uzakDunya: Scene, aynada_: Secen, gozde: Secen): void => {
-    pay.value = Math.max(ALFA, 1 / (taze + 1)); sirada.value = k % 2;
-    if (aynada && aynaCiz) {
+  /** What was written down of a picture is lit, and what shines through is laid over it. */
+  const aydinlat = (yazilan: RenderTarget, hedef_: RenderTarget, w: number, h: number, ustune: Scene, kimden: PerspectiveCamera, genis: number): void => {
+    yazilan.textures.forEach((t, i) => { sonra.yuzeyler[i].value = t; }); sonra.kay.value.set(2 * yana[0] / B.W, -2 * yana[1] / B.H, w, h);
+    kimden.matrixWorld.extractBasis(sonra.bakan.sag.value, sonra.bakan.yukari.value, sonra.bakan.arka.value); sonra.bakan.yer.value.setFromMatrixPosition(kimden.matrixWorld); sonra.bakan.aci.value.copy(sis.aci.value).multiplyScalar(genis);
+    cizer.setRenderTarget(hedef_); const { autoClearDepth } = cizer; cizer.autoClearDepth = false; for (const [o_, q] of kendileri) o_.visible = q.visible;
+    cizer.render(ustune, kimden); cizer.autoClearDepth = autoClearDepth;
+  };
+  /** The mirrored picture. It is made in two halves, each with a picture of his own, and then rests for one: what stands there, then the fog before it and the light. Whoever looks into it asks where he stood then (ayna.goz). */
+  const aynadaki = (uzakDunya: Scene, aynada_: Secen): void => {
+    if (!aynada || !aynaCiz) return;
+    const { nesneler, isigi, sonraki } = aynaSirasi(aynaAn.evre, aynaAn.taze === 0, (sis.arka.value as Vector3).dot(ayna.goz.arka.value as Vector3)); aynaAn.isi = nesneler || isigi; aynaAn.evre = sonraki;
+    if (nesneler) {
       ayna.var.value = 0; fener.tavan.value = 400; isik.camTavan.value = 0.6;  // whatever is dull mirrors the mean of this whole picture, and the flame shines on it as a lamp already
       aynada_(aynaKamera, B.Ah); aynadanKes(aynaKamera, (ayna.duzlem.value as number) - 0.004);
-      cizer.setRenderTarget(aynaHam); cizer.render(uzakDunya, aynaKamera);
-      aynada.ciz(sira);
-      cizer.setRenderTarget(aynaHedef); aynaCiz.render(cizer);
+      cizer.setRenderTarget(aynaUc ?? aynaHamlar[0]); cizer.render(uzakDunya, aynaKamera); if (aynaUc) aydinlat(aynaUc, aynaHamlar[0], B.Aw, B.Ah, ustuneler[1], aynaKamera, GENIS);
+      for (const a of DURUS) durus[a].copy(sis[a].value as Vector3);
       ayna.var.value = 1; fener.tavan.value = 6e4; isik.camTavan.value = 6e4;
     }
+    if (isigi) {
+      aynaHamlar.reverse(); ayna.ham.value = aynaHamOku.value = aynaHamlar[1].texture;
+      for (const a of DURUS) { (aynadaOn[a].value as Vector3).copy(aynaAn.k ? ayna.goz[a].value as Vector3 : durus[a]); (ayna.goz[a].value as Vector3).copy(durus[a]); }
+      aynanin.pay.value = Math.max(ALFA * AYNA_EVRE * 0.7, 1 / (aynaAn.taze + 1)); aynanin.sirada.value = aynaAn.k % 2;
+      aynada.ciz(aynaAn.sira); cizer.setRenderTarget(aynaHedef); aynaCiz.render(cizer);
+      aynaAn.sira = 1 - aynaAn.sira; aynaAn.k++; aynaAn.taze++;
+    }
+  };
+  /** One picture, after `bak`: `aynada_` and `gozde` choose what of each world is drawn for its eye. */
+  const ciz = (dunya: Scene, uzakDunya: Scene, aynada_: Secen, gozde: Secen): void => {
+    asil.pay.value = Math.max(ALFA, 1 / (taze + 1)); asil.sirada.value = k % 2;
+    // the first thing the card gets is the long one: while it draws what he sees, the script gathers what the lake mirrors
+    const once = aynaAn.taze === 0; if (once) aynadaki(uzakDunya, aynada_);
     gozde(kamera, B.H);
     cizer.setRenderTarget(ham); cizer.render(dunya, kamera);
-    if (sonra) {
-      ham.textures.forEach((t, i) => { sonra.yuzeyler[i].value = t; }); sonra.kay.value.set(2 * yana[0] / B.W, -2 * yana[1] / B.H, B.W, B.H);
-      cizer.setRenderTarget(aydin); aydinCiz.render(cizer);
-      const siler = cizer.autoClear; cizer.autoClear = false; if (p.onde) cizer.render(p.onde, kamera); cizer.autoClear = siler;
-    }
+    if (!once) aynadaki(uzakDunya, aynada_);
+    if (sonra) aydinlat(ham, aydin, B.W, B.H, ustuneler[0], kamera, 1);
     dogru.ciz(sira);
     cizer.setRenderTarget(isikHedef); isikCiz.render(cizer);
-    film(k, taa.ciz(cizer, k, yana, 2 ** (poz.value as number) * 2));
+    film(k, taa.ciz(cizer, k, yana, 2 ** (poz.value as number) * 2), sis, aynaAn.isi, taze === 0);
     sira = 1 - sira; k++; taze++;
   };
   /** Finer or coarser from the next picture on. What the last ones have seen of the fog is let go; the smoothed picture itself is as large as the window and goes on, so nobody sees it change. */
   const olcekle = (olcek: number): void => {
-    B = boylar(olcek); taze = 0;
+    B = boylar(olcek); taze = aynaAn.taze = 0;
     for (const [u, v] of [[W, B.W], [H, B.H], [Sw, B.Sw], [Sh, B.Sh], [Aw, B.Aw], [Ah, B.Ah]] as const) u.value = v;
-    ham.setSize(B.W, B.H); if (sonra) aydin.setSize(B.W, B.H); isikHedef.setSize(B.W, B.H); aynaHam.setSize(B.Aw, B.Ah); aynaHedef.setSize(B.Aw, B.Ah); taa.olcekle(B.W, B.H); aynaya();
-    for (const kes of kesilir) kes();
+    ham.setSize(B.W, B.H); if (sonra) aydin.setSize(B.W, B.H); isikHedef.setSize(B.W, B.H); aynaUc?.setSize(B.Aw, B.Ah); for (const h of aynaHamlar) h.setSize(B.Aw, B.Ah); aynaHedef.setSize(B.Aw, B.Ah); taa.olcekle(B.W, B.H); aynaya();
+    for (const kes of kesilir) kes(); boyunca();
   };
-  return { olculer: o, olcekle, bak, ciz, kacinci: (): number => k, /** Whether its sheets hold a picture by now. */ dolu: (): boolean => taze > 0, /** What was seen before is forgotten. */ unut: (): void => { taze = 0; }, hedef: (ad: string): RenderTarget => ({ ham: aydin, isik: isikHedef, ayna: aynaHedef, sis: dogru.hedef[1 - sira]! })[ad] ?? aydin };
+  return { olculer: o, olcekle, bak, ciz, kacinci: (): number => k, /** Whether its sheets hold a picture by now. */ dolu: (): boolean => taze > 0, /** What was seen before is forgotten. */ unut: (): void => { taze = aynaAn.taze = 0; }, hedef: (ad: string): RenderTarget => ({ ham: aydin, isik: isikHedef, ayna: aynaHedef, sis: dogru.hedef[1 - sira]! })[ad] ?? aydin };
 }
 
 export type Cizim = ReturnType<typeof kur> & { birak: () => void };

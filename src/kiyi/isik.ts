@@ -2,7 +2,8 @@
 import { Vector3 } from 'three/webgpu';
 import { abs, asin, cameraPosition, clamp, cos, cross, dFdx, dFdy, dot, exp, exp2, float, length, log2, max, min, mix, normalize, pow, reflect, select, sin, smoothstep, sqrt, uniform, vec2, vec3, vec4, If } from '../goruntu/tsl.ts';
 import type { Sahne } from './sis.ts';
-import { sayi } from '../goruntu/deneme.ts';
+import { sayi, sordu } from '../goruntu/deneme.ts';
+import { sayisi, yaprakKur } from '../goruntu/yaprak.ts';
 
 /** What a point of a surface is: where it lies, which way it faces (and which way without its finest relief), its colour, how dull it is, what it mirrors when one looks
  *  straight at it; how much of the sky it sees, how much of the headlight its own ground lets through to it, how much of it still water covers, and what share of the light
@@ -12,9 +13,9 @@ import { sayi } from '../goruntu/deneme.ts';
  *  dolgu: the share of the lantern's light that comes back to it from whoever looks: his own coat hangs lit behind the lantern;
  *  banka: what the water on it shows of its own bank: the bank's colour, how much of the look goes free over it, which way it faces and how much of the headlight gets to it;
  *  how far off, the way it faces, the fog glows that lights it (metres; without it the glow comes from all sides alike). uzakta: it stands outside the reckoned fog and is dry. fenersiz: it belongs to the lantern itself. egik: how much more it mirrors when one looks along it. kat: how uneven it is within one point of the picture, when that is known. isilti: what the small round swellings of a wet thing throw back of a lamp, each from one point. */
-export interface Yuzey { p: any; n: any; nd?: any; duz?: any; renk: any; puruz: any; f0: any; gok?: any; far?: any; su?: any; gecir?: any; /** how much of the bright fog behind it a thin cloth lets through */ ardi?: any; ay?: any; yone?: number; uzakta?: boolean; yakin?: number; sarar?: any; /** a lantern's light dies away over so much of the turn (cosine), where otherwise it ends at the shape's own edge */ soner?: number; isilti?: any; fenersiz?: boolean; /** something is added to its light afterwards: it cannot be lit later */ hemen?: boolean; egik?: any; kat?: any; dolgu?: number; banka?: { renk: any; acik: any; n: any; far: any; dar?: any }; kivilcim?: any; menis?: { yukari: any; guc: any } }
+export interface Yuzey { p: any; n: any; nd?: any; duz?: any; renk: any; puruz: any; f0: any; gok?: any; far?: any; su?: any; gecir?: any; /** how much of the bright fog behind it a thin cloth lets through */ ardi?: any; ay?: any; yone?: number; uzakta?: any; yakin?: number; sarar?: any; /** a lantern's light dies away over so much of the turn (cosine), where otherwise it ends at the shape's own edge */ soner?: number; isilti?: any; fenersiz?: boolean; /** something is added to its light afterwards: it cannot be lit later */ hemen?: boolean; egik?: any; kat?: any; dolgu?: number; banka?: { renk: any; acik: any; n: any; far: any; dar?: any }; kivilcim?: any; menis?: { yukari: any; guc: any } }
 /** What everything wet mirrors: the shore on its head, its fog in it, the duller a thing the more smeared. */
-export interface Ayna { oku: any; duzlem: any; genis: number; boy: any; var: any }
+export interface Ayna { oku: any; duzlem: any; genis: number; boy: any; var: any; goz: any }
 
 const GOK_RENK = [0.62 * 0.66, 0.78 * 0.85, 1.0] as const;
 /** How bright the sky is that way for whatever mirrors it dully: out of gok.bin, dark below the tops of the trees (gok_yayvan.py). */
@@ -62,12 +63,12 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
 
   /** What one sees in a mirror that lies at `p`, looking away from it along `r`; dull: how far the looks spread, as the roughness squared. */
   const aynadan = (p: any, r_: any, dull: any): any => {
-    const r = normalize(vec3(r_.x, r_.y, max(abs(r_.z), 0.004))).toVar(), basla = (d: any): any => clamp(sis.nerede(d, ayna.genis), 0.004, 0.996);
-    const duzey = log2(max(dull.mul(ayna.boy).div(sis.aci.y.mul(ayna.genis)), 1)).toVar();
+    const r = normalize(vec3(r_.x, r_.y, max(abs(r_.z), 0.004))).toVar(), basla = (d: any): any => clamp(ayna.goz.nerede(d, ayna.genis), 0.004, 0.996);
+    const duzey = log2(max(dull.mul(ayna.boy).div(ayna.goz.aci.y.mul(ayna.genis)), 1)).toVar();
     const t = exp2(ayna.oku.sample(basla(vec3(r.x, r.y, r.z.negate()))).level(max(duzey, 3.5)).a);
-    const giden = p.add(r.mul(t)), ters = vec3(giden.x, giden.y, ayna.duzlem.mul(2).sub(giden.z)), bak = normalize(ters.sub(sis.yer)).toVar();  // it lies so far off: from the eye it is seen there
+    const giden = p.add(r.mul(t)), ters = vec3(giden.x, giden.y, ayna.duzlem.mul(2).sub(giden.z)), bak = normalize(ters.sub(ayna.goz.yer)).toVar();  // it lies so far off: from the eye it is seen there
     // what lies outside the mirrored picture is not known: there it mirrors what light there is on the average, of the fog, the moon and the sky
-    const u = sis.nerede(bak, ayna.genis).toVar(), k = max(abs(u.x.sub(0.5)), abs(u.y.sub(0.5))), icinde = select(dot(bak, sis.arka).negate().greaterThan(0.02), smoothstep(0.5, 0.46, k), float(0)).toVar(), s = sis.gezenOku(p);
+    const u = ayna.goz.nerede(bak, ayna.genis).toVar(), k = max(abs(u.x.sub(0.5)), abs(u.y.sub(0.5))), icinde = select(dot(bak, ayna.goz.arka).negate().greaterThan(0.02), smoothstep(0.5, 0.46, k), float(0)).toVar(), s = sis.gezenOku(p);
     // a clod that leans to the eye mirrors the lit wall of fog behind it, higher up than the mirrored picture reaches
     const o = max(float(2.7).sub(p.y), 0.02).div(max(r.y, 0.02)), dx_ = p.x.add(r.x.mul(o)), dz_ = p.z.add(r.z.mul(o)), orta_ = smoothstep(-2.4, -1.1, dx_).mul(float(1).sub(smoothstep(0.3, 1.6, dx_))), genis_ = smoothstep(-5.6, -3.6, dx_).mul(float(1).sub(smoothstep(3.2, 5.2, dx_)));
     const duvarda_ = max(orta_, genis_.mul(0.28)).mul(smoothstep(0.0, 0.35, dz_)).mul(float(1).sub(smoothstep(1.7, 2.8, dz_))).mul(smoothstep(0.02, 0.10, r.y)).mul(select(p.y.lessThan(2.6), float(1), float(0))).mul(smoothstep(-6, -2, p.y)).mul(duvarda).mul(sis.duvar);
@@ -139,36 +140,38 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
   };
 
   /** How far off a place is, for the fog before it (log2 of metres): what lies under the lake only as far as the skin through which it is seen. */
-  const uzaklik = (p: any): any => {
-    const y = cameraPosition.z.sub(sahne.gol), altta = float(sahne.gol).sub(p.z);
-    return log2(length(cameraPosition.sub(p)).mul(select(altta.greaterThan(0).and(y.greaterThan(0.01)), y.div(max(y.add(altta), 0.01)), float(1))));
+  const uzaklik = (p: any, goz: any = cameraPosition): any => {
+    const y = goz.z.sub(sahne.gol), altta = float(sahne.gol).sub(p.z);
+    return log2(length(goz.sub(p)).mul(select(altta.greaterThan(0).and(y.greaterThan(0.01)), y.div(max(y.add(altta), 0.01)), float(1))));
   };
-  /** The light a surface sends to the eye. */
-  const boya = (y: Yuzey): any => {
+  /** The light a surface sends to the eye, wherever that is. */
+  const isikla = (y: Yuzey, goz: any = cameraPosition): any => {
+    const gecir = y.gecir === undefined ? undefined : float(y.gecir), uzakta = y.uzakta === undefined ? undefined : float(typeof y.uzakta === 'boolean' ? Number(y.uzakta) : y.uzakta);
     const p = y.p.toVar(), n = normalize(y.n).toVar(), duz = (y.duz ?? y.n).toVar(), acik = (y.gok ?? float(1)).toVar();
-    const s = sis.gezenOku(p).toVar(), v = normalize(cameraPosition.sub(p)).toVar(), r = p.sub(vec3(lamba)).toVar(), uzak = length(r).toVar(), l = r.div(uzak).negate().toVar();
+    const s = sis.gezenOku(p).toVar(), v = normalize(goz.sub(p)).toVar(), r = p.sub(vec3(lamba)).toVar(), uzak = length(r).toVar(), l = r.div(uzak).negate().toVar();
     // under the lake's skin: what light the skin lets down, and what the peat leaves of it on its way there and back; and water against mud or bark hardly mirrors
     const derin = max(float(sahne.gol).sub(p.z), 0).toVar(), suda = clamp(derin.div(0.004), 0, 1).toVar(), f0_ = vec3(y.f0).toVar();
     f0_.mulAssign(select(f0_.x.lessThan(0.08), float(1).sub(suda.mul(0.91)), float(1)));
-    const Y: Yuzey = { p, n, nd: y.nd ? normalize(y.nd).toVar() : undefined, renk: y.renk.toVar(), puruz: y.puruz.toVar(), f0: f0_, egik: float(1).sub(suda.mul(0.97)).mul(y.egik ?? 1) };
+    const Y: Yuzey = { p, n, nd: y.nd ? normalize(y.nd).toVar() : undefined, renk: y.renk.toVar(), puruz: y.puruz.toVar(), f0: f0_, egik: float(1).sub(suda.mul(0.97)).mul(y.egik ?? 1), ...(y.kat === undefined ? {} : { kat: y.kat }) };
     // the lake bends every light down: what comes in low over it falls on the bed steeply, thinned out over the larger place it covers there
     const kirik = (x: any): any => vec3(x.xy.div(1.33), sqrt(max(float(1).sub(dot(x.xy, x.xy).div(1.33 ** 2)), 0.05))), inen = (x: any): any => normalize(mix(x, kirik(x), suda)), seyrek = (x: any): any => mix(float(1), max(x.z, 0).div(kirik(x).z), suda), vw = inen(v).toVar();
     const iner = max(l.z, 0.01), kir = sqrt(float(1).sub(float(1).sub(iner.mul(iner)).div(1.33 ** 2))), giren = float(1).sub(float(0.02).add(pow(float(1).sub(iner), 5).mul(0.98)));
     const cikar = sqrt(float(1).sub(float(1).sub(v.z.mul(v.z)).div(1.33 ** 2))), kolda = p.xy.sub(vec2(...KOLDA)).toVar(), bulanik = exp(dot(kolda, kolda).div(-0.05)).mul(16).toVar(), turba = (yol: any): any => exp(vec3(...TURBA).add(bulanik).mul(yol).negate());  // the hand has stirred up the silt round it
     if (y.yone) s.xy.assign(sis.gezenOku(p.add(n.mul(y.yone))).xy);
-    if (y.uzakta) {  // the fog's glow does not reach as far as its light
+    if (uzakta) {  // the fog's glow does not reach as far as its light
       const k = sahne.gezen, orta = vec3(...[0, 1, 2].map((i) => k.kose[i]! + k.boy[i]! * k.hucre[i]! / 2) as [number, number, number]), yari = vec3(...[0, 1, 2].map((i) => k.boy[i]! * k.hucre[i]! / 2) as [number, number, number]);
-      s.xy.mulAssign(exp(length(max(abs(p.sub(orta)).sub(yari), 0)).div(-5)));
+      s.xy.mulAssign(exp(length(max(abs(p.sub(orta)).sub(yari), 0)).mul(uzakta).div(-5)));
     }
     const suyla = mix(vec3(1), turba(derin.mul(1.25)).mul(0.93), suda).toVar();  // the light of the fog and the sky comes down through the peat from all sides
     const far = Y.renk.mul(s.x).mul(cevre).mul(y.menis ? isirda : float(1)).mul(acik).mul(suyla).toVar(), kartta = float(0).toVar();
     If(p.y.greaterThan(-3).and(p.y.lessThan(DUVAR.y - 0.12)).and(p.z.lessThan(2.5)), () => { far.addAssign(Y.renk.mul(duvardan(p, y.nd ?? Y.n)).mul(acik).mul(suyla).mul(smoothstep(-3, -1.5, p.y))); });
-    If((y.gecir ? r.y.greaterThan(0.02) : dot(duz, l).greaterThan(-0.08).and(r.y.greaterThan(0.02))), () => {
+    const oteden = gecir ? gecir.greaterThan(0) : float(0).greaterThan(1);  // light comes through it: it is lit from its other side as well
+    If(dot(duz, l).greaterThan(-0.08).or(oteden).and(r.y.greaterThan(0.02)), () => {
       const gelen = farGelen(p, duz, r, sis.gecilen(r, s.w), y.banka ? undefined : y.far).toVar();
       if (y.banka) { kartta.assign(gelen); gelen.mulAssign(y.far ?? 1); }
       If(gelen.greaterThan(1e-6), () => {
         let giden = yansit(Y, vw, inen(l), float(GLASS).div(uzak)).mul(seyrek(l));
-        if (y.gecir) giden = giden.mul(1 - y.gecir).add(Y.renk.mul(y.gecir / Math.PI).mul(max(dot(n, l).negate(), 0)));
+        if (gecir) giden = giden.mul(float(1).sub(gecir)).add(Y.renk.mul(gecir.div(Math.PI)).mul(max(dot(n, l).negate(), 0)));
         if (y.isilti) giden = giden.add(y.isilti);
         if (y.menis) giden = giden.add(kenarda(y.menis, v, l));
         far.addAssign(giden.mul(gelen).mul(mix(vec3(1), turba(derin.div(kir)).mul(giren), suda)));
@@ -176,7 +179,7 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
     });
     const kalan = Y.renk.mul(vec3(...AY_RENK)).mul(s.y).mul(cevre).mul(acik).add(Y.renk.mul(vec3(...GECE_RENK)).mul(gok).mul(acik).mul(n.z.mul(0.35).add(0.65))).mul(suyla).toVar();
     let ayda = yansit(Y, vw, inen(vec3(aya)), float(0.0046)).mul(seyrek(vec3(aya))).mul(mix(vec3(1), turba(derin.div(kirik(vec3(aya)).z)).mul(0.94), suda));
-    if (y.gecir) ayda = ayda.mul(1 - y.gecir).add(Y.renk.mul(y.gecir / Math.PI).mul(max(dot(n, vec3(aya)).negate(), 0)));
+    if (gecir) ayda = ayda.mul(float(1).sub(gecir)).add(Y.renk.mul(gecir.div(Math.PI)).mul(max(dot(n, vec3(aya)).negate(), 0)));
     kalan.addAssign(ayda.mul(ayGelen(p, duz, s.z)).mul(y.ay ?? float(1)).mul(vec3(...AY_RENK)));
     // the lantern: by the square of the distance, past its own brass and whatever stands round it, through the fog between
     const yakinda = vec3(0).toVar(), kiyida_ = float(0).toVar();
@@ -186,11 +189,11 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
       yakinda.addAssign(Y.renk.mul(YANKI / Math.PI).mul(max(fener.guc.mul(4 * Math.PI).div(f2.add(0.25)).sub(0.004), 0)).mul(max(dot(n, fl).mul(0.66).add(0.34), 0.03)).mul(acik).mul(suyla));
       if (y.banka) kiyida_.addAssign(max(fener.guc.mul(4 * Math.PI).div(f2.add(0.25)).sub(0.004), 0).mul(YANKI * 1.6).mul(max(dot(y.banka.n, fl).mul(0.66).add(0.34), 0.03)));
       if (y.dolgu) yakinda.addAssign(Y.renk.mul(y.dolgu / Math.PI).mul(max(fener.guc.mul(4 * Math.PI).div(f2.add(0.12)).sub(0.004), 0)).mul(pow(max(dot(n, v).mul(0.75).add(0.25), 0), 1.5)).mul(acik));
-      If(guc.greaterThan(0).and(y.gecir ? float(1).greaterThan(0) : dot(duz, fl).greaterThan(-0.08 - (y.sarar ?? 0))), () => {
+      If(guc.greaterThan(0).and(dot(duz, fl).greaterThan(float(-0.08).sub(y.sarar ?? 0)).or(oteden)), () => {
         guc.mulAssign(fener.acik(fl.negate()).mul(fener.golge(fr.add(duz.mul(0.004)), y.yakin ? 12 : 4, duz)).mul(exp(sis.kaba(p.add(fl.mul(min(fd, 0.5).mul(0.5))), float(0.5), float(100)).mul(fd).negate())));
         if (y.banka) kiyida_.addAssign(guc.mul(max(dot(y.banka.n, fl), 0.12)).mul(0.5));
         let giden = yansit({ ...Y, ...(y.sarar ? { n: normalize(n.add(fl.mul(y.sarar))) } : {}), f0: Y.f0.mul(FENERDE), egik: Y.egik.mul(0.25 + 0.75 * FENERDE) }, vw, inen(fl), float(0.012).div(fd)).mul(seyrek(fl));  // Blender's lamp is seen in wet things only as its small flame
-        if (y.gecir) giden = giden.mul(1 - y.gecir).add(Y.renk.mul(y.gecir / Math.PI).mul(max(dot(n, fl).negate(), 0)));
+        if (gecir) giden = giden.mul(float(1).sub(gecir)).add(Y.renk.mul(gecir.div(Math.PI)).mul(max(dot(n, fl).negate(), 0)));
         if (y.kivilcim ?? y.isilti) giden = giden.add(y.kivilcim ?? y.isilti.mul(0.35));
         if (y.menis) giden = giden.add(kenarda(y.menis, v, fl));
         const in_ = max(fl.z, 0.01);
@@ -200,8 +203,8 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
     const out = far.mul(renk).add(kalan.mul(gece)).add(yakinda.mul(fener ? fener.renk : vec3(0))).mul(turba(derin.div(cikar))).toVar();
     // what it mirrors: the lit fog above all
     const altta = select(derin.greaterThan(0), float(1), float(0)).toVar();  // under the lake it is its skin that mirrors, no longer the mud
-    if (!y.uzakta) If(ayna.var.greaterThan(0.5).and(altta.lessThan(0.99)), () => {
-      const nx = dFdx(n), ny = dFdy(n), nv = clamp(dot(n, v), 0, 1), dull = sqrt(Y.puruz.mul(Y.puruz).mul(Y.puruz).mul(Y.puruz).add(min(dot(nx, nx).add(dot(ny, ny)).mul(0.5), 0.18))), F = Y.f0.add(max(vec3(float(1).sub(Y.puruz)), Y.f0).sub(Y.f0).mul(pow(float(1).sub(nv), 5)).mul(y.egik ?? 1));
+    if (y.uzakta !== true) If(ayna.var.greaterThan(0.5).and(altta.lessThan(0.99)).and(uzakta ? uzakta.lessThan(0.5) : float(1).greaterThan(0)), () => {
+      const nx = dFdx(n), ny = dFdy(n), nv = clamp(dot(n, v), 0, 1), dull = sqrt(Y.puruz.mul(Y.puruz).mul(Y.puruz).mul(Y.puruz).add(y.kat ?? min(dot(nx, nx).add(dot(ny, ny)).mul(0.5), 0.18))), F = Y.f0.add(max(vec3(float(1).sub(Y.puruz)), Y.f0).sub(Y.f0).mul(pow(float(1).sub(nv), 5)).mul(y.egik ?? 1));
       out.addAssign(aynadan(p, reflect(v.negate(), n), dull).mul(F).mul(acik).mul(y.menis ? camurda : float(1)).mul(float(1).sub(altta)).mul(y.su ? float(1).sub(y.su.mul(0.9)) : float(1)));
       if (y.su) If(y.su.greaterThan(0.003), () => {
         const f = suyunAynasi(clamp(v.z, 0, 1)).mul(y.su).toVar();
@@ -210,8 +213,17 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
         out.assign(mix(out, gordu.mul(y.menis ? suyunda : float(1)), f));
       });
     });
-    return vec4(out, uzaklik(p));
+    return vec4(out, uzaklik(p, goz));
   };
+  // ---- things only write down what they are, and what is seen of them is lit once (goruntu/yaprak.ts); what has water, drops or a lamp of its own on it is lit at once
+  const { turu, yazdir, cikti: yapraga, okuyan, yeri } = yaprakKur(ayna.oku.value, (p) => log2(length(cameraPosition.sub(p))), kare), ILERI = sordu('ileri');  // ileri: everything is lit at once, to compare
+  const boya = (y: Yuzey, goz?: any): any => {
+    if (goz) return isikla(y, goz);
+    if (ILERI || y.hemen || y.su || y.nd || y.far || y.ay || y.yone || y.yakin || y.dolgu || y.isilti || y.kivilcim || y.menis || y.banka || y.fenersiz || y.kat) return isikla(y);
+    return yazdir(y, float(turu(sayisi(y.gecir, 0), sayisi(y.egik, 1), sayisi(y.sarar, 0), y.uzakta ? 1 : 0)), float(0), y.gok ?? float(1));
+  };
+  const { arkada: _, ...sonra } = okuyan(({ p, tur: t, n, duz, renk: renk_, puruz, f0, dortte }, goz) => isikla({ p, n, duz, renk: renk_, puruz, f0, gok: dortte, gecir: t.x, egik: t.y, sarar: t.z, uzakta: t.w, kat: float(0) }, goz));
+  const cikti = (isigi: any): any => (ILERI ? isigi : yapraga(isigi));
   /** What the lantern's own brass and tank send of its flame: beyaz is what a white wall in their place would send, reckoned once with all their shadows. Fenerin kendi lambası üç vattır (fener.py). */
   const kendinde = (p: any, n: any, renk_: any, metal: any, puruz: any, beyaz: any): any => {
     const v = normalize(cameraPosition.sub(p)), r = fener.yer.sub(p).toVar(), d2 = max(dot(r, r), 4e-5).toVar(), l = r.div(sqrt(d2)).toVar(), E = float(3 / (4 * Math.PI)).div(d2).toVar();
@@ -228,5 +240,5 @@ export function isikKur(sahne: Sahne, sis: any, ayna: Ayna, golge: { far?: (p: a
     const yol = normalize(goz.sub(p)).toVar(), on = dot(yol, vec3(yon)), a = dot(yol, vec3(yan)).div(max(on, 0.05)).toVar(), u = dot(yol, vec3(dik)).div(max(on, 0.05)).toVar(), kanal = sin(p.x.sub(lamba.x).mul(620)).mul(0.28).add(0.72);
     return vec4(renk.mul(min(sahne.lamba.desen.map(([pay_, genis, yuksek]) => exp(a.mul(a).div(genis ** 2).add(u.mul(u).div(yuksek ** 2)).mul(-0.5)).mul(pay_)).reduce((x: any, y: any) => x.add(y)).add(0.012).mul(select(on.greaterThan(0.05), float(1), float(0))).mul(sahne.lamba.guc * 4 * Math.PI / (Math.PI * GLASS ** 2)).mul(kanal), camTavan)), log2(length(goz.sub(p))));
   };
-  return { cam, camTavan, uzaklik, yon, lamba, GLASS, kendinde, yanar: fener ? fener.yanar : float(0), boya, tel, yansit, aynadan, gok, cevre, ayGuc, renk, gece, kare };
+  return { cam, camTavan, uzaklik, yon, lamba, GLASS, kendinde, yanar: fener ? fener.yanar : float(0), boya, cikti, ...(ILERI ? {} : { sonra: { ...sonra, yeri } }), tel, yansit, aynadan, gok, cevre, ayGuc, renk, gece, kare };
 }

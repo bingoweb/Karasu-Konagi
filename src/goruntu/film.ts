@@ -1,7 +1,8 @@
 // The lens and the film: what is very bright lies as a veil over the glass; Blender's own AgX as a table; then the grade of blender/arac/film.py.
-import { ClampToEdgeWrapping, Data3DTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, NoColorSpace, NodeMaterial, QuadMesh, RenderTarget, RGBAFormat, type Texture, type WebGPURenderer } from 'three/webgpu';
-import { Fn, abs, clamp, dot, exp, exp2, float, floor, fract, log2, max, min, mix, outputStruct, pow, property, screenCoordinate, screenUV, sin, smoothstep, texture, texture3D, uniform, vec2, vec3, vec4 } from './tsl.ts';
+import { ClampToEdgeWrapping, Data3DTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, NoColorSpace, NodeMaterial, QuadMesh, RenderTarget, RGBAFormat, Vector3, type Texture, type WebGPURenderer } from 'three/webgpu';
+import { Fn, abs, clamp, dot, exp, exp2, float, floor, fract, log2, max, min, mix, outputStruct, pow, property, screenCoordinate, screenUV, sin, smoothstep, texture, texture3D, tekil, vec2, vec3, vec4 } from './tsl.ts';
 import { sayi } from './deneme.ts';
+import { seyrekKur } from './sira.ts';
 
 interface Atilir { dispose: () => void }
 let toplanan: Atilir[] | null = null;
@@ -26,6 +27,9 @@ export const hedefKur = (w: number, h: number, ek = {}): RenderTarget => yaz(new
 const SICAK = sayi('sicak', 1.10), SOGUK = sayi('soguk', 0.55), DIP = sayi('dip', 0.016), USTTE = sayi('yerelust', 0.36), ALTTA = sayi('yerelalt', 0.40), KESKINLIK = sayi('keskinlik', 0.8);  // how full the colours of the warm light and of the night are; how much of the darkest is let go to black
 export function filmKur(cizer: WebGPURenderer, en: number, boy: number, isik: Texture, renkVeri: ArrayBuffer, poz: any, perde: any = float(0.6)) {
   const isikOku = texture(isik), isikOku2 = isikOku;
+  // the veil, the glow and the exposure are soft and slow: they are gathered for every second or third picture, and looked up where that one showed what stands here now
+  const kayan = [tekil(new Vector3(1, 0, 0)), tekil(new Vector3(0, 1, 0)), tekil(new Vector3(0, 0, 1))] as const, buYer = vec3(screenUV.x.mul(2).sub(1), float(1).sub(screenUV.y.mul(2)), 1), oYer = vec2(dot(kayan[0], buYer), dot(kayan[1], buYer).negate()).div(max(dot(kayan[2], buYer), 0.05)).mul(0.5).add(0.5);
+
   // the lens: a veil of all that is very bright, falling with the square of the angle (kiyi.py, lens)
   // a power of two broad and high: halving any other size weighs what stands in the middle many times over, and the veil would jump as the lamp moves through the picture
   const PEN = 1024, PBOY = 512, parHedef = hedefKur(PEN, PBOY, { minFilter: LinearMipmapLinearFilter, generateMipmaps: true });
@@ -47,7 +51,7 @@ export function filmKur(cizer: WebGPURenderer, en: number, boy: number, isik: Te
     return vec4(t.div(w), 0, 0, 1);
   });
   const yerel = (ham: any): any => {
-    const k = clamp(kacDurak(ham).sub(ALTTAN).div(KADEME), 0, KADEMELER - 1.001).toVar(), k0 = floor(k).toVar(), yeri = clamp(screenUV.mul(vec2(YEN, YBOY)), vec2(0.5), vec2(YEN - 0.5, YBOY - 0.5)).toVar();
+    const k = clamp(kacDurak(ham).sub(ALTTAN).div(KADEME), 0, KADEMELER - 1.001).toVar(), k0 = floor(k).toVar(), yeri = clamp(oYer.mul(vec2(YEN, YBOY)), vec2(0.5), vec2(YEN - 0.5, YBOY - 0.5)).toVar();
     const al = (n: any): any => { const y = floor(n.div(YANA).add(1e-3)); return destekOku.sample(yeri.add(vec2(n.sub(y.mul(YANA)).mul(YEN), y.mul(YBOY))).div(vec2(YEN * YANA, YBOY * KADEMELER / YANA))).level(0).x; };
     const b = mix(al(k0), al(k0.add(1)), k.sub(k0)).toVar();
     return exp2(clamp(max(float(-2.9).sub(b), 0).mul(ALTTA).sub(max(b.sub(-1.9), 0).mul(USTTE)), -1.5, 1.2));
@@ -82,9 +86,9 @@ export function filmKur(cizer: WebGPURenderer, en: number, boy: number, isik: Te
   const [yakinSicak, yakinHam] = sicak(isikOku, en, boy, 4, en / 220 / 4, (c) => { const g = agx(c.mul(pow(float(2), poz))).toVar(); return vec3(clamp(max(g.x, max(g.y, g.z)).sub(0.42).div(0.5), 0, 1)); });
   const [uzakSicak] = sicak(texture(yakinHam.texture), en / 4, boy / 4, 16, en / 45 / 16, (c) => c);
 
-  const kareNo = uniform(0), rasgele = (p: any): any => fract(sin(dot(p, vec2(12.9898, 78.233)).add(kareNo.mul(3.17))).mul(43758.5453));
+  const kareNo = tekil(0), rasgele = (p: any): any => fract(sin(dot(p, vec2(12.9898, 78.233)).add(kareNo.mul(3.17))).mul(43758.5453));
   const film = (x_: any): any => {
-    let x = x_.add(yakinSicak.sample(screenUV).level(0).xyz.mul(vec3(0.125, 0.085, 0.035))).add(uzakSicak.sample(screenUV).level(0).xyz.mul(vec3(0.080, 0.075, 0.055)));
+    let x = x_.add(yakinSicak.sample(oYer).level(0).xyz.mul(vec3(0.125, 0.085, 0.035))).add(uzakSicak.sample(oYer).level(0).xyz.mul(vec3(0.080, 0.075, 0.055)));
     const gri = dot(x, vec3(0.3, 0.6, 0.1));
     x = clamp(x.add(vec3(-0.006, 0, 0.008).mul(float(1).sub(clamp(gri.mul(3.2), 0, 1)))), 0, 1);
     x = x.mul(0.59).add(x.mul(x).mul(vec3(3).sub(x.mul(2))).mul(0.45));
@@ -102,13 +106,20 @@ export function filmKur(cizer: WebGPURenderer, en: number, boy: number, isik: Te
     return ac(clamp(b.add(d).add(f).add(h).mul(k).add(c).div(k.mul(4).add(1)), 0, 0.9995));
   };
   const sonCiz = tam(() => {
-    const L = (KESKINLIK > 0 ? keskin() : max(isikOku.sample(screenUV).level(0).xyz, 0)).add(perdeOku.sample(screenUV).level(0).xyz);
+    const L = (KESKINLIK > 0 ? keskin() : max(isikOku.sample(screenUV).level(0).xyz, 0)).add(perdeOku.sample(oYer).level(0).xyz);
     const u = screenUV.mul(2).sub(1), kose = pow(float(1).sub(pow(clamp(u.x.mul(u.x).add(u.y.mul(u.y).mul(0.8)).div(1.8), 0, 1), 1.4).mul(0.42)), 2.0);  // the lens lets less light into the corners
     return vec4(film(agx(L.mul(pow(float(2), poz)).mul(kose).mul(yerel(max(isikOku.sample(screenUV).level(0).xyz, 0))))), 1);
   });
-  return (k: number, isik_: Texture): void => {
+  const o = { sag: new Vector3(), yukari: new Vector3(), arka: new Vector3(), aci: new Vector3() }, seyrek = seyrekKur();  // how he stood when they were gathered
+  /** simdi: how he looks now; yuklu: this picture has other work to do already; hemen: nothing of what was gathered holds any more. */
+  return (k: number, isik_: Texture, simdi: Record<'sag' | 'yukari' | 'arka' | 'aci', { value: any }>, yuklu = false, hemen = false): void => {
     kareNo.value = k % 97; isikOku.value = isik_; isikOku2.value = isik_;
-    for (const [is, hedef] of isler) { cizer.setRenderTarget(hedef); is.render(cizer); }
+    if (seyrek(yuklu, hemen)) {
+      for (const [is, hedef] of isler) { cizer.setRenderTarget(hedef); is.render(cizer); }
+      for (const a of ['sag', 'yukari', 'arka', 'aci'] as const) o[a].copy(simdi[a].value as Vector3);
+    }
+    const { sag, yukari, arka, aci } = simdi;
+    for (const [i, b, pay] of [[0, o.sag, 1 / o.aci.x], [1, o.yukari, 1 / o.aci.y], [2, o.arka, -1]] as const) kayan[i].value.set(b.dot(sag.value) * aci.value.x, b.dot(yukari.value) * aci.value.y, -b.dot(arka.value)).multiplyScalar(pay);
     cizer.setRenderTarget(null); sonCiz.render(cizer);
   };
 }

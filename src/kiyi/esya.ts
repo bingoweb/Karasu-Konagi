@@ -114,7 +114,7 @@ const yerlestir = (k: Kayit, b: Bicim, zaman: any, nokta: any, ezen: any[], done
 };
 
 /** arada: how much fog lies between two places. */
-export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada: (a: Vector3, x: number, y: number, z: number) => number = () => 0, gol = -9, v = KOK, onde?: Scene) {
+export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada: (a: Vector3, x: number, y: number, z: number) => number = () => 0, gol = -9, v = KOK, onde?: { goz: Scene; ayna?: Scene } | false) {
   const cikti: (isigi: any) => any = isik.cikti ?? ((x) => x);  // onde: where panes of glass are drawn, if not among the things
   const [dizin, yerler, isiklar] = await Promise.all([json(`${v}esya.json`) as Promise<Record<string, Kayit>>, json(`${v}yerler.json`) as Promise<Record<string, number[][]>>, json(`${v}isiklar.json`) as Promise<Record<string, number>>]);
   const takimlar: Takim[] = [], zaman = uniform(0), kare = uniform(0), duran = uniform(1), islak = uniform(0);  // duran: how bright the lamps that never move burn now; islak: whether the shoes drip
@@ -200,7 +200,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
         // someone unseen steps into one pair after the other: its water shivers, in waves of three centimetres, and is still again after a second
         const o = yuz.titre.sub(P.x.add(4).mul(0.22)).sub(P.y.sub(1).mul(0.35)).toVar(), boy = smoothstep(0, 0.05, o).mul(exp(max(o, 0).mul(-2.4))).mul(0.16).add(0.003), w = zaman.mul(52);
         const su = normalize(vec3(0, 0, 1).add(vec3(sin(P.x.mul(209).add(1.3)).mul(cos(w)).add(sin(P.y.mul(173)).mul(cos(w.mul(0.83).add(2)))), sin(P.y.mul(209)).mul(cos(w.add(1))).add(sin(P.x.mul(187).add(0.4)).mul(cos(w.mul(0.91)))), 0).mul(boy.mul(0.5)))).toVar();
-        const c = isik.boya({ p: P, n: su, renk: vec3(...(b.renk ?? [0.004, 0.005, 0.005])), puruz: float(b.puruz ?? 0.03), f0: vec3(b.f0 ?? 0.02), gok: float(1) }).toVar();
+        const c = isik.boya({ p: P, n: su, renk: vec3(...(b.renk ?? [0.004, 0.005, 0.005])), puruz: float(b.puruz ?? 0.03), f0: vec3(b.f0 ?? 0.02), gok: float(1), hemen: true }).toVar();
         If(yuz.parlak.greaterThan(1e-4), () => {
           const yol = normalize(P.sub(cameraPosition)).toVar(), r = reflect(yol, su).toVar(), N = cross(yuz.sag, yuz.alt), h = dot(yuz.yer.sub(P), N).div(dot(r, N)).toVar(), q = P.add(r.mul(h)).sub(yuz.yer).toVar(), u = vec2(dot(q, yuz.sag).div(0.125), dot(q, yuz.alt).div(0.179)).toVar();
           If(h.greaterThan(0).and(abs(u.x).lessThan(0.99)).and(abs(u.y).lessThan(0.99)), () => {
@@ -213,7 +213,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
       if (tur === 'duz') return isik.boya({ p: P, n: duz, renk: vec3(...(b.renk ?? [0.004, 0.005, 0.005])), puruz: float(b.puruz ?? 0.03), f0: vec3(b.f0 ?? 0.02), gok: float(1) });
       if (tur === 'yanan') {  // when its wire is out it is a dark glass before a dull bowl
         const c = isik.cam(P).toVar();
-        return vec4(c.xyz.add(isik.boya({ p: P, n: duz, renk: vec3(0.05, 0.047, 0.043), puruz: float(0.16), f0: vec3(0.06), gok: float(1) }).xyz), c.w);
+        return vec4(c.xyz.add(isik.boya({ p: P, n: duz, renk: vec3(0.05, 0.047, 0.043), puruz: float(0.16), f0: vec3(0.06), gok: float(1), hemen: true }).xyz), c.w);
       }
       if (tur === 'ot') {  // blades of one photograph, dark and slimy (kiyi.py, weed); four tints lie side by side in u
         const u4 = uv_.x.mul(4), kac = floor(u4), c = texture(dokular[0]!, vec2(u4.sub(kac), uv_.y)).xyz;
@@ -387,7 +387,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
           mat.z.assign(mix(mat.z, max(mat.z, 0.93), smoothstep(0.62, 0.30, dogrudan)));
         }
         const nv = clamp(abs(dot(n, normalize(cameraPosition.sub(P)))), 0, 1), pay = clamp(max(mat.z, pow(float(1).sub(nv), 5).mul(0.9).add(0.10)), 0, 1).toVar();
-        const c = isik.boya({ p: P, n, duz, renk, puruz: mat.x.mul(0.35), f0: vec3(0.075), gok: float(1), fenersiz: b.kendi }).toVar();
+        const c = isik.boya({ p: P, n, duz, renk, puruz: mat.x.mul(0.35), f0: vec3(0.075), gok: float(1), fenersiz: b.kendi, hemen: true }).toVar();
         if (!b.kendi) {
           If(P.z.lessThan(gol), () => { Discard(); });  // what stands under the lake has no mist; the rest is laid over the lake, for it stands before it
           // the breath on it throws the little roof lamp's light on, hardly turned aside: round the lamp the pane is brightest (kiyi.py, breathed_on)
@@ -400,7 +400,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
       return vec4(c.xyz.add(parlar), c.w);
     })();
     // glass is laid over the finished light, wherever nothing stands before it
-    malzeme.fragmentNode = b.tur !== 'cam' ? cikti(yuzu) : isik.sonra ? Fn(() => { If(isik.sonra.arkada(positionWorld), () => { Discard(); }); return yuzu; })() : yuzu;
+    malzeme.fragmentNode = b.tur !== 'cam' ? cikti(yuzu) : isik.sonra?.arkada ? Fn(() => { If(isik.sonra.arkada(positionWorld), () => { Discard(); }); return yuzu; })() : yuzu;
     const geo = k.duzeyler.map((d) => {
       const nokta = new Uint16Array(ham, d.yer, d.nokta * 6), yer = new Uint16Array(d.nokta * 4), uv = new Uint16Array(d.nokta * 2);
       for (let j = 0; j < d.nokta; j++) { yer.set(nokta.subarray(6 * j, 6 * j + 4), 4 * j); uv.set(nokta.subarray(6 * j + 4, 6 * j + 6), 2 * j); }
@@ -430,7 +430,7 @@ export async function esyaKur(isik: any, bicimler: Record<string, Bicim>, arada:
     g.setAttribute('yer', x.yer); g.setAttribute('position', x.yer); g.setAttribute('uv', x.uv); if (x.orta) g.setAttribute('orta', x.orta); g.setIndex(x.idx);
     satir.forEach((s, j) => g.setAttribute(`i${j}`, s));
     const mesh = new Mesh(g, gecis === 'goz' || gecis === 'ayna' ? t.malzeme : t.golgesi);
-    mesh.frustumCulled = false; mesh.visible = false; mesh.name = `${t.ad}_${ad}`; if (t.bicim.tur === 'cam') mesh.renderOrder = 11; (onde && gecis === 'goz' && t.bicim.tur === 'cam' ? onde : sahne).add(mesh);
+    mesh.frustumCulled = false; mesh.visible = false; mesh.name = `${t.ad}_${ad}`; if (t.bicim.tur === 'cam') mesh.renderOrder = 11; ((onde && t.bicim.tur === 'cam' && (gecis === 'goz' || gecis === 'ayna') && onde[gecis]) || sahne).add(mesh);
     return { mesh, satir, dizi: satir.map((x) => x.array as Float32Array), imza: NaN, yeniImza: 0, sayi: 0, yakini: 0 };
   };
   const listeleri = (t: Takim, gecis: Gecis, sahne: Scene): Liste[] => {

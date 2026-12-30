@@ -1,7 +1,7 @@
 // The ground of the shore out of the new build: two real muds whose photographs are pushed aside so that no clod comes twice, silt, prints full of water, and a film of
 // it in every hollow. The look is blender/sahne/ayakkabilar.py, mud_material, once more. The strip with the shoes comes in both of its states.
 import {
-  BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, HalfFloatType, Mesh, NearestFilter, NodeMaterial, NoColorSpace, RepeatWrapping, RGFormat, UnsignedByteType, Vector2, type Texture,
+  Box3, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, HalfFloatType, Mesh, NearestFilter, NodeMaterial, NoColorSpace, RepeatWrapping, RGFormat, UnsignedByteType, Vector2, type Texture, type Vector3, type QuadMesh,
 } from 'three/webgpu';
 import { Fn, If, abs, cameraPosition, clamp, dFdx, dFdy, dot, exp, float, floor, fract, int, interleavedGradientNoise, ivec2, length, max, mix, normalize, positionWorld, pow, screenCoordinate, select, sin, smoothstep, sqrt, texture, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { suyunAynasi } from './isik.ts';
@@ -31,7 +31,7 @@ const BATAK = sayi('batak', 1), IZDE = sayi('izde', 0.72);  // how soft the shor
 const IZLER: readonly (readonly [number, number, number, number, number])[] = [
   [0.115, 0.995, 0.10, 0.0368, -1], [-0.065, 1.015, -0.13, 0.0416, -1], [-0.214, 1.52, 0.295, 0.0590, 0.0590], [-0.056, 2.12, -0.29, 0.0933, 0.0915], [-0.060, 2.72, 0.42, 0.1281, 0.1281]];
 const KIYISI = sayi('kiyisi', 0.40);  // how clearly a wide pool shows its far bank; close to it one sees it wholly
-export async function zeminKur(sahne: { gol: number; sis: { slope: number } }, isik: { boya: (y: any) => any; uzaklik: (p: any) => any; kare: any }, gizli: (p: any, goz: any) => any, kiyiSoz: Promise<any>, v = KOK) {
+export async function zeminKur(sahne: { gol: number; sis: { slope: number } }, isik: { boya: (y: any, goz?: any) => any; cikti: (isigi: any) => any; sonra?: { yeri: (kacinci: any) => any; kendi: (kacinci: number, isigi: (p: any, goz: any) => any) => QuadMesh }; uzaklik: (p: any, goz?: any) => any; kare: any }, gizli: (p: any, goz: any) => any, kiyiSoz: Promise<any>, v = KOK) {
   const kiyi = await kiyiSoz;
   const [say, doku, yerler, dizin] = await Promise.all(['zemin', 'doku', 'yerler', 'esya'].map((ad) => json(`${v}${ad}.json`)));
   const adlar = ['camur_ince', 'camur_kesek', 'yaprak'] as const;
@@ -70,27 +70,29 @@ export async function zeminKur(sahne: { gol: number; sis: { slope: number } }, i
     return mix(mix(oku(0, 0), oku(1, 0), f.x), mix(oku(0, 1), oku(1, 1), f.x), f.y);
   };
 
-  const parca = async (ad: 'serit' | 'serit_don' | 'toprak' | 'iz' | 'iz_don') => {
+  const PARCALAR = ['serit', 'serit_don', 'toprak', 'iz', 'iz_don'] as const, DIP = PARCALAR.length + 1, kendileri: Partial<Record<(typeof PARCALAR)[number], QuadMesh[]>> = {};
+  const parca = async (ad: (typeof PARCALAR)[number]) => {
     const karada_ = ad === 'toprak';
     const s = say[ad] as Parca, [a, b, k_, ...ag] = await Promise.all([resim(`${v}${ad}_a.bin`, s.en, s.boy, false), resim(`${v}${ad}_b.bin`, s.en, s.boy, false), ikili(`${v}${ad}_k.bin`), ...s.duzeyler.map((_, k) => ikili(`${v}${ad}_${k}.bin`))]);
     const A = texture(a), B = texture(b), K = texture(itme(k_, s.kayma.en, s.kayma.boy));
     const m = new NodeMaterial();
     m.fog = false; m.lights = false;
-    m.fragmentNode = Fn(() => {
-      const boya = vec4(0, 0, 0, isik.uzaklik(positionWorld)).toVar();
+    /** derinde: the bed of the lake, a hand deep and more: the peat leaves nothing of its glints and crumbs, and no still water stands on it. */
+    const isigi = (yeri_: any, goz: any, derinde = false): any => {
+      const boya = vec4(0, 0, 0, isik.uzaklik(yeri_, goz)).toVar();
       // of the bed the eye gets what the lake's skin lets through and what the peat leaves, down and up again (red, which it leaves most of)
-      const bakis = abs(normalize(positionWorld.sub(cameraPosition)).z).toVar(), dipte = max(float(sahne.gol).sub(positionWorld.z), 0), kalir = float(1).sub(suyunAynasi(bakis)).mul(exp(dipte.mul(-1.8).mul(float(1).add(float(1).div(sqrt(float(1).sub(float(1).sub(bakis.mul(bakis)).div(1.33 ** 2))))))));
-      If(gizli(positionWorld, cameraPosition).not().and(dipte.lessThan(0.05).or(kalir.greaterThan(0.03))), () => {
+      const bakis = abs(normalize(yeri_.sub(goz)).z).toVar(), dipte = max(float(sahne.gol).sub(yeri_.z), 0), kalir = float(1).sub(suyunAynasi(bakis)).mul(exp(dipte.mul(-1.8).mul(float(1).add(float(1).div(sqrt(float(1).sub(float(1).sub(bakis.mul(bakis)).div(1.33 ** 2))))))));
+      If(gizli(yeri_, goz).not().and(dipte.lessThan(0.05).or(kalir.greaterThan(0.03))), () => {
       // the triangles lie under the true ground where the water ends, and a millimetre or two beside it elsewhere: the look is taken back to where it meets the true one
-      const p = positionWorld.toVar(), bakan = normalize(positionWorld.sub(cameraPosition)).toVar(), yuzde = float(0).toVar();
-      If(p.y.lessThan(kiyi.sinir).and(bakan.z.lessThan(-0.02)), () => {
+      const p = yeri_.toVar(), bakan = normalize(yeri_.sub(goz)).toVar(), yuzde = float(0).toVar();
+      if (!derinde) If(p.y.lessThan(kiyi.sinir).and(bakan.z.lessThan(-0.02)), () => {
         for (let i = 0; i < 4; i++) { const h = kiyi.yuk(ad, p.xy).toVar(); p.subAssign(bakan.mul(clamp(h.x.add(sahne.gol).sub(p.z).div(max(bakan.z.negate().add(dot(h.yz, bakan.xy)), 0.07)), -0.04, 0.10))); }
         // where a wall turns away from the eye it does not come to rest: there it stays with the mesh
         yuzde.assign(float(1).sub(smoothstep(0.0025, 0.0060, abs(kiyi.yuk(ad, p.xy).x.add(sahne.gol).sub(p.z)))));
-        p.assign(mix(positionWorld, p, yuzde));
+        p.assign(mix(yeri_, p, yuzde));
       });
-      const tam_ = kiyi.tam(ad, p.xy).toVar();
-      p.z.assign(mix(p.z, tam_.x.add(sahne.gol), yuzde));
+      const tam_ = derinde ? vec4(0) : kiyi.tam(ad, p.xy).toVar();
+      if (!derinde) p.z.assign(mix(p.z, tam_.x.add(sahne.gol), yuzde));
       const at = p.xy.toVar(), yeri = at.sub(vec2(...s.kose)).div(s.adim).add(0.5).toVar(), uv_ = yeri.div(new Vector2(s.en, s.boy)).toVar();
       const one = A.sample(uv_).toVar(), iki = B.sample(uv_).toVar(), d = desenOku.sample(at.div(4)).toVar();
       const q = yeri.div(s.kayma.her).sub(0.5), q0 = floor(q).toVar(), qf = q.sub(q0).toVar();
@@ -156,19 +158,23 @@ export async function zeminKur(sahne: { gol: number; sis: { slope: number } }, i
       const dibi = ad === 'toprak' ? float(0) : dibinde(at, ad.endsWith('_don') ? 1 : 0).toVar();
       // still water shows whatever stands over it that way: close to its far bank the bank, as the low lamp lights it
       const banka = vec4(0, 0, 0, 1).toVar(), bankaYon = vec3(0, 0, 1).toVar(), dar = float(izinde).toVar();
-      If(kenar.greaterThan(0.05).and(p.y.lessThan(kiyi.sinir)).and(bakan.z.lessThan(-0.02)), () => {
+      if (!derinde) If(kenar.greaterThan(0.05).and(p.y.lessThan(kiyi.sinir)).and(bakan.z.lessThan(-0.02)), () => {
         const k = kiyi.kiyisinda(ad, p.xy, yuksek, bakan, interleavedGradientNoise(screenCoordinate.xy.add(isik.kare.mul(5.588238)))).toVar(), uvb = k.yz.sub(vec2(...s.kose)).div(s.adim).add(0.5).div(new Vector2(s.en, s.boy)), ob = (A.sample(uvb) as any).level(0).toVar(), nb = ob.xy.mul(2).sub(1).toVar();
         const yakinda = smoothstep(0.42, 0.16, length(k.yz.sub(p.xy))).toVar(); dar.assign(max(dar, yakinda.mul(float(1).sub(k.x))));
         bankaYon.assign(normalize(vec3(nb, max(float(1).sub(nb.dot(nb)), 0.01).sqrt()))); banka.assign(vec4(vec3(0.052, 0.045, 0.037), mix(float(1), k.x, mix(float(KIYISI), float(1), yakinda)))); bankaIsik.assign(ob.z);
       });
       const durgun = float(1).sub(kenar.mul(izinde)).toVar();
       boya.assign(isik.boya({
-        p, n, duz: duvar, kivilcim: taneler.mul(TANE).mul(durgun), menis: { yukari: duvar.xy.negate().div(max(length(duvar.xy), 1e-3)), guc: serit_.mul(MENIS).mul(float(1).sub(izinde)) }, renk: renk.mul(float(1).sub(dibi.mul(0.40))).mul(karada ? float(1) : float(1).sub(smoothstep(0.10, 0.45, float(1).sub(duz.z)).mul(DIKTE)).mul(float(1).sub(izduvar.mul(0.62)))).mul(mix(vec3(1), vec3(0.62, 0.66, 0.60).mul(0.4), kenar)).mul(mix(float(1), float(0.55), kenar.mul(izinde))).mul(float(1).sub(izalti.mul(0.60))), puruz, f0: vec3(0.08).mul(mix(float(0.205), float(0.455), islak).mul(ustte).add(0.045)).mul(float(1).sub(izalti.mul(IZDE))), gok: one.w.mul(float(1).sub(dibi)), far: clamp(one.z, 0, 1), su: kenar, banka: { renk: banka.xyz, acik: banka.w, n: bankaYon, far: bankaIsik, dar }, isilti: isilti.mul(durgun).add(taneler.mul(TANEFAR).mul(float(1).sub(batak.mul(0.8)))), egik: mix(float(EGIK), float(1), kenar), /* of rough mud seen from the side one sees the slopes that lean to the eye: they mirror far less than a level pool */
-      }));
+        p, n, duz: duvar, ...(derinde ? {} : { kivilcim: taneler.mul(TANE).mul(durgun), menis: { yukari: duvar.xy.negate().div(max(length(duvar.xy), 1e-3)), guc: serit_.mul(MENIS).mul(float(1).sub(izinde)) }, su: kenar, banka: { renk: banka.xyz, acik: banka.w, n: bankaYon, far: bankaIsik, dar }, isilti: isilti.mul(durgun).add(taneler.mul(TANEFAR).mul(float(1).sub(batak.mul(0.8)))) }), renk: renk.mul(float(1).sub(dibi.mul(0.40))).mul(karada ? float(1) : float(1).sub(smoothstep(0.10, 0.45, float(1).sub(duz.z)).mul(DIKTE)).mul(float(1).sub(izduvar.mul(0.62)))).mul(mix(vec3(1), vec3(0.62, 0.66, 0.60).mul(0.4), kenar)).mul(mix(float(1), float(0.55), kenar.mul(izinde))).mul(float(1).sub(izalti.mul(0.60))), puruz, f0: vec3(0.08).mul(mix(float(0.205), float(0.455), islak).mul(ustte).add(0.045)).mul(float(1).sub(izalti.mul(IZDE))), gok: one.w.mul(float(1).sub(dibi)), far: clamp(one.z, 0, 1), egik: mix(float(EGIK), float(1), kenar), /* of rough mud seen from the side one sees the slopes that lean to the eye: they mirror far less than a level pool */
+      }, goz));
       boya.xyz.mulAssign(select(dipte.lessThan(0.05), float(1), smoothstep(0.03, 0.07, kalir)));
       });
       return boya;
-    })();
+    };
+    // the dearest surface of all, and the finest net: it only says where it lies, and is reckoned once wherever it is seen
+    const kacinci = PARCALAR.indexOf(ad) + 1;
+    if (isik.sonra) { kendileri[ad] = [isik.sonra.kendi(kacinci, isigi)]; if (karada_) kendileri[ad].push(isik.sonra.kendi(DIP, (p, goz) => isigi(p, goz, true))); }
+    m.fragmentNode = isik.sonra ? isik.sonra.yeri(karada_ ? select(positionWorld.z.lessThan(sahne.gol - 0.06), DIP, kacinci) : kacinci) : isik.cikti(Fn(() => isigi(positionWorld, cameraPosition))());
     return s.duzeyler.map((dz, k) => {
       const ham = ag[k]!, g = new BufferGeometry();
       g.setAttribute('position', new BufferAttribute(new Uint16Array(ham, 0, dz.nokta * 4), 4, true));
@@ -178,9 +184,16 @@ export async function zeminKur(sahne: { gol: number; sis: { slope: number } }, i
       return o;
     });
   };
-  const [serit, don, toprak, iz, izDon] = await Promise.all([parca('serit'), parca('serit_don'), parca('toprak'), parca('iz'), parca('iz_don')]);
+  const [serit, don, toprak, iz, izDon] = await Promise.all(PARCALAR.map(parca));
+  // from far off, where its triangles would be smaller than a point of the picture, the strip is drawn with its coarse net: every point of it finds the true height by itself
+  const uzaktan = [serit!, don!, iz!, izDon!].map((d, i) => { const o = new Mesh(d[1]!.geometry, d[1]!.material); o.position.copy(d[1]!.position); o.scale.copy(d[1]!.scale); o.frustumCulled = false; o.name = `${d[1]!.name}_uzaktan`; o.updateMatrixWorld(); const k = d[1]!.position; return { o, ince: d[0]!, kutu: new Box3(k.clone(), k.clone().add(d[1]!.scale)), sapma: i < 2 ? 0.006 : 0.003, uzakta: false }; });
+  let sonra_ = false;
+  const gor = (): void => { for (const [i, u] of uzaktan.entries()) { const var_ = (i % 2 === 1) === sonra_; u.ince.visible = var_ && !u.uzakta; u.o.visible = var_ && u.uzakta; } };
+  const kendi = Object.values(kendileri).flat();
   /** Which of the two strips he sees: as he came, or as he finds it when he looks back. */
-  const hal = (sonra: boolean): void => { for (const k of [0, 1]) { for (const o of [serit, iz]) o![k]!.visible = !sonra; for (const o of [don, izDon]) o![k]!.visible = sonra; } };
+  const hal = (sonra: boolean): void => { sonra_ = sonra; for (const o of [serit, iz]) o![1]!.visible = !sonra; for (const o of [don, izDon]) o![1]!.visible = sonra; for (const [ad, qs] of Object.entries(kendileri)) for (const q of qs) q.visible = ad === 'toprak' || ad.endsWith('_don') === sonra; gor(); };
   hal(false);
-  return { yakin: [serit![0]!, don![0]!, toprak![0]!, iz![0]!, izDon![0]!], uzak: [serit![1]!, don![1]!, toprak![1]!, iz![1]!, izDon![1]!], hal };
+  /** Before each picture: `kare` is how many points of it a metre has that lies a metre off. */
+  const bak = (yer: Vector3, kare: number): void => { for (const u of uzaktan) { const e = u.sapma * kare / Math.max(u.kutu.distanceToPoint(yer), 0.1); u.uzakta = e < (u.uzakta ? 0.70 : 0.60); } gor(); };
+  return { bak, kendi, yakin: [serit![0]!, don![0]!, toprak![0]!, iz![0]!, izDon![0]!, ...uzaktan.map(({ o }) => o)], uzak: [serit![1]!, don![1]!, toprak![1]!, iz![1]!, izDon![1]!], hal };
 }

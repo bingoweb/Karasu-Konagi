@@ -44,25 +44,25 @@ export async function kiyiyiKur(cizer: WebGPURenderer, olculer: Olculer) {
   const golge = golgeKur(sis.lamba as Vector3), aydan = ayGolgeKur(ay, new Vector3(0, -5, 0.8)), isik = isikKur(sahne, sis, ayna, { far: golge.far, ay: aydan.golge }, fener);
   const bicim = { ...BICIM }, tane = (kare: any): any => interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238)));
   for (const ad of soru('gizle')?.split(',') ?? []) delete bicim[ad];  // for looking at what is behind them
-  const kiyiSoz = kiyiKur();
+  const kiyiSoz = kiyiKur(), onde = new Scene(), aynadaOnde = new Scene(), ustune = isik.sonra ? { goz: onde, ayna: aynadaOnde } : false;  // the lake's skin, the flame, the car's panes: laid over the finished light
   const [gokte, agac, zemin, gol, esya, sac, sacSonra, kiyi, karsi, kol, yerden, havuzlar] = await Promise.all([
-    gokKur(), agacKur(isik, tane, sis.gizli), zeminKur(sahne, isik, sis.gizli, kiyiSoz), golKur(sahne, sis, isik, ayna, kiyiSoz, sayi('bak', 5)), esyaKur(isik, bicim, sis.arada, sahne.gol), sacKur(isik, tane), sacKur(isik, tane, `${KOK}sac_don/`), kiyiSoz,
+    gokKur(), agacKur(isik, tane, sis.gizli), zeminKur(sahne, isik, sis.gizli, kiyiSoz), golKur(sahne, sis, isik, ayna, kiyiSoz, sayi('bak', 5)), esyaKur(isik, bicim, sis.arada, sahne.gol, KOK, ustune), sacKur(isik, tane), sacKur(isik, tane, `${KOK}sac_don/`), kiyiSoz,
     karsiKur(isik, sis.gizli), kolKur(isik, sis.lamba as Vector3, ay.clone().normalize()), araziKur(), json(`${KOK}su_yerleri.json`)]);
 
   const dunya = new Scene(), uzakDunya = new Scene(), golgeler = new Scene(), aydaki = new Scene(), orman = agac.orman(), aynadaOrman = agac.orman();
   for (const o of zemin.yakin) dunya.add(o);
   for (const o of zemin.uzak) uzakDunya.add(o);
-  dunya.add(gol.alt, gol.yuzey, ...sac.nesneler, ...sacSonra.nesneler, orman, fener.alev, ...kol.goze, karsi.goze);
-  uzakDunya.add(aynadaOrman, fener.alev.clone(), ...kol.aynaya, karsi.aynaya);  // and all of it in the lake
+  dunya.add(gol.alt, ...sac.nesneler, ...sacSonra.nesneler, orman, ...kol.goze, karsi.goze); (ustune ? onde : dunya).add(gol.yuzey, fener.alev);
+  uzakDunya.add(aynadaOrman, ...kol.aynaya, karsi.aynaya); (ustune ? aynadaOnde : uzakDunya).add(fener.alev.clone());  // and all of it in the lake
   const dal = esya.yeri('fener')!;  // the branch of the drowned trunk on which the lantern hangs before he takes it
   kol.goster(false); fener.koy(dal);
   for (const yerde of [dunya, uzakDunya]) {
     const m = new NodeMaterial(), o = new Mesh(new BoxGeometry(1, 1, 1), m);
-    m.fog = false; m.lights = false; m.fragmentNode = vec4(vec3(1.0, 0.74, 0.44).mul(1567 * 9 / 63).mul(esya.duran), log2(length(cameraPosition.sub(positionWorld))));  // 63 watts on eight by four centimetres (kiyi.py, roof_lamp)
+    m.fog = false; m.lights = false; m.fragmentNode = isik.cikti(vec4(vec3(1.0, 0.74, 0.44).mul(1567 * 9 / 63).mul(esya.duran), log2(length(cameraPosition.sub(positionWorld)))));  // 63 watts on eight by four centimetres (kiyi.py, roof_lamp)
     o.matrixAutoUpdate = false; o.matrix.set(...TAVAN); o.frustumCulled = false; o.name = 'tavan'; yerde.add(o); o.updateMatrixWorld(true);
   }
 
-  const parcalar = { sahne, sis, isik, fener, gokte, agx, ayna, tasinan, poz, perde }, gece = new Vector3(...(sahne.gece_renk as Uc));
+  const parcalar = { sahne, sis, isik, fener, gokte, agx, ayna, tasinan, poz, perde, kendi: zemin.kendi, ...(ustune ? { onde, aynadaOnde } : {}) }, gece = new Vector3(...(sahne.gece_renk as Uc));
   let ampul = sayilar('ampul') ?? sahne.lamba.renk, farla = sayi('far', 1), perdede = sayi('perde', NaN), esinti = ESINTI;
   const bebek = bebekKur(cizer), sag = new Vector3(), yukari = new Vector3();
   let cizim = cizimKur(cizer, olculer, parcalar), eski = true, dolacak = true;
@@ -85,7 +85,7 @@ export async function kiyiyiKur(cizer: WebGPURenderer, olculer: Olculer) {
     fener.ciz(cizer, esya.sec);
     isik.kare.value = golge.kare.value = aydan.kare.value = sac.kare.value = sacSonra.kare.value = esya.kare.value = agac.kare.value = kare; esya.zaman.value = kiyi.zaman.value = t;
     sis.hazirla(cizer, k === 0 || dolacak); dolacak = false; gol.hazirla(cizer, k);
-    cizim.ciz(dunya, uzakDunya, (kamera, boy) => { esya.sec('ayna', uzakDunya, kamera, boy); agac.sec(aynadaOrman, kamera); }, (kamera, boy) => { esya.sec('goz', dunya, kamera, boy); agac.sec(orman, kamera); sac.bak(kamera, boy); sacSonra.bak(kamera, boy); });
+    cizim.ciz(dunya, uzakDunya, (kamera, boy) => { esya.sec('ayna', uzakDunya, kamera, boy); agac.sec(aynadaOrman, kamera); }, (kamera, boy) => { zemin.bak(a.yer, boy / 2 * kamera.projectionMatrix.elements[5]!); esya.sec('goz', dunya, kamera, boy); agac.sec(orman, kamera); sac.bak(kamera, boy); sacSonra.bak(kamera, boy); });
   };
   /** Behind his back it has all turned: the shoes to him, her hair after him, and in the empty place stand his own boots (ODALAR, D1). */
   const hal = (sonra: boolean): void => { zemin.hal(sonra); kiyi.hal.value = sonra ? 1 : 0; esya.hal(sonra); for (const o of sac.nesneler) o.visible = !sonra; for (const o of sacSonra.nesneler) o.visible = sonra; eski = true; };
@@ -108,6 +108,8 @@ export async function kiyiyiKur(cizer: WebGPURenderer, olculer: Olculer) {
     boyutla: (o: Olculer): void => { const { en, boy } = cizim.olculer; if (o.en === en && o.boy === boy) cizim.olcekle(o.olcek); else { cizim.birak(); cizim = cizimKur(cizer, o, parcalar); } },
     /** The next picture is reckoned as if it were the first: all of the air, all shadows, nothing seen before. */
     tazele: (): void => { dolacak = true; cizim.unut(); fener.eskit(); eski = true; },
+    /** The next picture owes nothing to the last: what is else renewed by turns (the mirrored picture, the veil) is drawn whole in it. */
+    unut: (): void => { cizim.unut(); },
     /** For the developer's window: the address has been asked anew, and what was seen before is forgotten. */
     yeniden: (): void => {
       ampul = sayilar('ampul') ?? sahne.lamba.renk; farla = sayi('far', 1); perdede = sayi('perde', NaN); esinti = sayi('esinti', ESINTI); sis.golgesiz(sordu('kendisiz'));

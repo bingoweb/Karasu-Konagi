@@ -1,9 +1,10 @@
 // The light of the forest road on whatever stands there: the headlight he has left behind him, with the shadows of all that stands in it; the moon through the crowns; two lanterns; and what the water in the ruts mirrors.
-import { Vector3, Vector4 } from 'three/webgpu';
+import { Vector3 } from 'three/webgpu';
 import { ayar, sordu } from '../goruntu/deneme.ts';
-import { Fn, If, abs, dFdx, dFdy, cameraPosition, clamp, dot, exp, exp2, float, floor, fract, int, interleavedGradientNoise, ivec2, length, log2, max, min, mix, normalize, outputStruct, pow, property, reflect, screenCoordinate, select, sin, smoothstep, sqrt, texture, uniform, uniformArray, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Fn, If, abs, cameraPosition, clamp, dot, exp, exp2, float, floor, fract, interleavedGradientNoise, length, log2, max, mix, normalize, pow, reflect, screenCoordinate, select, sin, smoothstep, sqrt, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { AY_RENK, GECE_RENK, suyunAynasi, yansit, type Yuzey } from '../kiyi/isik.ts';
 import type { Sahne } from '../kiyi/sis.ts';
+import { sayisi, yaprakKur } from '../goruntu/yaprak.ts';
 
 const GLASS = 0.07, YANKI = ayar('yanki', 0.075), GOK = ayar('gok', 0.10), CEVRE = ayar('cevre', 1), DALGA = ayar('dalga', 0.008), GOLGELI = ayar('golgeli', 1), AYNADA = ayar('aynada', 1), AYNASI = ayar('aynasi', 0.75), GOVDEDE = ayar('govdede', 0.45), DIBI = ayar('dibi', 0.17), SISTE = ayar('fenersis', 0.10);  // the radius of the headlight's glass; the share of a flame's light that comes back from round about; the sky over the wood; the fog's glow; how softly the light falls right at a lantern's foot, where the flame is no point (m²); what the fog takes of it on every metre
 
@@ -63,20 +64,9 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     });
     return vec4(out, uzagi ?? uzaklik(p));
   };
-  // ---- Leaves lie over leaves many deep, and only the foremost is seen: so each of them only writes down what it is, on three sheets, and what is left at the end is lit once (aydinlat).
-  // The sheets: (0) the light itself where a thing was lit at once; else its shape's direction, its kind and the finer part of the distance; always how far off. (1) colour, roughness; nothing: lit at once. (2) which way it faces, how much of the fog behind it shines through and how it mirrors, how open it lies to the sky.
-  const y1 = property('vec4', 'yuzeyBir'), y2 = property('vec4', 'yuzeyIki'), turler: string[] = [], tur = Array.from({ length: 32 }, () => new Vector4(0, 1, 0, 0)), turOku = uniformArray(tur, 'vec4');
-  /** What is the same for all of a kind (what goes through it, how it mirrors aslant, how far its light reaches round) stands in a list; which line of it. */
-  const sayisi = (e: any, yok: number): number => (e === undefined ? yok : typeof e === 'number' ? e : (e.value ?? e.node?.value) as number);
-  const turu = (y: Yuzey, yerde = 0): number => {
-    const v = [sayisi(y.gecir, 0), sayisi(y.egik, 1), sayisi(y.sarar, 0), yerde] as [number, number, number, number], ad = v.join();
-    if (v.some((x) => typeof x !== 'number')) throw new Error(`Not the same for all of a kind: ${ad}`);
-    let i = turler.indexOf(ad); if (i < 0) { i = turler.push(ad) - 1; if (i > 30) throw new Error('Too many kinds of surface'); tur[i + 1]!.set(...v); }
-    return i + 1;
-  };
-  const isaret = (x: any): any => select(x.greaterThanEqual(0), 1, -1);
-  const katla = (n: any): any => { const q = n.div(abs(n.x).add(abs(n.y)).add(abs(n.z))).toVar(); return select(q.z.greaterThanEqual(0), q.xy, vec2(float(1).sub(abs(q.y)).mul(isaret(q.x)), float(1).sub(abs(q.x)).mul(isaret(q.y)))); };
-  const ac = (e: any): any => { const z = float(1).sub(abs(e.x)).sub(abs(e.y)).toVar(), t = clamp(z.negate(), 0, 1); return normalize(vec3(e.x.sub(isaret(e.x).mul(t)), e.y.sub(isaret(e.y).mul(t)), z)); };
+  // ---- things only write down what they are, and what is seen of them is lit once (goruntu/yaprak.ts). The third place of the last sheet: how much of the fog behind it shines through; for the ground how much of the moon or the headlight gets to it.
+  const { turu: turuKur, yazdir, cikti: yapraga, okuyan } = yaprakKur(onceki.value, uzaklik, kare);
+  const turu = (y: Yuzey, yerde = 0): number => turuKur(sayisi(y.gecir, 0), sayisi(y.egik, 1), sayisi(y.sarar, 0), yerde);
   const ILERI = sordu('ileri'), ARDI = 1.5;  // ileri: everything is lit at once, to compare
   /** The ground: wet or dry, with the moon only in flecks. It is written down as well; `su` and `ay` (or, on the road, `far`: there the moon lies on the water alone) share their places with what only leaves have.
    *  uclar: how it mirrors aslant where `pay` is 0 and where it is 1; kuruda: how much of the moon the dry road is without. */
@@ -89,31 +79,12 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     if (ILERI || y.hemen || y.su || y.nd || y.far || y.ay || y.yone || y.yakin || y.soner || y.dolgu || y.isilti || y.fenersiz || y.kat) return isikla(y);
     return yazdir(y, float(turu(y)), y.ardi ? floor(clamp(float(y.ardi).mul(ARDI), 0, 30).add(interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))))) : float(0), y.gok ?? float(1));
   };
-  const yazdir = (y: Yuzey, cinsi: any, ucte: any, dortte: any): any => {
-    const n = normalize(y.n).toVar(), dx = dFdx(n), dy = dFdy(n), kat = min(dot(dx, dx).add(dot(dy, dy)).mul(0.5), 0.18), p4 = y.puruz.mul(y.puruz).mul(y.puruz).mul(y.puruz), tane = interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))).toVar(), sapma = tane.sub(0.5);
-    y1.assign(vec4(sqrt(max(y.renk, 0)).add(sapma.div(255)), clamp(sqrt(sqrt(p4.add(kat))), 0.02, 1)));
-    y2.assign(vec4(katla(n), ucte.add(clamp(vec3(y.f0).y.mul(8), 0, 0.97)), dortte));
-    const L = uzaklik(y.p).mul(128).toVar();
-    return vec4(katla(y.duz ?? n), fract(L).mul(0.97).add(cinsi), floor(L).div(128));
-  };
-  const yuzeyler = [0, 1, 2].map(() => texture(onceki.value)), kay = uniform(new Vector4());  // kay: by how much this picture was shifted, for the smoothing over many
-  /** The light on what is foremost at each point of the picture. */
-  const aydinlat = (): any => {
-    const at = ivec2(screenCoordinate.xy), [a, b, c] = yuzeyler.map((s) => s.load(at).toVar()) as [any, any, any], out = a.toVar();
-    If(b.w.greaterThan(0.01).and(a.w.lessThan(9.5)), () => {
-      const L = a.w.add(fract(a.z).div(0.97 * 128)).toVar(), t = turOku.element(int(floor(a.z))).toVar(), yerde = t.w.greaterThan(0.5).toVar(), yolda = t.w.greaterThan(1.5).toVar(), ucte = floor(c.z).toVar(), su = select(yerde, floor(c.w).div(15), 0).toVar(), u = screenCoordinate.xy.div(kay.zw).toVar();
-      const isin = normalize(sis.sag.mul(u.x.mul(2).sub(1).add(kay.x).mul(sis.aci.x)).add(sis.yukari.mul(float(1).sub(u.y.mul(2)).add(kay.y).mul(sis.aci.y))).sub(sis.arka));
-      out.assign(isikla({ p: sis.yer.add(isin.mul(exp2(L))), n: ac(c.xy), duz: ac(a.xy), renk: b.xyz.mul(b.xyz), puruz: b.w, f0: vec3(fract(c.z).div(8)), gok: select(yerde, fract(c.w).div(0.97), c.w), ardi: select(yerde, 0, ucte.div(ARDI)), gecir: select(yerde, 0, t.x), egik: t.y, sarar: t.z, kat: float(0), su, far: select(yolda, ucte.div(30), 1), ay: select(yolda, mix(float(1).sub(t.x), float(1), smoothstep(0.92, 1, su)), select(yerde, ucte.div(30), 1)) }, sis.yer, L));
-    });
-    return out;
-  };
+  const sonra = okuyan(({ p, L, tur: t, n, duz, renk: renk_, puruz, f0, ucte, dortte }, goz) => {
+    const yerde = t.w.greaterThan(0.5).toVar(), yolda = t.w.greaterThan(1.5).toVar(), su = select(yerde, floor(dortte).div(15), 0).toVar();
+    return isikla({ p, n, duz, renk: renk_, puruz, f0, gok: select(yerde, fract(dortte).div(0.97), dortte), ardi: select(yerde, 0, ucte.div(ARDI)), gecir: select(yerde, 0, t.x), egik: t.y, sarar: t.z, kat: float(0), su, far: select(yolda, ucte.div(30), 1), ay: select(yolda, mix(float(1).sub(t.x), float(1), smoothstep(0.92, 1, su)), select(yerde, ucte.div(30), 1)) }, goz, L);
+  });
   /** What a thing's shader gives, with the sheets beside it. */
-  const cikti = (isigi: any): any => (ILERI ? isigi : outputStruct(isigi, y1, y2));
-  /** Whether something stands before that place: for what is laid over the finished light, a flame, a pane of glass. */
-  const arkada = (p: any): any => {
-    const at = ivec2(screenCoordinate.xy), a = yuzeyler[0]!.load(at).toVar(), L = a.a.add(select(yuzeyler[1]!.load(at).a.greaterThan(0.01), fract(a.z).div(0.97 * 128), 0)).toVar();
-    return L.add(max(L, 0).mul(0.0005).add(0.001)).lessThan(uzaklik(p));  // the sheets keep a far distance less exactly than a near one
-  };
+  const cikti = (isigi: any): any => (ILERI ? isigi : yapraga(isigi));
   /** What a lantern's own brass and tank send of its flame; two of them burn here, and a point belongs to the nearer (see the shore's). */
   const kendinde = (p: any, n: any, renk_: any, metal: any, puruz: any, beyaz: any): any => {
     const [a, b] = fenerler, oteki = b ? length(p.sub(b.yer)).lessThan(length(p.sub(a.yer))) : float(0).greaterThan(1), v = normalize(cameraPosition.sub(p)), r = select(oteki, (b ?? a).yer, a.yer).sub(p).toVar(), d2 = max(dot(r, r), 4e-5).toVar(), l = r.div(sqrt(d2)).toVar(), E = float(3 / (4 * Math.PI)).div(d2).toVar();
@@ -122,5 +93,5 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     return ustte.mul(a.renk).add(renk_.mul(beyaz).mul(mix(float(1), float(0.12), metal))).mul(yanar).mul(GOVDEDE);
   };
   const cam = (p: any): any => vec4(0, 0, 0, uzaklik(p));  // the burning glass of the headlight lies behind him, out of sight
-  return { fenerler, boya, yere, cikti, ...(ILERI ? {} : { sonra: { aydinlat, arkada, kay, yuzeyler } }), uzaklik, kendinde, cam, camTavan, yanar: fenerler[0].yanar, lamba, renk, gece, kare };
+  return { fenerler, boya, yere, cikti, ...(ILERI ? {} : { sonra }), uzaklik, kendinde, cam, camTavan, yanar: fenerler[0].yanar, lamba, renk, gece, kare };
 }

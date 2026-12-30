@@ -2,8 +2,8 @@
 import { Vector3 } from 'three/webgpu';
 import { dot, float, max, normalize, screenUV, uniform, vec2 } from './tsl.ts';
 
-export function gozKur() {
-  const yer = uniform(new Vector3()), sag = uniform(new Vector3(1, 0, 0)), yukari = uniform(new Vector3(0, 0, 1)), arka = uniform(new Vector3(0, -1, 0)), aci = uniform(new Vector3(0.6, 0.25, 0));
+export function gozKur(sayi: (v: Vector3) => any = uniform) {
+  const yer = sayi(new Vector3()), sag = sayi(new Vector3(1, 0, 0)), yukari = sayi(new Vector3(0, 0, 1)), arka = sayi(new Vector3(0, -1, 0)), aci = sayi(new Vector3(0.6, 0.25, 0));
   /** Where one looks through a point of the picture; genis: how much wider than the picture the view is taken. */
   const bakis = (genis = 1, u: any = screenUV): any => {
     const x = u.x.mul(2).sub(1).mul(aci.x).mul(genis), y = float(1).sub(u.y.mul(2)).mul(aci.y).mul(genis);

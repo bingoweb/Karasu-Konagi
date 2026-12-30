@@ -22,7 +22,7 @@ export interface Sahne {
 export interface Hava { gurultu: { n: number; tepe: number[] }; girdap: { n: number; metre: number; tepe: number }; hava: { kare: number; boy: number[]; hiz: number; kose: number[]; her: number; dongu: number } }
 
 const TURN = 8, DRIFT = new Vector3(0.09, -0.21, 0), LUMPS = sayi('lumps', 1.5);
-const HUZMEDE = sayi('huzmede', 12);  // so many looks at least on a way across the headlight's beam
+const HUZMEDE = [12, sayi('huzmede', 10)] as const;  // so many looks at least on a way across the headlight's beam: near its lamp, and farther along it
 const AGIZ_PAYI = sayi('agizbugu', 0.10);  // of the steam the mouth draws in: the black water under it must be seen
 const TOPAKTA = sayi('topakta', 0.6);  // how far the steps follow the lumps themselves, not only the even fog
 const BUHAR_BITER = [-6.5, -1.0] as const;  // the steam lies over the open water; towards the shore the air clears
@@ -32,9 +32,9 @@ const DIPTE = sayi('dipte', 2.5);  // how much more light wanders in the fog at 
 const OWN = { a: new Vector3(-13, -12, -0.3), c: 0.3, n: [87, 97, 26] as const };
 // The shore's own fog lies in here; beyond is only the thin haze of the wood.
 const KUTU = { a: new Vector3(-40, -13, -0.3), b: new Vector3(40, 17, 6.6) } as const;
-const PAY = 0.42;  // how much fog one step may hold: a fresh look every time a third of the light is gone
+const PAY = [0.42, sayi('payi', 0.55)] as const;  // how much fog one step may hold: near the burning lamp, where the light falls steeply, a fresh look every time a third of it is gone; elsewhere, where it is even, every time four tenths of it are
 const ENCOK = 44;  // steps
-const KEZ = sayi('kez', 5);  // in so many pictures the whole grid of the lumps is new
+const KEZ = sayi('kez', 16), HUZ_KEZ = sayi('huzkez', 8);  // in so many pictures the whole grid of the lumps is new, and the light's way through them: meanwhile they drift less than one of its places is wide
 const GEZER = 0.70;  // how much of the light that wanders in the fog reaches the eye
 const KIVRIM = sayi('kivrim', 0.85);  // how much darker the light that wanders in the fog is behind a lump
 const INCELIR = sayi('incelir', 0.2);  // how far a thin place of the wall falls behind the mean, beside how far a thick one stands out
@@ -122,13 +122,16 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
 
   // The lumps drift slowly and are soft: they are reckoned on a grid (nine centimetres aside, wider far off; ten high; along the lamp's way, where nobody sees them side by side, twenty-three),
   // some of its places anew for every picture, and looked up from there.
-  const IZ = { n: [400, 128, 64] as const, a: 8, kez: KEZ }, genisi = Math.asinh(KUTU.b.x / IZ.a), izgara = new Storage3DTexture(...IZ.n), sirasi = uniform(0);
+  const IZ = { n: [400, 128, 64] as const, a: 8, kez: KEZ }, genisi = Math.asinh(KUTU.b.x / IZ.a), izgara = new Storage3DTexture(...IZ.n), sirasi = uniform(0), hepsi_ = uniform(1);
   izgara.format = RGBAFormat; izgara.type = HalfFloatType; izgara.minFilter = izgara.magFilter = LinearFilter; izgara.generateMipmaps = false; izgara.wrapS = izgara.wrapT = izgara.wrapR = ClampToEdgeWrapping;
   const izPen = [uniform(0, 'uint'), uniform(IZ.n[0] / IZ.kez, 'uint'), uniform(0, 'uint')] as const;
   const topakla = Fn(() => {
     const nx = izPen[1], i0 = instanceIndex.mod(nx).add(izPen[0]), l = instanceIndex.div(nx).mod(IZ.n[2]), j = instanceIndex.div(nx.mul(IZ.n[2])).add(izPen[2]);
     const i = i0.mul(IZ.kez).add(j.add(l.mul(2)).add(uint(sirasi)).mod(IZ.kez)), t = vec3(float(i), float(j), float(l)).add(0.5).div(vec3(...IZ.n)).toVar(), g = t.x.mul(2).sub(1).mul(genisi);
     const q = vec3(exp(g).sub(exp(g.negate())).mul(IZ.a / 2), t.y.mul(KUTU.b.y - KUTU.a.y).add(KUTU.a.y), t.z.mul(t.z.mul(0.4).add(0.6)).mul(KUTU.b.z - KUTU.a.z).add(KUTU.a.z)).toVar(), out = vec3(0).toVar();
+    // only what lies between the sides of what he sees, or of what the lake shows him, a step to spare: there his way of looking down or up counts at its widest
+    const oteye = q.sub(yer).toVar(), ileri_ = dot(oteye.xy, arka.xy).negate().add(abs(arka.z).mul(max(abs(oteye.z), abs(q.z.add(yer.z))))).toVar(), gorunur = hepsi_.greaterThan(0.5).or(abs(dot(oteye.xy, sag.xy)).lessThan(max(ileri_, 0).mul(aci.x).mul(1.2).add(1.2)).and(ileri_.greaterThan(-1.2))).toVar();
+    If(gorunur, () => {
     // before the wall there is only the lake's steam, low and between the banks; behind it no steam
     If(q.y.lessThan(-1).and(abs(q.x).lessThan(12.9)).and(q.z.lessThan(3.3)), () => { out.z.assign(topaklar(q).tutam()); });
     If(q.y.greaterThanEqual(-1).and(q.z.sub(max(q.y, 0).mul(sahne.sis.slope)).lessThan(5.8)), () => {
@@ -137,6 +140,7 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
       If(q.y.lessThan(1.1).and(q.z.lessThan(3.3)), () => { out.z.assign(b.tutam()); });
     });
     textureStore(izgara, uvec3(i, j, l), vec4(out, 1)).toWriteOnly();
+    });
   })().compute(IZ.n[0] * IZ.n[1] * IZ.n[2] / IZ.kez);
   const izOku = texture3D(izgara);
   const topagi = (q: any): any => {
@@ -226,9 +230,9 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
     return out * D * boy * (s1 - s0) / n;
   };
 
-  // ---- the lumps stand in each other's light: how much fog the lamp's light has gone through on its way, along every one of its rays, a third of the rays anew for every picture.
+  // ---- the lumps stand in each other's light: how much fog the lamp's light has gone through on its way, along every one of its rays, some of the rays anew for every picture.
   // Aside and up the grid lies by the angle (finer in the middle), along the way by metres, finest where the wall begins
-  const HUZ = { n: [240, 96, 44] as const, orta: 0.35, genis: 1.0, alt: -0.10, ust: 0.42, on: 1.9, ince: 0.6, y0: -10.2, y1: 5.2, kez: 3 } as const, huzX = Math.asinh(HUZ.genis / HUZ.orta), huz0 = Math.asinh((HUZ.y0 - HUZ.on) / HUZ.ince), huz1 = Math.asinh((HUZ.y1 - HUZ.on) / HUZ.ince);
+  const HUZ = { n: [240, 96, 44] as const, orta: 0.35, genis: 1.0, alt: -0.10, ust: 0.42, on: 1.9, ince: 0.6, y0: -10.2, y1: 5.2, kez: HUZ_KEZ } as const, huzX = Math.asinh(HUZ.genis / HUZ.orta), huz0 = Math.asinh((HUZ.y0 - HUZ.on) / HUZ.ince), huz1 = Math.asinh((HUZ.y1 - HUZ.on) / HUZ.ince);
   const huz = new Storage3DTexture(...HUZ.n), huzSira = uniform(0);
   huz.format = RGBAFormat; huz.type = HalfFloatType; huz.minFilter = huz.magFilter = LinearFilter; huz.generateMipmaps = false; huz.wrapS = huz.wrapT = huz.wrapR = ClampToEdgeWrapping;
   /** Both ages of the finest wisps at once, each as often as it counts. */
@@ -317,10 +321,10 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
       Loop({ start: int(0), end: int(ENCOK), type: 'int', condition: '<' }, ({ i }: any) => {
         If(t.greaterThanEqual(cik).or(T.lessThan(0.004)), () => { Break(); });
         // as far as this fog lets one step; the front of the wall is never leapt over, for it cannot grow faster than this
-        const ti = fract(titre.add(float(i).mul(0.7548776662))).toVar(), duzu = duz(o.add(d.mul(t))).toVar(), on_ = max(duzu, k.sub(duzu).mul(TOPAKTA).add(duzu));
-        const dt = min(clamp(log(float(1).add(float(PAY).mul(buyur).div(max(on_, 0.002)))).div(buyur), 0.05, t.mul(0.05).add(0.9)).mul(oran), cik.sub(t)).toVar();
+        const ti = fract(titre.add(float(i).mul(0.7548776662))).toVar(), duzu = duz(o.add(d.mul(t))).toVar(), on_ = max(duzu, k.sub(duzu).mul(TOPAKTA).add(duzu)), yakini = abs(enYakin.sub(t)).lessThan(5).toVar();
+        const dt = min(clamp(log(float(1).add(select(yakini, PAY[0], PAY[1]).mul(buyur).div(max(on_, 0.002)))).div(buyur), 0.05, t.mul(0.05).add(0.9)).mul(oran), cik.sub(t)).toVar();
         dt.assign(min(dt, select(t.lessThan(agizGir.sub(1e-3)), agizGir.sub(t), select(t.lessThan(agizCik), max(agizCik.sub(agizGir).div(16), 0.04).mul(oran), dt))));
-        dt.assign(min(dt, select(t.lessThan(huzGir.sub(1e-3)), huzGir.sub(t), select(t.lessThan(huzCik), max(huzCik.sub(huzGir).div(HUZMEDE), 0.05).mul(oran), dt))));
+        dt.assign(min(dt, select(t.lessThan(huzGir.sub(1e-3)), huzGir.sub(t), select(t.lessThan(huzCik), max(huzCik.sub(huzGir).div(select(yakini, HUZMEDE[0], HUZMEDE[1])), 0.05).mul(oran), dt))));
         const son_dt = select(i.equal(int(ENCOK - 1)), cik.sub(t), dt).toVar(), t1 = t.add(son_dt).toVar();
         // near the lamp the light falls so steeply that the looks are spread by the angle under which it sees the way, not by metres
         const a0 = atan(t.sub(enYakin).div(aciklik)).toVar(), a1 = atan(t1.sub(enYakin).div(aciklik)).toVar(), yanda = aciklik.mul(tan(mix(a0, a1, ti))).toVar(), lambada = abs(enYakin.sub(t)).lessThan(5).toVar();
@@ -392,11 +396,14 @@ export async function sisKur(sahne: Sahne, hava: Hava, fener: any) {
     izPen[0].value = i0; izPen[1].value = Math.max(i1 - i0, 2); izPen[2].value = j0;
     (topakla as any).count = izPen[1].value * Math.max(j1 - j0, 2) * IZ.n[2];
   };
+  const sonBakis = new Vector3(); let donuyor = 0;  // so many pictures more after he has turned
   const hazirla = (cizer: { compute(x: any): void }, ilk: boolean): void => {
     { const p = yer.value as Vector3, b = arka.value as Vector3, dx = AGIZDA.x - p.x, dy = AGIZDA.y - p.y; agizda.value = Math.hypot(dx, dy) < 9 && -(dx * b.x + dy * b.y) > -1.5 ? 1 : 0; }
-    pencerele(ilk || HEPSI);
+    pencerele(ilk || HEPSI); hepsi_.value = ilk || HEPSI ? 1 : 0;
     cizer.compute(ilk ? tasi : tasi[hangisi ^= 1]);  // the two airs by turns: from one picture to the next they drift a finger's breadth
-    for (let i = 0; i < (ilk ? IZ.kez : 1); i++) { if (ilk) sirasi.value = i; cizer.compute(topakla); }
+    // where he has just looked away from, the lumps stand still: while he turns more of them are made anew, so that none is old when he looks there
+    { const b = arka.value as Vector3; donuyor = b.dot(sonBakis) < 0.9998 ? 6 : Math.max(donuyor - 1, 0); sonBakis.copy(b); }
+    for (let i = 0; i < (ilk ? IZ.kez : donuyor ? 3 : 1); i++) { if (ilk) sirasi.value = i; else if (i) sirasi.value = ((sirasi.value as number) + 5) % IZ.kez; cizer.compute(topakla); }
     for (let i = 0; i < (ilk ? HUZ.kez : 1); i++) { if (ilk) huzSira.value = i; cizer.compute(isinla); }
   };
   return { hazirla, arada, gizli, gecilen, yuru, kalinlik, kaba, ilerle, baslar, dur, bakis, nerede, huzme, gecen, gezenOku, lamba, yer, sag, yukari, arka, aci, zaman, duvar, buharda, renkler, golgesiz: duran.golgesiz, elinde };

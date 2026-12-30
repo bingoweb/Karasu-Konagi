@@ -39,7 +39,7 @@ function esintiResmi(n = 256): DataTexture {
 }
 
 const KIVRIK = sayi('kivrik', 2);  // so many levels coarser than reckoned the bent mirror is read
-export async function golKur(sahne: Sahne, sis: any, isik: any, ayna: { oku: any; ham: any; en: any; boy: any; duzlem: any; genis: number }, kiyiSoz: Promise<any>, BAK = 5) {
+export async function golKur(sahne: Sahne, sis: any, isik: any, ayna: { oku: any; ham: any; en: any; boy: any; duzlem: any; genis: number; goz: any }, kiyiSoz: Promise<any>, BAK = 5) {
   const kiyi = await kiyiSoz;
   const [olcu, veri, halkaOlcu, halkaVeri, cizgi, cizgiVeri] = await Promise.all([json(`${KOK}sis/su.json`), ikili(`${KOK}sis/su.bin`), json(`${KOK}sis/halka.json`), ikili(`${KOK}sis/halka.bin`), json(`${KOK}su_cizgisi.json`), ikili(`${KOK}su_cizgisi.bin`)]);
   // how far a point of the lake is from what stands in it (su_cizgisi.py); read by its points, so that it needs no sampler
@@ -112,7 +112,7 @@ export async function golKur(sahne: Sahne, sis: any, isik: any, ayna: { oku: any
     // it ends where the ground rises over it, point by point; there it creeps up the mud by its own tension, over three millimetres
     const alti = kiyi.golde(q.xy).toVar(), dibe = max(alti.x.negate(), 0).toVar(), kenarda = exp(dibe.div(max(length(alti.yz), 0.03)).div(-0.0027)).toVar();
     If(alti.x.greaterThan(0), () => { Discard(); });
-    const bul = (o: any): any => clamp(sis.nerede(o, ayna.genis), 0.003, 0.997), t = exp2(ayna.oku.sample(bul(d)).level(3).a).toVar(), derin = mix(0.3, 1, smoothstep(0, 0.2, dibe)).toVar(), soluk = hava(q.xy).toVar(), sakin = derin.mul(DURGUN).mul(mix(float(ESEN.az), ESEN.cok, soluk)).toVar();  // shallow water lies stiller
+    const bul = (o: any): any => clamp(ayna.goz.nerede(o, ayna.genis), 0.003, 0.997), t = exp2(ayna.oku.sample(bul(d)).level(3).a).toVar(), derin = mix(0.3, 1, smoothstep(0, 0.2, dibe)).toVar(), soluk = hava(q.xy).toVar(), sakin = derin.mul(DURGUN).mul(mix(float(ESEN.az), ESEN.cok, soluk)).toVar();  // shallow water lies stiller
     // the short ripples: those smaller than what one look covers are no longer seen one by one; each look then leans by chance as much as they do
     const ince = mix(0.15, 1, smoothstep(0, 0.03, dibe)).mul(mix(float(INCE * INCE_AZ), INCE, soluk)).toVar(), kaplar = max(length(qx), length(qy).div(BAK)).toVar(), kalan = float(1).sub(smoothstep(-6.3, -3.1, log2(max(kaplar, 1e-4)))).toVar(), sacik = ince.mul(dalgacik.egim).mul(sqrt(float(1).sub(kalan))).toVar();
     const dayali_ = dayanan(q.xy, gecen).toVar(), dayali = dayali_.xy;
@@ -120,7 +120,7 @@ export async function golKur(sahne: Sahne, sis: any, isik: any, ayna: { oku: any
     // the headlight's glass is small and far brighter than all else: whether a look from the lake meets it is reckoned, not read out of the mirrored picture
     const N = vec3(isik.yon), L = vec3(isik.lamba).sub(N.mul(0.045)).toVar(), nokta = length(dFdx(d)).toVar(), uzak = length(q.sub(cameraPosition)).toVar();
     const acikta = (H: any): any => {  // the mirrored picture before the fog says how far each of its points is
-      const m = vec3(H.x, H.y, ayna.duzlem.mul(2).sub(H.z)).sub(sis.yer).toVar(), o = sis.nerede(m, ayna.genis).toVar(), y = o.mul(vec2(ayna.en, ayna.boy)).sub(0.5).toVar(), f = floor(y).toVar(), k = y.sub(f), uz = length(m).sub(0.06).toVar();
+      const m = vec3(H.x, H.y, ayna.duzlem.mul(2).sub(H.z)).sub(ayna.goz.yer).toVar(), o = ayna.goz.nerede(m, ayna.genis).toVar(), y = o.mul(vec2(ayna.en, ayna.boy)).sub(0.5).toVar(), f = floor(y).toVar(), k = y.sub(f), uz = length(m).sub(0.06).toVar();
       const bak = (a: number, b: number): any => select(exp2(ayna.ham.load(ivec2(clamp(f.add(vec2(a, b)), vec2(0), vec2(ayna.en, ayna.boy).sub(1)))).a).greaterThan(uz), float(1), float(0));
       return select(max(abs(o.x.sub(0.5)), abs(o.y.sub(0.5))).lessThan(0.495), mix(mix(bak(0, 0), bak(1, 0), k.x), mix(bak(0, 1), bak(1, 1), k.x), k.y), float(1));
     };
@@ -133,7 +133,7 @@ export async function golKur(sahne: Sahne, sis: any, isik: any, ayna: { oku: any
       e.addAssign(vec2(cos(u2), sin(u2)).mul(sqrt(log(u1).mul(-2))).mul(sacik));
       const n = normalize(vec3(e.x.negate(), e.y.negate(), 1)), r = reflect(d, n), giden = vec3(w, q.z).add(normalize(vec3(r.x, r.y, max(r.z, 0.002))).mul(t));
       const fr = suyunAynasi(clamp(dot(d.negate(), n), 0, 1)).toVar();
-      const u_ = sis.nerede(normalize(vec3(giden.x, giden.y, ayna.duzlem.mul(2).sub(giden.z)).sub(sis.yer)), ayna.genis).toVar(), rim = smoothstep(0.42, 0.51, max(abs(u_.x.sub(0.5)), abs(u_.y.sub(0.5))));  // what lies beside it is only known by the mean of its rim
+      const u_ = ayna.goz.nerede(normalize(vec3(giden.x, giden.y, ayna.duzlem.mul(2).sub(giden.z)).sub(ayna.goz.yer)), ayna.genis).toVar(), rim = smoothstep(0.42, 0.51, max(abs(u_.x.sub(0.5)), abs(u_.y.sub(0.5))));  // what lies beside it is only known by the mean of its rim
       top.addAssign(vec4(ayna.oku.sample(clamp(u_, 0.003, 0.997)).level(max(duzey, rim.mul(5.5))).xyz.mul(fr), fr));
       const rn = dot(r, N).toVar(), s = dot(L.sub(vec3(w, q.z)), N).div(min(rn, -0.02)).toVar();
       If(rn.lessThan(-0.05).and(r.z.greaterThan(0)).and(s.greaterThan(0)), () => {
@@ -151,7 +151,7 @@ export async function golKur(sahne: Sahne, sis: any, isik: any, ayna: { oku: any
   // where no bed is to be seen any more, the lake's own dark: what little light its silt sends back
   const dip = new NodeMaterial();
   dip.fog = false; dip.lights = false;
-  dip.fragmentNode = Fn(() => vec4(isik.boya({ p: vec3(positionWorld.xy, sahne.gol), n: vec3(0, 0, 1), renk: vec3(...SUT), puruz: float(1), f0: vec3(0), gok: float(1) }).xyz, isik.uzaklik(positionWorld)))();
+  dip.fragmentNode = isik.cikti(Fn(() => vec4(isik.boya({ p: vec3(positionWorld.xy, sahne.gol), n: vec3(0, 0, 1), renk: vec3(...SUT), puruz: float(1), f0: vec3(0), gok: float(1), hemen: true }).xyz, isik.uzaklik(positionWorld)))());
   const duzlem = (m: NodeMaterial, z: number, ad: string): Mesh => { const o = new Mesh(new PlaneGeometry(240, 124), m); o.position.set(0, -59, z); o.frustumCulled = false; o.name = ad; o.updateMatrixWorld(); return o; };
   const yuzey = duzlem(su, sahne.gol, 'gol'), alt = duzlem(dip, -1.1, 'gol_dibi');
   yuzey.renderOrder = 10; alt.renderOrder = 6;

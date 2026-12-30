@@ -1,9 +1,11 @@
 // What stands and lies in the graveyard, and how each kind of it takes the light.
+import { float } from 'three/tsl';
 import { ayar } from '../goruntu/deneme.ts';
 import type { Bicim } from '../kiyi/esya.ts';
 import { ORTAK, YERDE } from '../orman/bitki.ts';
 
 const IP: Bicim = { tur: 'igne', kabuk: 'oluip', cift: true, gecir: 0.02, ton: [ayar('ipr', 0.21), ayar('ipg', 0.033), ayar('ipb', 0.038)], esik: 1 };  // the photographed rope once more, dyed: wool that has hung in the wet for forty years
+const YERDEKIIP: Bicim = { ...IP, gecir: 0, ton: [ayar('ipyr', 0.074), ayar('ipyg', 0.016), ayar('ipyb', 0.016)] };  // it has fallen into wet earth
 const KESEK: Bicim = { nemli: 0.1, esik: 2, ton: [ayar('kesekton', 1), ayar('kesekton', 1), ayar('kesekton', 1)] }, TAS: Bicim = { nemli: 0.6, esik: 2 }, KOKLER: Bicim = { cift: true, nemli: 0.4, esik: 2 };
 const SERPME: Bicim = { ...YERDE.find(([ad]) => ad === 'serpme_0')![1], golgesiz: false, esik: 1.5, nemli: 0.45 };  // without its shadow a leaf is a print on the ground
 const TUZ: Bicim = { tur: 'duz', renk: [0.29, 0.262, 0.215], puruz: 0.32, f0: 0.045, esik: 1.2, taneli: true };  // broken rock salt, a little earth on it
@@ -14,6 +16,8 @@ export const BICIMLER: Record<string, Bicim> = {
   ...Object.fromEntries(YERDE.filter(([ad]) => ad.startsWith('ot_') || ad.startsWith('cim_'))),
   ...Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`serpme_${k}`, SERPME])),
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ip_${k}`, IP])),
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((k) => [`ipk_${k}`, YERDEKIIP])), ...Object.fromEntries([0, 2, 4].map((k) => [`kapakkesek_${k}`, { ...KESEK, gibi: `kesek_${k}`, kuru: float(0.94), ton: [ayar('tazekesek', 0.55), ayar('tazekesek', 0.55), ayar('tazekesek', 0.55)] }])),
+  ipy_0: YERDEKIIP, kapakserpme_0: { ...SERPME, nemli: 0.12, esik: 1 },
   ...Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`tuz_${k}`, k === 0 ? TUZ : k < 9 ? ILKTUZ : ESKITUZ])),
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40].map((k) => [`kilkok_${k}`, k < 9 ? ILKKOK : KILKOK])),
   kurek: { nemli: 0.3, esik: 1, metal: true, ton: [ayar('kurekton', 1.3), ayar('kurekton', 1.3), ayar('kurekton', 1.3)] }, fener_ipi: { cift: true, nemli: 0.3, esik: 1 },

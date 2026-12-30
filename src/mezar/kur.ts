@@ -61,10 +61,17 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
     M.setPosition(ip[0] + sag.x, ip[1] + sag.y, ip[2] + sag.z); asili.koy(M); esya.tasi(M, -2.801, 1);
   };
   salla(0, 0);
+  /** The thirty-nine graves he has passed are closed, or open again: to be called only while none of them is seen. */
+  const kapat = (evet: boolean): void => {
+    zemin.kapat(evet); for (let k = 0; k < 8; k++) { esya.sakla(`ip_${k}`, evet); esya.sakla(`ipk_${k}`, !evet); }
+    for (const ad of ['kapakkesek_0', 'kapakkesek_2', 'kapakkesek_4', 'ipy_0', 'kapakserpme_0']) esya.sakla(ad, !evet); for (let n = 1; n < 40; n++) esya.sakla(`kilkok_${n}`, evet);
+    fener.eskit(); asili.eskit();
+  };
+  kapat(false);
   /** For each lantern the ground itself stands in the light's way: what burns in a grave lights nothing beside it but through its mouth. */
   const yerleri = new Map<Scene, Mesh[]>(), yerGolgesi = (s: Scene, f: Vector3): void => {
     let q = yerleri.get(s); if (!q) { q = zemin.golgelik.map((o) => { const c = new Mesh(o.geometry, o.material); c.position.copy(o.position); c.scale.copy(o.scale); c.frustumCulled = false; c.updateMatrixWorld(); return c; }); yerleri.set(s, q); s.add(...q); }
-    for (const [i, c] of q.entries()) c.visible = zemin.ortalar[i]!.distanceToPoint(f) < 7;
+    for (const [i, c] of q.entries()) c.visible = zemin.var[i]!() && zemin.ortalar[i]!.distanceToPoint(f) < 7;
   };
 
   const parcalar = { sahne, sis, isik, fener, gokte, agx, ayna, tasinan, poz, perde, aynasiz: true, onde }, gece = new Vector3(...(sahne.gece_renk as Uc)), yukari = new Vector3(), bakilan = new Vector3();
@@ -90,7 +97,7 @@ export async function mezarligiKur(cizer: WebGPURenderer, olculer: Olculer) {
   };
   sis.golgesi.far = (q: any): any => golge.siste(q);
   return {
-    sahne, sis, isik, fener, asili, esya, kol, tasinan, dunya, yerden, yerler, ciz, birak, salla, golgesi: sis.elinde,
+    sahne, sis, isik, fener, asili, esya, kol, tasinan, dunya, yerden, yerler, ciz, birak, salla, kapat, golgesi: sis.elinde,
     /** The first picture: everything is drawn once, wherever it stands, so that no program is left to be made while he walks; to be followed by `tazele`. */
     isin: (t: number, a: An): void => { esya.isit(true); ciz(t, a); esya.isit(false); },
     bebek: (t: number, egik: number, siste: number): number => { if (cizim.dolu()) bebek.olc(cizim.hedef('isik').texture, cizim.kacinci()); return bebek.simdi(t, egik, siste); }, olcum: bebek.olcum,

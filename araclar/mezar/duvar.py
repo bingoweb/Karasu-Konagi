@@ -64,8 +64,11 @@ for (k, ad_), I in tek.items():
     P, N, U, F = np.concatenate(PP), np.concatenate(NN), np.concatenate(UU), np.concatenate(FF); U -= np.floor(U.mean(0)); yaz("tas_ev" if k == "tas" else "cati", P, N, U, kat, np.where(N[:, 2] > 0.2, 0.95, 0.15 if k != "tas" else 0.55), F)
 say("egik bitti", dict(top))
 for ad_ in ("DUVAR_dogu", "EV_kose_taslari", "KULE_kose_taslari", "EV_kesme_taslar"):
-    g = np.load(f"{ham}/w_{ad_}.npz"); p_, n_, t_ = g["p"].astype(np.float64), g["n"], g["t"]; c = p_[t_].mean(1); kk = np.floor(c[:, 1] / 8).astype(int) * 100 + np.floor(c[:, 0] / 8).astype(int)
-    for z in np.unique(kk): used, ti = np.unique(t_[kk == z], return_inverse=True); yaz("tas_ev", p_[used], n_[used], np.zeros((len(used), 2)), 5, np.full(len(used), 0.6), ti.reshape(-1, 3))
+    g = np.load(f"{ham}/w_{ad_}.npz"); p_, n_, t_ = g["p"].astype(np.float64), g["n"].copy(), g["t"]
+    if ad_ in ("EV_kose_taslari", "EV_kesme_taslar"):  # laid flush, as masons lay them: they stand no further out than the rubble's own stones
+        for x0, x1, y0, y1, _ in EV: ic_ = np.clip(p_[:, :2], [x0, y0], [x1, y1]); fark = p_[:, :2] - ic_; ya = (np.abs(fark).max(1) < 0.2) & (np.abs(fark).max(1) > 0); p_[ya, :2] = ic_[ya] + fark[ya] * 0.15; eks = np.abs(fark).argmax(1); yeni_ = np.zeros((len(p_), 3)); yeni_[np.arange(len(p_)), eks] = np.sign(fark[np.arange(len(p_)), eks]); n_[ya] = yeni_[ya]
+    c = p_[t_].mean(1); kk = np.floor(c[:, 1] / 8).astype(int) * 100 + np.floor(c[:, 0] / 8).astype(int)
+    for z in np.unique(kk): used, ti = np.unique(t_[kk == z], return_inverse=True); yaz("tas_ev", p_[used], n_[used], np.zeros((len(used), 2)), 6.5 if ad_ == "DUVAR_dogu" else 5, np.full(len(used), 0.6), ti.reshape(-1, 3))
 # the wood's floor round the yard, as far as the fog lets one see
 g = np.load(f"{ham}/w_ZEMIN_orman.npz"); p_, n_, t_ = g["p"].astype(np.float64), g["n"], g["t"]; s = np.load(f"{ham}/seki.npz"); sw = np.empty((len(s["p"]), 2)); sw[:] = s["p"][:, :2] @ R.T + T; sw = sw[s["p"][:, 2] > 5.5]; y0_, y1_ = sw.min(0), sw.max(0); say("bahce", y0_, y1_)
 c = p_[t_].mean(1); sec = (np.linalg.norm(c[:, :2] - (y0_ + y1_) / 2, axis=1) < 130) & ~((c[:, 0] > y0_[0] + 1) & (c[:, 0] < y1_[0] - 1) & (c[:, 1] > y0_[1] + 1) & (c[:, 1] < y1_[1] - 1)); t_, c = t_[sec], c[sec]; kk = np.floor(c[:, 1] / 26).astype(int) * 100 + np.floor(c[:, 0] / 26).astype(int); L["orman"] = []

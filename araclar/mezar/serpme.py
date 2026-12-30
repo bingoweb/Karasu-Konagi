@@ -82,4 +82,5 @@ for kk in np.unique(kare):
     sec=np.flatnonzero(kare==kk)
     if len(sec)<60 or no>39: continue
     H.paketle(f"serpme_{no}",[orgu(sec,3),orgu(sec,1)],[0,0.006]); Yr[f"serpme_{no}"]=[[1,0,0,0,0,1,0,0,0,0,1,0]]; no+=1
+json.dump([{"en":float(l["en"]),"boy":float(l["boy"]),"cop":bool(l["cop"]),"u":[float(q) for q in l["u"]],"v":[float(q) for q in l["v"]]} for l in L],open(S+"mezar/yaprak_kutu.json","w"))  # where each leaf lies in the sheet
 json.dump(Yr,open(O+"yerler.json","w")); print("SERPME parca",no,"yaprak",len(yer),"eklenen",n2)

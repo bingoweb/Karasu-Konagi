@@ -25,8 +25,13 @@ p[..., 2] += kalk[:, None]; c = p.mean(1)
 from scipy.spatial import cKDTree
 tb = np.load(ham + "/taban.npz"); tz = tb["p"].astype(float).copy(); tz[:, 2] -= 0.028 * tb["iz"]; ag = cKDTree(tz[:, :2]); yk = ag.query(c[:, :2], k=8); alt = np.where(yk[0].max(1) < 0.03, tz[yk[1], 2].max(1), -9); ek = np.where(SON & (c[:, 2] < 5.35), np.maximum(alt + 0.0045 - c[:, 2], 0), 0); ek = np.pad(ek, 5, mode="edge"); ek = np.lib.stride_tricks.sliding_window_view(ek, 11).max(1); ek = np.convolve(np.pad(ek, 5, mode="edge"), np.ones(11) / 11, "valid"); print("ip kile gomulmesin", ek.max().round(3), int((ek > 0).sum()), "son uc", c[-3:].round(3).tolist())
 p[..., 2] += ek[:, None]; c = p.mean(1); r = np.linalg.norm(p - c[:, None], axis=2).mean(); ad = np.linalg.norm(np.diff(c, axis=0), axis=1); kopuk = np.flatnonzero(ad > 0.3); print("halka", len(p), "yaricap", r, "kopuk", kopuk, "uzun", ad.sum())
+KAPALI = len(sys.argv) > 4  # the graves closed: up to the last board the cord lies as kapak.py has let it fall
+if KAPALI:
+    kp = np.load(ham + "/ip_kapali.npz"); q = kp["c"]; tg = np.gradient(q, axis=0); tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9); yn = np.zeros_like(q); e = np.array([0, 0, 1.0])
+    for i in range(len(q)): e = e - tg[i] * (e @ tg[i]); e = e / max(np.linalg.norm(e), 1e-6); yn[i] = e  # carried along, never twisted
+    eb = np.cross(tg, yn); th = np.arange(6) / 6 * 2 * np.pi; yeni = q[:, None] + float(kp["r"]) * (np.cos(th)[None, :, None] * eb[:, None] + np.sin(th)[None, :, None] * yn[:, None]); p = np.concatenate([yeni, p[int(kp["i40"]):]]); c = p.mean(1); ad = np.linalg.norm(np.diff(c, axis=0), axis=1); ad[len(yeni) - 1] = 9
 s = np.r_[0, np.cumsum(ad)]; boyu = un * (2 * r / m); print("bir boy resim", boyu, "m")
-SAY = 8; J = {}; Y = {}
+ON = "ipk" if KAPALI else "ip"; SAY = 8; J = {}; Y = {}
 for q in range(SAY):
     i0, i1 = q * (len(p) - 1) // SAY, (q + 1) * (len(p) - 1) // SAY; PP, NN, UU, TT, k0 = [], [], [], [], 0
     for i in range(i0, i1):
@@ -39,5 +44,5 @@ for q in range(SAY):
         k0 += 12
     P, N, U, T = (np.concatenate(x) for x in (PP, NN, UU)) if False else (np.concatenate(PP), np.concatenate(NN), np.concatenate(UU), np.array(TT))
     w = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = T if (w * N[T[:, 0]]).sum() > 0 else T[:, ::-1]
-    H.paketle(f"ip_{q}", [(P, N, U, T)], [0.0]); Y[f"ip_{q}"] = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]]
-json.dump(Y, open(out + "/ip_yer.json", "w"))
+    H.paketle(f"{ON}_{q}", [(P, N, U, T)], [0.0]); Y[f"{ON}_{q}"] = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]]
+json.dump(Y, open(out + ("/ipk_yer.json" if KAPALI else "/ip_yer.json"), "w"))

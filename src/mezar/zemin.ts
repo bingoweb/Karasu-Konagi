@@ -2,7 +2,7 @@
 // the clay in the last one with the print of a body, and the black water that stands in the old ones. The look is blender/kaba/arka.py once more.
 import { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DoubleSide, Mesh, NodeMaterial, RepeatWrapping, Vector2, type Texture } from 'three/webgpu';
 import { ayar } from '../goruntu/deneme.ts';
-import { dFdx, dFdy, select, Fn, attribute, cross, dot, exp, sin, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
+import { Discard, If, dFdx, dFdy, select, Fn, attribute, cross, dot, exp, sin, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { ikili, json } from '../kiyi/kok.ts';
 import { hamResim } from '../kiyi/resim.ts';
 import { hucreKur } from './hucre.ts';
@@ -20,7 +20,7 @@ const KUREK = { yer: [21.1137, 143.4125, 6.6287], uzun: [0.98216, -0.15321, -0.1
 const HALKA = [[21.262, 144.06, 0.3], [21.05, 143.05, 1.9]] as const;  // where the seeping walls let their drops fall into the print: over the breast and by the left shin
 export async function zeminKur(isik: any, v: string) {
   const say = await json<{ en: number; boy: number; x0: number; y0: number; adim: number; don: [[number, number], [number, number]]; at: [number, number] }>(`${v}yer.json`);
-  const [zemin, zeminHam, cukur, cukurHam, kil, kilHam, ev, evHam, cati, catiHam, orman, ormanHam, kalas, kalasHam, sular] = await Promise.all([json<Karo[]>(`${v}zemin.json`), ikili(`${v}zemin.bin`), json<Karo[]>(`${v}cukur.json`), ikili(`${v}cukur.bin`), json<Karo[]>(`${v}kil.json`), ikili(`${v}kil.bin`), json<Karo[]>(`${v}tas_ev.json`), ikili(`${v}tas_ev.bin`), json<Karo[]>(`${v}cati.json`), ikili(`${v}cati.bin`), json<Karo[]>(`${v}orman.json`), ikili(`${v}orman.bin`), json<Karo[]>(`${v}tahta.json`), ikili(`${v}tahta.bin`), json<{ su: [number, number, number, number, number, number, number][] }>(`${v}su.json`)]);
+  const [zemin, zeminHam, cukur, cukurHam, kil, kilHam, ev, evHam, cati, catiHam, orman, ormanHam, kalas, kalasHam, yatik, yatikHam, kapak, kapakHam, sular] = await Promise.all([json<Karo[]>(`${v}zemin.json`), ikili(`${v}zemin.bin`), json<Karo[]>(`${v}cukur.json`), ikili(`${v}cukur.bin`), json<Karo[]>(`${v}kil.json`), ikili(`${v}kil.bin`), json<Karo[]>(`${v}tas_ev.json`), ikili(`${v}tas_ev.bin`), json<Karo[]>(`${v}cati.json`), ikili(`${v}cati.bin`), json<Karo[]>(`${v}orman.json`), ikili(`${v}orman.bin`), json<Karo[]>(`${v}tahta.json`), ikili(`${v}tahta.bin`), json<Karo[]>(`${v}yatik.json`), ikili(`${v}yatik.bin`), json<Karo[]>(`${v}kapak.json`), ikili(`${v}kapak.bin`), json<{ su: [number, number, number, number, number, number, number][] }>(`${v}su.json`)]);
   const levha = async (ad: string): Promise<Texture> => { const t = await hamResim(v + ad, say.en, say.boy, 1, false); t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 16; return t; };
   const tarama = async (ad: string, renk: boolean): Promise<Texture> => { const t = await hamResim(v + ad, BOY, BOY, KAT, renk); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 16; return t; };
   const [a, b, renkler, bicimler] = await Promise.all([levha('yer_a.bin'), levha('yer_b.bin'), tarama('zemin_renk.bin', true), tarama('zemin_bicim.bin', false)]);
@@ -51,9 +51,11 @@ export async function zeminKur(isik: any, v: string) {
   const ILKPURUZ = ayar('ilkpuruz', 0.8), ILKTON = ayar('ilkton', 0.48), ILKKABA = ayar('ilkkaba', 0.6), ILKYARIK = ayar('ilkyarik', 0.35);
   const YARIK = ayar('yarik', 0.85);  // where the old walls broke away in slabs the clay shows its own face
   const ALTTA = ayar('altta', 0.55);  // what lies under the loose leaves has rotted dark
+  const TAZEPURUZ = ayar('tazepuruz', 1.15);  // loose earth scatters the light, only trodden clay gleams
+  const TAZETON = ayar('tazeton', 1);
   const TAHTADA = ayar('tahtaton', 0.75);
   const yuzey = (): NodeMaterial => { const m = new NodeMaterial(); m.fog = false; m.lights = false; return m; };
-  const ust = yuzey(), duvar = yuzey(), dip = yuzey(), su = yuzey(), tas = yuzey(), dam = yuzey(), tahta = yuzey(), derinde = yuzey();
+  const ust = yuzey(), duvar = yuzey(), dip = yuzey(), su = yuzey(), tas = yuzey(), dam = yuzey(), tahta = yuzey(), taze = yuzey(), derinde = yuzey();
   dam.side = DoubleSide; duvar.side = DoubleSide; ust.side = DoubleSide;  // where a lip has folded over itself one would look through the ground
   derinde.fragmentNode = vec4(0); derinde.colorWrite = false; derinde.side = DoubleSide;
   const diki = (): any => normalize(varying(attribute('dik', 'vec4').xyz.mul(2).sub(1) as any)), eki = (): any => varying(attribute('ek', 'vec4') as any).toVar();
@@ -123,10 +125,17 @@ export async function zeminKur(isik: any, v: string) {
 
   // the house: rubble walls out of one real wall's scan, whose stones stand out as far as it says; the pictures lie as the house stands, not as the shore does
   const [[ca, sa]] = say.don, evde = (n: any): any => vec3(n.x.mul(ca).add(n.y.mul(sa)), n.y.mul(ca).sub(n.x.mul(sa)), n.z), kiyida = (n: any): any => vec3(n.x.mul(ca).sub(n.y.mul(sa)), n.x.mul(sa).add(n.y.mul(ca)), n.z);
+  /** Where a corner stone stands out of the wall by a hand's breadth its narrow sides are black with soot and moss: no moon draws a bright line there. 1 on such a side, 0 on what faces outward. */
+  const EVLER = [[-10, 12, -2, 12], [12, 32, 0, 8], [-18, -7, -13, -2], [-14, -8, 15, 21], [18, 24, -14, -8]] as const;
+  const yanda = (q: any, n: any): any => EVLER.reduce((top: any, [x0, x1, y0, y1]) => {
+    const ox = max(float(x0).sub(q.x), q.x.sub(x1)).toVar(), oy = max(float(y0).sub(q.y), q.y.sub(y1)).toVar(), dx = step(-0.012, ox), dy = step(-0.012, oy), yakin = step(max(ox, oy), 0.16).mul(max(dx, dy));
+    return max(top, yakin.mul(smoothstep(0.85, 0.45, max(n.x.abs().mul(dx), n.y.abs().mul(dy)))));
+  }, float(0));
   tas.fragmentNode = isik.cikti(Fn(() => {
-    const p = positionWorld.toVar(), duz = diki().toVar(), e = eki(), q = evde(p).add(vec3(...say.at, -5.62)).toVar(), s = kutu(MOLOZ, q, evde(duz), METRE[MOLOZ]), nemli = e.z.oneMinus().toVar();
-    const egim = kiyida(s.egim), leke = dalgali(q.xy.add(q.z.mul(vec2(0.7, 0.4))).mul(0.7)), renk = ton(s.renk, 0.8).mul(vec3(0.34, 0.33, 0.32)).mul(leke.mul(0.45).add(0.75)).mul(nemli.mul(-0.45).add(1)).mul(smoothstep(0.06, 0.55, s.boy).mul(0.82).add(0.18)).mul(e.w.mul(-0.96).add(1));
-    return isik.yere({ p, n: normalize(duz.add(egim.mul(TASTA))), duz, renk, puruz: s.mat.mul(nemli.mul(-0.25).add(1)).clamp(0.3, 1), f0: vec3(0.03), gok: e.y.mul(s.boy.mul(0.6).add(0.5)).clamp(0, 1), ay: float(1) }, [0.4, 0.4]);
+    const p = positionWorld.toVar(), duz = diki().toVar(), e = eki(), q = evde(p).add(vec3(...say.at, -5.62)).toVar(), s = kutu(MOLOZ, q, evde(duz), METRE[MOLOZ]), nemli = e.z.oneMinus().toVar(), dar = yanda(q, evde(duz)).toVar(), bahcede = step(0.75, e.x), sacak = smoothstep(3.7, 4.9, q.z).mul(step(12, q.x)).mul(-0.55).add(1).toVar();  // under the eaves neither sky nor moon comes in
+     // dar: the narrow side of a stone that stands out
+    const egim = kiyida(s.egim), leke = dalgali(q.xy.add(q.z.mul(vec2(0.7, 0.4))).mul(0.7)), renk = ton(s.renk, 0.8).mul(vec3(0.34, 0.33, 0.32)).mul(leke.mul(0.45).add(0.75)).mul(nemli.mul(-0.45).add(1)).mul(smoothstep(0.06, 0.55, s.boy).mul(0.82).add(0.18)).mul(e.w.mul(-0.96).add(1)).mul(dar.mul(-0.45).add(1)).mul(sacak).mul(smoothstep(0.55, 0.0, q.z.sub(1.0).sub(leke.mul(0.7))).mul(bahcede.oneMinus()).mul(-0.45).add(1)).toVar();  // the foot of the house drinks the ground
+    return isik.yere({ p, n: normalize(duz.add(egim.mul(TASTA))), duz, renk, puruz: s.mat.mul(nemli.mul(-0.25).add(1)).clamp(0.3, 1), f0: vec3(0.03), gok: e.y.mul(s.boy.mul(0.6).add(0.5)).clamp(0, 1), ay: dar.mul(-0.88).add(1).sub(bahcede.mul(0.6)).mul(sacak) }, [0.4, 0.4]);
   })());
   // its tiles and its boards: their pictures lie along them
   dam.fragmentNode = isik.cikti(Fn(() => {
@@ -137,19 +146,32 @@ export async function zeminKur(isik: any, v: string) {
     return isik.yere({ p, n: normalize(duz.add(egim.mul(TASTA))), duz, renk, puruz: b_.w.clamp(0.3, 1), f0: vec3(0.03), gok: e.y.mul(b_.z.mul(0.5).add(0.6)).clamp(0, 1), ay: float(1) }, [0.4, 0.4]);
   })());
 
+  // the graves closed: earth that lay in the dark an hour ago, black and wet, broken by no foot; between its clods no light comes in
+  taze.fragmentNode = isik.cikti(Fn(() => {
+    const p = positionWorld.toVar(), duz = diki().toVar(), e = eki(), yuz = duz, kil_ = kutu(KIL, p, yuz, METRE[KIL]), iri = kutu(KIL, p.mul(1.9).add(1.7), yuz, METRE[KIL]), nemli = e.w.toVar(), ufak = kil_.boy.mul(0.6).add(tane(p.xy.mul(90)).mul(0.4)); If(e.x.lessThan(ufak.mul(0.85)), () => { Discard(); });  // it ends in crumbs, not in a line
+    const kesik_ = kutu(CAMUR, p.mul(1.15).add(0.4), yuz, METRE[CAMUR]);  // spaded earth: slick where the blade went, crumbs between
+    const leke = dalgali(p.xy.mul(2.3).add(p.z.mul(3))).toVar();
+    const boyu = kesik_.boy.mul(0.65).add(iri.boy.mul(0.35)).toVar(), kilde = smoothstep(0.52, 0.70, leke.add(iri.boy.sub(0.5).mul(0.6))).toVar();  // what came up from below lies among the topsoil in lighter lumps
+    const renk = mix(ton(kesik_.renk, 0.35).mul(vec3(0.27, 0.25, 0.235)), ton(kil_.renk, 0.2).mul(vec3(0.15, 0.135, 0.12)), kilde.mul(0.75)).mul(smoothstep(0.10, 0.75, boyu).mul(0.85).add(0.22)).mul(nemli.mul(-0.45).add(1.1)).mul(TAZETON).toVar();
+    return isik.yere({ p, n: normalize(duz.add(mix(kesik_.egim, kil_.egim, kilde.mul(0.75)).mul(KABARIK)).add(iri.egim.mul(0.4))), duz, renk, puruz: mix(kesik_.mat, kil_.mat, kilde).mul(nemli.mul(-0.18).add(TAZEPURUZ)).clamp(0.82, 1), f0: vec3(0.010), gok: e.y.mul(boyu.mul(0.6).add(0.55)).clamp(0, 1), ay: AYDA.mul(1.6) }, [0.4, 0.4]);
+  })());
+
   // the forty boards: one weathered plank of a real scan each, its grain up the board; where a year was cut out of the edge the wood is younger, and the foot has drunk the ground
   tahta.fragmentNode = isik.cikti(Fn(() => {
     const p = positionWorld.toVar(), duz = diki().toVar(), e = eki(), at = varying(attribute('uv', 'vec2') as any).sub(0.5).mul(32).toVar(), r = (R.sample(at) as any).depth(int(7)).xyz, b_ = (S.sample(at) as any).depth(int(7)).toVar();
     const uzun = normalize(vec3(0, 0, 1).sub(duz.mul(duz.z)).add(vec3(1e-3, 0, 0))).toVar(), enine = cross(duz, uzun), egim = uzun.mul(b_.x.mul(2).sub(1)).add(enine.mul(b_.y.mul(2).sub(1))), yuk = e.z.mul(0.8).toVar(), leke = dalgali(p.xz.mul(vec2(9, 4)).add(p.y.mul(7))).toVar();
     const camurlu = max(smoothstep(0.34, 0.03, yuk.add(leke.sub(0.5).mul(0.16))), smoothstep(6.86, 6.62, p.z.add(leke.sub(0.5).mul(0.22))).mul(smoothstep(4, -4, p.x))).toVar(), taze = e.w.mul(b_.z.mul(0.4).add(0.6)), renk = ton(r, 0.85).mul(vec3(1.05, 1.0, 0.93)).mul(leke.mul(0.5).add(0.72)).mul(smoothstep(0, 0.35, b_.z).mul(0.6).add(0.4)).mul(TAHTADA).toVar();
-    renk.assign(mix(renk, vec3(0.30, 0.21, 0.125).mul(b_.z.mul(0.5).add(0.6)).mul(TAHTADA), taze.mul(0.7))); renk.assign(mix(renk, mix(renk.mul(0.35).add(vec3(0.020, 0.015, 0.010)), renk.mul(0.26).add(vec3(0.0024, 0.0019, 0.0013)), smoothstep(4, -4, p.x)), camurlu));
+    renk.mulAssign(e.x.mul(255 / 224).min(1)); renk.assign(mix(renk, vec3(0.30, 0.21, 0.125).mul(b_.z.mul(0.5).add(0.6)).mul(TAHTADA), taze.mul(0.7))); renk.assign(mix(renk, mix(renk.mul(0.35).add(vec3(0.020, 0.015, 0.010)), renk.mul(0.26).add(vec3(0.0024, 0.0019, 0.0013)), smoothstep(4, -4, p.x)), camurlu));
     return isik.yere({ p, n: normalize(duz.add(egim.mul(TASTA))), duz, renk, puruz: b_.w.mul(camurlu.mul(-0.35).add(0.95)).clamp(0.3, 1), f0: vec3(0.035), gok: e.y.mul(b_.z.mul(0.4).add(0.7)).clamp(0, 1), ay: float(1) }, [0.4, 0.4]);
   })());
 
-  const usttekiler = karolar(zemin, zeminHam, ust, derinde), cukurlar = karolar(cukur, cukurHam, duvar, derinde), killer = karolar(kil, kilHam, dip, derinde), hepsi = [usttekiler, cukurlar, killer, karolar(ev, evHam, tas, derinde), karolar(cati, catiHam, dam, derinde), karolar(orman, ormanHam, ust, derinde), karolar(kalas, kalasHam, tahta, derinde)];
+  const usttekiler = karolar(zemin, zeminHam, ust, derinde), cukurlar = karolar(cukur, cukurHam, duvar, derinde), killer = karolar(kil, kilHam, dip, derinde), hepsi = [usttekiler, cukurlar, killer, karolar(ev, evHam, tas, derinde), karolar(cati, catiHam, dam, derinde), karolar(orman, ormanHam, ust, derinde), karolar(kalas, kalasHam, tahta, derinde), karolar(yatik, yatikHam, tahta, derinde), karolar(kapak, kapakHam, taze, derinde)];
+  /** Whether his thirty-nine graves are closed: then the mounds and the lying boards are there, else the standing ones; the fortieth board stands either way. */
+  let kapandi = false; const acikken = hepsi[6]!, kapaliyken = hepsi.slice(7);
+  const kapat = (evet: boolean): void => { kapandi = evet; }, gorunur = (h: typeof acikken): boolean => (h === acikken ? !kapandi : kapandi || !kapaliyken.includes(h));
   const nokta: number[] = [], ucgen: number[] = [], k = new Vector2();
   for (const [, x, y, z, aci, yu, yv] of sular.su) { const bas = nokta.length / 3; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) { k.set(i * yu, j * yv).rotateAround(new Vector2(), aci); nokta.push(x + k.x, y + k.y, z); } ucgen.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3); }
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(nokta), 3)); g.setIndex(ucgen); const suyu = new Mesh(g, su); suyu.frustumCulled = false; suyu.renderOrder = 2; suyu.name = 'su';
   const hucreler = hucreKur({ isik, kutu, evde: (n) => evde(n), at: say.at as unknown as [number, number], don: [ca, sa], saat, tas: MOLOZ, tahta: 7, metre: [...METRE, 1, 1] });
-  return { nesneler: [...hepsi.flatMap((h) => h.nesneler), suyu, ...hucreler], golgelik: hepsi.flatMap((h) => h.golgelik), ortalar: hepsi.flatMap((h) => h.parcalar.map((x) => x.orta)), sec: (...q: Parameters<typeof usttekiler.sec>): void => { for (const h of hepsi) h.sec(...q); }, kare, saat };
+  return { nesneler: [...hepsi.flatMap((h) => h.nesneler), suyu, ...hucreler], kapat, var: hepsi.flatMap((h) => h.golgelik.map(() => () => gorunur(h))), golgelik: hepsi.flatMap((h) => h.golgelik), ortalar: hepsi.flatMap((h) => h.parcalar.map((x) => x.orta)), sec: (...q: Parameters<typeof usttekiler.sec>): void => { for (const h of hepsi) if (gorunur(h)) h.sec(...q); else for (const o of h.nesneler) o.visible = false; }, kare, saat };
 }

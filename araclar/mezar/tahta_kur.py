@@ -3,7 +3,7 @@ rounded by forty winters, split from the top along its grain, and skinned with o
 import json, sys, time
 import numpy as np
 from scipy.spatial import cKDTree
-olc, toprak, v = sys.argv[1:4]; t0 = time.time(); d = np.load(olc); T_ = np.load(toprak)["p"].astype(float); agac = cKDTree(T_[:, :2])
+olc, toprak, v = sys.argv[1:4]; tek = sys.argv[4] if len(sys.argv) > 4 else None; TEK = {}; t0 = time.time(); d = np.load(olc); T_ = np.load(toprak)["p"].astype(float); agac = cKDTree(T_[:, :2])
 M = 1.5; KALAS = [(8, 402), (415, 812), (824, 1222), (1236, 1631), (1646, 2040)]  # where the scan's five planks lie, seam to seam, counted along v from below
 GRUP = [range(0, 8), range(8, 15), range(15, 21), range(21, 26), range(26, 30), range(30, 33), range(33, 37), range(37, 40)]
 b8 = lambda x: np.clip(np.rint(np.asarray(x) * 255), 0, 255).astype(np.uint8); birim = lambda q: q / np.linalg.norm(q)
@@ -74,11 +74,13 @@ def tahta(k, no):
     n = nn[ayni]; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); B = np.stack([x, y, z]); dun = o + P @ B; h_ = dun[:, 2] - toprakta
     hacim = float(np.einsum("ij,ij->", P[F[:, 0]], np.cross(P[F[:, 1]], P[F[:, 2]])) / 6)
     ek_ = np.zeros((len(P), 4), np.uint8); ek_[:, 0] = 7 * 32; ek_[:, 1] = b8(np.clip(0.42 + h_ * 0.9, 0.30, 0.85)); ek_[:, 2] = b8(np.clip(h_ / 0.8, 0, 1)); ek_[:, 3] = b8(C)
-    kul = np.unique(F, return_inverse=True); return dun[kul[0]], (n @ B)[kul[0]], U[kul[0]] - np.floor(U.mean(0)), ek_[kul[0]], kul[1].reshape(-1, 3), (W, KAL, tepe, a0, hacim, len(yarik))
+    kul = np.unique(F, return_inverse=True); return dun[kul[0]], (n @ B)[kul[0]], U[kul[0]] - np.floor(U.mean(0)), ek_[kul[0]], kul[1].reshape(-1, 3), (W, KAL, tepe, a0, hacim, len(yarik)), (o, B)
 L = []; top = 0
 for g, I in enumerate(GRUP):
     par = [tahta(f"t{i:02d}", i) for i in I]; kay = np.cumsum([0] + [len(x[0]) for x in par]); ad = f"tahta_{g:03d}"; L.append(ad); t = np.concatenate([x[4] + k for x, k in zip(par, kay)]); top += len(t)
     for e, i, ty in (("p", 0, np.float32), ("n", 1, np.float32), ("uv", 2, np.float32), ("e", 3, np.uint8)): (np.concatenate([x[i] for x in par]) / (32 if e == "uv" else 1) + (0.5 if e == "uv" else 0)).astype(ty).tofile(f"{v}/{ad}_{e}.ham")
     t.astype(np.uint32).tofile(f"{v}/{ad}_t.ham")
+    if tek: TEK.update({f"{q}_{i}": w for i, x in zip(I, par) for q, w in (("p", x[0]), ("n", x[1]), ("uv", x[2]), ("e", x[3]), ("t", x[4]), ("o", x[6][0]), ("b", x[6][1]))})
     for i, x in zip(I, par): W, K, te, a0, ha, ya = x[5]; print(f"TAHTA {i + 1:2d} en {2 * W:.3f} kalin {2 * K:.3f} boy {te:.2f} toprakta {a0:.2f} hacim {ha * 1000:.1f} L (kutu {4 * W * K * te * 1000:.1f}) yarik {ya}") if i % 6 == 0 or i > 36 else None
+if tek: np.savez(tek, **TEK)  # each board by itself, with where it stands: kapak.py lays them down
 json.dump({"tahta": L}, open(v + "/parca.json", "w")); print("TAHTA bitti", len(L), "ucgen", top, round(time.time() - t0, 1), "s")

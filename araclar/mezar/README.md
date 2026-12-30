@@ -7,5 +7,6 @@ Evin arkasındaki kırk mezarın tarayıcıdaki verisi (`mezar/` klasörü) bu b
 3. **Eşyalar:** `kesek.sh` toprak keseklerini kırar, `tahta_uneven.py` tahtalara bıçak çentiklerini açar; ortak pişirici (`araclar/orman/ortak/`) `pisir.json`, `tarif.json`, `tahta3.json` ile dokularını yapar; `kurek_boya.py` küreğin pasını ve çamurunu sürer.
    **Tahtalar:** `tahta_olc.py` (Blender) kırk tahtanın yerini, eğikliğini ve çentiklerini okur, `tahta_kur.py` her birini gerçek bir kalas gibi yeniden kurar, `parca_ince.mjs` inceliklerini yazar. Dokusu `grey_wood` taramasıdır: `exr_oku.py` yüksekliğini açar, `kalas_katman.py` yığının yedinci katmanına koyar.
 4. **Yerler:** `yerles.sh` sırasıyla ipi, eşyaları, yerleri, yaprakları, tuzu ve yamacı kurar; ilk hatada durur. Resim ancak o bitince çekilir.
+5. **Kapanmış mezarlar:** `yerles.sh`'den sonra `kapat.sh`. `kapak.py` otuz dokuz çukuru, çıkan toprağın kabarmasına göre doldurur; her tahtayı ağırlığını taşıyan üç noktaya oturtur ve toprağa yatağını açar; gevşeyen ipi yere serer. `kapak_yakin.py` yakındaki ipi üç kat bükümlü yün olarak eğirir, son yığınların çevresine kıvrık kuru yapraklar serper.
 
 Bir şey yerinden oynarsa geçmiş görünüşler (`kanit/MEZAR/`) yeniden çizilip eskisiyle karşılaştırılır.

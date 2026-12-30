@@ -14,9 +14,9 @@ def yuzey(ac, zz):
     f = (ac % (2 * np.pi)) / (2 * np.pi) * NA - 0.5; i = np.floor(f).astype(int); w = f - i; g = np.clip((TEPE - zz) / DZ, 0, NZ - 1.001); j = np.floor(g).astype(int); h = g - j
     return (Z[j, i % NA] * (1 - w) + Z[j, (i + 1) % NA] * w) * (1 - h) + (Z[j + 1, i % NA] * (1 - w) + Z[j + 1, (i + 1) % NA] * w) * h
 pp, nn, uu, tt, n0, son = [], [], [], [], 0, []
-SAY = 64
-for q in range(SAY):
-    kat = q % 3; a0 = np.radians(q * 360 / SAY * 1.0 + rng.uniform(-4, 4) + 90); arka = np.sin(a0); boy = rng.uniform(0.62, 0.86) + 0.16 * max(arka, 0) + (0.10 if rng.random() < 0.2 else 0); en = rng.uniform(0.022, 0.036) * (1.15 if arka > 0 else 0.9); j = J[(q * 5 + 1) % len(J)]; v0 = rng.uniform(0.02, 0.22)
+SAY, ARKADA = 64, 14  # round the head; and more down the middle of her back, where nothing but hair may show
+for q in range(SAY + ARKADA):
+    kat = q % 3; a0 = np.radians(q * 360 / SAY + rng.uniform(-4, 4) + 90 if q < SAY else 90 + (q - SAY - (ARKADA - 1) / 2) * 8 + rng.uniform(-2, 2)); arka = np.sin(a0); boy = rng.uniform(0.62, 0.86) + 0.16 * max(arka, 0) + (0.10 if rng.random() < 0.2 else 0); en = rng.uniform(0.022, 0.036) * (1.15 if arka > 0 else 0.9); j = J[(q * 5 + 1) % len(J)]; v0 = rng.uniform(0.02, 0.22)
     nu, nv = 6, 56; us, vs = np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1); faz = rng.uniform(0, 6.28, 4)
     # its way down: over the crown, then along the hanging outline; measured along itself, so that the photograph is not stretched
     zz = np.concatenate([[TEPE], TEPE - DZ * np.arange(1, NZ - 2)]); rr = yuzey(np.full(len(zz), a0), zz); rr[0] = 0.0; yol = np.r_[0, np.cumsum(np.hypot(np.diff(zz), np.diff(rr)))]; L = 0.012 + vs * boy; za = np.interp(L, yol, zz); ra = np.interp(L, yol, rr)
@@ -29,4 +29,4 @@ for q in range(SAY):
     n0 += k.size; pp.append(P.reshape(-1, 3)); nn.append(dn.reshape(-1, 3)); uu.append(U.reshape(-1, 2)); tt.append(T); son.append(za[-1])
 D = tuple(np.concatenate(q) for q in (pp, nn, uu, tt)); H.paketle("kadin_sac", [D], [0.0]); Y = json.load(open(OUT + "yerler.json")); Y["kadin_sac"] = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -50]]; json.dump(Y, open(OUT + "yerler.json", "w"))
 p = D[0]; g = np.clip(np.round((TEPE - p[:, 2]) / DZ).astype(int), 0, NZ - 1); a = np.floor((np.arctan2(p[:, 1] - AY, p[:, 0] - AX) % (2 * np.pi)) / (2 * np.pi) * NA).astype(int) % NA; f = (np.hypot(p[:, 0] - AX, p[:, 1] - AY) - R[g, a]) * 1000; f = f[p[:, 2] < TEPE - 0.02]
-print("KADIN SACI", SAY, "tutam; uclar z", np.percentile(son, [0, 50, 100]).round(2), "| kumastan uzaklik mm %1/50/99", np.percentile(f, [1, 50, 99]).round(1), "| kutu", p.min(0).round(2), p.max(0).round(2))
+print("KADIN SACI", SAY + ARKADA, "tutam; uclar z", np.percentile(son, [0, 50, 100]).round(2), "| kumastan uzaklik mm %1/50/99", np.percentile(f, [1, 50, 99]).round(1), "| kutu", p.min(0).round(2), p.max(0).round(2))

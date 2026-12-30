@@ -28,6 +28,8 @@ export interface An {
   alevde?: number;
   elkis?: number;                                               // how much of its light his lantern lays on his own hand and sleeve: under its cap they stand in half shade (default 1)
   yaprakta?: number;                                            // how strongly the bright fog shines through leaves and thin cloth at this place (default 1)
+  cekirdek?: number;                                            // within how many metres of the far lantern the fog's glow and the lit grass grow no brighter (default 0): or they wash the lantern itself away
+  mat?: number;                                                 // how dull the wet mud between the puddles is at this place (0 to 1, default 0)
   alisir?: number;                                              // square metres: how far his eye has settled to what his own lantern lights at arm's length, so that the wood behind it is not lost
   yigin?: number;                                               // how thick the bank of fog stands round that lantern: 1, thinner when he is close to it
   obur?: { x: number; y: number; yigin: number };              // the second bank: where that lantern has just been, or is about to be
@@ -40,7 +42,7 @@ const YAKINDA = 45;  // metres: as far as the trees stand there in the flesh; be
 const ESINTI = sayi('esinti', 1.8), GOKTE = ayar('gokte', 0.5);
 const OTTA = ayar('otardi', 13), EGRELTIDE = ayar('egreltiardi', 18), CAPUTTA = ayar('caputardi', 8), GOVDEDE = ayar('govdeardi', 5);  // how much of the bright fog behind them shines through thin leaves, through thin rags
 const parlaklik = (v: Vector3): number => 0.3 * v.x + 0.6 * v.y + 0.1 * v.z;
-const agac = (kabuk: string, gecis: [number, number], ton: Uc): [Bicim, Bicim] => [{ tur: 'govde', kabuk, gecis, ton, ardi: GOVDEDE, esner: 0.0006, kadar: YAKINDA, esik: 6 }, { tur: 'igne', kabuk, cift: true, esner: 0.0006, kadar: YAKINDA, esik: 3 }];
+const agac = (kabuk: string, gecis: [number, number], ton: Uc): [Bicim, Bicim] => [{ tur: 'govde', kabuk, gecis, ton, ardi: GOVDEDE, esner: 0.0006, kadar: YAKINDA, esik: 3 }, { tur: 'igne', kabuk, cift: true, esner: 0.0006, kadar: YAKINDA, esik: 3 }];
 const AGAC = { cam_a: agac('cam', [1.47, 2.0], [0.8, 0.8, 0.8]), cam_b: agac('cam', [1.25, 1.7], [0.8, 0.8, 0.8]), cam_c: agac('cam', [1.73, 2.39], [0.8, 0.8, 0.8]), goknar_a: agac('goknar', [1.46, 2.0], [0.8, 0.8, 0.8]), goknar_c: agac('goknar', [1.47, 2.48], [0.8, 0.8, 0.8]) };
 /** What grows and lies on the ground: every family is cut out of one sheet of photographs (araclar: ot_ham.py). */
 const otlar = (aile: string, kac: number, b: Bicim): [string, Bicim][] => Array.from({ length: kac }, (_, k) => [`${aile}_${k}`, { tur: 'igne', kabuk: aile, cift: true, esner: 0, ezilir: aile === 'ot' || aile === 'cim' || aile === 'cali', ...(aile === 'ot' || aile === 'cim' || aile === 'cali' ? { ardi: OTTA } : {}), ...b }]);
@@ -52,11 +54,15 @@ const DILEK: Record<string, Bicim> = { iz_bez: { tur: 'igne', kabuk: 'keten', ci
 const OLU: Bicim = { cift: true, nemli: 0.55, ton: [0.78, 0.80, 0.80] };
 const DUZGUN = ayar('kefenduz', 0.6), SOLGUN = ayar('solgun', 0.8);  // how soft the shrouds' folds lie, how far their baked dark is lifted
 const kefenli = (canli: Uc): Bicim => ({ ...OLU, nemli: 0.55, islak: 1, canli, dokuma: 0.42, duzgun: DUZGUN, solgun: SOLGUN, sarar: 0.25, ton: [0.86, 0.92, 1.0] });
+/** Shrouds whose skin has been made linen already (araclar/orman/olu/kefen_leke.py): stained, damp and evenly lit, so little is left to be done to them here. */
+const ketenli = (canli: Uc): Bicim => ({ ...kefenli(canli), nemli: 0.3, solgun: ayar('ketensolgun', 0.15), kendirengi: ayar('kendirengi', 0.7), ton: [1.0, 1.04, 1.12] });
 /** The washed dead; `_es` is the same body as in a mirror, so that no two in a company are alike. */
-const KEFENLILER: Record<string, Bicim> = { olu_iri: kefenli(BOYUN.iri), olu_kadin: { ...kefenli(BOYUN.kadin), ton: [0.74, 0.79, 0.86] }, olu_kambur: { ...kefenli(BOYUN.kambur), nemli: 0.12, ton: [1.05, 1.22, 1.46] }, olu_bagli: kefenli(BOYUN.bagli), olu_nine: { ...kefenli(BOYUN.nine), nemli: 0.3, ton: [1.15, 1.12, 1.08] } };
+const KEFENLILER: Record<string, Bicim> = { olu_iri: ketenli(BOYUN.iri), olu_kadin: { ...kefenli(BOYUN.kadin), ton: [0.74, 0.79, 0.86] }, olu_kambur: ketenli(BOYUN.kambur), olu_bagli: ketenli(BOYUN.bagli), olu_nine: ketenli(BOYUN.nine) };
 export const OLULER = Object.keys(KEFENLILER);
 /** The one who comes after him (izleyen.ts), and which of her kind's sixteen places is kept for her. */
 export const IZLEYEN = ['olu_kadin', 15] as const;
+/** The one of the dead he can walk right up to, with what is her own: she stands where her place was measured for her. */
+const YAKINLAR: ReadonlySet<string> = new Set(['olu_yakin', 'olu_bas', 'olu_sac', 'olu_ip']);
 /** The covered woman once more, for the one who stands within reach: her head is a thing of its own, so finely made that it may be looked at closely (bas_yap.py, yakin_yap.py). */
 const BURULUR: Burulur = [0.9955, 1.050, 0.060];  // between the cord and the mouth
 const YAKINKI: Record<string, Bicim> = {
@@ -90,6 +96,8 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
     const u = Math.min(Math.max((x - Y.kose[0]) / Y.adim, 0), Y.en - 1.001), v = Math.min(Math.max((y - Y.kose[1]) / Y.adim, 0), Y.boy - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, z = (p: number, q: number): number => yuk[q * Y.en + p]! / 1000;
     return (z(i, j) * (1 - a) + z(i + 1, j) * a) * (1 - b) + (z(i, j + 1) * (1 - a) + z(i + 1, j + 1) * a) * b;
   };
+  /** How deep a hem that is 0.26 m wide has to sink into sloping ground so that it hangs free on no side: two centimetres at least, five at most (over the edge of a rut the cloth hangs down). */
+  const batar = (x: number, y: number): number => { const z = yerden(x, y); let d = 0.02; for (let i = 0; i < 8; i++) d = Math.max(d, z - yerden(x + 0.26 * Math.cos(i * Math.PI / 4), y + 0.26 * Math.sin(i * Math.PI / 4))); return Math.min(d, 0.05); };
   const cizgi = cizgiKur(zemin.C, zemin.T, zemin.her), { yolda } = cizgi;
 
   // the flames are laid over the finished light, wherever nothing stands before them
@@ -103,7 +111,7 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
   birak(uzakFener, 1, 0, 60, 0);
   /** One of the dead stands there, looking that way (radians from +x). */
   const nerede_ = new Map<string, Vector3>(), kipirdadi = (q: Vector3): void => { aydan.eskit(q, 1.3); for (const f of fenerler) if (f.yer.value.distanceTo(q) < 7) f.eskit(); };  // where each of them stands, and what light must be looked at anew when one has moved
-  const dursun = (ad: string, hangi: number, x: number, y: number, bakar: number, boy = 1): void => { if (ad === 'olu_yakin') for (const o of ['olu_bas', 'olu_sac', 'olu_ip']) dursun(o, hangi, x, y, bakar, boy); if (ad === IZLEYEN[0] && hangi === IZLEYEN[1]) dursun('kadin_sac', 0, x, y, bakar, boy); esya.koy(ad, hangi, M.makeRotationZ(bakar + Math.PI / 2).scale(sag.set(ad.endsWith('_es') ? -boy : boy, boy, boy)).setPosition(x, y, yerden(x, y) - 0.02)); esya.ezen[2]!.value.set(x, y, 0.42); zemin.basan.value.set(x, y, 0.36 * boy);
+  const dursun = (ad: string, hangi: number, x: number, y: number, bakar: number, boy = 1): void => { if (ad === 'olu_yakin') for (const o of YAKINLAR) if (o !== ad) dursun(o, hangi, x, y, bakar, boy); if (ad === IZLEYEN[0] && hangi === IZLEYEN[1]) dursun('kadin_sac', 0, x, y, bakar, boy); esya.koy(ad, hangi, M.makeRotationZ(bakar + Math.PI / 2).scale(sag.set(ad.endsWith('_es') ? -boy : boy, boy, boy)).setPosition(x, y, yerden(x, y) - (YAKINLAR.has(ad) ? 0.02 : batar(x, y)))); esya.ezen[2]!.value.set(x, y, 0.42); zemin.basan.value.set(x, y, 0.36 * boy);
     const eski_ = nerede_.get(`${ad}${hangi}`), simdi = new Vector3(x, y, yerden(x, y) + 0.95 * boy); if (eski_) kipirdadi(eski_); kipirdadi(simdi); nerede_.set(`${ad}${hangi}`, simdi);
   };
   /** A whole company of them stands on the road; none (an empty list) sends them away. */
@@ -133,8 +141,9 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
     poz.value = a.poz; onceki.value = cizim.hedef('isik').texture;
     cizim.bak({ yer: a.yer, sag, yukari, arka: a.arka, ax: a.ax, ay: a.ay }); sis.dur(a.yer, a.adim, a.pay, a.boy, a.salinim); sis.ilerle(24 + esinti * t, k, 24 + t);
     const far = (isik.renk.value as Vector3).fromArray(yanis(t, ampul, a.volt, a.sonuk)).multiplyScalar(farla);
-    isik.gece.value = a.gece; fener.yan(a.watt, t); uzakFener.yan(a.uzakta, t + 3.7); fener.kare.value = uzakFener.kare.value = kare;
-    sis.alevde.value = a.alevde ?? ALEVDE; sis.yigin.value = a.yigin ?? 1; if (a.obur) sis.obur.value.set(a.obur.x, a.obur.y, a.obur.yigin); sis.alisir.value = a.alisir ?? 0; sis.elkis.value = a.elkis ?? 1; sis.yaprakta.value = a.yaprakta ?? 1; sis.renkler.value.set(parlaklik(far), parlaklik(gece) * a.gece, parlaklik(fener.renk.value as Vector3));
+    isik.gece.value = a.gece; fener.yan(a.watt, t); uzakFener.yan(a.uzakta, t + 3.7); uzakFener.tavan.value = 15000; fener.kare.value = uzakFener.kare.value = kare;
+    sis.alevde.value = a.alevde ?? ALEVDE; sis.yigin.value = a.yigin ?? 1; if (a.obur) sis.obur.value.set(a.obur.x, a.obur.y, a.obur.yigin); sis.alisir.value = a.alisir ?? 0; sis.elkis.value = a.elkis ?? 1; sis.yaprakta.value = a.yaprakta ?? 1; isik.mat.value = a.mat ?? 0; sis.cekirdek.value = a.cekirdek ?? 0; sis.renkler.value.set(parlaklik(far), parlaklik(gece) * a.gece, parlaklik(fener.renk.value as Vector3));
+    [...nerede_.values()].map((q) => [q.distanceTo(a.yer), q] as const).toSorted((q, w) => q[0] - w[0]).slice(0, isik.ayakta.length).forEach(([, q], i) => { isik.ayakta[i]!.value.set(q.x, q.y, yerden(q.x, q.y), 0.38); });
     for (const f of fenerler) f.alev.renderOrder = -a.yer.distanceTo(f.yer.value);  // the nearer flame over the farther
     cizer.info.reset(); sis.hazirla(cizer, k === 0 || eski);
     if (k === 0 || eski) { esya.sec('golge', golgeler, golge.kamera, golge.boy * 2); golge.ciz(cizer, golgeler); }

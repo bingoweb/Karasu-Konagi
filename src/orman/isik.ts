@@ -1,5 +1,5 @@
 // The light of the forest road on whatever stands there: the headlight he has left behind him, with the shadows of all that stands in it; the moon through the crowns; two lanterns; and what the water in the ruts mirrors.
-import { Vector3 } from 'three/webgpu';
+import { Vector3, Vector4 } from 'three/webgpu';
 import { ayar, sordu } from '../goruntu/deneme.ts';
 import { Fn, If, abs, cameraPosition, clamp, dot, exp, exp2, float, floor, fract, interleavedGradientNoise, length, log2, max, mix, normalize, pow, reflect, screenCoordinate, select, sin, smoothstep, sqrt, uniform, vec2, vec3, vec4 } from '../goruntu/tsl.ts';
 import { AY_RENK, GECE_RENK, suyunAynasi, yansit, type Yuzey } from '../kiyi/isik.ts';
@@ -7,9 +7,12 @@ import type { Sahne } from '../kiyi/sis.ts';
 import { sayisi, yaprakKur } from '../goruntu/yaprak.ts';
 
 const GLASS = 0.07, YANKI = ayar('yanki', 0.075), GOK = ayar('gok', 0.10), CEVRE = ayar('cevre', 1), DALGA = ayar('dalga', 0.008), GOLGELI = ayar('golgeli', 1), AYNADA = ayar('aynada', 1), AYNASI = ayar('aynasi', 0.75), GOVDEDE = ayar('govdede', 0.45), DIBI = ayar('dibi', 0.17), SISTE = ayar('fenersis', 0.10);  // the radius of the headlight's glass; the share of a flame's light that comes back from round about; the sky over the wood; the fog's glow; how softly the light falls right at a lantern's foot, where the flame is no point (m²); what the fog takes of it on every metre
+const DIPTE = ayar('dipte', 0.25), DIBINDE = 6;  // so much of the sky still reaches the ground at the hem of one of the dead; for so many of them it is reckoned
 
 /** onceki: the last picture in the light of the scene, with how far one saw in it: what lies in the water is looked up there. */
 export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) => any; ay: (p: any, n: any) => any }, fenerler: readonly any[], onceki: any) {
+  const mat = uniform(0) as any;  // how dull the wet mud between the puddles is at this place (0 to 1): seen against a lamp every crumb of it would shine like foil
+  const ayakta = Array.from({ length: DIBINDE }, () => uniform(new Vector4(4000, 4000, 0, 0.3)) as any);  // the nearest of those who stand here: where their feet are, and how wide the hem is
   const lamba = sis.lamba as Vector3, aya = new Vector3(...(sahne.ay as [number, number, number])).normalize(), renk = uniform(new Vector3(...(sahne.lamba.renk as [number, number, number]))), gece = uniform(1), kare = uniform(0), camTavan = uniform(6e4);
   const uzaklik = (p: any): any => log2(length(cameraPosition.sub(p)));
   /** What one sees from p along r, as far as it is in the last picture: the way is followed in ever longer steps until it runs behind something. Where nothing is met, what lies that way at the end. */
@@ -44,7 +47,7 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     if (y.ardi) kalan.addAssign(Y.renk.mul(vec3(...AY_RENK)).mul(s.y).mul(y.ardi).mul(sis.yaprakta).mul(smoothstep(0.46, 0.06, v.z).mul(0.88).add(0.12)).mul(mix(float(0.35), float(1), pow(dot(v.xy, vec2(aya.x / Math.hypot(aya.x, aya.y), aya.y / Math.hypot(aya.x, aya.y))).mul(-0.5).add(0.5).max(0), 2))).mul(mix(float(0.40), float(1.15), pow(float(1).sub(abs(dot(n, v))).max(0), 2))));
     const yakinda = vec3(0).toVar();
     if (!y.fenersiz) for (const [i, f] of fenerler.entries()) {
-      const fr = p.sub(f.yer).toVar(), f2 = dot(fr, fr).add(1e-4).toVar(), fd = sqrt(f2).toVar(), fl = fr.div(fd).negate().toVar(), bu = vec3(0).toVar(), guc = max(f.guc.mul(4 * Math.PI).div(f2.add(y.yakin ? y.yakin ** 2 : DIBI).add(i ? 0 : sis.alisir)).mul(exp(fd.mul(SISTE).negate())).sub(0.004), 0).toVar();
+      const fr = p.sub(f.yer).toVar(), f2 = dot(fr, fr).add(1e-4).toVar(), fd = sqrt(f2).toVar(), fl = fr.div(fd).negate().toVar(), bu = vec3(0).toVar(), guc = max(f.guc.mul(4 * Math.PI).div(f2.add(y.yakin ? y.yakin ** 2 : DIBI).add(i ? sis.cekirdek.mul(sis.cekirdek).mul(1.5) : sis.alisir)).mul(exp(fd.mul(SISTE).negate())).sub(0.004), 0).toVar();
       bu.addAssign(Y.renk.mul(YANKI.div(Math.PI)).mul(max(f.guc.mul(4 * Math.PI).div(f2.add(0.25)).sub(0.004), 0)).mul(max(dot(n, fl).mul(0.66).add(0.34), 0.03)).mul(acik));
       if (y.dolgu && !i) bu.addAssign(Y.renk.mul(y.dolgu / Math.PI).mul(sis.elkis.mul(sis.elkis)).mul(max(f.guc.mul(4 * Math.PI).div(f2.add(0.12)).sub(0.004), 0)).mul(pow(max(dot(n, v).mul(0.75).add(0.25), 0), 1.5)).mul(acik));
       If(guc.greaterThan(0).and(gecer.or(dot(duz, fl).greaterThan(sari.negate().sub(0.08)))), () => {
@@ -79,9 +82,11 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     if (ILERI || y.hemen || y.su || y.nd || y.far || y.ay || y.yone || y.yakin || y.soner || y.dolgu || y.isilti || y.fenersiz || y.kat) return isikla(y);
     return yazdir(y, float(turu(y)), y.ardi ? floor(clamp(float(y.ardi).mul(ARDI), 0, 30).add(interleavedGradientNoise(screenCoordinate.xy.add(kare.mul(5.588238))))) : float(0), y.gok ?? float(1));
   };
+  /** Under each of the dead who stand nearest to him the ground is dark: their hems keep the sky off it. */
+  const dip = (p: any): any => ayakta.reduce((o, a) => o.mul(mix(DIPTE, float(1), max(smoothstep(0.7, 2.1, length(p.xy.sub(a.xy)).div(a.w)), smoothstep(0.12, 0.45, abs(p.z.sub(a.z)))))), float(1) as any);
   const sonra = okuyan(({ p, L, tur: t, n, duz, renk: renk_, puruz, f0, ucte, dortte }, goz) => {
     const yerde = t.w.greaterThan(0.5).toVar(), yolda = t.w.greaterThan(1.5).toVar(), su = select(yerde, floor(dortte).div(15), 0).toVar();
-    return isikla({ p, n, duz, renk: renk_, puruz, f0, gok: select(yerde, fract(dortte).div(0.97), dortte), ardi: select(yerde, 0, ucte.div(ARDI)), gecir: select(yerde, 0, t.x), egik: t.y, sarar: t.z, kat: float(0), su, far: select(yolda, ucte.div(30), 1), ay: select(yolda, mix(float(1).sub(t.x), float(1), smoothstep(0.92, 1, su)), select(yerde, ucte.div(30), 1)) }, goz, L);
+    return isikla({ p, n, duz, renk: renk_, puruz, f0, gok: select(yerde, fract(dortte).div(0.97), dortte).mul(dip(p)), ardi: select(yerde, 0, ucte.div(ARDI)), gecir: select(yerde, 0, t.x), egik: t.y, sarar: t.z, kat: float(0), su, far: select(yolda, ucte.div(30), 1), ay: select(yolda, mix(float(1).sub(t.x), float(1), smoothstep(0.92, 1, su)), select(yerde, ucte.div(30), 1)) }, goz, L);
   });
   /** What a thing's shader gives, with the sheets beside it. */
   const cikti = (isigi: any): any => (ILERI ? isigi : yapraga(isigi));
@@ -93,5 +98,5 @@ export function isikKur(sahne: Sahne, sis: any, golge: { far: (p: any, n: any) =
     return ustte.mul(a.renk).add(renk_.mul(beyaz).mul(mix(float(1), float(0.12), metal))).mul(yanar).mul(GOVDEDE);
   };
   const cam = (p: any): any => vec4(0, 0, 0, uzaklik(p));  // the burning glass of the headlight lies behind him, out of sight
-  return { fenerler, boya, yere, cikti, ...(ILERI ? {} : { sonra }), uzaklik, kendinde, cam, camTavan, yanar: fenerler[0].yanar, lamba, renk, gece, kare };
+  return { fenerler, ayakta, mat, boya, yere, cikti, ...(ILERI ? {} : { sonra }), uzaklik, kendinde, cam, camTavan, yanar: fenerler[0].yanar, lamba, renk, gece, kare };
 }

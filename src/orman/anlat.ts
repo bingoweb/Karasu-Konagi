@@ -11,7 +11,7 @@ export function anlatKur(cizgi: Cizgi, yerden: (x: number, y: number) => number)
   const baslik = cizgi.nerede(...BASLIK), durum: Girdiler['durum'] = { ileri: 0, yan: 0, egil: false, hizli: false };
   const DURUSLAR: Durus[] = [
     { s: 16, sn: 2, bak: [26, 0, 1.2] }, { s: 35.6, sn: 4.5, bak: [39.2, -1.9, 1.0], once: 3 }, { s: 40.4, sn: 4, bak: [38.4, -1.95, 1.1] }, { s: 48.3, sn: 6.4, bak: [51, -0.32, 1.45], once: 5 }, { s: 48.35, sn: 1.6, bak: [49.4, -6, 1.2] }, { s: 48.4, sn: 1.2, bak: [56, 0, 1.3] },
-    { s: baslik[0] - 1.5, sn: 3, bak: [...baslik, 1.5], once: 3 }, { s: 77, sn: 5, bak: [78.3, 7.6, 0.6], once: 2.5 }, { s: 93.2, sn: 5, bak: [84.6, 0.1, 1.2] },
+    { s: baslik[0] - 1.5, sn: 3, bak: [...baslik, 1.5], once: 3 }, { s: 77, sn: 5, bak: [78.3, 7.6, 0.6], once: 2.5 }, { s: 93.2, sn: 5, bak: [84.6, 0, 1.2] },
   ];
   const SOLDAN: Yer[] = [[16, -0.55], [28, 0], [40, 0.1], [49, 0.62], [52.5, 0.62], [55, 0.2], [baslik[0] - 1.5, baslik[1]], [baslik[0], baslik[1] - 0.75], [baslik[0] + 1.5, 0], [74, 0.8], [80, 0.8], [88, 0.05]];
   const sol = (s: number): number => { const i = SOLDAN.findIndex(([a]) => a > s), a = SOLDAN[Math.max(i - 1, 0)]!, b = SOLDAN[i < 0 ? SOLDAN.length - 1 : i]!; return i < 1 ? (i ? SOLDAN.at(-1)![1] : a[1]) : a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]); };

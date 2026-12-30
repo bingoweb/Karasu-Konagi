@@ -93,7 +93,7 @@ export async function zeminKur(isik: any, v: string) {
     // shallow water stands in the lowest places of the wet mud as well
     const orta = smoothstep(0.44, 0.26, abs(u)).toVar();  // the crown between the ruts: no wheel presses it, litter lies there and dulls it
     const golcuk = smoothstep(0.62, 0.9, islak).mul(smoothstep(0.42, 0.22, boyu)).mul(smoothstep(0.93, 0.985, duz.z)).mul(orta.mul(-0.9).add(0.9)).mul(iz.ic.oneMinus()).toVar(), ortulu = max(max(su, golcuk), iz.su).toVar();
-    const puruz = mix(kuru.mul(mix(float(1), PARLAK, islak.mul(orta.mul(-ORTADA).add(1)))).mul(icmis.mul(-0.35).add(1)).max(basik.mul(SIKTA)), float(0.06), ortulu).clamp(0.05, 1), n = egil(yatik, egim, KABARIK.mul(float(1).sub(ortulu.mul(0.8))));
+    const puruz = mix(kuru.mul(mix(float(1), PARLAK, islak.mul(orta.mul(-ORTADA).add(1)))).mul(icmis.mul(-0.35).add(1)).max(basik.mul(SIKTA)).add(isik.mat.mul(0.5)), float(0.06), ortulu).clamp(0.05, 1), n = egil(yatik, egim, KABARIK.mul(isik.mat.mul(-0.4).add(1)).mul(float(1).sub(ortulu.mul(0.8))));
     renk.assign(mix(renk, ton(yaprak.renk, 0.7).mul(vec3(0.24, 0.20, 0.16)).mul(KOYU), yuzen)); egim.assign(mix(egim, yaprak.egim.mul(0.6), yuzen));
     renk.mulAssign(mix(vec3(1), vec3(0.62, 0.60, 0.56), icmis)).mulAssign(mix(vec3(1), vec3(0.42, 0.40, 0.34).mul(derin.mul(-26).exp()), ortulu));
     renk.mulAssign(iz.golge.mul(0.8).add(0.2)).mulAssign(altinda.mul(0.6).add(0.4));

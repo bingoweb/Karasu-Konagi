@@ -1,0 +1,33 @@
+import type { Duran } from './oluler.ts';
+
+/** Those who stand beside the trunks along the road, few and far off at first, more and nearer toward the crowd; all with their backs to him. Chosen by araclar/orman/dikilen.py. */
+export const DIKILENLER: Duran[] = [
+  ['olu_kambur', 41.00, -13.15, -0.12, 1.028],
+  ['olu_kadin', 45.26, 10.41, 0.08, 1.01],
+  ['olu_kadin_es', 48.37, 22.73, 0.19, 0.970],
+  ['olu_bagli_es', 52.35, -12.69, -0.03, 1.026],
+  ['olu_nine', 61.68, -14.90, 0.34, 1.008],
+  ['olu_iri', 74.65, -7.14, 0.45, 1.046],
+  ['olu_kadin', 78.09, -4.53, 0.55, 0.987],
+  ['olu_kambur', 78, -11.6, -0.37, 1.02],
+  ['olu_bagli', 82.38, 4.22, 0.51, 1.038],
+  ['olu_kadin', 82.63, 13.13, -0.55, 0.978],
+  ['olu_kambur_es', 83.24, -14.12, 0.21, 1.015],
+  ['olu_nine_es', 85.7, -3.45, 0.13, 1.003],
+  ['olu_nine', 86.65, 10.57, 0.17, 0.941],
+  ['olu_kambur', 87.06, 3.46, 0.06, 1.000],
+  ['olu_iri', 92.42, 12.78, 0.19, 0.979],
+  ['olu_kadin_es', 93.31, -13.00, 0.05, 1.000],
+  ['olu_nine_es', 93.68, -8.61, -0.18, 1.038],
+  ['olu_iri_es', 95.82, -9.20, -0.06, 0.993],
+  ['olu_bagli', 96.86, 8.39, -0.15, 0.991],
+  ['olu_kambur_es', 97.82, 10.73, -0.31, 1.030],
+  ['olu_bagli_es', 99.89, -10.50, 0.01, 1.019],
+  ['olu_kambur', 100.19, 11.44, 0.55, 1.028],
+  ['olu_kadin', 101.74, -6.36, -0.20, 0.953],
+  ['olu_nine_es', 102.68, 10.83, -0.13, 1.047],
+  ['olu_bagli', 103.76, -10.31, 0.44, 0.948],
+  ['olu_iri_es', 106.25, -8.19, 0.00, 1.060],
+  ['olu_nine', 110.13, -5.32, -0.05, 1.036],
+  ['olu_bagli_es', 110.86, 11.07, 0.46, 0.950],
+];

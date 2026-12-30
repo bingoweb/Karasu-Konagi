@@ -10,6 +10,8 @@ import { anlatKur } from './anlat.ts';
 import { yoluGez } from './gezdir.ts';
 import { ALEVDE } from './sis.ts';
 import { IZLEYEN, OLULER, yoluKur, type An } from './kur.ts';
+import { DIKILENLER } from './dikilenler.ts';
+import { donenlerKur } from './izleyen.ts';
 import { KALABALIK } from './oluler.ts';
 
 type Uc = [number, number, number];
@@ -28,7 +30,7 @@ function anKur(yurudu = 0): An {
     yer.set(x, y, K.yerden(x, y) + s[2]!); bak.set(q.x, q.y, K.yerden(q.x, q.y) + s[4]!); mercek = s[5] ?? 24;
   }
   const ax = 18 / mercek, sonuk = (soru('sonuk') ?? '').split(',').filter(Boolean).map((v) => v.split('-').map(Number)) as Sonuk;
-  return { yer, arka: yer.clone().sub(bak).normalize(), ax, ay: ax * boy / en, boy: GOZ_BOYU, adim: 0, pay: 0, salinim: 0, poz: sayi('poz', 0), watt: sayi('fener', 85), volt: sayi('volt', 1), sonuk, gece: sayi('gece', 0.65), uzakta: sayi('uzakta', 85), alevde: sayi('alevde', ALEVDE), yigin: sayi('yigin', 1), alisir: sayi('alisir', 0), elkis: sayi('elkis', 1), yaprakta: sayi('yaprakta', 1) };
+  return { yer, arka: yer.clone().sub(bak).normalize(), ax, ay: ax * boy / en, boy: GOZ_BOYU, adim: 0, pay: 0, salinim: 0, poz: sayi('poz', 0), watt: sayi('fener', 85), volt: sayi('volt', 1), sonuk, gece: sayi('gece', 0.65), uzakta: sayi('uzakta', 85), alevde: sayi('alevde', ALEVDE), yigin: sayi('yigin', 1), alisir: sayi('alisir', 0), elkis: sayi('elkis', 1), yaprakta: sayi('yaprakta', 1), mat: sayi('mat', 0), cekirdek: sayi('cekirdek', 0) };
 }
 const an = anKur();
 const tutusu = (): Tutus | null => (sordu('elde') ? (soru('elde') || '0.22,0.53,0.50').split(',').map(Number) as unknown as Tutus : null);
@@ -40,7 +42,8 @@ function ileride(): void {
   const [once, sol, onde, yana] = (sayilar('ileride') ?? [18, 0.3, 1.6, -0.25]) as [number, number, number, number], s = K.cizgi.enyakin(an.yer.x, an.yer.y) + once, p = K.yolda(s), q = K.yolda(s - onde);
   K.birak(K.uzakFener, 1, p.x - p.ty * sol, p.y + p.tx * sol, 0.7); for (const ad of [...OLULER, 'olu_yakin']) if (ad !== (soru('kim') ?? 'olu_iri')) K.dursun(ad, 0, 4000, 4000, 0); K.dursun(soru('kim') ?? 'olu_iri', 0, q.x - q.ty * yana, q.y + q.tx * yana, Math.atan2(q.ty, q.tx)); K.baksin(q.x - q.ty * yana, q.y + q.tx * yana, sayi('bas', 0));
   const oteki = sayilar('oteki'); if (oteki) K.birak(K.uzakFener, 1, oteki[0]!, oteki[1]!, oteki[2] ?? 0.7);  // the other lantern has left the road: x, y, turn
-  K.diz(sordu('kalabalik') ? KALABALIK : []); if (sordu('kalabalik')) K.dursun(soru('kim') ?? 'olu_iri', 0, 4000, 4000, 0);
+  K.diz([...(sordu('issiz') ? [] : DIKILENLER), ...(sordu('kalabalik') ? KALABALIK : [])]); if (sordu('kalabalik')) K.dursun(soru('kim') ?? 'olu_iri', 0, 4000, 4000, 0);
+  if (sordu('sirt')) for (const o of donenlerKur(K.cizgi, DIKILENLER).hepsi) K.dursun(o.ad, o.hangi, o.x, o.y, Math.atan2(o.y - an.yer.y, o.x - an.yer.x) + o.donuk, o.boy);  // he has passed them: all have turned their backs to him
   const gelen = sayilar('gelen') ?? [4000, 4000]; K.dursun(...IZLEYEN, gelen[0]!, gelen[1]!, gelen[2] ?? 0);  // the one who comes after him: x, y, where she looks
   const olu = sayilar('olu'); if (olu) { K.dursun(soru('kim') ?? 'olu_iri', 0, olu[0]!, olu[1]!, olu[2] ?? 0, olu[3] ?? 1); K.baksin(olu[0]!, olu[1]!, sayi('bas', 0)); }  // or free in the wood: x, y, where he looks
 }
@@ -75,7 +78,7 @@ pencere.oku = async (hangi: string, noktalar: [number, number][], r = 4): Promis
 };
 pencere.ic = { cizer, K };
 pencere.bakisi = (sorgu: string): string[] => {
-  const kalan = yenidenSor(sorgu, ['goz', 's', 'an', 'poz', 'fener', 'elde', 'yerde', 'gece', 'ampul', 'sonuk', 'volt', 'kendisiz', 'far', 'esinti', 'uzakta', 'ileride', 'oteki', 'gelen', 'olu', 'kalabalik', 'kim', 'bas', 'alevde', 'yigin', 'alisir', 'elkis', 'yaprakta', 'salincak']);
+  const kalan = yenidenSor(sorgu, ['goz', 's', 'an', 'poz', 'fener', 'elde', 'yerde', 'gece', 'ampul', 'sonuk', 'volt', 'kendisiz', 'far', 'esinti', 'uzakta', 'ileride', 'oteki', 'gelen', 'issiz', 'sirt', 'olu', 'kalabalik', 'kim', 'bas', 'alevde', 'yigin', 'alisir', 'elkis', 'mat', 'cekirdek', 'yaprakta', 'salincak']);
   Object.assign(an, anKur()); ELDE = tutusu(); YERDE = sayilar('yerde'); dur = sordu('an') ? sayi('an', 0) : null; baslangic = performance.now();
   K.kol.goster(false); K.golgesi.value = 0; K.tasinan.yakin.value = 0; ileride(); if (YERDE) elde.dursun(YERDE); K.yeniden(); durum.kare = '0';
   return kalan;

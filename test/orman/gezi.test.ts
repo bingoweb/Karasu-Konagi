@@ -9,7 +9,7 @@ for (let i = 0; i < N; i++) { T.push([Math.cos(aci(i)), Math.sin(aci(i))]); if (
 const cizgi = cizgiKur(C, T, HER), ADIM = 1 / 30;
 
 function yuruyen(s = ILK_METRE, sol = ILK_SOL) {
-  const olaylar: string[] = [], giden: string[] = [], bas: number[] = [], yol = yolKur(cizgi, { durak: () => { olaylar.push('durak'); }, kalk: (o) => { giden.push(o.ad); }, bas: (_y, a) => { bas.push(a); }, ses: (ne) => { olaylar.push(ne); } }), yer = { s, sol };
+  const olaylar: string[] = [], giden: string[] = [], bas: number[] = [], yakilan: number[] = [], yol = yolKur(cizgi, { durak: () => { olaylar.push('durak'); }, fener: ([m]) => { yakilan.push(m); }, kalk: (o) => { giden.push(o.ad); }, bas: (_y, a) => { bas.push(a); }, ses: (ne) => { olaylar.push(ne); } }), yer = { s, sol };
   let t = 0, bitti = false;
   const bir = (hiz: number, donuk = 0): { fener: number; bos: number } => {
     t += ADIM; yer.s += hiz * ADIM;
@@ -20,7 +20,7 @@ function yuruyen(s = ILK_METRE, sol = ILK_SOL) {
     bitti ||= yol.simdi(t, p.x, p.y, Math.cos(k), Math.sin(k)).bitti;
     return { fener: Math.hypot(f.x - p.x, f.y - p.y), bos: yol.uzak(p.x, p.y) };
   };
-  return { yol, yer, olaylar, giden, bas, bir, bitti: () => bitti };
+  return { yol, yer, olaylar, giden, bas, yakilan, bir, bitti: () => bitti };
 }
 
 describe('the line of the road', () => {
@@ -89,6 +89,22 @@ describe('his way', () => {
   it('keeps him on the road, and out of the lake', () => {
     const { yol } = yuruyen(), at = (s: number, sol: number): number => { const p = cizgi.yeri([s, sol]); return yol.uzak(p.x, p.y); };
     expect(at(30, 0)).toBeGreaterThan(1); expect(at(30, 2.8)).toBeLessThan(0.05); expect(at(30, -2.8)).toBeLessThan(0.05); expect(at(13, 0)).toBeLessThan(0);
+  });
+});
+
+describe('the lantern at the end of the road', () => {
+  const sonda = () => { const y = yuruyen(); while (y.yol.durak < DURAKLAR.length - 1) y.bir(1.3); while (y.yer.s < 93) y.bir(1.3); for (let i = 0; i < 90; i++) y.bir(0); return y; };
+  it('burns behind her when he turns round, and before the crowd when he turns back', () => {
+    const y = sonda(), once = y.yol.isik.uzakta; expect(once).toBeGreaterThan(20); expect(y.yakilan).toEqual([]);
+    for (let i = 0; i < 60; i++) y.bir(0, Math.PI);
+    expect(y.yakilan).toEqual([DURAKLAR.at(-1)!.donunce![0]]); expect(y.yol.isik.uzakta).toBeGreaterThan(once);
+    for (let i = 0; i < 60; i++) y.bir(0);
+    expect(y.yakilan.at(-1)).toBe(DURAKLAR.at(-1)!.fener[0]); expect(y.yol.isik.uzakta).toBeCloseTo(once, 1);
+  });
+  it('is dark while it is set down, and never before his eyes', () => {
+    const y = sonda(); let kac = 0;
+    for (let i = 0; i < 400; i++) { const k = i * 0.05; y.bir(0, k); if (y.yakilan.length === kac) continue; kac = y.yakilan.length; expect(y.yol.isik.uzakta).toBeLessThan(1); expect(Math.abs(Math.cos(k))).toBeLessThan(0.6); }
+    expect(kac).toBeGreaterThan(3);
   });
 });
 

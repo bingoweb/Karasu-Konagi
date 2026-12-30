@@ -132,9 +132,9 @@
     "source": "Göl kıyısının paketi"
   },
   {
-    "bytes": 7679678,
-    "path": "public/varlik/orman/00-5a71e08fe9d1.paket",
-    "sha256": "5a71e08fe9d1b4b4cef45e04c7dea43ed6bf355397d98e63bd543df2bbc90787",
+    "bytes": 7735245,
+    "path": "public/varlik/orman/00-055c2a198387.paket",
+    "sha256": "055c2a1983875aba5f309d67cc50d26dfa5fc9a958ab6dc645c3f6314dfcf73c",
     "source": "Orman yolunun paketi"
   },
   {
@@ -162,15 +162,15 @@
     "source": "Orman yolunun paketi"
   },
   {
-    "bytes": 7850722,
-    "path": "public/varlik/orman/05-5bc3dd79edd3.paket",
-    "sha256": "5bc3dd79edd364c6856db3ea7626c9b56673f4e3e91e7dc1282800662dd4ebff",
+    "bytes": 7526230,
+    "path": "public/varlik/orman/05-a66411660628.paket",
+    "sha256": "a66411660628807ac1f9da145f735a72d5abfa15d1cb6a3551b9c84ed159885c",
     "source": "Orman yolunun paketi"
   },
   {
-    "bytes": 4258276,
-    "path": "public/varlik/orman/06-7f0fcc7d3110.paket",
-    "sha256": "7f0fcc7d3110037efacd98fdbd032969126eec8cc6f9e52151d03814ffec83c5",
+    "bytes": 5839793,
+    "path": "public/varlik/orman/06-632179091c9d.paket",
+    "sha256": "632179091c9db15a9b00b13d53c8727680c1150c89bab13be127d2125b122942",
     "source": "Orman yolunun paketi"
   },
   {
@@ -192,27 +192,27 @@
     "source": "Orman yolunun paketi"
   },
   {
-    "bytes": 7690604,
-    "path": "public/varlik/orman/10-2f4fddb4a69e.paket",
-    "sha256": "2f4fddb4a69e3eaa48d8abdd02b771c37dbcca5fde6af659921e3a434c1d2df5",
+    "bytes": 7958367,
+    "path": "public/varlik/orman/10-431c5d10c671.paket",
+    "sha256": "431c5d10c6716c022892d4e91c882bfc8ae807fde56af940666fa2e1ee492014",
     "source": "Orman yolunun paketi"
   },
   {
-    "bytes": 7772886,
-    "path": "public/varlik/orman/11-78c136cdcf8a.paket",
-    "sha256": "78c136cdcf8ae9262217ec1b844a5fd91c2a74cbadde80108b6c76072c25a384",
+    "bytes": 7672284,
+    "path": "public/varlik/orman/11-0cc424b77d8c.paket",
+    "sha256": "0cc424b77d8c608302aea49d583c5b95c9f9448f686f0c7b1bedef6697c68647",
     "source": "Orman yolunun paketi"
   },
   {
-    "bytes": 7701328,
-    "path": "public/varlik/orman/12-07969068e706.paket",
-    "sha256": "07969068e706e94da5fe2fd9dc586663abc18a1a9048c5211b500d33ae7dc330",
+    "bytes": 7925073,
+    "path": "public/varlik/orman/12-d1cf49476893.paket",
+    "sha256": "d1cf4947689357e1b4af73561f10286ae72993f93d708f232c01697bb6b0b754",
     "source": "Orman yolunun paketi"
   },
   {
-    "bytes": 813317,
-    "path": "public/varlik/orman/13-c25c3239c0ad.paket",
-    "sha256": "c25c3239c0ad9fdc30ffdd517f65332730123df388057393676736bcda726f68",
+    "bytes": 4293459,
+    "path": "public/varlik/orman/13-cc7fc68fa6c0.paket",
+    "sha256": "cc7fc68fa6c092e67d141effcd7725b5e8769fa9a0fad11ac16ccb1e9208f65e",
     "source": "Orman yolunun paketi"
   },
   {
@@ -222,9 +222,9 @@
     "source": "Orman yolunun paketi"
   },
   {
-    "bytes": 13546,
+    "bytes": 14075,
     "path": "public/varlik/orman/dizin.json",
-    "sha256": "1172074cfb9190b143435f951121f8f7c41d8d109e4c9adf29440b80677ee625",
+    "sha256": "6743fe32c7654c6cd8ebad33ec05841f7456e0b0a2122d466cd0d72229491793",
     "source": "Orman yolunun paketi"
   },
   {

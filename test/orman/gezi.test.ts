@@ -29,6 +29,18 @@ describe('the line of the road', () => {
   });
 });
 
+describe('the light of a place', () => {
+  it('grows stronger only while he looks back at the swing, and passes over gently', () => {
+    const y = yuruyen(); while (y.yer.s < 40) y.bir(1.3);
+    for (let i = 0; i < 12 / ADIM; i++) y.bir(0);  // the fog has opened again
+    const onde = { ...y.yol.isik }; let enCok = 0;
+    for (let i = 0; i < 6 / ADIM; i++) { const once = y.yol.isik.gece; y.bir(0, Math.PI); enCok = Math.max(enCok, Math.abs(y.yol.isik.gece - once)); }
+    expect(onde.gece).toBeCloseTo(1, 1); expect(y.yol.isik.gece).toBeCloseTo(1.35, 1); expect(y.yol.isik.poz).toBeCloseTo(0.9, 1); expect(enCok).toBeLessThan(0.02);
+    for (let i = 0; i < 6 / ADIM; i++) y.bir(0);
+    expect(y.yol.isik.gece).toBeCloseTo(1, 1);
+  });
+});
+
 describe('his way', () => {
   it('leads past every lantern without his reaching one that burns, and ends before the crowd', () => {
     const y = yuruyen(); let yakin = Infinity, dar = Infinity, once = 0;

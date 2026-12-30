@@ -146,8 +146,11 @@ export async function fenerKur(v = KOK, YUZ = 512) {
       const k = 1 + 0.035 * Math.sin(2.3 * t) + 0.025 * Math.sin(5.7 * t + 1.1) + 0.02 * Math.sin(11.3 * t + 0.4);
       zaman.value = t; yanar.value = watt > 0 ? k : 0; guc.value = watt * k / (4 * Math.PI) ** 2; alev.visible = watt > 0;
     },
-    /** Something beside it has gone: its shadows are drawn anew. */
-    eskit: (): void => { for (const y of yuzler) y.once.x = NaN; },
+    /** Something beside it has gone: its shadows are drawn anew; with places given only the views that look there, for what merely moves. */
+    eskit: (...nerede: Vector3[]): void => {
+      if (!nerede.length) for (const y of yuzler) y.once.x = NaN;
+      for (const q of nerede) { const d = q.clone().sub(yer.value).toArray(), eksen = d.reduce((en, v, i) => Math.abs(v) > Math.abs(d[en]!) ? i : en, 0); yuzler[2 * eksen + (d[eksen]! < 0 ? 1 : 0)]!.once.x += 0.01; }
+    },
     /** Draws what stands round it, if it has moved: all of it when it has come from elsewhere, else the two views that are oldest; sec: chooses the things for one of the six views. */
     ciz: (cizer: WebGPURenderer, sec: (ad: string, sahne: Scene, kamera: PerspectiveCamera, boy: number) => void): boolean => {
       const { hepsi, sira } = yenilenecek(yuzler.map(({ once }) => once.distanceTo(yer.value)));

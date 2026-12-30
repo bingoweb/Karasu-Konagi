@@ -17,6 +17,7 @@ import type { Hava, Sahne } from '../kiyi/sis.ts';
 import { cizgiKur } from './gezi.ts';
 import { isikKur } from './isik.ts';
 import type { Duran } from './oluler.ts';
+import { oturak, SALINCAK } from './salincak.ts';
 import { ALEVDE, sisKur } from './sis.ts';
 import { zeminKur } from './zemin.ts';
 
@@ -54,6 +55,8 @@ const kefenli = (canli: Uc): Bicim => ({ ...OLU, nemli: 0.55, islak: 1, canli, d
 /** The washed dead; `_es` is the same body as in a mirror, so that no two in a company are alike. */
 const KEFENLILER: Record<string, Bicim> = { olu_iri: kefenli(BOYUN.iri), olu_kadin: { ...kefenli(BOYUN.kadin), ton: [0.74, 0.79, 0.86] }, olu_kambur: { ...kefenli(BOYUN.kambur), nemli: 0.12, ton: [1.05, 1.22, 1.46] }, olu_bagli: kefenli(BOYUN.bagli), olu_nine: { ...kefenli(BOYUN.nine), nemli: 0.3, ton: [1.15, 1.12, 1.08] } };
 export const OLULER = Object.keys(KEFENLILER);
+/** The one who comes after him (izleyen.ts), and which of her kind's sixteen places is kept for her. */
+export const IZLEYEN = ['olu_kadin', 15] as const;
 /** The covered woman once more, for the one who stands within reach: her head is a thing of its own, so finely made that it may be looked at closely (bas_yap.py, yakin_yap.py). */
 const BURULUR: Burulur = [0.9955, 1.050, 0.060];  // between the cord and the mouth
 const YAKINKI: Record<string, Bicim> = {
@@ -61,9 +64,11 @@ const YAKINKI: Record<string, Bicim> = {
   olu_bas: { ...KEFENLILER.olu_kadin!, cift: false, dokuma: 0.2, duzgun: 0, solgun: ayar('bassolgun', 0.45), sarar: 0.1, boyasi: [0.69, 0.92, 1.25], kuru: ayar('baskuru', 0.80), goz: [0.050, -0.142, 1.643, 0.016], burulur: BURULUR, soner: 0.35, esik: 1 },
   olu_ip: { canli: BOYUN.kadin, tur: 'igne', kabuk: 'oluip', cift: true, gecir: 0.02, ton: [0.058, 0.115, 0.30], burulur: [0.9955, 1.050, 0], esik: 1 },  // the rope round her neck, photographed
   olu_sac: { canli: BOYUN.kadin, tur: 'igne', kabuk: 'olusac', cift: true, ton: [0.42, 0.47, 0.56], ardi: ayar('sacardi', 12), gecir: 0.04, telli: ayar('telli', 0.22), burulur: [0.9955, 1.050, -0.020], esik: 1 },  // photographs of wet hair in strips along her back
+  kadin_sac: { canli: BOYUN.kadin, tur: 'igne', kabuk: 'olusac', cift: true, ton: [1.1, 1.15, 1.25], ardi: ayar('kadinsacardi', 14), gecir: 0.04, telli: ayar('kadintelli', 0.22), esik: 1 },  // and over the one who comes after him, from the crown down
 };
 const BICIMLER: Record<string, Bicim> = {
   ...Object.fromEntries(Object.entries(BICIM).filter(([ad]) => ad.startsWith('egrelti_') || ad.startsWith('fener')).map(([ad, b]) => [ad, ad.startsWith('egrelti_') ? { ...b, kart: 'egrelti', ardi: EGRELTIDE, esik: 2, ton: (b.ton ?? [1, 1, 1]).map((v, i) => v * [0.72, 0.84, 0.98][i]!) as Uc } : b])), ...Object.fromEntries(Object.entries(AGAC).flatMap(([ad, [govde, igne]]) => [[`${ad}_govde`, govde], [`${ad}_igne`, igne]])),
+  olu_agac: { nemli: 0.12, derin: 1.8, ayakta: 1.2, cift: true, esik: 2, ardi: GOVDEDE, ton: [2.1, 2.15, 2.25] }, salincak: { nemli: 0.35, esik: 1, ardi: 1, ton: [0.44, 0.57, 0.80] },
   ...Object.fromEntries(YERDE), ...DILEK, ...KEFENLILER, ...YAKINKI, ...Object.fromEntries(Object.entries(KEFENLILER).map(([ad, b]) => [`${ad}_es`, { ...b, gibi: ad }])),
 };
 
@@ -98,14 +103,22 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
   birak(uzakFener, 1, 0, 60, 0);
   /** One of the dead stands there, looking that way (radians from +x). */
   const nerede_ = new Map<string, Vector3>(), kipirdadi = (q: Vector3): void => { aydan.eskit(q, 1.3); for (const f of fenerler) if (f.yer.value.distanceTo(q) < 7) f.eskit(); };  // where each of them stands, and what light must be looked at anew when one has moved
-  const dursun = (ad: string, hangi: number, x: number, y: number, bakar: number, boy = 1): void => { if (ad === 'olu_yakin') for (const o of ['olu_bas', 'olu_sac', 'olu_ip']) dursun(o, hangi, x, y, bakar, boy); esya.koy(ad, hangi, M.makeRotationZ(bakar + Math.PI / 2).scale(sag.set(ad.endsWith('_es') ? -boy : boy, boy, boy)).setPosition(x, y, yerden(x, y) - 0.02)); esya.ezen[2]!.value.set(x, y, 0.42); zemin.basan.value.set(x, y, 0.36 * boy);
+  const dursun = (ad: string, hangi: number, x: number, y: number, bakar: number, boy = 1): void => { if (ad === 'olu_yakin') for (const o of ['olu_bas', 'olu_sac', 'olu_ip']) dursun(o, hangi, x, y, bakar, boy); if (ad === IZLEYEN[0] && hangi === IZLEYEN[1]) dursun('kadin_sac', 0, x, y, bakar, boy); esya.koy(ad, hangi, M.makeRotationZ(bakar + Math.PI / 2).scale(sag.set(ad.endsWith('_es') ? -boy : boy, boy, boy)).setPosition(x, y, yerden(x, y) - 0.02)); esya.ezen[2]!.value.set(x, y, 0.42); zemin.basan.value.set(x, y, 0.36 * boy);
     const eski_ = nerede_.get(`${ad}${hangi}`), simdi = new Vector3(x, y, yerden(x, y) + 0.95 * boy); if (eski_) kipirdadi(eski_); kipirdadi(simdi); nerede_.set(`${ad}${hangi}`, simdi);
   };
   /** A whole company of them stands on the road; none (an empty list) sends them away. */
   const diz = (kimler: Duran[]): void => {
     const kacinci: Record<string, number> = {};
     for (const [ad, s, sol, donuk, boy] of kimler) { const p = yolda(s), i = kacinci[ad] = (kacinci[ad] ?? 0) + 1; dursun(ad, i, p.x - p.ty * sol, p.y + p.tx * sol, Math.atan2(p.ty, p.tx) + donuk, boy); }
-    for (const ad of OLULER.flatMap((x) => [x, `${x}_es`])) for (let i = (kacinci[ad] ?? 0) + 1; i < 16; i++) esya.koy(ad, i, M.makeTranslation(4000, 4000, -50));
+    for (const ad of OLULER.flatMap((x) => [x, `${x}_es`])) for (let i = (kacinci[ad] ?? 0) + 1; i < IZLEYEN[1]; i++) esya.koy(ad, i, M.makeTranslation(4000, 4000, -50));
+  };
+  /** The empty swing: its ropes stand so far (radians, ahead along the road) from hanging straight. The lanterns' and the moon's shadows of it go with it. */
+  const sarkac = { fener: NaN, ay: NaN }, salla = (aci: number): void => {
+    const { x, y, z, tx, ty } = SALINCAK, c = Math.cos(aci), s = Math.sin(aci);
+    esya.koy('salincak', 0, M.set(-ty, -tx * c, -tx * s, x, tx, -ty * c, -ty * s, y, 0, -s, c, z, 0, 0, 0, 1));
+    const o = oturak(aci), oturan = new Vector3(o.x, o.y, o.z), yari = new Vector3((o.x + x) / 2, (o.y + y) / 2, (o.z + z) / 2);
+    if (!(Math.abs(aci - sarkac.fener) < 0.006)) { sarkac.fener = aci; for (const f of fenerler) if (f.yer.value.distanceTo(oturan) < 7) f.eskit(oturan, yari); }
+    if (!(Math.abs(aci - sarkac.ay) < 0.02)) { sarkac.ay = aci; aydan.eskit(oturan, 0.6); aydan.eskit(yari, 0.6); }
   };
   /** Whoever stands there turns the head by so much (radians, to its left). */
   const baksin = (x: number, y: number, aci: number): void => { esya.donen.value.set(x, y, aci); aydan.eskit(new Vector3(x, y, yerden(x, y) + 1.5), 0.6); };
@@ -136,7 +149,7 @@ export async function yoluKur(cizer: WebGPURenderer, olculer: Olculer) {
   return {
     sahne, sis, isik, fener, uzakFener, esya, kol, tasinan, dunya, yerden, cizgi, yolda, ciz,
     /** The first picture: everything is drawn once, wherever it stands, so that no program is left to be made while he walks; to be followed by `tazele`. */
-    isin: (t: number, a: An): void => { esya.isit(true); ciz(t, a); esya.isit(false); }, birak, dursun, diz, baksin, golgesi: sis.elinde,
+    isin: (t: number, a: An): void => { esya.isit(true); ciz(t, a); esya.isit(false); }, birak, dursun, diz, baksin, salla, golgesi: sis.elinde,
     bebek: (t: number, egik: number, siste: number): number => { if (cizim.dolu()) bebek.olc(cizim.hedef('isik').texture, cizim.kacinci()); return bebek.simdi(t, egik, siste); }, olcum: bebek.olcum,
     boyutla: (o: Olculer): void => { const { en, boy } = cizim.olculer; if (o.en === en && o.boy === boy) cizim.olcekle(o.olcek); else { cizim.birak(); cizim = cizimKur(cizer, o, parcalar); } },
     tazele: (): void => { cizim.unut(); fener.eskit(); uzakFener.eskit(); eski = true; },

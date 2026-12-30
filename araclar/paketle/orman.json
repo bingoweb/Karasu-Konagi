@@ -1,7 +1,7 @@
 {
   "source": "Orman yolunun paketi",
   "part": 8000000,
-  "first": ["yol_", "esya.json", "yerler.json", "isiklar.json", "agac.json", "zemin", "toprak", "surunme", "iz", "kabuk_", "govde_", "dal_", "kart_", "e_"],
+  "first": ["yol_", "esya.json", "yerler.json", "isiklar.json", "agac.json", "zemin", "toprak", "surunme", "iz", "kabuk_", "govde_", "dal_", "kart_", "odun_", "e_"],
   "apart": ["ses/"],
   "without": ["e_dilek_baslik_bicim.jpg", "e_dilek_baslik_mat.jpg", "e_dilek_baslik_renk.jpg", "e_fener_cam_isik.jpg", "e_olu_kefenli.bin", "e_olu_kefenli_bicim.jpg", "e_olu_kefenli_mat.jpg", "e_olu_kefenli_renk.jpg", "e_olu_kuru_kadin.bin", "e_olu_kuru_kadin_bicim.jpg", "e_olu_kuru_kadin_mat.jpg", "e_olu_kuru_kadin_renk.jpg", "e_olu_sacli.bin", "e_olu_sacli_bicim.jpg", "e_olu_sacli_mat.jpg", "e_olu_sacli_renk.jpg", "e_olu_yasli.bin", "e_olu_yasli_bicim.jpg", "e_olu_yasli_mat.jpg", "e_olu_yasli_renk.jpg", "e_serpme_9.bin"],
   "coarse": {},
@@ -44,6 +44,7 @@
     "dal_ot_b.bin": {"size": [1024, 1024], "loss": [18, 18], "full": true},
     "dal_serpme.bin": {"size": [1024, 1024], "loss": [22, 18], "full": false},
     "dal_serpme_b.bin": {"size": [512, 512], "loss": [18, 18], "full": true},
+    "odun_ince.bin": {"size": [1024, 1024], "loss": [16, 16], "full": true},
     "dal_yosun.bin": {"size": [1024, 1024], "loss": [22, 18], "full": false},
     "dal_yosun_b.bin": {"size": [512, 512], "loss": [18, 18], "full": true},
     "govde_cam_a.bin": {"size": [2048, 2048], "loss": [22, 18], "full": false},

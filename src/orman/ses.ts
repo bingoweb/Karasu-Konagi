@@ -87,6 +87,13 @@ export async function ormanSesiKur(calgi: Calgi) {
       else if (ne === 'boyun') { cal('boyun', -22, { yer: [y.x, y.y, z + 1.5], pay: 0.3, hiz: 0.9 }); soyle('neck'); }
       else cal('surunme', -34, { yer: [y.x, y.y, z + 0.3], pay: 0.3, hiz: 1.1 });
     },
+    /** Somebody has come nearer behind him: a twig breaks there. */
+    geldi: (x: number, y: number, z: number): void => { if (o.sus > 0.3) return; cal('dal', -21, { yer: [x, y, z + 0.1], pay: 0.45, hiz: rasgele(0.68, 0.8) }); soyle('behind'); o.dal = Math.max(o.dal, 20); },
+    /** The ropes of the empty swing give at the end of every swing; when somebody holds it, they are silent. */
+    salincak: (ne: 'gicir' | 'durur', y: { x: number; y: number; z: number }): void => {
+      if (calgi.baglam.state !== 'running') return;
+      cal('ip', ne === 'gicir' ? -25 : -22, { yer: [y.x, y.y, y.z + 2.4], pay: 0.3, hiz: ne === 'gicir' ? rasgele(0.72, 0.84) : 0.58, tavan: 5200 }); soyle(ne === 'gicir' ? 'swing' : 'held');
+    },
     sus: (sure: number): void => { for (const x of [R, D]) ayar(x.g.gain, 0, sure / 3); },
   };
 }

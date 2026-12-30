@@ -12,7 +12,7 @@ import type { Hava, Sahne } from '../kiyi/sis.ts';
 
 const TURN = 9, DRIFT = new Vector3(0.12, -0.24, 0);  // seconds after which a lump has turned over; the night's air runs down the road to the lake, metres a second
 const YERDE = ayar('yerdeki', 0.03), GOLDE = ayar('goldeki', 0.14), DIZ = ayar('diz', 0.32), PUS = ayar('pus', 0.0045), PUSTA = 7;  // per metre: the fog that creeps, and by the lake; how high it reaches; the haze between the trunks, and over how many metres it thins to a third
-const INCE = ayar('ince', 0.45), TOPAK = ayar('topak', 0.6), BANKA = ayar('banka', 0.018), GEZER = ayar('gezer', 0.02), GECEDE = ayar('gecede', 0.08), AYDA = ayar('ayda', 0.05);
+const INCE = ayar('ince', 0.45), TOPAK = ayar('topak', 0.6), BANKA = ayar('banka', 0.018), GEZER = ayar('gezer', 0.02), GECEDE = ayar('gecede', 0.08), AYDA = ayar('ayda', 0.05), GOLDEN = ayar('golden', 5);
 /** How much of his lantern's light hangs in the fog, where a place does not say otherwise. */
 export const ALEVDE = 0.14;
 const GOLYANI = ayar('golyani', 2.2);  // so many times as thick lie the banks by the lake, where the road begins
@@ -75,6 +75,8 @@ export async function sisKur(sahne: Sahne, hava: Hava, fenerler: readonly any[],
     // where the known land ends there is only haze: a layer lying on it, cut off underneath, would draw a ruled line along the horizon
     const haritada = smoothstep(4, -10, max(max(q.x.negate().add(bati), q.x.sub(dogu)), max(q.y.negate().add(guney), q.y.sub(kuzey)))).toVar();
     const ust = q.z.sub(Y.x).toVar(), out = PUS.mul(exp(max(ust, 0).div(-PUSTA))).toVar();
+    // away from the road the lake breathes into the wood: there the haze is so many times as thick again, and the far ground ends in it, not in a line
+    out.mulAssign(max(smoothstep(16, 50, q.x.abs()), smoothstep(4, -25, q.y)).mul(smoothstep(62, 26, q.y)).mul(GOLDEN).add(1));
     If(ust.lessThan(4), () => {
       const t = topakOku(q, ust).toVar(), golde = float(1).sub(adim(6, 24, q.y.add(t.y.mul(4)))).mul(float(1).sub(adim(9, 24, q.x.abs().add(t.y.mul(5)))));  // the lake's own sheet reaches in by the road only: seen along its whole shore from afar it would lie on the horizon as a ruled line
       const tepe = max(DIZ.mul(t.y.mul(0.5).add(t.x.mul(0.25)).add(1)), 0.10).toVar(), golde2 = smoothstep(46, 18, q.y).toVar(), yatan = mix(YERDE.mul(golde2.mul(0.5).add(1)), GOLDE, golde).mul(float(1).sub(adim(0, 1, ust.div(tepe)))).toVar();

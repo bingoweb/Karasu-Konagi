@@ -41,6 +41,7 @@ Geriye tek bir karar kalır: kıyıda, herkesin önünde "Annemdi" demek ya da a
    Yedi köy evin kuralına zamanla başka türlü güvendi: ölüsünü getiren ne derse deftere o yazıldı. Taşlıkta ilk yıkayıcıların resmi asılıdır, kadının gözleri kazınmıştır. Bu evde gören göz kazınır.
 
    Ölüsünü bırakan, dönüşte yolun üstüne eğilmiş kuru ağaca bir çaput bağlardı: söylemediği söz orada kalsın, arkasından gelmesin diye. Çocuğu yaşamayan kadınlar başlığını, kocasını gömenler saçının örgüsünü astı. Ağaç yetmiş yıldır yaprak vermez, düğümler çürüyüp düşmez. En uzun ipte boş bir bebek başlığı durur. Lâl onu doğacak çocuğuna örmüştü; o gece oraya Hatun bağladı ve her yıl ipini biraz uzattı. Başlık bugün tam Yaşar'ın yüzünün hizasındadır.
+   Aynı yolun kıyısındaki salıncağı Lâl'in babası, doğacak torunu için asmıştı. Çocuk hiç gelmedi, ağaç kurudu, ip çürümedi. Salıncak kırk yıldır boş sallanır; ona bakılınca durur, çünkü ölüler bakılırken kıpırdamaz.
 2. **Su yolu ve kemiklik.** Ölü, ayak basılmayan bir yerde yıkanır. Bu ev suyunu da ayak basılmayan bir yere akıttı: ormanın altına kazdığı uzun bir dehlizle, su yoluyla, ormanın ötesindeki küçük göle. Yetmiş yıl dökülen su gölü kararttı; köylüler ona Karasu der. Göl ölüyü çürütmez, saklar: turbalı su teni ve saçı korur. Aldığını geri de getirir; bu evde yıkananlar bazı geceler gölün suyuyla eve döner.
 
    Ormandaki damı çökmüş taş şapel evden eskidir, kimin yaptığı bilinmez. Altındaki kemikliğe mahzenden bir dehliz iner; Hatun'un dedesi Latince ayin kitabını orada buldu. Duvardaki solmuş azizlerin hepsinin gözü kazınmıştır. Aralarındaki tek sağlam yüz sonradan yapılmıştır: Salih oraya karısını çizdi. O yüzün gözlerine kimse el süremedi.
@@ -150,7 +151,7 @@ Hiçbiri değişmez; hikâyedeki anlamları değişir.
 | `beden_izi.py` — duvardaki çamura gömülü beden | Taşlık duvarı: Salih |
 | `mezarlik.py` — eve yürüyen mezar taşları | Şapelin mezarlığından eve doğru: yarım kalan cenazeye gelirler |
 | `sac.py` — kırık pencereden içeri akan saç | Tavan arasının penceresi: Lâl, Salih'in kilitli olduğu yere tırmanır |
-| `orman_oluleri.py` — ormanın ölüleri | Kefeni başının üstünden bağlı olan, Osman diye gömülen yabancı; ensesinde demir olan, Küçük kardeş; ıslak saçlı kadın, Kuyudaki gelin; iki büklüm yaşlı, Dede; çenesi bağlı kuru beden, Çoban; ince yaşlı kadın, Koca nine: kalabalıkta bakan tek kişi |
+| `orman_oluleri.py` — ormanın ölüleri | Kefeni başının üstünden bağlı olan, Osman diye gömülen yabancı; ensesinde demir olan, Küçük kardeş; ıslak saçlı kadın, Kuyudaki gelin: yolda ziyaretçinin ardından gelen; iki büklüm yaşlı, Dede; çenesi bağlı kuru beden, Çoban; ince yaşlı kadın, Koca nine: kalabalıkta bakan tek kişi |
 | `ayakkabilar.py`, `golge_yap.py` — kıyının ön sırası | Soldan: Küçük kardeş (boynu kırık), Osman diye gömülen (başı örtülü), Çoban (kemiğe kadar kurumuş), Dede (eli karnında), boş yer, Lâl, çocuk ile anası, Kuyudaki gelin (uzun saçlı) |
 | `lal.py`, `lal_tabut.py`, `lal_yolda.py` — Lâl | Şapel yolu, yedinci tabut. Avucu yukarı uzanan sağ eli bir anneninkidir, çocuğa uzanır |
 | `figur.py`, `yuz.py`, `sac.py`, `tarama.py` | Hatun, Sami, yaşlı adam, yedi fener, hücrelerdeki ve küplerdeki ölüler aynı araçlarla, gerçek anatomi ve gerçek taramalarla yapılır |

@@ -5,8 +5,9 @@ Evin arkasından şapele çıkan yolun tarayıcıdaki verisi (`sapel/` klasörü
 1. **Blender'dan sayılar:** kurulu sahnede `ver.py` (toprak, orman, eşyaların yeri), `parca.py` ve `parca2.py` (taş, mum, ip, tabut; havada asılı tabutun ipleri), `iz_ver.py` (taşıyıcıların çıplak ayak izleri).
 2. **Zemin:** `yap.py`, sonra `parca_ince.mjs`; ikisi ve yerler birlikte `zincir.sh`. Taşların altındaki toprak, çevredeki en alçak nokta bulunup yumuşatılarak doldurulur, yoksa taşın içinden diken gibi çıkar. Uzaktaki ev, mezarlıktaki evin kaba hâlidir: `ev_iz.py`.
 3. **Dokular:** ortak pişirici (`araclar/orman/ortak/`) `pisir*.json` ve `tarif*.json` ile. Tabutun ince tahtaları yumuşatılmadan pişirilir.
-4. **Yerler:** `yerles.sh` sırasıyla eşyaları, asılı tabutun iplerinin düğümden uzaklığını (`ip_ucu.py`), yaprakları (`serpme.py`), eğreltileri ve mumları koyar; ilk hatada durur.
+4. **Yerler:** `yerles.sh` sırasıyla eşyaları, asılı tabutun iplerinin düğümden uzaklığını (`ip_ucu.py`), yaprakları (`serpme.py`), eğreltileri, mumları ve taşların yosun tutamlarını (`tas_yosun.py`) koyar; ilk hatada durur. **`leke.py` hep en sonda koşar:** `yer.py` pişmiş derileri her seferinde yeniden kopyalar, tabutun lekeleri, ipin ve balmumunun rengi ondan sonra düzeltilir.
    **Eğreltiler:** `egrelti.py` tek bir fotoğraftan on kuru yaprak keser, kıvrılan şeritlere asar. **Mumlar:** `mum_yap.py` yanmış mumları fotoğraflarından tornalar; üstlerine tabut gelince yok olanların listesini yazar.
+   **Yakın dokular:** `tas_ince.py` granitin, `yosun_ince.py` yosunun ince dokusunu taramadan çıkarır; oyun bunları pişmiş taşların üstüne serer. `dosek.py` eğrelti döküntüsünden bir zemin katmanı yapar. `leke_yumusat.py` tabutun Blender'daki leke sınırlarını yumuşatır, pişirmeden önce koşar.
 5. **Ayak izleri:** taşlar yerinden oynarsa `iz_harita.py` yeniden koşar.
 
 Bir şey yerinden oynarsa geçmiş görünüşler (`kanit/SAPEL/`) yeniden çizilip eskisiyle karşılaştırılır.

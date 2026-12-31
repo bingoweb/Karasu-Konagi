@@ -16,6 +16,7 @@ y0 = json.load(open(yol / "yerler.json")); es = json.load(open(yol / "esya.json"
 for k in ("fener", "fener_cam", "fener_kulp", "fener_halka"): Y[k] = [y0[k][0], y0[k][1]]
 N_ = {n[0]: n[2] for n in D["nesne"]}  # the seventh once more, where nobody carries it: across the middle of the way
 for k, n in (("tabut", "SAPEL_havada_tabut"), ("tabut_sirik", "SAPEL_havada_tabut_siriklar"), ("tabut_bag", "SAPEL_havada_tabut_bag"), ("tabut_kapak", "SAPEL_havada_kapak")): Y[k].append([float(v) for v in N_[n]])
+for m in Y["tabut_kapak"]: m[-1] -= 0.010  # the warped lid sits down over its rim: no light between them
 bilinmeyen = {}; sig = 0; kay = []
 for ad, ag, m, yuz, _ in D["nesne"]:
     if not ad.startswith(("sapel_egrelti", "sapel_ot")): continue

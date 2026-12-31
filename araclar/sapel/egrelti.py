@@ -65,4 +65,33 @@ for j in np.flatnonzero((d > 9) & (d < 34) & (ic | (y > 181)) & (y > 176))[:60]:
     f, o_ = r.uniform(0, 6.283), r.uniform(0.10, 0.26); z = yerde(x[j], y[j], ic[j]); c_, s_ = math.cos(f) * o_, math.sin(f) * o_; k = fi[r.integers(len(fi))]
     if math.isfinite(z): genc += 1; [Yr[f"{k}_{t}"].append([round(float(v), 5) for v in (c_, -s_, 0, x[j], s_, c_, 0, y[j], 0, 0, o_, z - 0.05)]) for t in ("govde", "igne")]
 print("genc koknar", genc, fi)
+# young firs, green to the ground, in a broken row before the house
+for j in range(46):
+    x_, y_ = -31 + j * 1.0 + r.uniform(-0.5, 0.5), r.uniform(163.6, 169.2) if j % 2 else r.uniform(161.5, 165.0)
+    if abs(x_ + 7.6) < 2.4: continue  # there the path begins
+    k = fi[j % len(fi)]; f, o_ = r.uniform(0, 6.283), r.uniform(0.26, 0.52); ic_ = KO[0] < x_ < KO[0] + J["en"] * F and KO[1] < y_ < KO[1] + J["boy"] * F; z = yerde(x_, y_, ic_); c_, s_ = math.cos(f) * o_, math.sin(f) * o_
+    if math.isfinite(z): [Yr[f"{k}_{t}"].append([round(float(v), 5) for v in (c_, -s_, 0, x_, s_, c_, 0, y_, 0, 0, o_, z - 0.05)]) for t in ("govde", "igne")]
+# no trunk stands bare in the open ground: dead fronds have fallen against its foot
+dip = 0
+for k in [k for k in Yr if k.startswith("cam_") and k.endswith("govde")]:
+    for m in Yr[k]:
+        x_, y_ = m[-9], m[-5]
+        if abs(x_ + 6) > 13 or not 168 < y_ < 216: continue
+        for q_ in range(7):
+            w_ = q_ * 0.9 + r.uniform(0, 0.6); a_, b_ = x_ + math.cos(w_) * r.uniform(0.32, 0.62), y_ + math.sin(w_) * r.uniform(0.32, 0.62); ic_ = KO[0] < a_ < KO[0] + J["en"] * F and KO[1] < b_ < KO[1] + J["boy"] * F; z = yerde(a_, b_, ic_); f, o_ = r.uniform(0, 6.283), r.uniform(0.5, 0.8); c_, s_ = math.cos(f) * o_, math.sin(f) * o_
+            if math.isfinite(z): dip += 1; Yr[f"kuruegr_{r.integers(CE)}"].append([round(float(v), 5) for v in (c_, -s_, 0, a_, s_, c_, 0, b_, 0, 0, o_ * 0.8, z - 0.03)])
+print("agac dibi", dip)
+# old pines on the rim of the terrace, behind whoever sets out: looking back he sees the house only between them
+govdeler = [k[:-6] for k in Yr if k.startswith(("cam_", "goknar_")) and k.endswith("_govde")]
+for i_, (x_, y_) in enumerate([(-24.5, 163.5), (-19.8, 166.8), (-16.2, 161.6), (-12.9, 165.6), (-2.6, 163.0), (0.9, 166.4), (4.6, 162.2), (8.4, 165.9), (12.6, 163.4), (-28.6, 167.5)] + [(-30 + 2.1 * j + r.uniform(-0.8, 0.8), r.uniform(161.0, 168.4)) for j in range(22) if abs(-30 + 2.1 * j + 8.0) > 2.6]):
+    k = govdeler[(i_ * 2 + 1) % len(govdeler)]; f, o_ = r.uniform(0, 6.283), r.uniform(0.85, 1.2); ic_ = KO[0] < x_ < KO[0] + J["en"] * F and KO[1] < y_ < KO[1] + J["boy"] * F; z = yerde(x_, y_, ic_); c_, s_ = math.cos(f) * o_, math.sin(f) * o_
+    if math.isfinite(z): [Yr[f"{k}_{t}"].append([round(float(v), 5) for v in (c_, -s_, 0, x_, s_, c_, 0, y_, 0, 0, o_, z - 0.06)]) for t in ("govde", "igne")]
+# further off still, where only its outline is seen: scrub as high as a man, so that the wood does not end in a bare floor
+uz = 0
+for x_, y_ in r.uniform((-88, 122), (88, 298), (9000, 2)):
+    d_ = float(yolu.query((x_, y_))[0])
+    if d_ < 30 or d_ > 92 or r.uniform() > 0.42 * (0.5 + 0.5 * math.sin(x_ * 0.23 + math.sin(y_ * 0.19) * 2)) + 0.12: continue
+    f, o_ = r.uniform(0, 6.283), r.uniform(1.2, 2.4); z = float(kaba(x_, y_)); c_, s_ = math.cos(f) * o_, math.sin(f) * o_
+    if math.isfinite(z): uz += 1; Yr[f"kuruegr_{r.integers(CE)}"].append([round(float(v), 5) for v in (c_, -s_, 0, x_, s_, c_, 0, y_, 0, 0, o_ * 0.9, z - 0.05)])
+print("EGRELTI uzakta", uz)
 json.dump(Yr, open(O / "yerler.json", "w")); print("EGRELTI", say, "harita", J["kose"], [J["kose"][0] + J["en"] * J["adim"], J["kose"][1] + J["boy"] * J["adim"]])

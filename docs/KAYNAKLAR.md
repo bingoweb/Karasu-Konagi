@@ -87,7 +87,7 @@ Yapım tekniği karşılaştırması: [Elazığ/Hüseynik geleneksel kerpiç mim
 | Roofing Tiles 014 B | 2K yüzey | https://ambientcg.com/a/RoofingTiles014B | ambientCG | CC0 | 2026-12-05 | 2,90 × 2,90 m; alaturka biçimiyle görsel karşılaştırma şart; indirildi (D5) |
 | Rust 009 | 2K yüzey | https://ambientcg.com/a/Rust009 | ambientCG | CC0 | 2026-12-05 | Pas; ölçü bilinmiyor; indirildi (D5) |
 | Moss 001 | 2K yüzey | https://ambientcg.com/a/Moss001 | ambientCG | CC0 | 2026-12-05 | 0,45 × 0,45 m; indirildi (D5) |
-| Moss 002 | 2K yüzey | https://ambientcg.com/a/Moss002 | ambientCG | CC0 | 2026-12-05 | Yosun; ölçü bilinmiyor; indirildi (D5) |
+| Moss 002 | 2K yüzey | https://ambientcg.com/a/Moss002 | ambientCG | CC0 | 2026-12-05 | Yosun; ölçü bilinmiyor; indirildi (D5); şapel yolundaki taşların yakın yosun dokusu (`araclar/sapel/yosun_ince.py`) |
 | Leaking 012 A | 2K çıkartma | https://ambientcg.com/a/Leaking012A | ambientCG | CC0 | 2026-12-05 | Akıntı çıkartması; ölçü ve saydamlık henüz denetlenmedi; indirildi (D5) |
 | Dry Quiver Leaf | 2K model | https://polyhaven.com/a/dry_quiver_leaf | Greg Zaal, Rico Cilliers | CC0 | 2026-12-05 | Yöre dışı tür olabilir; yalnız kırıntı ve biçim araştırması, üretim kabulü yok; indirildi (D5) |
 | Bark Debris 01 | 2K model | https://polyhaven.com/a/bark_debris_01 | Greg Zaal, Jenelle van Heerden | CC0 | 2026-12-05 | Kuru kabuk parçaları; yöresel bitki kontrolü; indirildi (D5) |

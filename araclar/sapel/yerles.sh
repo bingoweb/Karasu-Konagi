@@ -5,3 +5,5 @@ $U $S/sapel/ip_ucu.py
 $U $S/sapel/serpme.py | grep -v "^PAKET" | cut -c1-400
 $U $S/sapel/egrelti.py | grep "EGRELTI\|genc"
 $U $S/sapel/mum_yap.py | grep MUM
+$U $S/sapel/tas_yosun.py
+$U $S/sapel/leke.py  # last: yer.py has laid the baked skins down anew

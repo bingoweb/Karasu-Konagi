@@ -8,7 +8,7 @@ O = Path(os.environ["KARASU_CALISMA"] + "/canli/public/sapel"); P = Path(os.envi
 for ad in ("tabut", "tabut_kapak"):
     y = P / f"e_{ad}_renk.jpg"
     a = (np.asarray(Image.open(y).convert("RGB")).astype(np.float32) / 255) ** 2.2 + 1e-4; l = np.log(a.mean(-1)); s = a.shape[0] / 2048
-    ince = l - gaussian_filter(l, 2.5 * s); genis = 0.8 * gaussian_filter(l, 5 * s) + 0.2 * gaussian_filter(l, 26 * s); egri = gaussian_filter(l, 70 * s); orta_ = float(np.median(egri[a.mean(-1) > 0.003])); yeni = orta_ + 0.35 * (egri - orta_) - 0.12 + 1.35 * (genis - egri) + 1.6 * np.clip(l - gaussian_filter(l, 7 * s), -0.3, 0.26); keskin = np.abs(l - gaussian_filter(l, 13 * s)) > 1.6; yeni = np.where(keskin, l, yeni); b = a * np.exp(np.clip(yeni - l, -1.5, 1.5))[..., None]
+    ince = l - gaussian_filter(l, 2.5 * s); genis = 0.8 * gaussian_filter(l, 5 * s) + 0.2 * gaussian_filter(l, 26 * s); egri = gaussian_filter(l, 70 * s); orta_ = float(np.median(egri[a.mean(-1) > 0.003])); yeni = orta_ + 0.35 * (egri - orta_) - 0.12 + (1.0 if ad == 'tabut' else 0.45) * (genis - egri) + 1.6 * np.clip(l - gaussian_filter(l, 7 * s), -0.3, 0.26); keskin = np.abs(l - gaussian_filter(l, 13 * s)) > 1.6; yeni = np.where(keskin, l, yeni); b = a * np.exp(np.clip(yeni - l, -1.5, 1.5))[..., None]
     b *= (0.30 + 0.70 * np.clip(np.asarray(Image.open(P / f"e_{ad}_mat.jpg").convert("RGB").resize(a.shape[1::-1]))[..., 1] / 255, 0, 1) ** 1.5)[..., None]  # damp stays longest in the joints
     Image.fromarray((np.clip(b - 1e-4, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(O / f"e_{ad}_renk.jpg", quality=93, subsampling=0); print("LEKE", ad, a.shape, "dokunulmayan", round(float(keskin.mean()), 3))
 def al(ad):

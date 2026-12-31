@@ -16,12 +16,13 @@ import type { An as YolAn } from '../orman/kur.ts';
 import { isikKur } from '../orman/isik.ts';
 import { ALEVDE, sisKur } from '../orman/sis.ts';
 import { haleKur } from '../mezar/hale.ts';
-import { BICIMLER, TABUT, salinan } from './bicim.ts';
+import { BICIMLER, TABUT, salinan, YUKTE } from './bicim.ts';
+import { dumanKur } from './duman.ts';
 import { zeminKur } from './zemin.ts';
 
 type Uc = [number, number, number];
 /** One moment there. `uzakta` is what the lantern burns that the bearers have left on the first stone. */
-export type An = Omit<YolAn, 'volt' | 'sonuk'> & { cukurda?: number; bankada?: number; gezerde?: number };
+export type An = Omit<YolAn, 'volt' | 'sonuk'> & { cukurda?: number; bankada?: number; gezerde?: number; /** how much the candles smoke, as if just blown out */ kor?: number };
 const ESINTI = sayi('esinti', 1.8), GOKTE = ayar('gokte', 0.5), YAKINDA = 45;
 const parlaklik = (v: Vector3): number => 0.3 * v.x + 0.6 * v.y + 0.1 * v.z;
 /** The seven stones where a coffin was set down, from below; the lantern on the first of them (araclar/sapel/yer.py). */
@@ -50,20 +51,23 @@ export async function sapelYolunuKur(cizer: WebGPURenderer, olculer: Olculer) {
   if (isik.sonra) for (const f of fenerler) { const m = f.alev.material as NodeMaterial, ates = m.fragmentNode; m.fragmentNode = Fn(() => { If(isik.sonra!.arkada(positionWorld), () => { Discard(); }); return ates; })(); }
   const hale = haleKur(asili);
   if (isik.sonra) { const ates = (hale.levha.material as NodeMaterial).fragmentNode; (hale.levha.material as NodeMaterial).fragmentNode = Fn(() => { If(isik.sonra!.arkada(positionWorld), () => { Discard(); }); return ates; })(); }
+  const duman = await dumanKur(SAPEL, fenerler, { value: new Vector3(...(sahne.gece_renk as Uc)) }, isik.sonra ? (p) => isik.sonra!.arkada(p) : undefined);
   const dunya = new Scene(), golgeler = new Scene(), aydaki = new Scene(), orman = uzaklar.orman(), bos = new Scene();
-  dunya.add(...zemin.nesneler, orman, ...kol.goze); (isik.sonra ? onde : dunya).add(fener.alev, asili.alev, hale.levha);
+  dunya.add(...zemin.nesneler, orman, ...kol.goze); (isik.sonra ? onde : dunya).add(fener.alev, asili.alev, hale.levha, duman.nesne);
   kol.goster(false);
   const M = new Matrix4(), sag = new Vector3();
   const birak = (x: number, y: number, aci: number, dusen = -2.801): void => { M.makeRotationZ(aci).setPosition(x, y, yerden(x, y)); fener.koy(M); esya.tasi(M, dusen, 0); esya.ezen[0]!.value.set(x, y, 0.30); };
-  /** The bearers' lantern stands on the first stone, or is gone out and is no longer there. */
-  const dursun = (evet: boolean): void => { const [x, y, z] = yerler.fener; if (evet) M.makeRotationZ(0.7).setPosition(x, y, z); else M.makeTranslation(4000, 4000, 0); asili.koy(M); esya.tasi(M, evet ? -2.801 : 0, 1); fener.solsun(); asili.solsun(); };
-  dursun(true);
+  /** The bearers' lantern stands on the first stone, or is gone out and is no longer there; when the eighth coffin hangs in the air it burns again, on the iron ring at that coffin's side. */
+  const HALKA = new Matrix4().makeTranslation(0.532, -0.226, 0.188).multiply(new Matrix4().makeRotationX(-sayi('yaslan', 0.26))).multiply(new Matrix4().makeTranslation(0, 0, -0.294));  // its handle through the ring, its body leaning on the board
+  const sekizinci = yeri_(esya, 'tabut', 7), dursun = (nerede: 'tasta' | 'halkada' | null): void => { const [x, y, z] = yerler.fener; if (nerede === 'tasta') M.makeRotationZ(0.7).setPosition(x, y, z); else if (nerede) M.copy(sekizinci).multiply(HALKA); else M.makeTranslation(4000, 4000, 0); asili.koy(M); esya.tasi(M, nerede === 'tasta' ? -2.801 : 0, 1); fener.solsun(); asili.solsun(); };
+  dursun('tasta');
   const ipler = yeri_(esya, 'havada_ip', 0);
   /** So many stones, counted from below, carry a coffin, and the eighth hangs in the air: each of them stands there only since he passed it and looked back. */
   const yeri = (ad: string, i: number): Matrix4 => yeri_(esya, ad, i);
   const ezilen = yerler.ezilen.map(([tas, ad, i]) => [tas, ad, i, yeri(ad, i)] as const);
   const tabutlar: (readonly [string, number, Matrix4])[] = TABUT.flatMap((ad) => { const q = esya.takimlar.find((t) => t.ad === ad)?.yerler ?? new Float32Array(); return Array.from({ length: q.length / 12 }, (_, i) => [ad, i, yeri(ad, i)] as const); });
-  const tabut = (var_: readonly number[]): void => { for (const [ad, i, m] of tabutlar) esya.koy(ad, i, var_.includes(i + 1) ? m : M.makeTranslation(4000, 4000, -50)); for (const [tas, ad, i, m] of ezilen) esya.koy(ad, i, var_.includes(tas) ? M.makeTranslation(4000, 4000, -50) : m); esya.koy('havada_ip', 0, var_.includes(8) ? ipler : M.makeTranslation(4000, 4000, -50)); zemin.izler(var_); fener.solsun(); asili.solsun(); };
+  let ilkIp: Matrix4 | null = null;
+  const tabut = (var_: readonly number[]): void => { for (const [ad, i, m] of tabutlar) esya.koy(ad, i, var_.includes(i + 1) ? m : M.makeTranslation(4000, 4000, -50)); for (const [tas, ad, i, m] of ezilen) esya.koy(ad, i, var_.includes(tas) ? M.makeTranslation(4000, 4000, -50) : m); duman.dizil(var_.filter((i) => i < 8)); { const ip = yeri(`ipler_7`, 0); ilkIp ??= ip; esya.koy('ipler_7', 0, var_.includes(8) ? M.makeTranslation(4000, 4000, -50) : ilkIp); }  /* its own ropes are in the air with it */ esya.koy('havada_ip', 0, var_.includes(8) ? ipler : M.makeTranslation(4000, 4000, -50)); for (const [ad, i, m] of tabutlar) if (ad === 'tabut' && i < 7) { const e = m.elements, b = Math.hypot(e[0], e[1]); YUKTE[i]!.value.set(var_.includes(i + 1) ? e[12] : 4000, e[13], e[0] / b, e[1] / b); } zemin.izler(var_); fener.solsun(); asili.solsun(); };
   /** For each lantern the ground itself stands in the light's way: what burns in a grave lights nothing beside it but through its mouth. */
   const yerleri = new Map<Scene, Mesh[]>(), yerGolgesi = (s: Scene, f: Vector3): void => {
     let q = yerleri.get(s); if (!q) { q = zemin.golgelik.map((o) => { const c = new Mesh(o.geometry, o.material); c.position.copy(o.position); c.scale.copy(o.scale); c.frustumCulled = false; c.updateMatrixWorld(); return c; }); yerleri.set(s, q); s.add(...q); }
@@ -81,6 +85,7 @@ export async function sapelYolunuKur(cizer: WebGPURenderer, olculer: Olculer) {
     cizim.bak({ yer: a.yer, sag, yukari, arka: a.arka, ax: a.ax, ay: a.ay }); sis.dur(a.yer, a.adim, a.pay, a.boy, a.salinim); sis.ilerle(24 + esinti * t, k, 24 + t);
     (isik.renk.value as Vector3).set(0, 0, 0); isik.gece.value = a.gece; fener.yan(a.watt, t); asili.yan(a.uzakta, t + 3.7); fener.kare.value = asili.kare.value = kare;
     sis.alevde.value = a.alevde ?? ALEVDE; sis.ikincide.value = a.cukurda ?? sayi('cukurda', 1); sis.bankada.value = a.bankada ?? 1; sis.gezerde.value = a.gezerde ?? 1; sis.yigin.value = a.yigin ?? 0; if (a.obur) sis.obur.value.set(a.obur.x, a.obur.y, a.obur.yigin); else sis.obur.value.set(0, 0, 0); sis.alisir.value = a.alisir ?? 0; sis.elkis.value = a.elkis ?? 1; sis.yaprakta.value = a.yaprakta ?? 1; isik.mat.value = a.mat ?? 0; sis.cekirdek.value = a.cekirdek ?? 0; sis.renkler.value.set(0, parlaklik(gece) * a.gece, parlaklik(fener.renk.value as Vector3));
+    duman.simdi(t, a.kor ?? 0);
     for (const f of fenerler) f.alev.renderOrder = -a.yer.distanceTo(f.yer.value);
     cizer.info.reset(); sis.hazirla(cizer, k === 0 || eski);
     if (k === 0 || eski) golge.ciz(cizer, golgeler);

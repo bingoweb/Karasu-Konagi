@@ -94,4 +94,30 @@ for x_, y_ in r.uniform((-88, 122), (88, 298), (9000, 2)):
     f, o_ = r.uniform(0, 6.283), r.uniform(1.2, 2.4); z = float(kaba(x_, y_)); c_, s_ = math.cos(f) * o_, math.sin(f) * o_
     if math.isfinite(z): uz += 1; Yr[f"kuruegr_{r.integers(CE)}"].append([round(float(v), 5) for v in (c_, -s_, 0, x_, s_, c_, 0, y_, 0, 0, o_ * 0.9, z - 0.05)])
 print("EGRELTI uzakta", uz)
+for k in [k for k in Yr if k.startswith("ot_")]: Yr[k] = [m for m in Yr[k] if not (-5.5 < m[-9] < 2.5 and 204.5 < m[-5] < 212)]  # tall seed heads before the eye where the coffin hangs
+for t in ("govde", "igne"): Yr[f"goknar_a_{t}"] = [m for m in Yr[f"goknar_a_{t}"] if math.hypot(m[-9] + 26.6, m[-5] - 174.1) > 1]  # one lone fir in the open drew the eye off the coffins
+# the second coffin was set down in haste, askew on its stone: from further up the path one sees its long side
+Tq = json.load(open(O / "sapel.json"))["taslar"][1]["yer"]; ca_, sa_ = math.cos(0.50), math.sin(0.50)
+for k in [k for k in Yr if k.startswith("tabut")]:
+    for m in Yr[k]:
+        n_ = len(m) - 12
+        if math.hypot(m[n_ + 3] - Tq[0], m[n_ + 7] - Tq[1]) > 1.6: continue
+        A = np.array(m[n_:], float).reshape(3, 4); R_ = np.array([[ca_, -sa_, 0], [sa_, ca_, 0], [0, 0, 1]]); A[:, 3] -= [*Tq[:2], 0]; A = R_ @ A; A[:, 3] += [*Tq[:2], 0]; m[n_:] = [round(float(v), 5) for v in A.ravel()]; print("EGRELTI donen", k)
+# firs before the corner of the house, so that it does not end in a ruled line
+for i_, (x_, y_, o_) in enumerate([(-10.1, 164.6, 0.95), (-11.4, 163.0, 1.1), (-9.0, 163.4, 0.8), (-12.6, 165.2, 0.7), (-11.0, 166.0, 0.7), (-12.0, 162.3, 1.0), (-10.7, 162.6, 0.9), (14.6, 167.6, 1.1), (13.0, 168.6, 0.8), (16.4, 168.3, 1.0), (10.6, 167.9, 1.05), (7.9, 168.8, 0.85), (5.0, 167.8, 1.1), (1.8, 168.9, 0.9), (12.0, 170.2, 0.6)]):
+    k = fi[i_ % len(fi)]; f = i_ * 1.9; ic_ = KO[0] < x_ < KO[0] + J["en"] * F and KO[1] < y_ < KO[1] + J["boy"] * F; z = yerde(x_, y_, ic_); c_, s_ = math.cos(f) * o_, math.sin(f) * o_
+    for t in ("govde", "igne"): Yr[f"{k}_{t}"].append([round(float(v), 5) for v in (c_, -s_, 0, x_, s_, c_, 0, y_, 0, 0, o_, z - 0.06)])
+for k in [k for k in Yr if k.startswith("ot_")]: Yr[k] = [m for m in Yr[k] if math.hypot(m[-9] + 4.35, m[-5] - 183.8) > 1.6]
+# what the wind and the bearers' feet have pushed up against the stones: broken fronds lying close to the earth, none under the slab and none on the path
+tasda = 0
+for i_, q_ in enumerate(json.load(open(O / "sapel.json"))["taslar"]):
+    if i_ < 2: continue
+    (tx, ty, tz), ac = q_["yer"], q_["aci"]
+    for _ in range(420 if i_ == 6 else 90):
+        a_, b_ = tx + r.uniform(-2.6, 2.6), ty + r.uniform(-2.6, 2.6); u_, k_ = abs((a_ - tx) * math.cos(ac) + (b_ - ty) * math.sin(ac)), abs((a_ - tx) * math.sin(ac) - (b_ - ty) * math.cos(ac))
+        if (u_ < 1.15 and k_ < 0.50) or max(u_ - 1.15, k_ - 0.5) > 1.4 or yolu.query((a_, b_))[0] < 0.75: continue
+        z = yerde(a_, b_, True); zx, zy = (yerde(a_ + .12, b_, True) - yerde(a_ - .12, b_, True)) / .24, (yerde(a_, b_ + .12, True) - yerde(a_, b_ - .12, True)) / .24; nn = np.array([-zx, -zy, 1.0]); nn /= np.linalg.norm(nn); f, o_ = r.uniform(0, 6.283), r.uniform(0.38, 0.66); xx = np.array([math.cos(f), math.sin(f), 0]); xx -= nn * (xx @ nn); xx /= np.linalg.norm(xx); yy = np.cross(nn, xx)
+        if math.isfinite(z): tasda += 1; Yr[f"kuruegr_{7 + r.integers(3)}"].append([round(float(v), 5) for v in np.c_[xx * o_, yy * o_, nn * o_ * 0.55, [a_, b_, z - 0.015]].ravel()])
+print("EGRELTI tas dibinde", tasda)
+for k in [k for k in Yr if k.startswith("kuruegr_")]: Yr[k] = [m for m in Yr[k] if math.hypot(m[-9] - 0.29, m[-5] - 207.0) > 0.3]  # one frond alone above the mist
 json.dump(Yr, open(O / "yerler.json", "w")); print("EGRELTI", say, "harita", J["kose"], [J["kose"][0] + J["en"] * J["adim"], J["kose"][1] + J["boy"] * J["adim"]])

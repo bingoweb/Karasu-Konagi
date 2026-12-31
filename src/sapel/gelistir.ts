@@ -25,13 +25,13 @@ function anKur(): An {
     const [a, b, h, c, d, k, m] = (sayilar('s') ?? [6.5, 0, GOZ_BOYU, 16, 0, 0.6, 18]) as [number, number, number, number, number, number, number], [x, y] = yolda(a, b), [p, r] = yolda(c, d); yer.set(x, y, K.yerden(x, y) + h); bak.set(p, r, K.yerden(p, r) + k); mercek = m;
   }
   const ax = 18 / mercek, bank = sayilar('obur');
-  return { yer, arka: yer.clone().sub(bak).normalize(), ax, ay: ax * boy / en, boy: GOZ_BOYU, adim: 0, pay: 0, salinim: 0, poz: sayi('poz', 0), watt: sayi('fener', 85), gece: sayi('gece', 0.65), uzakta: sayi('uzakta', 120), alevde: sayi('alevde', 0.14), yigin: sayi('yigin', 0), alisir: sayi('alisir', 0), ...(bank && { obur: { x: bank[0]!, y: bank[1]!, yigin: bank[2]! } }), elkis: sayi('elkis', 1), yaprakta: sayi('yaprakta', 1), mat: sayi('mat', 0), cekirdek: sayi('cekirdek', 0), cukurda: sayi('cukurda', 1) };
+  return { yer, arka: yer.clone().sub(bak).normalize(), ax, ay: ax * boy / en, boy: GOZ_BOYU, adim: 0, pay: 0, salinim: 0, poz: sayi('poz', 0), watt: sayi('fener', 85), gece: sayi('gece', 0.65), uzakta: sayi('uzakta', 120), alevde: sayi('alevde', 0.14), yigin: sayi('yigin', 0), alisir: sayi('alisir', 0), ...(bank && { obur: { x: bank[0]!, y: bank[1]!, yigin: bank[2]! } }), elkis: sayi('elkis', 1), yaprakta: sayi('yaprakta', 1), mat: sayi('mat', 0), cekirdek: sayi('cekirdek', 0), cukurda: sayi('cukurda', 1), kor: sayi('kor', 0) };
 }
 const an = anKur(), tutusu = (): Tutus | null => (sordu('elde') ? (soru('elde') || '0.22,0.53,0.50').split(',').map(Number) as unknown as Tutus : null);
 let ELDE = tutusu(), YERDE = sayilar('yerde');
 const elde = eldeKur(K.fener, K.esya, K.kol, K.tasinan, K.golgesi, () => {});
 /** Everything stands as the address says. */
-function diz(): void { K.dursun(!sordu('sonuk')); K.tabut(sayilar('tabut') ?? []); K.isik.ayakta[0]!.value.set(...(YERDE ? [YERDE[0]!, YERDE[1]!, YERDE[2]!, 0.13] : [4000, 4000, 0, 0.3]) as [number, number, number, number]); if (YERDE) elde.dursun(YERDE); else if (!ELDE) K.birak(4000, 4000, 0); if (!ELDE) K.golgesi.value = 0; }
+function diz(): void { K.dursun(sordu('halkada') ? 'halkada' : sordu('sonuk') ? null : 'tasta'); K.tabut(sayilar('tabut') ?? []); K.isik.ayakta[0]!.value.set(...(YERDE ? [YERDE[0]!, YERDE[1]!, YERDE[2]!, 0.13] : [4000, 4000, 0, 0.3]) as [number, number, number, number]); if (YERDE) elde.dursun(YERDE); else if (!ELDE) K.birak(4000, 4000, 0); if (!ELDE) K.golgesi.value = 0; }
 diz();
 let sayac = 0, ilk = performance.now(), baslangic = ilk, dur = sordu('an') ? sayi('an', 0) : null;
 function ciz(t: number): void {
@@ -49,7 +49,7 @@ pencere.oku = async (hangi: string, noktalar: [number, number][], r = 4): Promis
 };
 pencere.ic = { cizer, K };
 pencere.bakisi = (sorgu: string): string[] => {
-  const kalan = yenidenSor(sorgu, ['goz', 'an', 'poz', 'fener', 'elde', 'yerde', 'gece', 'kendisiz', 'esinti', 'uzakta', 's', 'tabut', 'sonuk', 'cukurda', 'alevde', 'yigin', 'obur', 'alisir', 'elkis', 'mat', 'cekirdek', 'yaprakta']);
+  const kalan = yenidenSor(sorgu, ['goz', 'an', 'poz', 'fener', 'elde', 'yerde', 'gece', 'kendisiz', 'esinti', 'uzakta', 's', 'tabut', 'sonuk', 'halkada', 'kor', 'cukurda', 'alevde', 'yigin', 'obur', 'alisir', 'elkis', 'mat', 'cekirdek', 'yaprakta']);
   delete an.obur; Object.assign(an, anKur()); ELDE = tutusu(); YERDE = sayilar('yerde'); dur = sordu('an') ? sayi('an', 0) : null; baslangic = performance.now();
   K.kol.goster(false); K.golgesi.value = 0; K.tasinan.yakin.value = 0; diz(); K.yeniden(); durum.kare = '0';
   return kalan;
